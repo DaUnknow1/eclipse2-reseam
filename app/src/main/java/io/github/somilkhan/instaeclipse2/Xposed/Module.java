@@ -93,6 +93,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
     public void onModuleLoaded(io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam param) {
         io.github.somilkhan.instaeclipse2.compat.XposedBridge.attach(this);
         processName = param.getProcessName();
+        android.util.Log.i("InstaEclipse", "API102 module loaded in process=" + processName);
     }
 
     @Override
@@ -104,6 +105,8 @@ public class Module extends io.github.libxposed.api.XposedModule {
         legacy.classLoader = param.getClassLoader();
         legacy.appInfo = param.getApplicationInfo();
         legacy.isFirstApplication = param.isFirstPackage();
+        android.util.Log.i("InstaEclipse", "API102 package ready package=" + legacy.packageName
+                + " process=" + legacy.processName);
         handleLoadPackage(legacy);
     }
 
@@ -268,6 +271,10 @@ public class Module extends io.github.libxposed.api.XposedModule {
 
                     // Setup context, preferences
                     Context context = (Context) param.args[0];
+                    // Register the protected companion bridge before any optional sync, cache, or
+                    // DexKit work. A startup failure must not make diagnostics and settings IPC
+                    // silently unavailable.
+                    registerSyncReceiver(context);
                     SettingsManager.init(context);
                     // Settings changed in the companion while Instagram wasn't running.
                     io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.pull(context);
@@ -319,9 +326,6 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     }
 
                     FeatureManager.refreshFeatureStatus(); // Update internal feature states
-
-                    // Activate the LSPosed Sync Bridge to listen to FeaturesFragment updates
-                    registerSyncReceiver(context);
 
                     // Startup tab must hook framework activity creation before Instagram creates
                     // its first Activity. It is reflection-only and cheap enough for this phase.
