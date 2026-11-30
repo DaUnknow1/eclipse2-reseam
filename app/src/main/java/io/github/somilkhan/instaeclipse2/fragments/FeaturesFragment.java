@@ -899,6 +899,10 @@ public class FeaturesFragment extends Fragment {
 
     private void runPatchDiagnostics() {
         if (!isAdded()) return;
+        if (diagnosticReply != null) {
+            Toast.makeText(requireContext(), R.string.patch_diagnostics_running, Toast.LENGTH_SHORT).show();
+            return;
+        }
         String target = null;
         for (String pkg : io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.SUPPORTED_PACKAGES) {
             try {
@@ -918,6 +922,9 @@ public class FeaturesFragment extends Fragment {
         Intent request = new Intent(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.ACTION_REQUEST_DIAGNOSTICS)
                 .setPackage(target)
                 .putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, diagnosticNonce);
+        Toast.makeText(requireContext(), R.string.patch_diagnostics_running, Toast.LENGTH_SHORT).show();
+        final io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending[] pendingHolder =
+                new io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending[1];
         BroadcastReceiver diagnosticReceiver = new BroadcastReceiver() {
             @Override public void onReceive(Context context, Intent intent) {
                 if (!io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.nonceMatches(diagnosticNonce, intent)) return;
@@ -928,10 +935,23 @@ public class FeaturesFragment extends Fragment {
         };
         diagnosticReply = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.requestReply(requireContext(), request,
                 io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.ACTION_DIAGNOSTICS_REPLY, diagnosticReceiver);
+        pendingHolder[0] = diagnosticReply;
         if (diagnosticReply == null) {
             new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
                     .setMessage(R.string.patch_diagnostics_no_reply)
                     .setPositiveButton(android.R.string.ok, null).show();
+        } else {
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                if (diagnosticReply == pendingHolder[0]) {
+                    diagnosticReply.cancel();
+                    diagnosticReply = null;
+                    if (isAdded()) {
+                        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+                                .setMessage(R.string.patch_diagnostics_no_reply)
+                                .setPositiveButton(android.R.string.ok, null).show();
+                    }
+                }
+            }, 10_000L);
         }
     }
 
