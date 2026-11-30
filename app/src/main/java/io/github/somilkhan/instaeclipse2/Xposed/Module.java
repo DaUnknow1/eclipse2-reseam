@@ -204,10 +204,16 @@ public class Module extends io.github.libxposed.api.XposedModule {
      */
     private static void isolatedInstall(String name, Runnable install) {
         int dot = name.indexOf('.');
-        if (skip(name) || (dot > 0 && skip(name.substring(0, dot)))) return;
+        if (skip(name) || (dot > 0 && skip(name.substring(0, dot)))) {
+            io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.skipped(name, "debug skip");
+            return;
+        }
+        io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.pending(name);
         try {
             install.run();
+            io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.pass(name);
         } catch (Throwable t) {
+            io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.fail(name, t);
             ModuleLog.line("(InstaEclipse | Install): ❌ " + name + ": " + t);
         }
     }
@@ -889,6 +895,37 @@ public class Module extends io.github.libxposed.api.XposedModule {
         }
     }
 
+    private static String diagnosticReport(Context context) {
+        java.util.Map<String, io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.HealthState> health =
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.getHealthStatus();
+        int runtime = 0, installed = 0, pending = 0, failed = 0;
+        StringBuilder out = new StringBuilder();
+        out.append("Eclipse 2 Instagram-side patch diagnostics\n")
+                .append("process: ").append(processName == null ? "unknown" : processName).append('\n')
+                .append("package: ").append(context.getPackageName()).append('\n')
+                .append("install sweep: ").append(INSTALL_COORDINATOR.getState()).append("\n\n")
+                .append("FEATURE HEALTH (enabled features)\n");
+        for (java.util.Map.Entry<String, io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.HealthState> e : health.entrySet()) {
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.HealthState state = e.getValue();
+            if (state == io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.HealthState.RUNTIME_OBSERVED) runtime++;
+            else if (state == io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.HealthState.INSTALLED) installed++;
+            else if (state == io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.HealthState.FAILED) failed++;
+            else pending++;
+            out.append(state).append(" | ")
+                    .append(io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.getLabel(context, e.getKey()));
+            if (state == io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.HealthState.FAILED) {
+                out.append(" | ").append(io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.getFailureReason(e.getKey()));
+            }
+            out.append('\n');
+        }
+        out.append("summary: runtime=").append(runtime).append(", installed=").append(installed)
+                .append(", not_exercised=").append(pending).append(", failed=").append(failed)
+                .append("\n\nHOOK INSTALL ATTEMPTS\n")
+                .append(io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.format());
+        out.append("\nInterpretation: PASS means the install call returned normally. Runtime observed means a real Instagram code path reported success. This report does not claim UI behavior was manually exercised.\n");
+        return out.toString();
+    }
+
     /**
      * Injects a dynamic receiver into Instagram to listen for settings changes
      * sent from the InstaEclipse companion app (FeaturesFragment staging system).
@@ -971,6 +1008,14 @@ public class Module extends io.github.libxposed.api.XposedModule {
                 } else if (CommonUtils.ACTION_CLEAR_LOGS.equals(action)) {
                     Logging.clear();
 
+                } else if (CommonUtils.ACTION_REQUEST_DIAGNOSTICS.equals(action)) {
+                    FeatureManager.refreshFeatureStatus();
+                    Intent reply = new Intent(CommonUtils.ACTION_DIAGNOSTICS_REPLY);
+                    reply.setPackage(CommonUtils.MY_PACKAGE_NAME);
+                    reply.putExtra(CommonUtils.EXTRA_DIAGNOSTICS_REPORT, diagnosticReport(ctx));
+                    io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.echoNonce(intent, reply);
+                    io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.reply(intent, reply.getExtras());
+
                 } else if ("io.github.somilkhan.instaeclipse2.ACTION_REQUEST_PREFS".equals(action)) {
                     ModuleLog.line("(InstaEclipse) Sync: Companion app requested current preferences.");
 
@@ -1051,6 +1096,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
         filter.addAction("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_INT");
         filter.addAction(CommonUtils.ACTION_REQUEST_LOGS);
         filter.addAction(CommonUtils.ACTION_CLEAR_LOGS);
+        filter.addAction(CommonUtils.ACTION_REQUEST_DIAGNOSTICS);
         filter.addAction("io.github.somilkhan.instaeclipse2.ACTION_REQUEST_PREFS");
         filter.addAction("io.github.somilkhan.instaeclipse2.ACTION_EXPORT_CONFIG");
         filter.addAction("io.github.somilkhan.instaeclipse2.ACTION_BACKUP_SETTINGS");

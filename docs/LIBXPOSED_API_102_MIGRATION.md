@@ -86,5 +86,11 @@ The first user device test should happen only after a clean CI build produces a 
 - Clean verification command: `./gradlew clean test assembleDebug`; result: PASS (debug and release unit-test tasks passed, debug APK packaged).
 - APK scan: API 102 metadata present; no `de/robv/android/xposed`, `api-82`, or `xposed_init` strings found in `classes.dex`.
 - Dependency scan: `io.github.libxposed:api:102.0.0` present; no API-82 dependency.
-- Debug APK: `app/build/outputs/apk/debug/app-debug.apk`; SHA-256 `a1fd0f91ac8aeea1c917512cc320ea893e366e9380449abec1dd6c0aae83bb37`.
+- Debug APK: `app/build/outputs/apk/debug/app-debug.apk`; SHA-256 `7bc47b9bbdd93dd8e3d5374853994c7c4d20964fa57cecd5238fb81b12c59f52`.
 - Runtime verification has not been performed; an actual API-102-compatible framework/device is still required.
+
+## Instagram-side patch diagnostics
+
+The Features screen now includes **Run patch diagnostics**. The companion sends an authenticated request to the selected Instagram package; the module answers from inside that process with the install-sweep state, enabled-feature health, failure details, and the low-level isolated-install ledger. The report distinguishes `PASS` (install returned normally), `RUNTIME_OBSERVED` (a real feature path reported success), `FAIL`, `SKIPPED`, and `NOT_EXERCISED`. It can be copied or shared.
+
+This is deliberately not described as a complete behavioral/UI test: features that require a user action remain installed or not exercised until Instagram executes that path. Device/framework runtime verification is still pending.

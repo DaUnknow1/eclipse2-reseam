@@ -18,6 +18,9 @@ public class CommonUtils {
     public static final String EXTRA_LOG_TEXT = "log_text";
     public static final String EXTRA_LOG_SOURCE = "source_package";
     public static final String EXTRA_LOG_ERROR = "error";
+    public static final String ACTION_REQUEST_DIAGNOSTICS = "io.github.somilkhan.instaeclipse2.ACTION_REQUEST_DIAGNOSTICS";
+    public static final String ACTION_DIAGNOSTICS_REPLY = "io.github.somilkhan.instaeclipse2.ACTION_DIAGNOSTICS_REPLY";
+    public static final String EXTRA_DIAGNOSTICS_REPORT = "diagnostics_report";
 
     /** All Instagram packages this module hooks into. */
     public static final List<String> SUPPORTED_PACKAGES = Arrays.asList(

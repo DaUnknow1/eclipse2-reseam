@@ -24,6 +24,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -95,6 +96,8 @@ public class FeaturesFragment extends Fragment {
     /** Nonce of the last ACTION_REQUEST_PREFS; replies without it are ignored (IpcSecurity). */
     private String prefsNonce;
     private io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending prefsReply, configReply;
+    private io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending diagnosticReply;
+    private String diagnosticNonce;
 
     private final BroadcastReceiver prefsReceiver = new BroadcastReceiver() {
         @Override
@@ -894,6 +897,72 @@ public class FeaturesFragment extends Fragment {
         return item;
     }
 
+    private void runPatchDiagnostics() {
+        if (!isAdded()) return;
+        String target = null;
+        for (String pkg : io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.SUPPORTED_PACKAGES) {
+            try {
+                requireContext().getPackageManager().getPackageInfo(pkg, 0);
+                target = pkg;
+                break;
+            } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
+        }
+        if (target == null) {
+            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+                    .setMessage(R.string.patch_diagnostics_no_instagram)
+                    .setPositiveButton(android.R.string.ok, null).show();
+            return;
+        }
+        if (diagnosticReply != null) diagnosticReply.cancel();
+        diagnosticNonce = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.newNonce();
+        Intent request = new Intent(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.ACTION_REQUEST_DIAGNOSTICS)
+                .setPackage(target)
+                .putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, diagnosticNonce);
+        BroadcastReceiver diagnosticReceiver = new BroadcastReceiver() {
+            @Override public void onReceive(Context context, Intent intent) {
+                if (!io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.nonceMatches(diagnosticNonce, intent)) return;
+                diagnosticReply = null;
+                String report = intent.getStringExtra(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.EXTRA_DIAGNOSTICS_REPORT);
+                showDiagnosticReport(report == null || report.trim().isEmpty() ? getString(R.string.patch_diagnostics_no_reply) : report);
+            }
+        };
+        diagnosticReply = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.requestReply(requireContext(), request,
+                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.ACTION_DIAGNOSTICS_REPLY, diagnosticReceiver);
+        if (diagnosticReply == null) {
+            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+                    .setMessage(R.string.patch_diagnostics_no_reply)
+                    .setPositiveButton(android.R.string.ok, null).show();
+        }
+    }
+
+    private void showDiagnosticReport(String report) {
+        if (!isAdded()) return;
+        TextView body = new TextView(requireContext());
+        body.setText(report);
+        body.setTextIsSelectable(true);
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        body.setPadding(24, 8, 24, 8);
+        ScrollView scroll = new ScrollView(requireContext());
+        scroll.addView(body);
+        final String finalReport = report;
+        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title).setView(scroll)
+                .setNegativeButton(R.string.logging_copy, (dialog, which) -> {
+                    android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
+                            requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (clipboard != null) {
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Eclipse 2 diagnostics", finalReport));
+                        Toast.makeText(requireContext(), R.string.patch_diagnostics_copied, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNeutralButton("Share", (dialog, which) -> {
+                    Intent share = new Intent(Intent.ACTION_SEND);
+                    share.setType("text/plain");
+                    share.putExtra(Intent.EXTRA_TEXT, finalReport);
+                    startActivity(Intent.createChooser(share, getString(R.string.patch_diagnostics_title)));
+                })
+                .setPositiveButton(android.R.string.ok, null).show();
+    }
+
     private FeatureItem createSwitch(String title, String prefKey) {
         FeatureItem item = new FeatureItem();
         item.type = FeatureItem.TYPE_SWITCH;
@@ -1035,6 +1104,7 @@ public class FeaturesFragment extends Fragment {
             if (g == GROUP_TOOLS) {
                 rows.add(createTool(R.drawable.ic_ui_save, "#30D158", getString(R.string.ig_dialog_backup_settings), getString(R.string.tool_backup_sub), this::backupSettings));
                 rows.add(createTool(R.drawable.ic_ui_folder, "#0A84FF", getString(R.string.ig_dialog_restore_settings), getString(R.string.tool_restore_sub), this::restoreSettings));
+                rows.add(createTool(R.drawable.ic_ui_info, "#64D2FF", getString(R.string.tool_patch_diagnostics), getString(R.string.tool_patch_diagnostics_sub), this::runPatchDiagnostics));
                 rows.add(createTool(R.drawable.ic_ui_restart, "#FF9F0A", getString(R.string.ig_dialog_menu_restart), getString(R.string.tool_restart_sub), this::restartInstagram));
                 rows.add(createTool(R.drawable.ic_ui_shield, "#FF453A", getString(R.string.root_menu_title), rootMenuSubtitle(), this::loadRootMenu));
                 rows.add(createTool(R.drawable.ic_ui_info, "#BF5AF2", getString(R.string.ig_dialog_menu_about), getString(R.string.tool_about_sub), this::showAboutDialog));
@@ -3030,5 +3100,6 @@ public class FeaturesFragment extends Fragment {
         super.onPause();
         if (prefsReply != null) { prefsReply.cancel(); prefsReply = null; }
         if (configReply != null) { configReply.cancel(); configReply = null; }
+        if (diagnosticReply != null) { diagnosticReply.cancel(); diagnosticReply = null; }
     }
 }
