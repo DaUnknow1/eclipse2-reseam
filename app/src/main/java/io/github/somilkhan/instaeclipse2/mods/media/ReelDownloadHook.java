@@ -348,15 +348,35 @@ public class ReelDownloadHook {
                             if (!FeatureFlags.enableReelDownload) return;
                             Object[] sheet = SHEET.get();
                             Object holder = param.args[1];
-                            if (sheet == null || sheet[0] == null || holder == null) return;
-                            if (!"SHARE".equals(((Enum<?>) param.args[0]).name()) || ROWS_ADDED.contains(holder)) return;
+                            if (holder == null || ROWS_ADDED.contains(holder)) return;
+                            // SHARE is normally present, but newer/eligible menus can omit it.
+                            // Inject after the first row that reaches this shared row-adder instead
+                            // of making SHARE an undocumented prerequisite.
                             try {
+                                Object media = sheet != null ? sheet[0] : null;
+                                Object controller = sheet != null ? sheet[1] : param.thisObject;
+                                if (media == null) media = findMedia(param.thisObject);
+                                if (media == null) media = findMedia(holder);
+                                if (media == null) {
+                                    ModuleLog.line("(IE|Reel) ⚠️ row reached but Media was not found; holder="
+                                            + holder.getClass().getName());
+                                    return;
+                                }
                                 Activity act = findActivity(param.thisObject);
-                                if (act == null) return;
-                                final Object media = sheet[0], controller = sheet[1];
-                                add.invoke(holder, I18n.t(act, R.string.ig_dl_title), resolveDownloadIcon(act),
-                                        (View.OnClickListener) v -> startReelDownload(act, media, controller));
+                                if (act == null) act = findActivity(holder);
+                                if (act == null && controller != param.thisObject) act = findActivity(controller);
+                                if (act == null) {
+                                    ModuleLog.line("(IE|Reel) ⚠️ row reached but Activity was not found; holder="
+                                            + holder.getClass().getName());
+                                    return;
+                                }
+                                final Object mediaCopy = media, controllerCopy = controller;
+                                final Activity activityCopy = act;
+                                add.invoke(holder, I18n.t(activityCopy, R.string.ig_dl_title), resolveDownloadIcon(activityCopy),
+                                        (View.OnClickListener) v -> startReelDownload(activityCopy, mediaCopy, controllerCopy));
                                 ROWS_ADDED.add(holder);
+                                ModuleLog.line("(IE|Reel) ✅ Download row injected; holder="
+                                        + holder.getClass().getName());
                             } catch (Throwable t) {
                                 ModuleLog.line("(IE|Reel) ❌ add download row: " + t);
                             }
