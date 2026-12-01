@@ -830,11 +830,20 @@ public class ReelDownloadHook {
                     .loadClass("com.instagram.feed.media.mediaoption.MediaOption$Option");
             for (Object val : (Object[]) optionClass.getMethod("values").invoke(null)) {
                 if (val.toString().contains("DOWNLOAD")) {
-                    Field f = val.getClass().getField("iconDrawable");
-                    return (int) f.get(val);
+                    Field f;
+                    try {
+                        f = val.getClass().getDeclaredField("iconDrawable");
+                    } catch (NoSuchFieldException missingDeclared) {
+                        f = val.getClass().getField("iconDrawable");
+                    }
+                    f.setAccessible(true);
+                    Object icon = f.get(val);
+                    if (icon instanceof Integer resourceId && resourceId != 0) return resourceId;
                 }
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|Reel) ⚠️ DOWNLOAD icon lookup failed: " + t.getClass().getSimpleName());
+        }
         return 0;
     }
 }

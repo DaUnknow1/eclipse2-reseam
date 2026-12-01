@@ -491,7 +491,11 @@ public class PostDownloadContextMenuHook {
                     Object result = param.getResult();
                     if (!(result instanceof List<?> original)) return;
 
-                    boolean addDownload = FeatureFlags.enablePostDownload && downloadOptionValue != null
+                    // Instagram 458 reuses this simplified overflow allowlist for both feed
+                    // posts and Reels. Checking only the post flag silently filtered DOWNLOAD
+                    // whenever only Reel download was enabled.
+                    boolean addDownload = (FeatureFlags.enablePostDownload || FeatureFlags.enableReelDownload)
+                            && downloadOptionValue != null
                             && !original.contains(downloadOptionValue);
                     boolean addCopyLink = FeatureFlags.copyMediaLink && copyLinkOptionValue != null
                             && !original.contains(copyLinkOptionValue);
@@ -586,8 +590,11 @@ public class PostDownloadContextMenuHook {
             // only Reel download enabled fell through to Instagram's own save flow, which burns in
             // a watermark (#256). Route it to the module's clean downloader for either toggle.
             boolean reelMenu = reelClickDispatcher != null && param.method.equals(reelClickDispatcher);
+            // 458 does not always expose a uniquely identifiable Reel dispatcher. The shared
+            // dispatcher is still used by the Reel sheet, so accepting only the post flag would
+            // let the visible Reel row fall through to Instagram's own save action.
             boolean isDownload = option.equals("DOWNLOAD")
-                    && (reelMenu ? FeatureFlags.enableReelDownload : FeatureFlags.enablePostDownload);
+                    && (FeatureFlags.enablePostDownload || FeatureFlags.enableReelDownload);
             boolean isCopyLink = option.equals("COPY_LINK") && FeatureFlags.copyMediaLink;
             boolean isCopyImage = option.equals(COPY_IMAGE_CARRIER) && FeatureFlags.offerCopyImage;
             boolean isInfo = option.equals(MEDIA_INFO_CARRIER) && FeatureFlags.offerMediaInfo;
