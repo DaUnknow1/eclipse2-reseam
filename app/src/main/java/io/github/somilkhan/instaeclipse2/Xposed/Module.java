@@ -886,11 +886,11 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         // must be reinstalled, and the cache is not proof that hooks are live.
                         t.setPriority(Thread.NORM_PRIORITY - 1);
                     } else {
-                        // First launch: full DexKit discovery can take many seconds. Start on the
-                        // next main-loop turn after attach returns and keep all discovery off UI.
+                        // First launch: full DexKit discovery can take many seconds. Start the
+                        // worker immediately after attach returns; all discovery remains off UI.
                         t.setPriority(Thread.MIN_PRIORITY);
                     }
-                    new android.os.Handler(android.os.Looper.getMainLooper()).post(t::start);
+                    t.start();
                 }
 
             });
