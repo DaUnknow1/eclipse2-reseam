@@ -92,6 +92,8 @@ public class PostDownloadContextMenuHook {
 
     private static final Set<Object> processedCreators =
             Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<Object> observedCreators =
+            Collections.newSetFromMap(new WeakHashMap<>());
 
     // ── Entry point ──────────────────────────────────────────────────────────
 
@@ -296,6 +298,18 @@ public class PostDownloadContextMenuHook {
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (Boolean.TRUE.equals(sAddingDownload.get())) return;
                 Object opt = param.args[idxOption];
+                Object creator = idxSelf < param.args.length ? param.args[idxSelf] : null;
+                boolean firstForCreator;
+                synchronized (observedCreators) {
+                    firstForCreator = creator != null && observedCreators.add(creator);
+                }
+                if (firstForCreator || opt == downloadOptionValue) {
+                    ModuleLog.line("(IE|Post) menu builder fired method=" + param.method
+                            + " option=" + enumName(opt)
+                            + " flags=post:" + FeatureFlags.enablePostDownload
+                            + ",reel:" + FeatureFlags.enableReelDownload
+                            + " creator=" + (creator == null ? "null" : creator.getClass().getName()));
+                }
                 // Suppress IG's own native rows — we inject our own versions instead
                 if ((FeatureFlags.enablePostDownload || FeatureFlags.enableReelDownload)
                         && opt == downloadOptionValue) {

@@ -273,6 +273,8 @@ public class ReelDownloadHook {
     private static final ThreadLocal<Object[]> SHEET = new ThreadLocal<>(); // {media, controller}
     private static final java.util.Set<Object> ROWS_ADDED =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    private static final java.util.concurrent.atomic.AtomicInteger SHEET_TRACE_COUNT =
+            new java.util.concurrent.atomic.AtomicInteger();
 
     private static boolean installSheetRowInjection(DexKitBridge bridge, ClassLoader cl,
                                                     java.util.Collection<Class<?>> candidates) {
@@ -325,6 +327,12 @@ public class ReelDownloadHook {
                             if (media == null) media = findMedia(a);
                         }
                         SHEET.set(new Object[]{media, controller});
+                        if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
+                            ModuleLog.line("(IE|Reel|DEBUG) sheet builder fired method=" + param.method
+                                    + " args=" + describeArgs(param.args)
+                                    + " media=" + (media == null ? "null" : media.getClass().getName())
+                                    + " flags=reel:" + FeatureFlags.enableReelDownload);
+                        }
                     }
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) { SHEET.remove(); }
@@ -348,6 +356,12 @@ public class ReelDownloadHook {
                             if (!FeatureFlags.enableReelDownload) return;
                             Object[] sheet = SHEET.get();
                             Object holder = param.args[1];
+                            if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
+                                ModuleLog.line("(IE|Reel|DEBUG) row-adder fired method=" + param.method
+                                        + " enum=" + (param.args[0] == null ? "null" : ((Enum<?>) param.args[0]).name())
+                                        + " sheet=" + (sheet != null)
+                                        + " holder=" + (holder == null ? "null" : holder.getClass().getName()));
+                            }
                             if (holder == null || ROWS_ADDED.contains(holder)) return;
                             // SHARE is normally present, but newer/eligible menus can omit it.
                             // Inject after the first row that reaches this shared row-adder instead
@@ -393,6 +407,17 @@ public class ReelDownloadHook {
             ModuleLog.line("(IE|Reel) ❌ installSheetRowInjection: " + t);
         }
         return false;
+    }
+
+    private static String describeArgs(Object[] args) {
+        if (args == null) return "null";
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < args.length; i++) {
+            if (i > 0) out.append(',');
+            Object a = args[i];
+            out.append(a == null ? "null" : a.getClass().getName());
+        }
+        return out.append(']').toString();
     }
 
     /**

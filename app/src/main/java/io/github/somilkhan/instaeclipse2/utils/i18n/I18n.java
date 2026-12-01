@@ -43,8 +43,21 @@ public final class I18n {
             if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_dl_title) return "Download";
             if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_highlight_download_all)
                 return "Download all";
-            return "InstaEclipse";
+            String fallback = fallbackLabel(resId);
+            return fallback != null ? fallback : "";
         }
+    }
+
+    private static String fallbackLabel(@StringRes int resId) {
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_dl_title) return "Download";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_highlight_download_all) return "Download all";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_playback_speed_title) return "Playback speed";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_copy_link_title) return "Copy media link";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_media_info_title) return "Media info";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_external_downloader_title) return "Open in external downloader";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_download_choice_copy_image) return "Copy image";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_story_mark_seen) return "Mark as seen";
+        return null;
     }
 
     /** The module's Resources, localized like the host context. */

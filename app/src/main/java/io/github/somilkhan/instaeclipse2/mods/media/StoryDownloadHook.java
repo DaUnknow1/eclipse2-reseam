@@ -567,6 +567,13 @@ public class StoryDownloadHook {
                     if (!FeatureFlags.enableStoryDownload && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
                     if (!(param.getResult() instanceof CharSequence[] original) || original == null) return;
 
+                    ModuleLog.line("(IE|Story|DEBUG) builder fired method=" + param.method
+                            + " args=" + describeArgs(param.args)
+                            + " original=" + java.util.Arrays.toString(original)
+                            + " flags=story:" + FeatureFlags.enableStoryDownload
+                            + ",ghost:" + FeatureFlags.isGhostStory
+                            + ",speed:" + FeatureFlags.offerPlaybackSpeed);
+
                     java.util.List<CharSequence> add = new java.util.ArrayList<>();
                     if (FeatureFlags.enableStoryDownload)
                         add.add(I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_dl_title));
@@ -615,6 +622,17 @@ public class StoryDownloadHook {
         } catch (Throwable t) {
             ModuleLog.line("(IE|Story) ❌ Button builder DexKit: " + t);
         }
+    }
+
+    private static String describeArgs(Object[] args) {
+        if (args == null) return "null";
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < args.length; i++) {
+            if (i > 0) out.append(',');
+            Object a = args[i];
+            out.append(a == null ? "null" : a.getClass().getName());
+        }
+        return out.append(']').toString();
     }
 
 

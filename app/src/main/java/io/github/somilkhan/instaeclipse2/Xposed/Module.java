@@ -287,6 +287,11 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     // Settings changed in the companion while Instagram wasn't running.
                     io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.pull(context);
                     SettingsManager.loadAllFlags(context);
+                    ModuleLog.line("(InstaEclipse) flags snapshot: post=" + FeatureFlags.enablePostDownload
+                            + ", story=" + FeatureFlags.enableStoryDownload
+                            + ", reel=" + FeatureFlags.enableReelDownload
+                            + ", copyLink=" + FeatureFlags.copyMediaLink
+                            + ", moduleSourceDir=" + moduleSourceDir);
                     // ...and the other way: bring the companion's copy up to date with changes
                     // made in this menu (newer side wins per key, see PrefsMerge).
                     io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.pushAsync(context);
@@ -356,6 +361,19 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         ModuleLog.line("(InstaEclipse | RestoreReceiver): ❌ " + e.getMessage());
                     }
                     final Runnable installFeatureHooks = () -> {
+                    // Critical media hooks run first. The remaining feature sweep can take tens
+                    // of seconds on a cold DexKit scan; menus must not depend on that unrelated
+                    // work completing before the user opens a post, Reel, or Story.
+                    ModuleLog.line("(InstaEclipse) critical media phase begin flags=post:"
+                            + FeatureFlags.enablePostDownload + ",story=" + FeatureFlags.enableStoryDownload
+                            + ",reel=" + FeatureFlags.enableReelDownload);
+                    isolatedInstall("FeedVideoDownloadHook", () -> new FeedVideoDownloadHook().install(lpparam.classLoader));
+                    isolatedInstall("FeedVideoDownloadHook.videoUrlCapture", () -> FeedVideoDownloadHook.installVideoUrlCaptureHook(dexKitBridge, lpparam.classLoader));
+                    isolatedInstall("PostDownloadContextMenuHook", () -> new PostDownloadContextMenuHook().install(dexKitBridge, lpparam.classLoader));
+                    isolatedInstall("StoryDownloadHook", () -> new StoryDownloadHook().install(dexKitBridge, lpparam.classLoader));
+                    isolatedInstall("ReelDownloadHook", () -> new ReelDownloadHook().install(dexKitBridge, lpparam.classLoader));
+                    ModuleLog.line("(InstaEclipse) critical media phase end");
+
                     // Resolve renamed model classes (User is X.02gr on 458) before any hook asks.
                     try {
                         io.github.somilkhan.instaeclipse2.utils.core.IgModels.ensure(dexKitBridge, hostClassLoader);
@@ -747,17 +765,6 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         ModuleLog.line("(InstaEclipse | BuildExpired): ❌ Failed to hook");
                     }
 
-                    // Media Download (feed)
-                    isolatedInstall("FeedVideoDownloadHook", () -> new FeedVideoDownloadHook().install(lpparam.classLoader));
-                    isolatedInstall("FeedVideoDownloadHook.videoUrlCapture", () -> FeedVideoDownloadHook.installVideoUrlCaptureHook(dexKitBridge, lpparam.classLoader));
-
-                    // Post Download — three-dots menu (replaces floating button + long-press)
-                    try {
-                        if (!skip("PostDownloadContextMenuHook")) new PostDownloadContextMenuHook().install(dexKitBridge, lpparam.classLoader);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | PostDownload): ❌ Failed to hook");
-                    }
-
                     // Save Instants (#184) — long-press a received Instant (quicksnap) to save it
                     try {
                         if (!skip("InstantSaveHook")) new io.github.somilkhan.instaeclipse2.mods.media.InstantSaveHook().install(lpparam.classLoader);
@@ -809,20 +816,6 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         if (!skip("ShareLinkDownloadHook")) new io.github.somilkhan.instaeclipse2.mods.media.ShareLinkDownloadHook().install(hostClassLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(IE|ShareDL) ❌ Failed to hook");
-                    }
-
-                    // Story Download
-                    try {
-                        if (!skip("StoryDownloadHook")) new StoryDownloadHook().install(dexKitBridge, lpparam.classLoader);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | StoryDownload): ❌ Failed to hook");
-                    }
-
-                    // Reel Download
-                    try {
-                        if (!skip("ReelDownloadHook")) new ReelDownloadHook().install(dexKitBridge, lpparam.classLoader);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | ReelDownload): ❌ Failed to hook");
                     }
 
                     // Profile Picture Download
