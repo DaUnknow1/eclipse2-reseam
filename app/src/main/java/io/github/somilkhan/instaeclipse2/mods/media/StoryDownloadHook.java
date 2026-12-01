@@ -589,10 +589,17 @@ public class StoryDownloadHook {
                     }
                     if (add.isEmpty()) return;
 
+                    boolean hadBlank = add.removeIf(label -> label == null || label.toString().trim().isEmpty());
+                    if (hadBlank) ModuleLog.line("(IE|Story) ❌ refusing blank injected label from "
+                            + param.method);
+                    if (add.isEmpty()) return;
+
                     CharSequence[] extended = new CharSequence[original.length + add.size()];
                     System.arraycopy(original, 0, extended, 0, original.length);
                     for (int i = 0; i < add.size(); i++) extended[original.length + i] = add.get(i);
                     param.setResult(extended);
+                    ModuleLog.line("(IE|Story) ✅ injected menu labels=" + add
+                            + " builder=" + param.method);
                 }
             };
 

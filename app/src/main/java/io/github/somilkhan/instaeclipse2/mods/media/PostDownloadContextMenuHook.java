@@ -297,7 +297,8 @@ public class PostDownloadContextMenuHook {
                 if (Boolean.TRUE.equals(sAddingDownload.get())) return;
                 Object opt = param.args[idxOption];
                 // Suppress IG's own native rows — we inject our own versions instead
-                if (FeatureFlags.enablePostDownload && opt == downloadOptionValue) {
+                if ((FeatureFlags.enablePostDownload || FeatureFlags.enableReelDownload)
+                        && opt == downloadOptionValue) {
                     param.setResult(null);
                 } else if (FeatureFlags.copyMediaLink && opt == copyLinkOptionValue) {
                     param.setResult(null);
@@ -316,7 +317,8 @@ public class PostDownloadContextMenuHook {
             protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (Boolean.TRUE.equals(sAddingDownload.get())) return;
 
-                boolean wantDownload = FeatureFlags.enablePostDownload && downloadOptionValue != null;
+                boolean wantDownload = (FeatureFlags.enablePostDownload || FeatureFlags.enableReelDownload)
+                        && downloadOptionValue != null;
                 boolean wantCopyLink = FeatureFlags.copyMediaLink && copyLinkOptionValue != null;
                 boolean wantCopyImage = FeatureFlags.offerCopyImage && copyImageOptionValue != null;
                 boolean wantInfo = FeatureFlags.offerMediaInfo && mediaInfoOptionValue != null;
@@ -360,11 +362,17 @@ public class PostDownloadContextMenuHook {
         System.arraycopy(param.args, 0, callArgs, 0, callArgs.length);
         callArgs[idxEnum]   = enumNormalValue;
         callArgs[idxOption] = optionValue;
-        callArgs[idxText]   = I18n.t(AndroidAppHelper.currentApplication(), labelResId);
+        String label = I18n.t(AndroidAppHelper.currentApplication(), labelResId);
+        if (label == null || label.trim().isEmpty()) {
+            ModuleLog.line("(IE|Post) ❌ refusing blank injected label resId=" + labelResId);
+            return;
+        }
+        callArgs[idxText]   = label;
 
         sAddingDownload.set(true);
         try {
             addButtonMethod.invoke(null, callArgs);
+            ModuleLog.line("(IE|Post) ✅ injected menu row label=\"" + label + "\" option=" + optionValue);
         } catch (Throwable t) {
             ModuleLog.line("(IE|Post) ❌ addButton invoke failed: " + t);
         } finally {
