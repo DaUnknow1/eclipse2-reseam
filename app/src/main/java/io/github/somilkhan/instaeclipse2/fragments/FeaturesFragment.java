@@ -2533,10 +2533,6 @@ public class FeaturesFragment extends Fragment {
     }
 
     private void chooseDownloadQuality() {
-        if (getCurrentState("downloaderUseOriginal")) {
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ie_downloader_mode_hint), Toast.LENGTH_LONG).show();
-            return;
-        }
         int[] values = {0, 2160, 1440, 1080, 720, 480};
         String[] labels = new String[values.length];
         int current = localCache.getInt("downloaderQualityMaxShortSide", 0), selected = 0;
@@ -2546,6 +2542,11 @@ public class FeaturesFragment extends Fragment {
         }
         new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.ie_download_quality)
                 .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                    // Choosing an explicit quality opts into the custom downloader; the
+                    // original mode has no quality ceiling to apply.
+                    if (getCurrentState("downloaderUseOriginal")) {
+                        putBoolPref("downloaderUseOriginal", false);
+                    }
                     putIntPref("downloaderQualityMaxShortSide", values[which]);
                     dialog.dismiss(); loadDownloaderMenu();
                 }).setNegativeButton(android.R.string.cancel, null).show();

@@ -2446,7 +2446,6 @@ public class DialogUtils {
     }
 
     private static void showDownloadQuality(Context context) {
-        if (FeatureFlags.downloaderUseOriginal) return;
         int[] ceilings = {0, 2160, 1440, 1080, 720, 480};
         String[] labels = new String[ceilings.length];
         int selected = 0;
@@ -2457,10 +2456,10 @@ public class DialogUtils {
         new android.app.AlertDialog.Builder(context)
                 .setTitle(I18n.t(context, R.string.ie_download_quality))
                 .setSingleChoiceItems(labels, selected, (dialog, which) -> {
-                    if (!FeatureFlags.downloaderUseOriginal) {
-                        FeatureFlags.downloaderQualityMaxShortSide = ceilings[which];
-                        SettingsManager.saveAllFlags();
-                    }
+                    // An explicit ceiling only has meaning in custom mode.
+                    FeatureFlags.downloaderUseOriginal = false;
+                    FeatureFlags.downloaderQualityMaxShortSide = ceilings[which];
+                    SettingsManager.saveAllFlags();
                     dialog.dismiss();
                 }).setNegativeButton(android.R.string.cancel, null).show();
     }
