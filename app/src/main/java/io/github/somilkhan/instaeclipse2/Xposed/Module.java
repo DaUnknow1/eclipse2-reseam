@@ -93,7 +93,15 @@ public class Module extends io.github.libxposed.api.XposedModule {
     public void onModuleLoaded(io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam param) {
         io.github.somilkhan.instaeclipse2.compat.XposedBridge.attach(this);
         processName = param.getProcessName();
-        android.util.Log.i("InstaEclipse", "API102 module loaded in process=" + processName);
+        try {
+            android.content.pm.ApplicationInfo moduleInfo = getModuleApplicationInfo();
+            moduleSourceDir = moduleInfo.sourceDir;
+            moduleLibDir = moduleInfo.nativeLibraryDir;
+            android.util.Log.i("InstaEclipse", "API102 module loaded in process=" + processName
+                    + " apk=" + moduleSourceDir + " lib=" + moduleLibDir);
+        } catch (Throwable t) {
+            android.util.Log.e("InstaEclipse", "API102 module path initialization failed", t);
+        }
     }
 
     @Override
