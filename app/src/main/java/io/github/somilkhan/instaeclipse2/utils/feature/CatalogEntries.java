@@ -21,6 +21,7 @@ final class CatalogEntries {
                 bool("hide_composer_gallery", S_MESSAGES, R.string.cat_hide_composer_gallery, R.string.cat_hide_composer_gallery_s, R.drawable.ic_ui_gallery),
                 bool("hide_composer_voice", S_MESSAGES, R.string.cat_hide_composer_voice, R.string.cat_hide_composer_voice_s, R.drawable.ic_ui_live),
                 bool("hide_composer_sticker", S_MESSAGES, R.string.cat_hide_composer_sticker, R.string.cat_hide_composer_sticker_s, R.drawable.ic_ui_sparkle)),
+                hook("SkipRecentSearches", bool("privacy_recent_searches", S_PRIVACY, R.string.cat_privacy_recent_searches, R.string.cat_privacy_recent_searches_s, R.drawable.ic_ui_search)),
                 hook("SplitMediaByType", bool("split_media_by_type", S_DOWNLOADS, R.string.cat_split_media_by_type, R.string.cat_split_media_by_type_s, R.drawable.ic_ui_folder)),
                 hook("HideNoteReshare", bool("hide_note_reshare", S_MESSAGES, R.string.cat_hide_note_reshare, R.string.cat_hide_note_reshare_s, R.drawable.ic_ui_share)),
 

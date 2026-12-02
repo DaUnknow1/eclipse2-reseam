@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 11 |
 | container | 32 |
-| existing | 108 |
+| existing | 109 |
 | incompatible | 3 |
-| missing | 147 |
+| missing | 146 |
 | partial | 57 |
 
 | Decision | Rows |
 |---|---|
-| defer | 143 |
+| defer | 142 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 43 |
-| port | 28 |
+| port | 29 |
 | reject | 3 |
 | replace | 3 |
 
@@ -318,7 +318,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Disable analytics | `settings.privacy_analytics` | existing | isAnalyticsBlocked (IGNetworkInterceptor) | sub-option, no registry entry (verify on device) | keep: registry gap: not a separate registry feature yet | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Disable video cache | `settings.privacy_cachebatch` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
 | Disable ads | `settings.privacy_disableads` | existing | AdBlocker | AdBlocker: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Don't save recent searches | `settings.privacy_recent_searches` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Don't save recent searches | `settings.privacy_recent_searches` | existing | SkipRecentSearches (privacy_recent_searches) | SkipRecentSearches: HOOKED | port: ported in 0.10.0 batch 3 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Privacy | `settings.privacy_settings` | container | - | n/a | n/a: MyInsta settings page/group, not a feature; its items are rows of their own | NONE | ACCOUNTED (not a feature) |
 | Select on profiles | `settings.profile_select_place` | partial | SelectedMediaDownloads | sub-option, no registry entry (verify on device) | keep: placement option deferred | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Profiles | `settings.profiles_settings` | container | - | n/a | n/a: MyInsta settings page/group, not a feature; its items are rows of their own | NONE | ACCOUNTED (not a feature) |
