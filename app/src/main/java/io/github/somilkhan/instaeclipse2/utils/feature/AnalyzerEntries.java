@@ -7,8 +7,9 @@ import io.github.somilkhan.instaeclipse2.R;
 /**
  * Catalog entries of the Analyzer parity batch (mods/analyzer). Local-only: snapshots of your own
  * Followers / Following lists are taken from what Instagram already loaded, and stored on the
- * device. Only Full update makes Instagram load more pages, so it and its options are
- * {@code risky(...)}, off by default, user-started and rate-limited.
+ * device. Per the owner decision, every Analyzer option carries the visible account-risk label;
+ * only Full update makes Instagram load more pages and it remains off by default, user-started
+ * and rate-limited.
  */
 final class AnalyzerEntries {
     private AnalyzerEntries() {}
@@ -32,7 +33,7 @@ final class AnalyzerEntries {
                 number("analyzer_full_max_pages", "analyzer_full_update", S_ANALYZER, R.string.cat_analyzer_full_max_pages, R.string.cat_analyzer_full_max_pages_s, R.drawable.ic_ui_tune, 40, 5, 200, 5))),
                 hook("AnalyzerProfileButton", risky(
                 bool("analyzer_profile_button", S_ANALYZER, R.string.cat_analyzer_profile_button, R.string.cat_analyzer_profile_button_s, R.drawable.ic_ui_home))),
-                hook("AnalyzerLock", risky(
-                bool("biometric_analyzer", S_ANALYZER, R.string.cat_biometric_analyzer, R.string.cat_biometric_analyzer_s, R.drawable.ic_ui_lock))));
+                hook("AnalyzerLock",
+                bool("biometric_analyzer", S_ANALYZER, R.string.cat_biometric_analyzer, R.string.cat_biometric_analyzer_s, R.drawable.ic_ui_lock)));
     }
 }
