@@ -69,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
+        io.github.somilkhan.instaeclipse2.mods.security.CompanionLock.attach(this); // biometric_settings
 
         FrameLayout fragmentContainer = findViewById(R.id.fragment_container);
         nav = findViewById(R.id.bottom_navigation);

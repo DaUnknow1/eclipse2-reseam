@@ -1,3 +1,21 @@
 # Parity rows resolved by the Security batch: MyInsta id -> (status, eclipse_impl, decision, reason)
 MAP = {
+    "biometric_app_grace": ("existing", "LockGrace (biometric_app_grace)", "port",
+                            "mods/security LockSession: one foreground epoch shared by the app, DM, collection and settings locks; re-locks after the grace period"),
+    "biometric_device_credential": ("existing", "LockDeviceCredential (biometric_device_credential)", "port",
+                                    "mods/security BiometricAuth: BiometricPrompt with BIOMETRIC_WEAK|DEVICE_CREDENTIAL (API 30+) / setDeviceCredentialAllowed (API 29)"),
+    "biometric_settings": ("existing", "SettingsLock (biometric_settings)", "port",
+                           "mods/security LockGate.require gates the in-app Eclipse menu; CompanionLock locks the companion app"),
+    "myinsta_glass": ("existing", "GlassDialogs (myinsta_glass)", "port",
+                      "mods/security GlassStyle: translucent Eclipse sheets/dialogs, RenderEffect blur of the host window on API 31+, tint fallback below"),
+    "restore_merge_experiments": ("existing", "ExperimentRestore (restore_experiments_mode)", "port",
+                                  "mods/security ExperimentMerge MERGE mode applied by ConfigManager import (Security menu action or catalog choice)"),
+    "restore_mergeoverwrite_experiments": ("existing", "ExperimentRestore (restore_experiments_mode)", "port",
+                                           "mods/security ExperimentMerge MERGE_OVERWRITE mode applied by ConfigManager import"),
+    "extract_decrypted_names": ("existing", "ResolvedNamesExport", "port",
+                                "mods/security ResolvedNamesExport full=true: every DexKit-resolved class/method/field as JSON via the companion exporter"),
+    "extract_decrypted_names_new": ("existing", "ResolvedNamesExport", "port",
+                                    "mods/security ResolvedNamesExport full=false: resolved name list only"),
+    "myinsta_resume": ("existing", "ResumePrompt (myinsta_resume) + CrashReporter safe mode", "port",
+                       "mods/security ResumePrompt: after HookLoader safe mode/quarantine, asks on next start to resume and restarts; batches now honor safe mode"),
 }

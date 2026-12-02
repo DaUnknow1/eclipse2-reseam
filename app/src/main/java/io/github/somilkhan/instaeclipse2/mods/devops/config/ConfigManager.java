@@ -45,7 +45,8 @@ public class ConfigManager {
     public static void importConfigFromJson(Context context, String json) {
         new Thread(() -> {
             try {
-                writeConfigJson(context, json);
+                // Restore mode (security batch): full restore, merge, or merge with overwrite.
+                writeConfigJson(context, io.github.somilkhan.instaeclipse2.mods.security.ExperimentRestore.apply(context, json));
                 new Handler(Looper.getMainLooper()).post(() -> {
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context.getApplicationContext(), I18n.t(context, R.string.ig_toast_config_imported), Toast.LENGTH_LONG).show();
                     ModuleLog.line("InstaEclipse | ✅ JSON imported into mc_overrides.json");

@@ -188,6 +188,12 @@ public final class FeatureCatalog {
         return out;
     }
 
+    /** True for a BOOL entry that is on by default (the companion shows the same default). */
+    public static boolean defaultOn(String key) {
+        Entry e = entry(key);
+        return e != null && e.type == Type.BOOL && e.def == 1;
+    }
+
     /** Raw stored value (no parent check), for the menu. */
     public static boolean raw(String key) {
         Object v = values.get(key);

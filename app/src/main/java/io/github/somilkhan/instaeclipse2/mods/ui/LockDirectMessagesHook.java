@@ -36,9 +36,11 @@ public class LockDirectMessagesHook {
 
     private static final String OVERLAY_TAG = "ie_dm_lock";
     private static boolean unlockedThisSession = false;
-    private static boolean appUnlockedThisSession = false;
+    /** Whole-app unlock lasts for one foreground session (LockSession epoch, honours the grace period). */
+    private static long appUnlockedEpoch = -1;
+    private static boolean appUnlocked() { return appUnlockedEpoch == io.github.somilkhan.instaeclipse2.mods.security.LockSession.epoch(); }
+    private static void markAppUnlocked() { appUnlockedEpoch = io.github.somilkhan.instaeclipse2.mods.security.LockSession.epoch(); }
     private static boolean appLockLifecycleRegistered = false;
-    private static int appStartedActivities = 0;
     private static int searchBarId, nullStateId, threadHeaderId;
     private static long lastGateLog = 0;
 
@@ -89,7 +91,7 @@ public class LockDirectMessagesHook {
             registerAppLockLifecycle(a);
             // Whole-app lock (#182 extension): gate the entire app the moment any screen shows while
             // locked — takes priority over the DM-only gate. Same passcode as Lock DMs.
-            if (FeatureFlags.lockWholeApp && !appUnlockedThisSession
+            if (FeatureFlags.lockWholeApp && !appUnlocked()
                     && FeatureFlags.lockDirectPasscode != null && !FeatureFlags.lockDirectPasscode.isEmpty()) {
                 showOverlay(a, true);
             }
@@ -127,9 +129,10 @@ public class LockDirectMessagesHook {
         try {
             android.app.Application app = a.getApplication();
             if (app == null) return;
+            io.github.somilkhan.instaeclipse2.mods.security.LockSession.track(app); // must run before our callbacks below
             app.registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
                 @Override public void onActivityResumed(Activity act) {
-                    if (!FeatureFlags.lockWholeApp || appUnlockedThisSession) return;
+                    if (!FeatureFlags.lockWholeApp || appUnlocked()) return;
                     if (FeatureFlags.lockDirectPasscode == null || FeatureFlags.lockDirectPasscode.isEmpty()) return;
                     try {
                         act.runOnUiThread(() -> showOverlay(act, true));
@@ -138,11 +141,9 @@ public class LockDirectMessagesHook {
                         ModuleLog.line("(IE|AppLock) ❌ lock screen not shown on " + act.getClass().getName() + ": " + t);
                     }
                 }
-                @Override public void onActivityStarted(Activity act) { appStartedActivities++; }
-                @Override public void onActivityStopped(Activity act) {
-                    appStartedActivities--;
-                    if (appStartedActivities <= 0) { appStartedActivities = 0; appUnlockedThisSession = false; }
-                }
+                // Leaving the app ends the session (LockSession, registered first, bumps the epoch).
+                @Override public void onActivityStarted(Activity act) {}
+                @Override public void onActivityStopped(Activity act) {}
                 @Override public void onActivityCreated(Activity act, android.os.Bundle b) {}
                 @Override public void onActivityPaused(Activity act) {}
                 @Override public void onActivitySaveInstanceState(Activity act, android.os.Bundle b) {}
@@ -288,7 +289,7 @@ public class LockDirectMessagesHook {
 
         final Runnable attempt = () -> {
             if (checkPass(code.getText().toString())) {
-                if (wholeApp) appUnlockedThisSession = true; else unlockedThisSession = true;
+                if (wholeApp) markAppUnlocked(); else unlockedThisSession = true;
                 hideKeyboard(a, code);
                 content.removeView(overlay);
             } else {
@@ -322,9 +323,9 @@ public class LockDirectMessagesHook {
         // Biometric unlock: if the device has an enrolled fingerprint/face and the user hasn't
         // disabled it, prompt automatically. Success unlocks exactly like a correct passcode; the
         // passcode field stays as the fallback (the prompt's negative button just dismisses it).
-        if (FeatureFlags.lockUseFingerprint && canAuthenticate(a)) {
+        if (io.github.somilkhan.instaeclipse2.mods.security.BiometricAuth.usable(a)) {
             promptBiometric(a, () -> {
-                if (wholeApp) appUnlockedThisSession = true; else unlockedThisSession = true;
+                if (wholeApp) markAppUnlocked(); else unlockedThisSession = true;
                 hideKeyboard(a, code);
                 try { content.removeView(overlay); } catch (Throwable ignored) {}
             });
@@ -352,28 +353,10 @@ public class LockDirectMessagesHook {
         }
     }
 
-    /** Shows the system biometric prompt; runs onSuccess on the UI thread when auth succeeds. */
-    @android.annotation.SuppressLint("MissingPermission") // runs in Instagram, which holds USE_BIOMETRIC
+    /** Shows the system prompt (fingerprint / face, plus the device screen lock when allowed);
+     *  runs onSuccess on the UI thread when auth succeeds. */
     static void promptBiometric(Activity a, Runnable onSuccess) {
-        try {
-            // Use plain literals — our module's R.string ids aren't in Instagram's resource table,
-            // so a.getString(R.string...) throws Resources.NotFoundException in IG's process.
-            android.hardware.biometrics.BiometricPrompt prompt =
-                    new android.hardware.biometrics.BiometricPrompt.Builder(a)
-                            .setTitle("Unlock Instagram")
-                            .setDescription("Unlock with your fingerprint")
-                            .setNegativeButton("Use passcode", a.getMainExecutor(), (d, w) -> {})
-                            .build();
-            prompt.authenticate(new android.os.CancellationSignal(), a.getMainExecutor(),
-                    new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
-                        @Override public void onAuthenticationSucceeded(
-                                android.hardware.biometrics.BiometricPrompt.AuthenticationResult result) {
-                            a.runOnUiThread(onSuccess);
-                        }
-                    });
-        } catch (Throwable t) {
-            ModuleLog.line("(IE|LockDMs) ⚠️ biometric: " + t.getMessage());
-        }
+        io.github.somilkhan.instaeclipse2.mods.security.BiometricAuth.prompt(a, "Unlock Instagram", onSuccess, null);
     }
 
     static int dp(Activity a, int v) { return Math.round(v * a.getResources().getDisplayMetrics().density); }
