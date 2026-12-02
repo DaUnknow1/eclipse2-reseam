@@ -802,11 +802,16 @@ features:
   - likeUndo
   name: Undo Window for Likes (4 s)
   description: UNKNOWN
-  category: misc
+  category: likeprotect
   source: UNKNOWN
   flags:
   - likeUndo
   hooks:
+  - class: CommentLikeHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/likeprotect/CommentLikeHook.java
+    in_verify_inventory: false
+    verified_via_step: BatchHooks
+    target_457: UNKNOWN
   - class: LikeUndoHook
     file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/misc/LikeUndoHook.java
     in_verify_inventory: true
