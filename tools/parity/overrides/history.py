@@ -1,3 +1,27 @@
 # Parity rows resolved by the History batch: MyInsta id -> (status, eclipse_impl, decision, reason)
+_R = "HistoryRecorder"
 MAP = {
+ "history_enabled": ("existing", _R + " (history_enabled)", "port", "on-device SQLite log (files/eclipse/history/history.db) fed by HistoryFeedTracker (viewpoint dispatch), HistoryReelsTracker (Clips player), HistoryStoryTracker (onCurrentActiveItemBound) and HistoryProfileTracker (UserDetailFragment lifecycle)"),
+ "history_posts": ("existing", _R + " (history_posts)", "port", "HistoryFeedTracker: ViewpointData snapshot, >=50% visible = on screen; Media model recorded on exit"),
+ "history_reels": ("existing", _R + " (history_reels)", "port", "HistoryReelsTracker: ClipsVideoPlayer.prepareVideo + out_of_playback_range pause; product_type clips in feed also counted as reel"),
+ "history_stories": ("existing", _R + " (history_stories)", "port", "HistoryStoryTracker: ReelViewerFragment.onCurrentActiveItemBound page binds, time until next page / pause"),
+ "history_profiles": ("existing", _R + " (history_profiles)", "port", "HistoryProfileTracker: UserDetailFragment onResume/onPause, User from UserDetailViewModel, own profile skipped"),
+ "history_highlights": ("existing", _R + " (history_highlights)", "port", "HistoryStoryTracker: pages carrying a highlight:<id> reel id are logged as highlights"),
+ "history_min_seconds": ("existing", _R + " (history_min_seconds)", "port", "HistorySettings.accepts drops visits shorter than the minimum time on screen (DwellTracker)"),
+ "history_previews": ("existing", _R + " (history_previews)", "port", "HistoryRecorder.savePreview: smallest image candidate >=240px, downscaled 240px JPEG in files/eclipse/history/previews"),
+ "history_preview_space": ("existing", _R + " (history_preview_space)", "port", "HistoryStore.enforce deletes oldest previews over the MB cap"),
+ "history_keep_limit": ("existing", _R + " (history_keep_limit)", "port", "HistoryStore.enforce keeps only the newest N entries"),
+ "history_retention": ("existing", _R + " (history_retention)", "port", "HistoryStore.enforce deletes entries older than the chosen age, on write and at startup"),
+ "history_expire_stories": ("existing", _R + " (history_expire_stories)", "port", "story rows store expiring_at (taken_at+24h fallback); HistoryStore.enforce removes them after expiry"),
+ "history_storage_keep_limit": ("existing", _R + " (history_storage_keep_limit)", "port", "HistoryStore.enforce keeps previews only for the newest N entries"),
+ "history_storage_retention": ("existing", _R + " (history_storage_retention)", "port", "HistoryStore.enforce deletes previews older than the chosen age (entries stay)"),
+ "history_storage_used": ("existing", "HistoryMenu (history_storage_used)", "port", "History menu row: DB + previews size, entry and preview counts (HistoryStore.usedBytes)"),
+ "history_clear_all": ("existing", "HistoryMenu (history_clear_all)", "port", "confirm dialog -> HistoryStore.clearAll (rows, previews, VACUUM)"),
+ "history_clear_older": ("existing", "HistoryMenu (history_clear_older)", "port", "1 day / week / month / 3 months / year -> HistoryStore.clearOlder"),
+ "history_clear_previews": ("existing", "HistoryMenu (history_clear_previews)", "port", "HistoryStore.clearPreviews deletes preview files, keeps entries"),
+ "history_clear_type": ("existing", "HistoryMenu (history_clear_type)", "port", "type picker -> HistoryStore.clearType"),
+ "history_open": ("existing", "HistoryViewer (history_open)", "port", "full-screen viewer: type tabs, search, day groups, paging; tap opens via instagram:// deep links, long-press copy link / delete"),
+ "history_profile_shortcut": ("existing", "HistoryShortcut (history_profile_shortcut)", "port", "history button in your own profile's right_action_bar_buttons opens the viewer (behind the lock)"),
+ "security_history": ("existing", "HistoryLock (security_history)", "port", "viewer gated by Security LockGate (reflective) or the Eclipse passcode (LockDirectMessagesHook.checkPass)"),
+ "biometric_history": ("existing", "HistoryLock (biometric_history)", "port", "fingerprint / face unlock for the History lock (LockGate biometric area or platform BiometricPrompt)"),
 }

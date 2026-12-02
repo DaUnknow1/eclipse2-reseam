@@ -2,6 +2,56 @@
 
 ## Unreleased
 
+### MyInsta parity completion
+Built and unit-tested, not checked on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md` §3.8).
+
+<!-- batch:security -->
+#### Security
+- Locks: "Ask again only after a while" grace period (15 s to 15 min) shared by the app, Direct, collection and settings locks.
+- Locks: "Allow device screen lock" unlocks Eclipse locks with the device PIN, pattern or password (Android 10+).
+- Locks: "Protect Eclipse settings" asks for the passcode or biometrics before the Eclipse menu opens and locks the companion app.
+- Glass dialogs: translucent Eclipse sheets with a blurred background (Android 12+, tint fallback), adjustable opacity and blur.
+- Developer tools: import experiment configs with "merge without overwrite" or "merge with overwrite"; extract all resolved names or the name list.
+- Crash guard: after safe mode or paused features Eclipse offers to resume them on the next start; the feature batches now honor safe mode too.
+<!-- /batch:security -->
+
+<!-- batch:history -->
+#### History
+- History: Eclipse can keep a private, on-device log of the posts, reels, stories, highlights and profiles you look at, with how many times and how long each was on screen.
+- History viewer: full-screen list with tabs per type, search, grouping by day, tap to reopen in Instagram, long-press to copy the link or delete the entry.
+- History storage: keep limit, "Delete after" age, story entries removed once the story expires, small JPEG previews with their own count / age / space caps, space used, and clear all / older / previews / one type.
+- History shortcut on your own profile, and an optional passcode / fingerprint lock for the viewer.
+<!-- /batch:history -->
+
+<!-- batch:alerts -->
+#### Alerts and DMs
+- New: Pin any number of chats. Pin from the new chat-options button in a chat header; pinned chats stay at the top of the inbox on this device.
+- New: Sound per chat. Pick a notification sound (or Silent) for any chat; each chat gets its own Android notification channel under "Eclipse chat sounds".
+- New: Confirm before calling. Audio and video call buttons ask first.
+- New: Silence incoming calls. No ringing and no full-screen call screen; a quiet notification keeps Answer and Decline.
+- New: Ghost status icon beside the home inbox button (bright = ghost mode on, tap = quick toggle), with an option to count only quick-toggle options.
+- New: Lock the unsent log behind the Eclipse lock (passcode, fingerprint or device lock).
+- New: Log messages you unsend yourself (marked "You").
+- New: Notify on unsent messages, optionally with the message text.
+<!-- /batch:alerts -->
+
+<!-- batch:foldable -->
+#### Foldable and flip phones
+- Foldable: navigation rail, translucent bar, feed and Messages column widths (with left / centre / right placement) and fit-tall-posts on unfolded screens.
+- Foldable: Messages split view, comments as a side pane, blurred backdrop and neighbouring stories beside centred Reels / stories, tap-the-margin navigation.
+- Foldable: free rotation on the inner screen, keep your place when folding / unfolding, flex mode (keep content and video off the fold).
+- Flip phones: compact tab bar, Reels fitted to the cover screen, keep clear of cover cameras, open a chosen tab on the cover screen.
+<!-- /batch:foldable -->
+
+<!-- batch:mediacenter -->
+#### Media Center
+- Media Center: browse every Eclipse download inside Instagram (photos, videos, audio) with search, type filters, open, share, open original post and delete; downloads made before the update are picked up from the download folder.
+- Media Center: "Group by account" shows one folder per Instagram account.
+- Download collections: put downloads into your own collections (ask each time, default collection or last used); manage, rename, delete and move items between collections.
+- Download buttons on posts, Reels and Stories open the Eclipse download sheet with one tap.
+- Keep original post date: downloaded photos and videos get the post's date (EXIF, MP4 metadata and file date) so galleries sort them correctly.
+<!-- /batch:mediacenter -->
+
 ## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
 
 Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 769 unit tests;

@@ -1,4 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings of the History parity batch. -->
 <resources>
+    <!-- Catalog rows -->
+    <string name="cat_history_enabled">Record history</string>
+    <string name="cat_history_enabled_s">Keep a private list of what you viewed, stored only on this phone</string>
+    <string name="cat_history_posts">Posts</string>
+    <string name="cat_history_posts_s">Photos and carousels you scrolled past in feed, Explore and profiles</string>
+    <string name="cat_history_reels">Reels</string>
+    <string name="cat_history_reels_s">Reels you watched</string>
+    <string name="cat_history_stories">Stories</string>
+    <string name="cat_history_stories_s">Stories you opened</string>
+    <string name="cat_history_highlights">Highlights</string>
+    <string name="cat_history_highlights_s">Story highlights you opened</string>
+    <string name="cat_history_profiles">Profiles</string>
+    <string name="cat_history_profiles_s">Profiles you visited</string>
+    <string name="cat_history_min_seconds">Time on screen</string>
+    <string name="cat_history_min_seconds_s">Seconds an item must stay on screen before it is recorded (0 = record everything)</string>
+    <string name="cat_history_previews">Small previews</string>
+    <string name="cat_history_previews_s">Save a small thumbnail of each item so the list stays readable after it is gone</string>
+    <string name="cat_history_preview_space">Space for previews</string>
+    <string name="cat_history_preview_space_s">MB the previews may use; the oldest are removed first (0 = no limit)</string>
+    <string name="cat_history_keep_limit">Keep up to</string>
+    <string name="cat_history_keep_limit_s">Number of entries kept; the oldest are deleted first (0 = no limit)</string>
+    <string name="cat_history_retention">Delete after</string>
+    <string name="cat_history_retention_s">Delete entries you have not seen again for this long</string>
+    <string name="cat_history_expire_stories">Delete expired Stories</string>
+    <string name="cat_history_expire_stories_s">Remove story entries once the story is gone from Instagram (24 hours)</string>
+    <string name="cat_history_storage_keep_limit">Keep up to (previews)</string>
+    <string name="cat_history_storage_keep_limit_s">Number of previews kept; older entries keep their text (0 = no limit)</string>
+    <string name="cat_history_storage_retention">Delete previews after</string>
+    <string name="cat_history_storage_retention_s">Remove previews of entries not seen again for this long</string>
+    <string name="cat_history_profile_shortcut">Shortcut on your profile</string>
+    <string name="cat_history_profile_shortcut_s">A History button in your own profile\'s top bar</string>
+    <string name="cat_security_history">Protect History</string>
+    <string name="cat_security_history_s">Ask for your Eclipse passcode before History opens</string>
+    <string name="cat_biometric_history">Unlock with fingerprint</string>
+    <string name="cat_biometric_history_s">Use your fingerprint or face to open History; the passcode stays as fallback</string>
+
+    <string name="history_keep_forever">Never</string>
+    <string name="history_days_1">1 day</string>
+    <string name="history_days_7">1 week</string>
+    <string name="history_days_30">1 month</string>
+    <string name="history_days_90">3 months</string>
+    <string name="history_days_365">1 year</string>
+
+    <!-- Menu -->
+    <string name="history_open">Open history</string>
+    <string name="history_storage_used">Space used: %1$s · %2$d entries · %3$d previews</string>
+    <string name="history_clear_all">Delete everything</string>
+    <string name="history_clear_all_confirm">Delete all %1$d History entries and previews? This cannot be undone.</string>
+    <string name="history_clear_older">Delete older than…</string>
+    <string name="history_clear_previews">Clear previews</string>
+    <string name="history_clear_previews_confirm">Delete all previews? The entries stay.</string>
+    <string name="history_clear_type">Clear one type…</string>
+    <string name="history_deleted_n">Deleted %1$d</string>
+    <string name="history_delete">Delete</string>
+    <string name="history_cancel">Cancel</string>
+    <string name="history_off_hint">Recording is off. Turn on \"Record history\" below.</string>
+
+    <!-- Viewer -->
+    <string name="history_title">History</string>
+    <string name="history_search">Search accounts or captions</string>
+    <string name="history_tab_all">All</string>
+    <string name="history_tab_post">Posts</string>
+    <string name="history_tab_reel">Reels</string>
+    <string name="history_tab_story">Stories</string>
+    <string name="history_tab_highlight">Highlights</string>
+    <string name="history_tab_profile">Profiles</string>
+    <string name="history_empty">Nothing here yet</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_type_post">Post</string>
+    <string name="history_type_reel">Reel</string>
+    <string name="history_type_story">Story</string>
+    <string name="history_type_highlight">Highlight</string>
+    <string name="history_type_profile">Profile</string>
+    <string name="history_views">%1$d views</string>
+    <string name="history_on_screen">%1$s on screen</string>
+    <string name="history_load_more">Load more</string>
+    <string name="history_item_options">Entry</string>
+    <string name="history_copy_link">Copy link</string>
+    <string name="history_link_copied">Link copied</string>
+    <string name="history_cannot_open">Instagram could not open this entry</string>
+    <string name="history_delete_entry">Delete this entry?</string>
+    <string name="history_expired">expired</string>
+
+    <!-- Lock -->
+    <string name="history_lock_title">Unlock History</string>
+    <string name="history_lock_hint">Enter your Eclipse passcode</string>
+    <string name="history_lock_wrong">Wrong passcode</string>
+    <string name="history_lock_unlock">Unlock</string>
+    <string name="history_lock_no_passcode">Protect History is on but no passcode is set (Privacy → Lock DMs). History opens without a lock.</string>
+    <string name="history_lock_fingerprint">Use fingerprint</string>
 </resources>

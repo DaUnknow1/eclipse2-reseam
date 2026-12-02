@@ -1,3 +1,23 @@
 # Parity rows resolved by the Alerts batch: MyInsta id -> (status, eclipse_impl, decision, reason)
 MAP = {
+    "unlimited_pinned_chats": ("existing", "PinnedChats (mods/alerts/PinnedInboxSort, ChatActions)", "port",
+                               "PinnedInboxSort reorders the DirectThreadStoreImpl inbox result locally; pins from the chat header button"),
+    "conversation_sounds": ("existing", "ConversationSounds (mods/alerts/ChatSounds, NotificationRouter)", "port",
+                            "ChatSounds moves a chat's DM notifications onto its own channel with the picked sound"),
+    "confirm_calls": ("existing", "ConfirmCalls (mods/alerts/CallConfirm)", "port",
+                      "CallConfirm asks before the DM call starter (RtcStartCoWatchPlaybackArguments signature) runs"),
+    "disable_calls": ("existing", "DisableCalls (mods/alerts/CallSilencer, NotificationRouter)", "port",
+                      "CallSilencer swaps the ringing CallStyle notification for a quiet one with Answer/Decline and closes the incoming RtcCallActivity"),
+    "ghostmod_status_navbar": ("existing", "GhostStatusIcon (mods/alerts/GhostBadge)", "port",
+                               "GhostBadge adds a ghost status icon beside the home inbox button; tap runs the quick toggle"),
+    "ghostmod_status_quick_only": ("existing", "GhostStatusIcon (mods/alerts/GhostBadge)", "port",
+                                   "GhostBadge counts only quick-toggle ghost options when this sub-switch is on"),
+    "biometric_unsent": ("existing", "UnsentLock (mods/alerts/UnsentGate)", "port",
+                         "UnsentGate puts the shared LockGate in front of both unsent log viewers"),
+    "unsent_own": ("existing", "UnsentOwn (mods/alerts/UnsentOwn + KeepUnsentMessagesHook)", "port",
+                   "KeepUnsentMessagesHook's own-message branch records your unsends via UnsentOwn, labelled You"),
+    "unsent_notifications": ("existing", "UnsentNotifications (mods/alerts/UnsentAlerts)", "port",
+                             "UnsentAlerts posts a local notification for each new UnsentLog entry from someone else"),
+    "unsent_preview": ("existing", "UnsentNotifications (mods/alerts/UnsentAlerts)", "port",
+                       "UnsentAlerts includes the message text (one line, capped) when this sub-switch is on"),
 }

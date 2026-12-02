@@ -30,6 +30,42 @@ Eclipse 2 is an Xposed module for Instagram on Android 9 and newer, built on the
 >
 > **Coming from the original InstaEclipse?** Eclipse 2 has its own package name (`io.github.somilkhan.instaeclipse2`), so it installs next to the original. Settings do not carry over: back them up in the old app, restore them here, enable the new module in LSPosed, and re-patch Instagram if you use LSPatch.
 
+## Coming in the next release
+
+Built and unit-tested on the development branch, not checked on a device yet.
+
+<!-- batch:security -->
+**Security**
+- Lock grace period, device screen lock, settings and companion lock
+- Glass dialogs with background blur
+- Experiment import merge modes and resolved-name export (developer tools)
+- Resume prompt after crash-loop safe mode
+<!-- /batch:security -->
+
+<!-- batch:history -->
+**History**
+- **History** — private on-device log of what you viewed (posts, reels, stories, highlights, profiles) with time on screen, a searchable viewer, storage limits and an optional lock. Eclipse menu → History.
+<!-- /batch:history -->
+
+<!-- batch:alerts -->
+**Alerts and DMs**
+- **Inbox and alerts**: unlimited local pinned chats, per-chat notification sounds, call confirmation, silenced incoming calls.
+- **Ghost status icon**: see at a glance whether ghost mode is on, tap to toggle.
+- **Unsent log extras**: lock it, include your own unsends, get a notification (with or without the text) when something new is saved.
+<!-- /batch:alerts -->
+
+<!-- batch:foldable -->
+**Foldable and flip phones**
+- **Foldable & flip** (Personal > Foldable): large-screen layouts for unfolded screens (rail, columns, split Messages, side comments, blurred backdrop, story neighbours, margin taps, free rotation, keep place), flex mode, and cover-screen tweaks for flip phones. Does nothing on normal phones.
+<!-- /batch:foldable -->
+
+<!-- batch:mediacenter -->
+**Media Center**
+- Media Center for all downloads, grouped by account, with collections
+- One-tap download buttons on posts, Reels and Stories
+- Keep the original post date on downloaded files
+<!-- /batch:mediacenter -->
+
 ## What's new in 0.10.0
 
 - **Modern framework.** Eclipse 2 now runs on libxposed API 102, with no legacy Xposed code left in the APK. You need a current framework; see [Installation](#installation).

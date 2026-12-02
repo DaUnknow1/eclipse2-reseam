@@ -49,6 +49,13 @@ public final class DownloadPublisher {
 
     static void save(Context ctx, File source, String filename, String mime, String owner,
             String customPath, boolean usernameFolder, DownloadEngine.Cancellation cancellation) throws Exception {
+        File prepared = io.github.somilkhan.instaeclipse2.mods.mediacenter.MediaCenterSink.prepare(ctx, source, filename, mime); // Media Center: keep post date
+        try { publish(ctx, prepared, filename, mime, owner, customPath, usernameFolder, cancellation); }
+        finally { io.github.somilkhan.instaeclipse2.mods.mediacenter.MediaCenterSink.finish(prepared, source); }
+    }
+
+    private static void publish(Context ctx, File source, String filename, String mime, String owner,
+            String customPath, boolean usernameFolder, DownloadEngine.Cancellation cancellation) throws Exception {
         DownloadFiles.check(cancellation);
         if (!customPath.isEmpty() && !customPath.startsWith("content://")) {
             try {
@@ -82,6 +89,7 @@ public final class DownloadPublisher {
             if (ctx.getContentResolver().update(uri, values, null, null) != 1)
                 throw new IOException("Cannot publish gallery item");
             published = true;
+            io.github.somilkhan.instaeclipse2.mods.mediacenter.MediaCenterSink.saved(ctx, uri.toString(), uri.toString(), filename, mime, owner, source.length());
         } finally {
             if (!published) ctx.getContentResolver().delete(uri, null, null);
         }
@@ -114,7 +122,9 @@ public final class DownloadPublisher {
                 target.delete();
                 throw new IOException("Cannot publish downloaded file");
             }
-            MediaScannerConnection.scanFile(ctx, new String[]{target.getAbsolutePath()}, new String[]{mime}, null);
+            io.github.somilkhan.instaeclipse2.mods.mediacenter.MediaCenterSink.saved(ctx, target.getAbsolutePath(), null, target.getName(), mime, owner, target.length());
+            MediaScannerConnection.scanFile(ctx, new String[]{target.getAbsolutePath()}, new String[]{mime},
+                    (path, scanned) -> io.github.somilkhan.instaeclipse2.mods.mediacenter.MediaCenterSink.scanned(ctx, path, scanned));
         } finally { temp.delete(); }
     }
 
@@ -131,6 +141,13 @@ public final class DownloadPublisher {
     }
 
     static Uri saveToSaf(Context ctx, File source, String filename, String mime, String saveUri,
+            String owner, boolean usernameFolder, DownloadEngine.Cancellation cancellation) throws Exception {
+        File prepared = io.github.somilkhan.instaeclipse2.mods.mediacenter.MediaCenterSink.prepare(ctx, source, filename, mime); // Media Center: keep post date
+        try { return publishToSaf(ctx, prepared, filename, mime, saveUri, owner, usernameFolder, cancellation); }
+        finally { io.github.somilkhan.instaeclipse2.mods.mediacenter.MediaCenterSink.finish(prepared, source); }
+    }
+
+    private static Uri publishToSaf(Context ctx, File source, String filename, String mime, String saveUri,
             String owner, boolean usernameFolder, DownloadEngine.Cancellation cancellation) throws Exception {
         DownloadFiles.check(cancellation);
         DocumentFile dir = DocumentFile.fromTreeUri(ctx, Uri.parse(saveUri));
@@ -162,6 +179,8 @@ public final class DownloadPublisher {
             long size = file.length();
             if (size > 0 && size != source.length()) throw new IOException("Incomplete SAF copy");
             complete = true;
+            io.github.somilkhan.instaeclipse2.mods.mediacenter.MediaCenterSink.saved(ctx, file.getUri().toString(), file.getUri().toString(),
+                    file.getName() != null ? file.getName() : filename, mime, owner, source.length());
             return file.getUri();
         } finally {
             if (!complete) file.delete();
