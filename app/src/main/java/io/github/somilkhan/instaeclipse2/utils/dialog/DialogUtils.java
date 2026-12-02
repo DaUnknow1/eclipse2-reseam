@@ -107,11 +107,13 @@ public class DialogUtils {
         subtitle.setPadding(40, 0, 40, 12);
         outer.addView(subtitle);
         outer.addView(buildStatusChips(context));
-        outer.addView(createDivider(context));
 
         // Scrollable middle: the feature category list + footer credit
         LinearLayout mainLayout = buildMainMenuLayout(context);
         ScrollView scrollView = createScrollableContainer(context, mainLayout, 0.62f);
+        // Search across every switch in every section (Phase 3 menu redesign).
+        outer.addView(buildSearchField(context, scrollView, mainLayout));
+        outer.addView(createDivider(context));
         outer.addView(scrollView);
 
         // Pinned footer: Close button (always reachable without scrolling)
@@ -122,6 +124,7 @@ public class DialogUtils {
         closeButton.setPadding(40, 20, 40, 40);
         closeButton.setGravity(Gravity.CENTER);
         closeButton.setTypeface(null, Typeface.BOLD);
+        closeButton.setMinHeight(dp(context, 48));
         StateListDrawable closeStates = new StateListDrawable();
         closeStates.addState(new int[]{android.R.attr.state_pressed}, new ColorDrawable((C_DANGER & 0x00FFFFFF) | 0x20000000));
         closeStates.addState(new int[]{}, new ColorDrawable(Color.TRANSPARENT));
@@ -154,6 +157,116 @@ public class DialogUtils {
             dlg.show();
         } catch (Exception e) {
             // handle UI crash fallback
+        }
+    }
+
+    /** Search box above the category list; typing swaps the list for matching settings. */
+    private static View buildSearchField(Context context, ScrollView scroll, View mainList) {
+        android.widget.EditText field = new android.widget.EditText(context);
+        field.setSingleLine(true);
+        field.setHint(I18n.t(context, R.string.ig_menu_search_hint));
+        field.setHintTextColor(C_TEXT2);
+        field.setTextColor(C_TEXT);
+        field.setTextSize(15);
+        field.setMinHeight(dp(context, 48));
+        field.setPadding(dp(context, 16), dp(context, 10), dp(context, 16), dp(context, 10));
+        field.setBackground(roundedColor(C_CARD, 14));
+        field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        field.setContentDescription(I18n.t(context, R.string.ig_menu_search_hint));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(context, 16), dp(context, 4), dp(context, 16), dp(context, 10));
+        field.setLayoutParams(lp);
+        field.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) {}
+            @Override public void onTextChanged(CharSequence c, int a, int b, int d) {}
+            @Override public void afterTextChanged(android.text.Editable e) {
+                String q = e.toString();
+                scroll.removeAllViews();
+                scroll.addView(q.trim().isEmpty() ? mainList : buildSearchResults(context, q));
+                scroll.scrollTo(0, 0);
+            }
+        });
+        return field;
+    }
+
+    private static LinearLayout buildSearchResults(Context context, String query) {
+        java.util.Map<String, Object[]> sections = new java.util.HashMap<>();
+        for (Object[] sec : MenuSearchIndex.SECTIONS) sections.put((String) sec[0], sec);
+        java.util.List<String> labels = new java.util.ArrayList<>(), secTitles = new java.util.ArrayList<>();
+        java.util.List<Object[]> rows = new java.util.ArrayList<>();
+        for (Object[] r : MenuSearchIndex.ROWS) {
+            Object[] sec = sections.get((String) r[2]);
+            if (sec == null) continue;
+            int labelRes = (Integer) r[0];
+            String label;
+            try {
+                label = labelRes != 0 ? I18n.t(context, labelRes) : I18n.t(context, ExtrasFeatures.entry((String) r[1]).label);
+            } catch (Throwable t) { continue; }
+            labels.add(stripEdgeEmoji(label));
+            secTitles.add(I18n.t(context, (Integer) sec[2]));
+            rows.add(new Object[]{r[1], r[2], sec[1]});
+        }
+        // sections themselves are searchable too
+        for (Object[] sec : MenuSearchIndex.SECTIONS) {
+            labels.add(I18n.t(context, (Integer) sec[2]));
+            secTitles.add("");
+            rows.add(new Object[]{null, sec[0], sec[1]});
+        }
+        LinearLayout list = new LinearLayout(context);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(24, 0, 24, 0);
+        LinearLayout card = createGroupCard(context);
+        java.util.List<Integer> hits = MenuSearch.search(query, labels, secTitles);
+        for (int i : hits) {
+            Object[] r = rows.get(i);
+            String flag = (String) r[0];
+            String section = (String) r[1];
+            String sub = flag == null ? null : secTitles.get(i) + "  ·  "
+                    + (flagValue(flag) ? I18n.t(context, R.string.feat_count_on, 1) : I18n.t(context, R.string.feat_count_off));
+            card.addView(createMenuRow(context, (Integer) r[2], labels.get(i), A_PRIVACY, () -> openSection(context, section), sub));
+        }
+        if (hits.isEmpty()) {
+            TextView none = new TextView(context);
+            none.setText(I18n.t(context, R.string.ig_menu_search_empty));
+            none.setTextColor(C_TEXT2);
+            none.setTextSize(14);
+            none.setGravity(Gravity.CENTER);
+            none.setPadding(16, dp(context, 24), 16, dp(context, 24));
+            list.addView(none);
+        } else {
+            list.addView(card);
+        }
+        return list;
+    }
+
+    /** Opens a main-menu section by its builder name (names come from MenuSearchIndex). */
+    static void openSection(Context context, String name) {
+        switch (name) {
+            case "showAboutDialog": showAboutDialog(context); break;
+            case "showAdOptions": showAdOptions(context); break;
+            case "showAppOptions": showAppOptions(context); break;
+            case "showAutoClearCacheSection": showAutoClearCacheSection(context); break;
+            case "showBackupRestoreOptions": showBackupRestoreOptions(context); break;
+            case "showClearCacheSection": showClearCacheSection(context); break;
+            case "showDevOptions": showDevOptions(context); break;
+            case "showDistractionOptions": showDistractionOptions(context); break;
+            case "showDownloaderOptions": showDownloaderOptions(context); break;
+            case "showFeedOptions": showFeedOptions(context); break;
+            case "showGhostOptions": showGhostOptions(context); break;
+            case "showHideChatsOptions": showHideChatsOptions(context); break;
+            case "showLikesCommentsOptions": showLikesCommentsOptions(context); break;
+            case "showLocationOptions": showLocationOptions(context); break;
+            case "showLockOptions": showLockOptions(context); break;
+            case "showMessagesOptions": showMessagesOptions(context); break;
+            case "showNavigationOptions": showNavigationOptions(context); break;
+            case "showPostMenuOptions": showPostMenuOptions(context); break;
+            case "showProfilesOptions": showProfilesOptions(context); break;
+            case "showReelsOptions": showReelsOptions(context); break;
+            case "showRestartSection": showRestartSection(context); break;
+            case "showStoriesOptions": showStoriesOptions(context); break;
+            case "showThemeOptions": showThemeOptions(context); break;
+            default: ModuleLog.line("(InstaEclipse | Menu): unknown section " + name);
         }
     }
 
@@ -482,6 +595,7 @@ public class DialogUtils {
         row.setPadding(dp(context, 8), dp(context, 9), dp(context, 10), dp(context, 9));
         row.setClickable(true);
         row.setFocusable(true);
+        row.setMinimumHeight(dp(context, 48)); // touch target (A10 / Phase 4)
         row.setBackground(rowRipple(context, 16));
 
         TextView labelView = new TextView(context);
@@ -497,7 +611,9 @@ public class DialogUtils {
             sub.setText(subtitleText);
             sub.setTextSize(12);
             boolean off = subtitleText.equals(I18n.t(context, R.string.feat_count_off));
-            sub.setTextColor(off ? C_TEXT2 : Color.parseColor(accentHex));
+            // accent text kept readable on the card (WCAG AA 4.5:1)
+            sub.setTextColor(off ? C_TEXT2 : io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ensure(
+                    Color.parseColor(accentHex), C_CARD, 4.5));
             texts.addView(sub);
             labelBlock = texts;
         }
@@ -3111,6 +3227,7 @@ public class DialogUtils {
             super(context);
             setOrientation(HORIZONTAL);
             setPadding(8, 4, 8, 4);
+            setMinimumHeight((int) (48 * context.getResources().getDisplayMetrics().density)); // touch target
             setGravity(Gravity.CENTER_VERTICAL);
             setClickable(true);
             setFocusable(true);

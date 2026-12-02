@@ -512,6 +512,8 @@
     <string name="ig_profile_follows_you">Follows you</string>
     <string name="ig_profile_not_following_you">Doesn\'t follow you</string>
     <string name="ig_profile_mutual">Mutual</string>
+    <string name="ig_menu_search_hint">Search settings</string>
+    <string name="ig_menu_search_empty">No settings match</string>
     <string name="ig_profile_not_following_back">Doesn\'t follow back</string>
     <string name="ig_dialog_downloader_offer_media_info">Add Media Info to the Post Menu</string>
     <string name="ig_dialog_downloader_offer_speed">Add Playback Speed to the Post Menu</string>

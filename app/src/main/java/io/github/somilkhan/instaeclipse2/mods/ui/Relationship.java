@@ -88,19 +88,8 @@ public final class Relationship {
     public static boolean isLight(int argb) { return luminance(argb) > 0.5; }
 
     /** WCAG 2.x relative luminance of an opaque ARGB colour. */
-    public static double luminance(int argb) {
-        double r = channel((argb >> 16) & 0xFF), g = channel((argb >> 8) & 0xFF), b = channel(argb & 0xFF);
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    }
+    public static double luminance(int argb) { return io.github.somilkhan.instaeclipse2.utils.ui.Contrast.luminance(argb); }
 
     /** WCAG 2.x contrast ratio between two opaque colours. */
-    public static double contrast(int a, int b) {
-        double la = luminance(a), lb = luminance(b);
-        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-    }
-
-    private static double channel(int c) {
-        double s = c / 255.0;
-        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-    }
+    public static double contrast(int a, int b) { return io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ratio(a, b); }
 }
