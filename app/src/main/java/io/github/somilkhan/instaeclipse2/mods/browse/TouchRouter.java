@@ -171,8 +171,10 @@ final class TouchRouter {
         int action = e.getActionMasked();
         if (action == MotionEvent.ACTION_POINTER_DOWN && e.getPointerCount() == 2 && !zooming) {
             float fx = (e.getX(0) + e.getX(1)) / 2f, fy = (e.getY(0) + e.getY(1)) / 2f;
-            View t = findZoomTarget(a.getWindow().getDecorView(), (int) (e.getRawX(0) + e.getRawX(1)) / 2,
-                    (int) (e.getRawY(0) + e.getRawY(1)) / 2, s == Surface.INSTANTS);
+            // getRawX(int) is API 29+; minSdk is 28. Raw origin = getRawX() minus pointer 0's local X.
+            float ox = e.getRawX() - e.getX(0), oy = e.getRawY() - e.getY(0);
+            View t = findZoomTarget(a.getWindow().getDecorView(), (int) (ox + fx),
+                    (int) (oy + fy), s == Surface.INSTANTS);
             if (t == null) return false;
             disarm();
             zoomTarget = t;
