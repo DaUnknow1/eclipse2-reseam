@@ -42,6 +42,11 @@ Built and unit-tested on the development branch, not checked on a device yet.
 - Resume prompt after crash-loop safe mode
 <!-- /batch:security -->
 
+<!-- batch:history -->
+**History**
+- **History** — private on-device log of what you viewed (posts, reels, stories, highlights, profiles) with time on screen, a searchable viewer, storage limits and an optional lock. Eclipse menu → History.
+<!-- /batch:history -->
+
 ## What's new in 0.10.0
 
 - **Modern framework.** Eclipse 2 now runs on libxposed API 102, with no legacy Xposed code left in the APK. You need a current framework; see [Installation](#installation).

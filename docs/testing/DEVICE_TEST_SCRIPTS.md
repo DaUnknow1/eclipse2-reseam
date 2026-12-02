@@ -147,6 +147,27 @@ One table per batch; source notes in `docs/agent/batches/`.
 | i | Force a crash loop (e.g. kill Instagram 3x within seconds after start) until safe mode: on the next start the "Resume Eclipse 2" dialog appears; "Keep paused" stays quiet until the state changes; "Resume and restart" exits safe mode and restarts with all features. Quarantined hooks: dialog lists them and resets the quarantine. | |
 <!-- /batch:security -->
 
+<!-- batch:history -->
+#### History
+| # | Steps and expected | Result |
+|---|---|---|
+| a | Eclipse menu → History. The hint "Recording is off" shows. Turn on "Record history"; leave all types on, Time on screen 0. | |
+| b | Scroll the home feed slowly past 3 posts (hold each ~3 s). Open History → Posts: the 3 posts appear under "Today" with `@owner`, caption, "3s on screen". Tap one: Instagram opens that post. | |
+| c | Open Reels, watch 2 reels and swipe. History → Reels shows both with their watch time (the preloaded next reel is not counted until it is shown). | |
+| d | Open someone's story, tap through 3 pages, close. History → Stories shows 3 entries; tap one → the story opens (while it is live). | |
+| e | Open a highlight on a profile, view 2 pages. History → Highlights shows the highlight; tap opens it. | |
+| f | Open 2 other profiles and your own. History → Profiles shows the 2 others, not yours. Tap → profile opens. | |
+| g | Scroll back to a post viewed in step 2 after 1+ min: its row shows "2 views" and the summed time. | |
+| h | Search "owner name" in the viewer: only matching entries remain. Long-press → Copy link (paste shows instagram.com link) → Delete removes the row. | |
+| i | Turn on Previews: newly recorded rows get thumbnails. Menu "Space used" shows size, entries and previews. "Clear previews" removes thumbnails only. | |
+| j | Set Time on screen = 5 s; flick past a post in 1 s: it is not recorded. | |
+| k | Set Keep at most = 500 / Delete after = 1 day / Expire stories: restart Instagram; logcat `(InstaEclipse \| History): pruned …` when something was over the limits. | |
+| l | "Delete older than… → 1 day", "Clear one type… → Reels", "Delete everything" (confirm shows the count): the viewer updates accordingly. | |
+| m | Turn on History shortcut, open your own profile: a clock button is next to Threads/Options; tap opens History. | |
+| n | Turn on Protect History (and Fingerprint): opening History asks for the passcode / fingerprint; after unlocking it opens without asking again until Instagram goes to the background. With no passcode set, a toast explains and History opens. | |
+| o | Hook health (Eclipse → Diagnostics) lists HistoryRecorder, HistoryProfileShortcut, HistoryLock as hooked. Log lines: `✅ feed: X.02rm.A01`, `✅ reels: X.08v5.Gs4 / …`, `✅ stories: 1 bind method(s)`. | |
+<!-- /batch:history -->
+
 ## 4. Companion app (Requirement #4)
 
 | # | Steps | Expected | Result |

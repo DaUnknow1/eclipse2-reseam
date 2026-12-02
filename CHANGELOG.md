@@ -15,6 +15,14 @@ Built and unit-tested, not checked on a device yet (see `docs/testing/DEVICE_TES
 - Crash guard: after safe mode or paused features Eclipse offers to resume them on the next start; the feature batches now honor safe mode too.
 <!-- /batch:security -->
 
+<!-- batch:history -->
+#### History
+- History: Eclipse can keep a private, on-device log of the posts, reels, stories, highlights and profiles you look at, with how many times and how long each was on screen.
+- History viewer: full-screen list with tabs per type, search, grouping by day, tap to reopen in Instagram, long-press to copy the link or delete the entry.
+- History storage: keep limit, "Delete after" age, story entries removed once the story expires, small JPEG previews with their own count / age / space caps, space used, and clear all / older / previews / one type.
+- History shortcut on your own profile, and an optional passcode / fingerprint lock for the viewer.
+<!-- /batch:history -->
+
 ## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
 
 Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 769 unit tests;
