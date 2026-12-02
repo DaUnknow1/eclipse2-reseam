@@ -679,6 +679,13 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         ModuleLog.line("(InstaEclipse | LikeUndo): ❌ Failed to hook");
                     }
 
+                    // MyInsta parity-completion batches (like protection, history, media center, analyzer, ...)
+                    try {
+                        if (!skip("BatchHooks")) io.github.somilkhan.instaeclipse2.mods.BatchHooks.install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | BatchHooks): ❌ Failed to hook");
+                    }
+
                     // Hide "Create group" on the DM share sheet (#240)
                     try {
                         if (!skip("ShareSheetCleanupHook")) new io.github.somilkhan.instaeclipse2.mods.ui.ShareSheetCleanupHook().install(hostClassLoader);

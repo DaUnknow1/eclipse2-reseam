@@ -313,3 +313,10 @@ for k in ["foldable_cover_compact_bar", "foldable_cover_reels_fit", "foldable_di
           "foldable_inner_layout", "foldable_inner_rotation", "foldable_keep_place", "foldable_media_backdrop",
           "foldable_navigation", "foldable_side_comments", "foldable_story_neighbours"]:
     MAP.setdefault(k, D("-", FOLD))
+
+# Parity-completion batches (docs/agent/PARITY_COMPLETION_PLAN.md): each batch owns one overrides file.
+import importlib as _il, os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+for _f in sorted(_os.listdir(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "overrides"))):
+    if _f.endswith(".py") and not _f.startswith("_"):
+        MAP.update(_il.import_module("overrides." + _f[:-3]).MAP)

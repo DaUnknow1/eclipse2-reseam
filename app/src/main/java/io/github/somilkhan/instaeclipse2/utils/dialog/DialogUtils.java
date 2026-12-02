@@ -312,11 +312,14 @@ public class DialogUtils {
         privacy.addView(createMenuRow(context, R.drawable.ic_shield, I18n.t(context, R.string.ig_dialog_misc_lock_section), A_PRIVACY, () -> showLockOptions(context), onCount(context, "lockDirectMessages", "lockWholeApp", "lockSavedCollections", "lockUseFingerprint")));
         privacy.addView(withNew(context, createMenuRow(context, R.drawable.ic_block, I18n.t(context, R.string.menu_ads_tracking), A_PRIVACY, () -> showAdOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY), "isAdBlockEnabled", "isAnalyticsBlocked", "disableTrackingLinks", "openLinksExternally", "removeMetaAI", "hideOnboardingPrompts")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY)));
         privacy.addView(createMenuRow(context, R.drawable.ic_pin, I18n.t(context, R.string.ig_dialog_menu_location), A_PRIVACY, () -> showLocationOptions(context), onCount(context, "spoofLocation")));
+        privacy.addView(catalogMenuRow(context, R.drawable.ic_ui_heart, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKE_PROTECT, A_PRIVACY, () -> io.github.somilkhan.instaeclipse2.mods.likeprotect.LikeProtectMenu.open(context, A_PRIVACY)));
+        privacy.addView(catalogMenuRow(context, R.drawable.ic_ui_lock, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_SECURITY, A_PRIVACY, () -> io.github.somilkhan.instaeclipse2.mods.security.SecurityMenu.open(context, A_PRIVACY)));
         mainLayout.addView(privacy);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_messages)));
         LinearLayout messages = createGroupCard(context);
         messages.addView(withNew(context, createMenuRow(context, R.drawable.ic_chat, I18n.t(context, R.string.menu_messages), A_PRIVACY, () -> showMessagesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES), "keepEphemeralMessages", "keepUnsentMessages", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "hideHiddenRequests", "hideChatCallButtons", "disableDisappearingSwipe", "markReadAfterReply")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES)));
+        messages.addView(catalogMenuRow(context, R.drawable.ic_ui_notification, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_ALERTS, A_PRIVACY, () -> io.github.somilkhan.instaeclipse2.mods.alerts.AlertsMenu.open(context, A_PRIVACY)));
         mainLayout.addView(messages);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_browsing)));
@@ -330,18 +333,23 @@ public class DialogUtils {
         browsing.addView(catalogMenuRow(context, R.drawable.ic_ui_funnel, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FILTER, A_APPEARANCE,
                 () -> showCatalogSection(context, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FILTER, A_APPEARANCE)));
         browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_tune, I18n.t(context, R.string.cat_section_gestures), A_APPEARANCE, () -> showGesturesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES))), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES)));
+        browsing.addView(catalogMenuRow(context, R.drawable.ic_ui_story_ring, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DISCOVER, A_APPEARANCE, () -> io.github.somilkhan.instaeclipse2.mods.browse.BrowseMenu.open(context, A_APPEARANCE)));
         mainLayout.addView(browsing);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_media)));
         LinearLayout media = createGroupCard(context);
         media.addView(withNew(context, createMenuRow(context, R.drawable.ic_download, I18n.t(context, R.string.ig_dialog_menu_downloader), A_MEDIA, () -> showDownloaderOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS), "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload", "enableVoiceDownload", "enableDmMediaDownload", "offerAudioDownload", "saveInstants", "cacheStories", "downloaderUsernameFolder", "downloaderAddTimestamp")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS)));
         media.addView(createMenuRow(context, R.drawable.ic_ui_features, I18n.t(context, R.string.menu_post_menu), A_MEDIA, () -> showPostMenuOptions(context), onCount(context, "copyMediaLink", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed", "externalDownloader", "maxUploadQuality", "uploadInstants")));
+        media.addView(catalogMenuRow(context, R.drawable.ic_ui_timer, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_HISTORY, A_MEDIA, () -> io.github.somilkhan.instaeclipse2.mods.history.HistoryMenu.open(context, A_MEDIA)));
+        media.addView(catalogMenuRow(context, R.drawable.ic_ui_gallery, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MEDIA_CENTER, A_MEDIA, () -> io.github.somilkhan.instaeclipse2.mods.mediacenter.MediaCenterMenu.open(context, A_MEDIA)));
+        media.addView(catalogMenuRow(context, R.drawable.ic_ui_search, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_ANALYZER, A_SOCIAL, () -> io.github.somilkhan.instaeclipse2.mods.analyzer.AnalyzerMenu.open(context, A_SOCIAL)));
         mainLayout.addView(media);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_personal)));
         LinearLayout personal = createGroupCard(context);
         personal.addView(createMenuRow(context, R.drawable.ic_palette, I18n.t(context, R.string.ig_dialog_menu_theme), A_SOCIAL, () -> showThemeOptions(context), onCount(context, "customThemeEnabled", "customFontEnabled", "customEmojiEnabled")));
         personal.addView(createMenuRow(context, R.drawable.ic_ui_moon, I18n.t(context, R.string.ig_dialog_menu_distraction_free), A_SOCIAL, () -> showDistractionOptions(context), onCount(context, "isExtremeMode", "disableStories", "disableFeed", "disableReels", "disableReelsExceptDM", "disableExplore", "disableComments")));
+        personal.addView(catalogMenuRow(context, R.drawable.ic_ui_app_window, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FOLDABLE, A_SOCIAL, () -> io.github.somilkhan.instaeclipse2.mods.foldable.FoldableMenu.open(context, A_SOCIAL)));
         mainLayout.addView(personal);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_eclipse)));
@@ -2181,7 +2189,7 @@ public class DialogUtils {
 
     /** Gestures: pull to refresh, tab swipes, Home re-tap and Back, zoom, previews. */
     /** One catalog section as its own screen, with optional action rows (open a viewer, ...) on top. */
-    static void showCatalogSection(Context context, String section, String accentHex, View... top) {
+    public static void showCatalogSection(Context context, String section, String accentHex, View... top) {
         LinearLayout layout = createSwitchLayout(context);
         if (top != null && top.length > 0) layout.addView(cardOf(context, top));
         addCatalogCard(context, layout, section, accentHex);
@@ -2196,7 +2204,7 @@ public class DialogUtils {
     }
 
     /** Action row (icon, label, tap) for use on top of {@link #showCatalogSection}. */
-    static View actionRow(Context context, int iconRes, String label, String accentHex, Runnable onTap) {
+    public static View actionRow(Context context, int iconRes, String label, String accentHex, Runnable onTap) {
         return createActionRow(context, iconRes, label, accentHex, v -> onTap.run());
     }
 

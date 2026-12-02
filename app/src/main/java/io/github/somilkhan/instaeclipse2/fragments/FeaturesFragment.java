@@ -1107,6 +1107,17 @@ public class FeaturesFragment extends Fragment {
         c.add(new Category("gestures", GROUP_SOCIAL, R.drawable.ic_ui_tune, A_SOCIAL, getString(R.string.cat_section_gestures), this::buildGesturesDefs, this::loadGesturesMenu));
         // MyInsta parity completion: one sub-menu per catalog section (same entries as Instagram's menu).
         catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FILTER, GROUP_APPEARANCE, R.drawable.ic_ui_funnel, A_APPEARANCE);
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DISCOVER, GROUP_APPEARANCE, R.drawable.ic_ui_story_ring, A_APPEARANCE);
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_STORY_ORGANIZER, GROUP_APPEARANCE, R.drawable.ic_ui_story_ring, A_APPEARANCE);
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_INSTANTS, GROUP_APPEARANCE, R.drawable.ic_ui_camera, A_APPEARANCE);
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKE_PROTECT, GROUP_PRIVACY, R.drawable.ic_ui_heart, A_PRIVACY);
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_ALERTS, GROUP_PRIVACY, R.drawable.ic_ui_notification, A_PRIVACY);
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_UNSENT, GROUP_PRIVACY, R.drawable.ic_ui_chat, A_PRIVACY);
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_HISTORY, GROUP_MEDIA, R.drawable.ic_ui_timer, A_MEDIA);
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MEDIA_CENTER, GROUP_MEDIA, R.drawable.ic_ui_gallery, A_MEDIA);
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_ANALYZER, GROUP_SOCIAL, R.drawable.ic_ui_search, A_SOCIAL);
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_SECURITY, GROUP_PRIVACY, R.drawable.ic_ui_lock, A_PRIVACY);
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FOLDABLE, GROUP_SOCIAL, R.drawable.ic_ui_app_window, A_SOCIAL);
 
         c.add(new Category("app", GROUP_TOOLS, R.drawable.ic_ui_settings_gear, A_TOOLS, getString(R.string.menu_app), this::buildAppDefs, this::loadAppMenu));
         c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_ui_terminal, A_TOOLS, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));

@@ -13,6 +13,13 @@ final class BatchEntries {
 
     static Entry[] build() {
         return flatten(
-                new Entry[0]);
+                LikeProtectEntries.build(),
+                HistoryEntries.build(),
+                MediaCenterEntries.build(),
+                AnalyzerEntries.build(),
+                AlertsEntries.build(),
+                BrowseEntries.build(),
+                SecurityEntries.build(),
+                FoldableEntries.build());
     }
 }
