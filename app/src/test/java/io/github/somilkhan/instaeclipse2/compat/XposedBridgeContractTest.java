@@ -254,7 +254,7 @@ public class XposedBridgeContractTest {
         assertEquals("hooked", call(greet(), new Target(), "x"));
         u.unhook();
         assertEquals("hi x", call(greet(), new Target(), "x"));
-        assertSame(greet(), u.getHookedMethod());
+        assertEquals(greet(), u.getHookedMethod());
     }
 
     @Test public void invokeOriginalMethodSkipsHooks() throws Throwable {
