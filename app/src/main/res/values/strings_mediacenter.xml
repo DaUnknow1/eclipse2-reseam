@@ -1,4 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings of the MediaCenter parity batch. -->
 <resources>
+    <!-- Catalog -->
+    <string name="cat_media_center">Media Center</string>
+    <string name="cat_media_center_sum">Keep an index of everything Eclipse downloads and browse it in a full-screen gallery: thumbnails, type filter, open, share, delete and open the original post</string>
+    <string name="cat_media_center_by_account">Group by account</string>
+    <string name="cat_media_center_by_account_sum">Open the Media Center on account folders, one per profile you downloaded from</string>
+    <string name="cat_download_collections">Save downloads into collections</string>
+    <string name="cat_download_collections_sum">File every new download into a named collection (create, rename, delete and move items from the Media Center)</string>
+    <string name="cat_download_collection_mode">Collection for new downloads</string>
+    <string name="cat_download_collection_mode_sum">Used when "Save downloads into collections" is on</string>
+    <string name="cat_download_collection_mode_ask">Ask every time</string>
+    <string name="cat_download_collection_mode_default">Default collection (ask if none)</string>
+    <string name="cat_download_collection_mode_last">Last used collection</string>
+    <string name="cat_download_feed_button">Download button in feed</string>
+    <string name="cat_download_feed_button_sum">Adds a download button next to Save under every feed post</string>
+    <string name="cat_download_reels_button">Download button in Reels</string>
+    <string name="cat_download_reels_button_sum">Adds a download button above the like, comment and share column in Reels</string>
+    <string name="cat_download_story_button">Download button in stories</string>
+    <string name="cat_download_story_button_sum">Adds a download button under the story header</string>
+    <string name="cat_download_keep_post_date">Keep post date</string>
+    <string name="cat_download_keep_post_date_sum">Set the saved file\'s date (photo EXIF, video metadata and file time) to when the post was published instead of the download time</string>
+
+    <!-- Media Center screen -->
+    <string name="mediacenter_title">Media Center</string>
+    <string name="mediacenter_open_center">Open Media Center</string>
+    <string name="mediacenter_manage_collections">Manage collections</string>
+    <string name="mediacenter_turn_on">Turn on Media Center first</string>
+    <string name="mediacenter_scanning">Scanning download folders…</string>
+    <string name="mediacenter_search_hint">Search account or file name</string>
+    <string name="mediacenter_scope_all">All</string>
+    <string name="mediacenter_scope_accounts">Accounts</string>
+    <string name="mediacenter_scope_collections">Collections</string>
+    <string name="mediacenter_kind_all">All types</string>
+    <string name="mediacenter_kind_photos">Photos</string>
+    <string name="mediacenter_kind_videos">Videos</string>
+    <string name="mediacenter_kind_audio">Audio</string>
+    <string name="mediacenter_counts">%1$d items · %2$d photos · %3$d videos · %4$d audio</string>
+    <string name="mediacenter_empty">Nothing here yet. Downloads you save with Eclipse show up here.</string>
+    <string name="mediacenter_unknown_account">Unknown account</string>
+    <string name="mediacenter_selected">%1$d selected</string>
+    <string name="mediacenter_open">Open</string>
+    <string name="mediacenter_share">Share</string>
+    <string name="mediacenter_open_original">Open original post</string>
+    <string name="mediacenter_info">Details</string>
+    <string name="mediacenter_info_body">Account: %1$s\nType: %2$s\nPosted: %3$s\nSaved: %4$s\nSize: %5$s\nLocation: %6$s</string>
+    <string name="mediacenter_close">Close</string>
+    <string name="mediacenter_delete">Delete</string>
+    <string name="mediacenter_delete_msg">Delete %1$d file(s) from your device?</string>
+    <string name="mediacenter_deleted">Deleted %1$d of %2$d</string>
+    <string name="mediacenter_open_failed">This file can\'t be opened right now</string>
+    <string name="mediacenter_cancel">Cancel</string>
+
+    <!-- Collections -->
+    <string name="mediacenter_add_to_collection">Add to collection</string>
+    <string name="mediacenter_move_to_collection">Move to collection</string>
+    <string name="mediacenter_remove_from_collection">Remove from this collection</string>
+    <string name="mediacenter_new_collection">New collection…</string>
+    <string name="mediacenter_collection_name">Collection name</string>
+    <string name="mediacenter_create">Create</string>
+    <string name="mediacenter_rename">Rename</string>
+    <string name="mediacenter_name_invalid">Enter a name that isn\'t used by another collection</string>
+    <string name="mediacenter_delete_collection">Delete collection</string>
+    <string name="mediacenter_delete_collection_msg">Delete \"%1$s\"? The files stay in the Media Center.</string>
+    <string name="mediacenter_no_collections">No collections yet</string>
+    <string name="mediacenter_open_collection">Open</string>
+    <string name="mediacenter_set_default">Make default</string>
+    <string name="mediacenter_unset_default">Remove as default</string>
+    <string name="mediacenter_save_to_title">Save %1$d download(s) to a collection</string>
+    <string name="mediacenter_saved_to">Saved to %1$s</string>
+    <string name="mediacenter_skip">Skip</string>
+
+    <!-- Download buttons -->
+    <string name="mediacenter_button_download">Download</string>
+    <string name="mediacenter_button_no_media">Couldn\'t find this post yet. Try again in a moment</string>
+    <string name="mediacenter_button_failed">Download couldn\'t start</string>
 </resources>

@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 1 |
 | container | 32 |
-| existing | 209 |
+| existing | 217 |
 | incompatible | 3 |
-| missing | 59 |
+| missing | 51 |
 | partial | 54 |
 
 | Decision | Rows |
 |---|---|
-| defer | 54 |
+| defer | 46 |
 | improve | 4 |
 | keep | 132 |
 | n/a | 33 |
-| port | 119 |
+| port | 127 |
 | reject | 3 |
 | replace | 13 |
 
@@ -131,21 +131,21 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Focus | `settings.distraction_settings` | container | Personal > Distraction free | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |
 | Advanced download menu | `settings.download_advanced_menu` | existing | StoryDownloadChoicePolicy / MediaMenuFeatures | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Show audio extraction | `settings.download_audio_extraction` | existing | offerAudioDownload | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Download to collection | `settings.download_collections` | missing | - | not resolved | defer: needs a downloads database + browser UI (new feature area); planned for a release after 0.10.0 | NONE | DEFERRED, blocker: needs a downloads database + browser UI (new feature area); planned for a release after 0.10.0 |
-| Manage collections | `settings.download_collections_manage` | missing | - | not resolved | defer: needs a downloads database + browser UI (new feature area); planned for a release after 0.10.0 | NONE | DEFERRED, blocker: needs a downloads database + browser UI (new feature area); planned for a release after 0.10.0 |
+| Download to collection | `settings.download_collections` | existing | DownloadCollections (download_collections) | sub-option, no registry entry (verify on device) | port: mods/mediacenter MediaCollections.onSaved: after each save (DownloadPublisher -> MediaCenterSink) asks for, or auto-picks (default/last), a collection | NONE | SOURCE; DEVICE: NOT RUN (no device) |
+| Manage collections | `settings.download_collections_manage` | existing | DownloadCollections (Manage collections) | sub-option, no registry entry (verify on device) | port: mods/mediacenter MediaCollections.manage + Media Center Collections tab: create, rename, delete, set default, add/move/remove items | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Download comment media | `settings.download_comment_media` | existing | CommentMedia | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Quick carousel download | `settings.download_current_post` | existing | SelectedMediaDownloads | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Download button on posts | `settings.download_feed_button` | missing | PostDownload | PostDownload: HOOKED | defer: needs an action-row button in the 457 feed UFI; menu download exists | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java'] | DEFERRED, blocker: needs an action-row button in the 457 feed UFI; menu download exists |
+| Download button on posts | `settings.download_feed_button` | existing | FeedDownloadButton (download_feed_button) | sub-option, no registry entry (verify on device) | port: mods/mediacenter MediaButtons.installFeed: download glyph next to the feed UFI save button (DexKit holder ctor using row_feed_button_save), opens SelectedMediaDownloads | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Highlight downloads | `settings.download_highlights` | partial | StoryDownload (HighlightTally) | StoryDownload: HOOKED | keep: select-highlights deferred | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Keep original post date | `settings.download_keep_post_date` | missing | DownloadPublisher | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 |
+| Keep original post date | `settings.download_keep_post_date` | existing | KeepPostDate (download_keep_post_date) | sub-option, no registry entry (verify on device) | port: mods/mediacenter PostDate: EXIF DateTime*/OffsetTime*, MP4 mvhd/tkhd/mdhd creation time and file mtime set to the post's taken_at (fallback: media id timestamp) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Download folder | `settings.download_location` | existing | companion download folder (SafGrants) | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | File name format | `settings.download_name_format` | partial | downloaderUsernameFolder + downloaderAddTimestamp | sub-option, no registry entry (verify on device) | keep: template editor deferred | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Show Open in another app | `settings.download_open_external` | existing | ExternalDownloader | ExternalDownloader: HOOKED | keep | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java', 'app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java'] | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Prefer compatible format | `settings.download_prefer_compatible` | existing | downloaderCompatibility | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Download button on Reels | `settings.download_reels_button` | missing | ReelDownload | ReelDownload: HOOKED | defer: needs a Reels action-column button; menu download exists | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java', 'app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java'] | DEFERRED, blocker: needs a Reels action-column button; menu download exists |
+| Download button on Reels | `settings.download_reels_button` | existing | ReelsDownloadButton (download_reels_button) | sub-option, no registry entry (verify on device) | port: mods/mediacenter MediaButtons.installReels: button above clips_ufi_component on pages from ClipsViewPagerImpl_getViewAtIndex, opens SelectedMediaDownloads | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Download result as toast | `settings.download_result_toast` | partial | DownloadPublisher | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Show downloads in device gallery | `settings.download_show_in_gallery` | partial | DownloadPublisher (MediaStore) | sub-option, no registry entry (verify on device) | keep: hide-from-gallery option deferred | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Download button on Stories | `settings.download_story_button` | missing | StoryDownload | StoryDownload: HOOKED | defer: needs a story-viewer button; menu download exists | NONE FOUND | DEFERRED, blocker: needs a story-viewer button; menu download exists |
+| Download button on Stories | `settings.download_story_button` | existing | StoryDownloadButton (download_story_button) | sub-option, no registry entry (verify on device) | port: mods/mediacenter MediaButtons.installStories: button under reel_viewer_header, media from ReelViewerFragment.onCurrentActiveItemBound, opens SelectedMediaDownloads | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Downloads | `settings.downloads_settings` | container | Media > Downloader | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |
 | Show employee tools | `settings.employee_stuff` | partial | DevOptions | DevOptions: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Exact active time | `settings.exact_active_time` | existing | ActiveTime (exact_active_time) | ActiveTime: HOOKED | port: ported in 0.10.0 batch 3 (catalog switch; presence label) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
@@ -288,8 +288,8 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Loop current Story | `settings.loop_story` | existing | LoopStories | LoopStories: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Mark conversations as read | `settings.mark_chat_read` | existing | GhostSeen (GhostDMMarkAsReadHook) | GhostSeen: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Media cache limit | `settings.media_cache_limit` | existing | autoClearCacheSizeMb | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Open Media Center | `settings.media_center` | missing | - | not resolved | defer: needs a downloads database + browser UI (new feature area); planned for a release after 0.10.0 | NONE | DEFERRED, blocker: needs a downloads database + browser UI (new feature area); planned for a release after 0.10.0 |
-| Media Center by account | `settings.media_center_by_account` | missing | - | not resolved | defer: needs a downloads database + browser UI (new feature area); planned for a release after 0.10.0 | NONE | DEFERRED, blocker: needs a downloads database + browser UI (new feature area); planned for a release after 0.10.0 |
+| Open Media Center | `settings.media_center` | existing | MediaCenter (media_center_enabled) | sub-option, no registry entry (verify on device) | port: mods/mediacenter MediaCenterScreen: grid of every Eclipse download (MediaIndex SQLite + MediaBackfill of the download folder/MediaStore/SAF), search, type chips, open/share/open original/delete | NONE | SOURCE; DEVICE: NOT RUN (no device) |
+| Media Center by account | `settings.media_center_by_account` | existing | MediaCenter (media_center_by_account) | sub-option, no registry entry (verify on device) | port: mods/mediacenter MediaGroups.byAccount: Accounts tab with one folder per owner parsed from Eclipse filenames (MediaNames) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Messages | `settings.messages_settings` | container | Messages | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |
 | Profile photo viewer | `settings.modded_pfp_viewing` | existing | ProfileDownload | ProfileDownload: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Emoji | `settings.myinsta_emoji` | existing | CustomEmoji | CustomEmoji: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |

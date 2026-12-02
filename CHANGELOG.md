@@ -43,6 +43,15 @@ Built and unit-tested, not checked on a device yet (see `docs/testing/DEVICE_TES
 - Flip phones: compact tab bar, Reels fitted to the cover screen, keep clear of cover cameras, open a chosen tab on the cover screen.
 <!-- /batch:foldable -->
 
+<!-- batch:mediacenter -->
+#### Media Center
+- Media Center: browse every Eclipse download inside Instagram (photos, videos, audio) with search, type filters, open, share, open original post and delete; downloads made before the update are picked up from the download folder.
+- Media Center: "Group by account" shows one folder per Instagram account.
+- Download collections: put downloads into your own collections (ask each time, default collection or last used); manage, rename, delete and move items between collections.
+- Download buttons on posts, Reels and Stories open the Eclipse download sheet with one tap.
+- Keep original post date: downloaded photos and videos get the post's date (EXIF, MP4 metadata and file date) so galleries sort them correctly.
+<!-- /batch:mediacenter -->
+
 ## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
 
 Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 769 unit tests;

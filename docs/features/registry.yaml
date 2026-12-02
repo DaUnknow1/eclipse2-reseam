@@ -3724,7 +3724,7 @@ features:
   - class: DownloadPublisher
     file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/media/DownloadPublisher.java
     in_verify_inventory: false
-    verified_via_step: ChatExportHook
+    verified_via_step: BatchHooks
     target_457: UNKNOWN
   api102_status:
     status: NOT_STARTED
