@@ -94,7 +94,8 @@ final class AnalyzerViewer {
         AnalyzerRecorder.io(() -> {
             AnalyzerStore st = AnalyzerRecorder.store();
             if (st == null) return;
-            String head = I18n.t(ctx, R.string.analyzer_account, self) + "\n"
+            String head = I18n.t(ctx, R.string.risk_warning) + "\n\n"
+                    + I18n.t(ctx, R.string.analyzer_account, self) + "\n"
                     + listLine(ctx, st, self, AnalyzerDiff.FOLLOWERS, R.string.analyzer_followers, df) + "\n"
                     + listLine(ctx, st, self, AnalyzerDiff.FOLLOWING, R.string.analyzer_following, df) + "\n\n"
                     + I18n.t(ctx, R.string.analyzer_local_note);
@@ -104,8 +105,8 @@ final class AnalyzerViewer {
                 CharSequence[] rows = {
                         I18n.t(ctx, R.string.analyzer_tab_all), I18n.t(ctx, R.string.analyzer_tab_new),
                         I18n.t(ctx, R.string.analyzer_tab_lost), I18n.t(ctx, R.string.analyzer_tab_profile),
-                        I18n.t(ctx, R.string.analyzer_tab_own), I18n.t(ctx, R.string.analyzer_tab_keep, keep),
-                        I18n.t(ctx, R.string.analyzer_tab_log)};
+                        I18n.t(ctx, R.string.analyzer_tab_own), I18n.t(ctx, R.string.analyzer_tab_keep, keep) + " · " + I18n.t(ctx, R.string.badge_risk),
+                        I18n.t(ctx, R.string.analyzer_tab_log) + " · " + I18n.t(ctx, R.string.badge_risk)};
                 d.choices(rows, -1, i -> {
                     if (i <= F_OWN) changes(ctx, self, i);
                     else if (i == 5) keepList(ctx, self);
