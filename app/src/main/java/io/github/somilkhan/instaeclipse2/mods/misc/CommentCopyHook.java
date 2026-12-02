@@ -454,11 +454,12 @@ public class CommentCopyHook {
                 String text = findLongestTextField(comment);
                 // #242: image / GIF comments get a Download button (GIF-only comments have no text)
                 java.util.List<String> media = io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.urls(ctx, comment);
-                if ((text == null || text.trim().isEmpty()) && media.isEmpty()) return;
+                String gif = io.github.somilkhan.instaeclipse2.mods.browse.GifNames.find(comment); // Browse batch: comment_gif_name
+                if ((text == null || text.trim().isEmpty()) && media.isEmpty() && gif == null) return;
 
                 String[] names = media.isEmpty() ? new String[2] // {commenter, post author} for the file name
                         : io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.names(comment, mediaId, heldValue, repo, param.thisObject);
-                showCopyPopup(ctx, text == null ? "" : text.trim(), media, commentId, names);
+                showCopyPopup(ctx, text == null ? "" : text.trim(), media, commentId, names, gif);
             } catch (Throwable t) {
                 ModuleLog.line("(InstaEclipse | CopyComment): ❌ hook body – " + t);
             }
@@ -487,12 +488,12 @@ public class CommentCopyHook {
     // ── Copy popup ────────────────────────────────────────────────────────────
 
     private static void showCopyPopup(final Context ctx, final String text) {
-        showCopyPopup(ctx, text, java.util.Collections.emptyList(), null, new String[2]);
+        showCopyPopup(ctx, text, java.util.Collections.emptyList(), null, new String[2], null);
     }
 
     private static void showCopyPopup(final Context ctx, final String text,
                                       final java.util.List<String> media, final String commentId,
-                                      final String[] names) {
+                                      final String[] names, final String gif) {
         MAIN.post(() -> {
             try {
                 IeDialog dlg = new IeDialog(ctx).title(I18n.t(ctx, R.string.ig_comment_copy_title));
@@ -500,6 +501,7 @@ public class CommentCopyHook {
 
                 java.util.List<CharSequence> labels = new java.util.ArrayList<>();
                 java.util.List<Runnable> actions = new java.util.ArrayList<>();
+                if (gif != null) { labels.add(I18n.t(ctx, R.string.browse_gif_name, gif)); actions.add(() -> copyToClipboard(ctx, gif)); }
                 if (!media.isEmpty()) {
                     labels.add(I18n.t(ctx, R.string.ig_dl_title));
                     actions.add(() -> io.github.somilkhan.instaeclipse2.mods.media.CommentMedia.download(ctx, media, commentId, names[0], names[1]));

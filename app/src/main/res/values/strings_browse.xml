@@ -1,4 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings of the Browse parity batch. -->
 <resources>
+    <!-- Account suggestions -->
+    <string name="cat_hide_discover_inbox">Hide suggestions in Messages</string>
+    <string name="cat_hide_discover_inbox_s">Removes suggested accounts from the inbox</string>
+    <string name="cat_hide_discover_news">Hide suggestions in Notifications</string>
+    <string name="cat_hide_discover_news_s">Removes suggested accounts from the Activity screen</string>
+    <string name="cat_hide_discover_reels">Hide suggestions in Reels</string>
+    <string name="cat_hide_discover_reels_s">Removes suggested-account cards between reels</string>
+    <string name="cat_hide_discover_search">Hide suggestions in Search</string>
+    <string name="cat_hide_discover_search_s">Removes suggested accounts from Search and Explore</string>
+    <string name="cat_hide_discover_stories">Hide suggestions in Stories</string>
+    <string name="cat_hide_discover_stories_s">Removes suggested accounts shown between stories</string>
+
+    <!-- Story organizer -->
+    <string name="cat_story_organizer_enabled">Story organizer</string>
+    <string name="cat_story_organizer_enabled_s">Reorder and filter the stories tray on Home</string>
+    <string name="cat_story_organizer_order">Order</string>
+    <string name="cat_story_organizer_order_s">How the stories tray is sorted</string>
+    <string name="cat_story_organizer_seen">Watched stories</string>
+    <string name="cat_story_organizer_seen_s">Where stories you have already seen go</string>
+    <string name="cat_story_organizer_muted">Muted accounts</string>
+    <string name="cat_story_organizer_muted_s">Where stories of muted accounts go</string>
+    <string name="cat_story_organizer_friends">Close friends first</string>
+    <string name="cat_story_organizer_friends_s">Puts close-friends stories at the front</string>
+    <string name="cat_story_organizer_hours">Only recent stories (hours)</string>
+    <string name="cat_story_organizer_hours_s">Hides stories older than this. 0 shows all</string>
+    <string name="cat_story_organizer_count">Unseen story count</string>
+    <string name="cat_story_organizer_count_s">Adds the story count under accounts that have unseen stories</string>
+    <string name="cat_story_organizer_continuous">Skip ads and suggestions</string>
+    <string name="cat_story_organizer_continuous_s">Removes ads, suggested and live-promo items from the tray so stories play back to back</string>
+    <string name="cat_stories_sound_autoplay">Start Stories with sound</string>
+    <string name="cat_stories_sound_autoplay_s">Plays Stories with sound even when the phone is on silent or vibrate</string>
+    <string name="browse_order_instagram">Instagram</string>
+    <string name="browse_order_newest">Newest first</string>
+    <string name="browse_order_oldest">Oldest first</string>
+    <string name="browse_order_az">Name (A–Z)</string>
+    <string name="browse_order_most">Most stories</string>
+    <string name="browse_place_keep">Leave in place</string>
+    <string name="browse_place_last">Move to the end</string>
+    <string name="browse_place_hide">Hide</string>
+
+    <!-- Instants -->
+    <string name="cat_instants_allow_screenshots">Allow screenshots in Instants</string>
+    <string name="cat_instants_allow_screenshots_s">Lets you take screenshots and screen recordings of the Instants screen only</string>
+    <string name="cat_instants_capture_preview">Preview before sending</string>
+    <string name="cat_instants_capture_preview_s">Shows the photo you took so you can send or discard it</string>
+    <string name="cat_instants_new_ui">Full-screen Instants</string>
+    <string name="cat_instants_new_ui_s">Hides the status and navigation bars while Instants is open</string>
+    <string name="cat_instants_photo_zoom">Pinch to zoom Instants</string>
+    <string name="cat_instants_photo_zoom_s">Zoom into received Instants with two fingers</string>
+    <string name="cat_instants_swipe_navigation">Swipe between Instants</string>
+    <string name="cat_instants_swipe_navigation_s">Swipe left or right to go to the next or previous Instant</string>
+    <string name="browse_instants_preview_title">Send this photo?</string>
+    <string name="browse_send">Send</string>
+    <string name="browse_discard">Discard</string>
+
+    <!-- Reels -->
+    <string name="cat_reels_pinch_zoom">Pinch to zoom Reels</string>
+    <string name="cat_reels_pinch_zoom_s">Zoom into a reel with two fingers. It snaps back when you let go</string>
+    <string name="cat_scroll_break">Scroll break</string>
+    <string name="cat_scroll_break_s">Reminds you to take a break after watching Reels for a while</string>
+    <string name="cat_scroll_break_minutes">Remind me after (minutes)</string>
+    <string name="cat_scroll_break_minutes_s">Minutes of Reels before the reminder</string>
+    <string name="cat_hide_save_reels">Hide Save in Reels</string>
+    <string name="cat_hide_save_reels_s">Removes the Save button from reels</string>
+    <string name="browse_scroll_break_title">Time for a break</string>
+    <string name="browse_scroll_break_msg">You have been watching Reels for %1$d minutes.</string>
+    <string name="browse_scroll_break_leave">Leave Reels</string>
+    <string name="browse_scroll_break_more">Keep watching</string>
+
+    <!-- Feed -->
+    <string name="cat_feed_video_tap_pause">Tap to pause feed videos</string>
+    <string name="cat_feed_video_tap_pause_s">A tap on a feed video pauses it, the next tap resumes</string>
+    <string name="cat_comment_gif_name">Show GIF names in comments</string>
+    <string name="cat_comment_gif_name_s">With Copy comments on, long-press a GIF comment to see and copy the GIF\'s name</string>
+    <string name="cat_hide_save_posts">Hide Save on other posts</string>
+    <string name="cat_hide_save_posts_s">Removes the Save button from posts outside Home: profiles, Explore and the post viewer</string>
+    <string name="cat_home_toolbar_settings">Edit Home toolbar</string>
+    <string name="cat_home_toolbar_settings_s">Choose which buttons the Home header shows</string>
+    <string name="cat_home_toolbar_hide_create">Hide Create</string>
+    <string name="cat_home_toolbar_hide_create_s">Removes the new-post button</string>
+    <string name="cat_home_toolbar_hide_activity">Hide Activity</string>
+    <string name="cat_home_toolbar_hide_activity_s">Removes the notifications (heart) button</string>
+    <string name="cat_home_toolbar_hide_messages">Hide Messages</string>
+    <string name="cat_home_toolbar_hide_messages_s">Removes the Messages button</string>
+    <string name="cat_home_toolbar_explore">Add Explore shortcut</string>
+    <string name="cat_home_toolbar_explore_s">Adds a button that opens Search and Explore</string>
+    <string name="cat_home_toolbar_reels">Add Reels shortcut</string>
+    <string name="cat_home_toolbar_reels_s">Adds a button that opens Reels</string>
+    <string name="cat_home_toolbar_profile">Add Profile shortcut</string>
+    <string name="cat_home_toolbar_profile_s">Adds a button that opens your profile</string>
+    <string name="cat_home_toolbar_order">Shortcut order</string>
+    <string name="cat_home_toolbar_order_s">One per line: explore, reels, profile</string>
+    <string name="browse_toolbar_explore">Explore</string>
+    <string name="browse_toolbar_reels">Reels</string>
+    <string name="browse_toolbar_profile">Profile</string>
+    <string name="browse_gif_name">GIF: %1$s</string>
+
+    <!-- Profiles -->
+    <string name="cat_find_reel_origin">Back to the reel</string>
+    <string name="cat_find_reel_origin_s">When you open a profile from Reels, shows a button that takes you back to that reel</string>
+    <string name="cat_find_reel_origin_wait">Keep the button until tapped</string>
+    <string name="cat_find_reel_origin_wait_s">Otherwise it hides after 8 seconds</string>
+    <string name="cat_highlight_cover_viewer">View highlight covers</string>
+    <string name="cat_highlight_cover_viewer_s">Long-press a highlight to see and save its cover</string>
+    <string name="browse_reel_origin_chip">Back to the reel</string>
+    <string name="browse_highlight_cover">Highlight cover</string>
+    <string name="browse_save_cover">Save</string>
+    <string name="browse_close">Close</string>
+    <string name="browse_saved">Saved to Pictures/Eclipse</string>
+    <string name="browse_save_failed">Could not save the image</string>
+
+    <!-- Messages -->
+    <string name="cat_chat_options_gallery">Chat options from the gallery button</string>
+    <string name="cat_chat_options_gallery_s">Long-press the gallery button in a chat to open the Eclipse chat options</string>
+    <string name="browse_no_chat_options">Eclipse chat options are not available here</string>
+
+    <!-- Menu -->
+    <string name="browse_menu_story_organizer">Story organizer</string>
+    <string name="browse_menu_instants">Instants</string>
 </resources>
