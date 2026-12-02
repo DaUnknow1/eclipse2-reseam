@@ -28,6 +28,14 @@ public final class FoldMath {
     }
 
     /**
+     * Large window: 600dp+ wide and at least 480dp in the short direction, so a normal phone
+     * turned to landscape (about 360-430dp tall) is never treated as an unfolded screen.
+     */
+    public static boolean isWideWindow(int widthDp, int heightDp) {
+        return isWide(widthDp) && Math.min(widthDp, heightDp) >= 480;
+    }
+
+    /**
      * A flip phone's cover screen: a small, nearly square window. Normal phones are much taller
      * than wide (aspect about 2), so they never match; a split-screen half on a normal phone is
      * excluded by the caller (multi-window).

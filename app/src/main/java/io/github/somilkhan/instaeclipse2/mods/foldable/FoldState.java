@@ -30,7 +30,7 @@ public final class FoldState {
 
     /** Unfolded inner screen (or any 600dp+ window). */
     public boolean wide() {
-        return FoldMath.isWide(widthDp);
+        return FoldMath.isWideWindow(widthDp, heightDp);
     }
 
     /** Flip phone cover screen (small, nearly square, not a split-screen half). */
