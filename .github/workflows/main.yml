@@ -60,6 +60,11 @@ jobs:
         if: always()
         run: python3 .github/scripts/test-summary.py app/build/test-results
 
+      # Record pass/fail/skip counts for the regression baseline, even when tests fail.
+      - name: Unit test counts
+        if: always()
+        run: python3 .github/scripts/test-summary.py app/build/test-results
+
       # Step 6: Sign debug builds with the release key, so they update over release installs.
       # Secrets are not passed to pull requests from forks; those keep Gradle's debug key.
       - name: Decode release keystore
@@ -92,6 +97,10 @@ jobs:
 
       - name: Check native libs are 16 KB aligned
         run: bash .github/scripts/check-native-alignment.sh app/build/outputs/apk/debug/*.apk
+
+      # API 102 packaging gate: no legacy Xposed API, correct META-INF/xposed metadata.
+      - name: Scan APK for API 102 packaging
+        run: python3 .github/scripts/scan-apk.py app/build/outputs/apk/debug/*.apk
 
       - name: Show debug APK signer
         run: |
