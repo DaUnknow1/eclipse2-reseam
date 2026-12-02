@@ -611,7 +611,9 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     isolatedInstall("ProfileNoteBubbleHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.ProfileNoteBubbleHook().install());
                     isolatedInstall("InterestPromptHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.InterestPromptHook().install(dexKitBridge));
                     isolatedInstall("NoteReshareHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.NoteReshareHook().install(dexKitBridge));
+                    isolatedInstall("SplitMediaByType", io.github.somilkhan.instaeclipse2.mods.media.DownloadPublisher::markReady);
                     isolatedInstall("GestureHooks.refresh", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installPullToRefresh());
+                    isolatedInstall("GestureHooks.confirmRefresh", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installConfirmRefresh(dexKitBridge));
                     isolatedInstall("GestureHooks.swipe", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installSwipeNavigation());
                     isolatedInstall("GestureHooks.home", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installHomeTab(dexKitBridge));
                     isolatedInstall("GestureHooks.pinch", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installPinchZoom(dexKitBridge));

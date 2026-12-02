@@ -116,6 +116,93 @@ public class GestureHooks {
         return v.getResources().getIdentifier(name, "id", v.getContext().getPackageName());
     }
 
+    // ---------------- confirm before pull to refresh ----------------
+
+    private static final ThreadLocal<Boolean> IN_RELEASE = new ThreadLocal<>();
+    private static volatile boolean confirmed;
+
+    /**
+     * 457: {@code RefreshableNestedScrollingParent.A01()} runs on release and calls
+     * {@code setRefreshing(true)} past the threshold; the Reels {@code IgSwipeRefreshLayout} base
+     * ({@code X.044K}, androidx SwipeRefreshLayout shape) does it in {@code finishSpinner(float)}
+     * (the only {@code (F)V} there that starts an Animation). Past the threshold the pull springs
+     * back instead and a dialog asks; Refresh replays the call.
+     */
+    public void installConfirmRefresh(DexKitBridge bridge) {
+        int hooks = 0;
+        ClassLoader cl = Module.hostClassLoader;
+        try {
+            Class<?> rnsp = XposedHelpers.findClass("com.instagram.ui.widget.refresh.RefreshableNestedScrollingParent", cl);
+            XposedHelpers.findAndHookMethod(rnsp, "A01", new XC_MethodHook() {
+                @Override protected void beforeHookedMethod(MethodHookParam param) { IN_RELEASE.set(Boolean.TRUE); }
+                @Override protected void afterHookedMethod(MethodHookParam param) { IN_RELEASE.remove(); }
+            });
+            XposedHelpers.findAndHookMethod(rnsp, "setRefreshing", boolean.class, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                    if (IN_RELEASE.get() == null || !(Boolean) param.args[0]) return;
+                    View v = (View) param.thisObject;
+                    if (!askFirst(FeatureCatalog.on("confirm_refresh"), confirmed, refreshScreen(v))) return;
+                    param.args[0] = false;
+                    ask(v, () -> XposedHelpers.callMethod(v, "setRefreshing", true));
+                }
+            });
+            hooks += 2;
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "❌ confirm refresh (feed): " + t);
+        }
+        try {
+            Class<?> swipe = XposedHelpers.findClass("com.instagram.ui.widget.refresh.IgSwipeRefreshLayout", cl).getSuperclass();
+            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    .declaredClass(swipe.getName()).paramTypes("float").returnType("void")
+                    .addInvoke(MethodMatcher.create().declaredClass("android.view.animation.Animation").name("setDuration"))))) {
+                Method finish = md.getMethodInstance(cl);
+                finish.setAccessible(true);
+                XposedBridge.hookMethod(finish, new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                        View v = (View) param.thisObject;
+                        if (!askFirst(FeatureCatalog.on("confirm_refresh"), confirmed, refreshScreen(v))) return;
+                        float pulled = (Float) param.args[0];
+                        param.args[0] = 0f; // below any threshold: springs back, no refresh
+                        ask(v, () -> {
+                            try { finish.invoke(v, pulled); } catch (Throwable t) { ModuleLog.line(TAG + "⚠️ replay: " + t); }
+                        });
+                    }
+                });
+                hooks++;
+                break;
+            }
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "❌ confirm refresh (reels): " + t);
+        }
+        ModuleLog.line(TAG + (hooks > 0 ? "✅ " : "❌ ") + "confirm refresh: " + hooks + " hook(s)");
+        if (hooks > 0) FeatureStatusTracker.setHooked("ConfirmRefresh");
+    }
+
+    /** Pure decision, unit-tested: ask only on Feed/Explore/Reels and not while replaying a yes. */
+    static boolean askFirst(boolean on, boolean replaying, boolean refreshScreen) {
+        return on && !replaying && refreshScreen;
+    }
+
+    private static void ask(View v, Runnable refresh) {
+        v.post(() -> {
+            try {
+                android.content.Context c = v.getContext();
+                new android.app.AlertDialog.Builder(c)
+                        .setMessage(io.github.somilkhan.instaeclipse2.utils.i18n.I18n.t(c, io.github.somilkhan.instaeclipse2.R.string.cat_confirm_refresh_q))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(io.github.somilkhan.instaeclipse2.utils.i18n.I18n.t(c, io.github.somilkhan.instaeclipse2.R.string.cat_confirm_refresh_yes), (d, w) -> {
+                            confirmed = true;
+                            try { refresh.run(); } finally { confirmed = false; }
+                        })
+                        .show();
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "⚠️ confirm dialog: " + t);
+            }
+        });
+    }
+
     // ---------------- swipe between tabs ----------------
 
     public void installSwipeNavigation() {

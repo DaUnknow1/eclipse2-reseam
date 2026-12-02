@@ -897,6 +897,20 @@
    ],
    "state": "HOOKED",
    "tests": "FeatureCatalogTest"
+  },
+  "SplitMediaByType": {
+   "prefs": [
+    "split_media_by_type"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "ConfirmRefresh": {
+   "prefs": [
+    "confirm_refresh"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
   }
  },
  "source": "docs/features/registry.yaml on agent/phase0-baseline @ 558c9681 (PR #26)"

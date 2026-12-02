@@ -51,6 +51,12 @@
     <string name="cat_comments_without_keyboard_s">The keyboard no longer pops up over the comments. Tap the comment field when you want to write.</string>
     <string name="cat_hide_interest_prompt">Hide interest prompts</string>
     <string name="cat_hide_interest_prompt_s">Removes the "Interested?" card Instagram shows under some posts.</string>
+    <string name="cat_confirm_refresh">Confirm before pull to refresh</string>
+    <string name="cat_confirm_refresh_s">Asks before a pull reloads Feed, Explore or Reels, so a stray swipe keeps your place.</string>
+    <string name="cat_confirm_refresh_q">Refresh this page? You\'ll lose your place.</string>
+    <string name="cat_confirm_refresh_yes">Refresh</string>
+    <string name="cat_split_media_by_type">Sort downloads by type</string>
+    <string name="cat_split_media_by_type_s">Saves photos, videos and audio in separate Photos, Videos and Audio folders.</string>
     <string name="cat_hide_note_reshare">Hide sharing posts to Notes</string>
     <string name="cat_hide_note_reshare_s">Removes the option to share a post or reel as a note.</string>
 

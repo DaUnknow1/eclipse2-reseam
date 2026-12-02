@@ -103,7 +103,7 @@ MAP = {
  "confirm_follow": ("missing", "ConfirmFollow (confirmFollow)", "port", "ported: performClick gate on FollowButtonBase.getCurrentTextType() (FOLLOW/FOLLOW_BACK)"),
  "confirm_unfollow": ("missing", "ConfirmFollow (confirmUnfollow)", "port", "ported: same gate; FOLLOWING/UNFOLLOW and REQUESTED (cancel request)"),
  "confirm_calls": D("HideChatCallButtons", "needs call-start entry points on 457; queued for next batch"),
- "confirm_refresh": D("-", SMALL),
+ "confirm_refresh": ("existing", "ConfirmRefresh (confirm_refresh)", "port", "ported in 0.10.0 batch 3 (catalog switch)"),
 
  # Feed / suggestions / focus
  "hide_suggested_posts": ("existing", "HideSuggestionsInFeed", "keep", "one toggle covers posts/reels/stories/other"),
@@ -244,7 +244,7 @@ MAP = {
  "download_prefer_compatible": ("existing", "downloaderCompatibility", "keep", ""),
  "download_open_external": ("existing", "ExternalDownloader", "keep", ""),
  "split_media_by_username": ("existing", "downloaderUsernameFolder", "keep", ""),
- "split_media_by_type": D("downloaderUsernameFolder", SMALL),
+ "split_media_by_type": ("existing", "SplitMediaByType (split_media_by_type)", "port", "ported in 0.10.0 batch 3 (catalog switch)"),
  "download_name_format": ("partial", "downloaderUsernameFolder + downloaderAddTimestamp", "keep", "template editor deferred"),
  "download_keep_post_date": D("DownloadPublisher", SMALL),
  "download_result_toast": ("partial", "DownloadPublisher", "keep", ""),
