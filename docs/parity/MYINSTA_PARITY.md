@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 1 |
 | container | 32 |
-| existing | 194 |
+| existing | 202 |
 | incompatible | 3 |
-| missing | 72 |
-| partial | 56 |
+| missing | 69 |
+| partial | 51 |
 
 | Decision | Rows |
 |---|---|
-| defer | 67 |
+| defer | 63 |
 | improve | 4 |
-| keep | 134 |
+| keep | 131 |
 | n/a | 33 |
-| port | 104 |
+| port | 111 |
 | reject | 3 |
 | replace | 13 |
 
@@ -270,18 +270,18 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Internal Menu | `settings.internal_menu` | incompatible | - | not resolved | reject: MyInsta member-role tooling; no Eclipse equivalent | NONE | REJECTED: MyInsta member-role tooling; no Eclipse equivalent |
 | Jump to first message | `settings.jump_first_message` | existing | JumpToFirstMessage | JumpToFirstMessage: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Change the like animation | `settings.like_animation` | existing | CustomLikeAnimation | CustomLikeAnimation: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Protect comment likes | `settings.like_protection_comments` | missing | LikeUndo | LikeUndo: HOOKED | defer: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 | NONE FOUND | DEFERRED, blocker: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 |
-| Delay | `settings.like_protection_delay` | partial | LikeUndo | LikeUndo: HOOKED | defer: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 | NONE FOUND | DEFERRED, blocker: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 |
-| Protect conversation likes and reactions | `settings.like_protection_direct` | missing | LikeUndo | LikeUndo: HOOKED | defer: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 | NONE FOUND | DEFERRED, blocker: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 |
-| Enable Like protection | `settings.like_protection_enabled` | partial | LikeUndo | LikeUndo: HOOKED | keep: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Protect Feed / Home likes | `settings.like_protection_feed` | partial | LikeUndo | LikeUndo: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Protect Note likes | `settings.like_protection_notes` | missing | LikeUndo | LikeUndo: HOOKED | defer: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 | NONE FOUND | DEFERRED, blocker: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 |
-| Show Undo and Confirm notice | `settings.like_protection_notice` | partial | LikeUndo | LikeUndo: HOOKED | keep: undo notice exists | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Protect other publication likes | `settings.like_protection_other` | missing | LikeUndo | LikeUndo: HOOKED | defer: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 | NONE FOUND | DEFERRED, blocker: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 |
-| Protect opened posts | `settings.like_protection_posts` | missing | LikeUndo | LikeUndo: HOOKED | defer: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 | NONE FOUND | DEFERRED, blocker: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 |
-| Protect Reels | `settings.like_protection_reels` | partial | LikeUndo | LikeUndo: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
+| Protect comment likes | `settings.like_protection_comments` | existing | like_protection_comments (mods/likeprotect/CommentLikeHook.java) | sub-option, no registry entry (verify on device) | port: 457 sender found by media/%s/comment_like/ + comment_unlike/; has_liked read from the comment tree, unknown = send now | NONE | SOURCE; DEVICE: NOT RUN (no device) |
+| Delay | `settings.like_protection_delay` | existing | like_protection_delay LikeUndo (mods/misc/LikeUndoHook.java + mods/likeprotect/LikeHold.java) | LikeUndo: HOOKED | port: 2-10 s slider (default 4) read by LikeHold.delayMs via LikeRules.delayMs | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
+| Protect conversation likes and reactions | `settings.like_protection_direct` | missing | - | not resolved | defer: 457 sends these through GraphQL / the Direct (MQTT) mutation queue, not a REST path; the sender could not be pinned offline (StoryLikeRepository and the notes like are obfuscated Kotlin MVVM). Needs a device trace (DEVICE_TEST_SCRIPTS 3.8 likeprotect) before a hook can be written safely | NONE | DEFERRED, blocker: 457 sends these through GraphQL / the Direct (MQTT) mutation queue, not a REST path; the sender could not be pinned offline (StoryLikeRepository and the notes like are obfuscated Kotlin MVVM). Needs a device trace (DEVICE_TEST_SCRIPTS 3.8 likeprotect) before a hook can be written safely |
+| Enable Like protection | `settings.like_protection_enabled` | existing | likeUndo LikeUndo (mods/misc/LikeUndoHook.java + mods/likeprotect/LikeHold.java) | LikeUndo: HOOKED | keep: master switch stays the existing likeUndo flag (key migration, no duplicate toggle) | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
+| Protect Feed / Home likes | `settings.like_protection_feed` | existing | like_protection_feed LikeUndo (mods/misc/LikeUndoHook.java + mods/likeprotect/LikeHold.java) | LikeUndo: HOOKED | port: LikeRules.areaOf(getModuleName()) = FEED (feed_timeline...) | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
+| Protect Note likes | `settings.like_protection_notes` | missing | - | not resolved | defer: 457 sends these through GraphQL / the Direct (MQTT) mutation queue, not a REST path; the sender could not be pinned offline (StoryLikeRepository and the notes like are obfuscated Kotlin MVVM). Needs a device trace (DEVICE_TEST_SCRIPTS 3.8 likeprotect) before a hook can be written safely | NONE | DEFERRED, blocker: 457 sends these through GraphQL / the Direct (MQTT) mutation queue, not a REST path; the sender could not be pinned offline (StoryLikeRepository and the notes like are obfuscated Kotlin MVVM). Needs a device trace (DEVICE_TEST_SCRIPTS 3.8 likeprotect) before a hook can be written safely |
+| Show Undo and Confirm notice | `settings.like_protection_notice` | existing | like_protection_notice LikeUndo (mods/misc/LikeUndoHook.java + mods/likeprotect/LikeHold.java) | LikeUndo: HOOKED | port: UNDO bar always shown; this switch adds the sent / cancelled notices | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
+| Protect other publication likes | `settings.like_protection_other` | existing | like_protection_other LikeUndo (mods/misc/LikeUndoHook.java + mods/likeprotect/LikeHold.java) | LikeUndo: HOOKED | port: LikeRules.areaOf = OTHER (any other or unknown module) | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
+| Protect opened posts | `settings.like_protection_posts` | existing | like_protection_posts LikeUndo (mods/misc/LikeUndoHook.java + mods/likeprotect/LikeHold.java) | LikeUndo: HOOKED | port: LikeRules.areaOf = POSTS (feed_contextual_*, profile, single media) | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
+| Protect Reels | `settings.like_protection_reels` | existing | like_protection_reels LikeUndo (mods/misc/LikeUndoHook.java + mods/likeprotect/LikeHold.java) | LikeUndo: HOOKED | port: LikeRules.areaOf = REELS (clips_viewer_*) | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Like protection | `settings.like_protection_settings` | container | Privacy > Like protection | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |
-| Protect Story likes | `settings.like_protection_stories` | missing | LikeUndo | LikeUndo: HOOKED | defer: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 | NONE FOUND | DEFERRED, blocker: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 |
+| Protect Story likes | `settings.like_protection_stories` | missing | - | not resolved | defer: 457 sends these through GraphQL / the Direct (MQTT) mutation queue, not a REST path; the sender could not be pinned offline (StoryLikeRepository and the notes like are obfuscated Kotlin MVVM). Needs a device trace (DEVICE_TEST_SCRIPTS 3.8 likeprotect) before a hook can be written safely | NONE | DEFERRED, blocker: 457 sends these through GraphQL / the Direct (MQTT) mutation queue, not a REST path; the sender could not be pinned offline (StoryLikeRepository and the notes like are obfuscated Kotlin MVVM). Needs a device trace (DEVICE_TEST_SCRIPTS 3.8 likeprotect) before a hook can be written safely |
 | Open Instagram links here | `settings.link_handling` | existing | App menu action (link_handling) | sub-option, no registry entry (verify on device) | port: ported in 0.10.0 batch 3 (opens Android Open by default settings) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Read locally | `settings.local_read` | missing | ReadReceiptChats | ReadReceiptChats: HOOKED | defer: needs local-only read state in the inbox model; risky to fake | NONE FOUND | DEFERRED, blocker: needs local-only read state in the inbox model; risky to fake |
 | Enable request logs | `settings.log_requests` | partial | ModuleLog / LogExport | sub-option, no registry entry (verify on device) | keep: Eclipse logs module events, not request hostnames | NONE | SOURCE; DEVICE: NOT RUN (no device) |

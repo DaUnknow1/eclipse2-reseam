@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings of the LikeProtect parity batch. -->
 <resources>
+    <string name="likeprotect_delay">Undo window</string>
+    <string name="likeprotect_delay_s">Seconds a like waits behind the UNDO bar before it is sent (needs Like undo on)</string>
+    <string name="likeprotect_notice">Sent and cancelled notices</string>
+    <string name="likeprotect_notice_s">Show a short notice when a held like is sent or cancelled</string>
+    <string name="likeprotect_feed">Protect feed likes</string>
+    <string name="likeprotect_feed_s">Hold likes made in the home feed</string>
+    <string name="likeprotect_reels">Protect Reels likes</string>
+    <string name="likeprotect_reels_s">Hold likes made in Reels</string>
+    <string name="likeprotect_posts">Protect post likes</string>
+    <string name="likeprotect_posts_s">Hold likes on posts opened from a profile or grid</string>
+    <string name="likeprotect_other">Protect other likes</string>
+    <string name="likeprotect_other_s">Hold likes made anywhere else (Explore, search, shared posts)</string>
+    <string name="likeprotect_comments">Protect comment likes</string>
+    <string name="likeprotect_comments_s">Hold comment likes behind the UNDO bar too</string>
+    <string name="likeprotect_sent">Like sent</string>
 </resources>
