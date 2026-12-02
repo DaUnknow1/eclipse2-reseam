@@ -138,7 +138,7 @@ MAP = {
  "exact_post_date_format": ("partial", "ExactTimestamps (TimestampFormat)", "keep", "fixed format; chooser deferred (low impact)"),
  "post_date_format": ("partial", "ExactTimestamps (TimestampFormat)", "keep", "fixed format"),
  "open_links_externally": ("existing", "OpenLinksExternally", "keep", ""),
- "link_handling": D("-", SMALL),
+ "link_handling": ("existing", "App menu action (link_handling)", "port", "ported in 0.10.0 batch 3 (opens Android Open by default settings)"),
  "improve_photo_viewing": ("existing", "highResolutionImages", "keep", ""),
  "copy_comments": ("existing", "CopyComment + CaptionCopy", "keep", ""),
  "remove_empty_space": ("existing", "RemoveEmptyBottomSpace", "keep", ""),

@@ -2178,7 +2178,31 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_notification, "#0A84FF", R.string.ig_dialog_misc_show_feature_toasts, "showFeatureToasts"),
                 flagSwitch(context, R.drawable.ic_timer, "#0A84FF", R.string.ie_safe_pacing, "safePacing")));
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ie_safe_pacing_hint)));
+        layout.addView(createDivider(context));
+        layout.addView(withNew(context, createActionRow(context, R.drawable.ic_ui_external,
+                I18n.t(context, R.string.ig_open_links_here), "#0A84FF", v -> openLinkHandlingSettings(context)), true));
+        layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ig_open_links_here_hint)));
         showSectionDialog(context, I18n.t(context, R.string.menu_app), layout, () -> {});
+    }
+
+    /** Android's "Open by default" page for Instagram (API 31+), else its app info page. */
+    private static void openLinkHandlingSettings(Context context) {
+        String pkg = context.getPackageName();
+        android.net.Uri data = android.net.Uri.parse("package:" + pkg);
+        for (String action : linkSettingsActions(android.os.Build.VERSION.SDK_INT)) {
+            try {
+                context.startActivity(new android.content.Intent(action, data)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
+                return;
+            } catch (Throwable ignored) { /* try the next page */ }
+        }
+        android.widget.Toast.makeText(context, I18n.t(context, R.string.ig_open_links_here_failed), android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    /** Pure, unit-tested: settings pages to try, best first. */
+    static String[] linkSettingsActions(int sdk) {
+        String details = "android.settings.APPLICATION_DETAILS_SETTINGS";
+        return sdk >= 31 ? new String[]{"android.settings.APP_OPEN_BY_DEFAULT_SETTINGS", details} : new String[]{details};
     }
 
     /** Top-level "Lock" section (Privacy group) — the grouped passcode-lock card. */

@@ -63,6 +63,9 @@
     <string name="cat_privacy_recent_searches_s">Accounts, tags, places and keywords you open from search stay out of Recent. Items already there stay until you clear them.</string>
     <string name="cat_split_media_by_type">Sort downloads by type</string>
     <string name="cat_split_media_by_type_s">Saves photos, videos and audio in separate Photos, Videos and Audio folders.</string>
+    <string name="ig_open_links_here">Open Instagram links here</string>
+    <string name="ig_open_links_here_hint">Opens Android\'s Open by default page for Instagram, where you choose whether instagram.com links from other apps open here.</string>
+    <string name="ig_open_links_here_failed">Couldn\'t open Android settings</string>
     <string name="cat_exact_active_time">Exact active time</string>
     <string name="cat_exact_active_time_s">Shows when someone was last active as a time, such as Active at 15:42, in the inbox and chat header.</string>
     <string name="cat_accurate_active_status">Accurate active status</string>
