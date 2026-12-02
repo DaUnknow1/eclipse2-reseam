@@ -240,6 +240,28 @@ Checks (inner screen open, unless noted):
 | m | Companion process: save from the companion share flow (custom folder / SAF): the item appears in the Instagram Media Center (via the companion provider) and can be opened/shared/deleted. | |
 <!-- /batch:mediacenter -->
 
+<!-- batch:analyzer -->
+#### Analyzer
+| # | Steps and expected | Result |
+|---|---|---|
+| a | Settings > Analyzer: all switches off; Full update, its notice and both Safety limits show the Risk badge. Turn on Quick check. Hook health shows AnalyzerSnapshot hooked after opening a list. | |
+| b | Open your own profile > Followers, scroll a little, go back. Analyzer > Open Analyzer: one account, Followers "N seen so far, partial list", change log empty (first snapshot). | |
+| c | Open Followers again and scroll to the end, go back. Update log shows a second quick-check run marked complete. | |
+| d | With a second account, follow your main account; on the main account open Followers, scroll to the end, go back: change log shows "@x followed you". Unfollow with the second account, repeat: "@x unfollowed you". | |
+| e | Open someone else's Followers list and go back: nothing new in the Update log (only your own lists). | |
+| f | Tap an entry in the change log > Add to keep list. Repeat step 4: no entry for that account. Keep list tab shows it; tap it to remove. | |
+| g | Change the second account's username, refresh the list completely: Profile changes shows "@new is now ... (old)". Turn off "Notice profile changes": no such entry next time. | |
+| h | From your Following list unfollow someone with Instagram's button, then refresh Following completely: Your own actions shows "You unfollowed @x" and no "You no longer follow" entry. AnalyzerOwnActions shows hooked. | |
+| i | Turn on "Analyzer on your profile": icon in your own profile's top bar opens the Analyzer; not shown on other profiles. AnalyzerProfileButton hooked. | |
+| j | Turn on "Protect Analyzer" (with a passcode/biometric set up in Security): opening from the menu, the profile icon and "Clear this account's data" ask to unlock once per foreground session. AnalyzerLock hooked. | |
+| k | Set Update reminder to Every day; set the device clock 2 days forward and reopen Instagram: reminder toast once; not again within a day. | |
+| l | Turn on Full update. Open your own Followers: red "Full update · Risk" pill bottom-left. Tap: confirm dialog with the risk warning and the page cap. Start: progress with Stop; pages load slowly. Result dialog shows counts; Update log shows a "full update" run. | |
+| m | Tap the pill again at once: toast "Safety limit: the next Full update is possible in ~24 h". Set Safety limits hours to 6 and pages to 5: next run stops after 5 pages and is saved as partial. | |
+| n | Turn on "Notify when Full update is available", wait out the interval (or move the clock): one notice; no repeat until another Full update runs. | |
+| o | Analyzer > Clear this account's data > Delete: toast with the row count, Open Analyzer shows the empty text; the Full update wait is still active. | |
+| p | Check no new network request appears in a proxy for steps 2–11 (only Instagram's own list pages and your own follow actions). | |
+<!-- /batch:analyzer -->
+
 ## 4. Companion app (Requirement #4)
 
 | # | Steps | Expected | Result |

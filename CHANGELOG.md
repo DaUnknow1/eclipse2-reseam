@@ -52,6 +52,16 @@ Built and unit-tested, not checked on a device yet (see `docs/testing/DEVICE_TES
 - Keep original post date: downloaded photos and videos get the post's date (EXIF, MP4 metadata and file date) so galleries sort them correctly.
 <!-- /batch:mediacenter -->
 
+<!-- batch:analyzer -->
+#### Analyzer
+- Analyzer (new section): Quick check saves your own Followers / Following lists when you leave them and shows who followed or unfollowed you since last time. Stored only on this device; no extra requests.
+- Analyzer: profile changes (username / name), keep list of ignored accounts, change log with filters, update log, retention choice and "Clear this account's data".
+- Analyzer: records your own follows, unfollows and removed followers so they are not reported as changes.
+- Analyzer: optional refresh reminder and an Analyzer button on your own profile.
+- Analyzer: optional lock with the Eclipse passcode, biometrics or device screen lock.
+- Analyzer: optional Full update (off by default, marked Risk): loads every page of your own list only when you tap it, slowly, at most every 6 h and twice a day, with a page cap.
+<!-- /batch:analyzer -->
+
 ## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
 
 Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 769 unit tests;

@@ -66,6 +66,12 @@ Built and unit-tested on the development branch, not checked on a device yet.
 - Keep the original post date on downloaded files
 <!-- /batch:mediacenter -->
 
+<!-- batch:analyzer -->
+**Analyzer**
+- Analyzer: local follower / following snapshots of your own account with change log, keep list and update log
+- Analyzer reminder, profile button and lock; optional rate-limited Full update (Risk)
+<!-- /batch:analyzer -->
+
 ## What's new in 0.10.0
 
 - **Modern framework.** Eclipse 2 now runs on libxposed API 102, with no legacy Xposed code left in the APK. You need a current framework; see [Installation](#installation).
