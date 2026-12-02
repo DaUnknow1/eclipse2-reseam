@@ -112,6 +112,8 @@ final class MenuSearchIndex {
         {R.string.ig_dialog_misc_profile_follows_label, "profileFollowsYouLabel", "showProfilesOptions"},
         {R.string.ig_dialog_fancy_bio_font, "fancyBioFont", "showProfilesOptions"},
         {R.string.ig_dialog_copy_profile_username, "copyProfileUsername", "showProfilesOptions"},
+        {R.string.ig_dialog_confirm_follow, "confirmFollow", "showProfilesOptions"},
+        {R.string.ig_dialog_confirm_unfollow, "confirmUnfollow", "showProfilesOptions"},
         {R.string.ig_dialog_hide_threads_button, "hideThreadsButton", "showProfilesOptions"},
         {R.string.ig_dialog_misc_follow_export, "followListExport", "showProfilesOptions"},
         {R.string.ig_feat_followers_history, "followersHistory", "showProfilesOptions"},

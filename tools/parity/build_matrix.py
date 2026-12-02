@@ -17,8 +17,14 @@ STATUSES = {"existing", "partial", "missing", "duplicate", "incompatible", "cont
 DECISIONS = {"keep", "improve", "replace", "port", "defer", "reject", "n/a"}
 EXTRA_TESTS = {
     "add_follows_indicator": "RelationshipTest (4 states, 16 transitions, recycled view, WCAG), FollowsLabelMigrationTest",
+    "confirm_follow": "FollowConfirmTest",
+    "confirm_unfollow": "FollowConfirmTest",
 }
-DONE_THIS_PHASE = {"add_follows_indicator"}
+LOOKUP_NOTE = {  # evidence: dexlib2 dump of IG 457.0.0.55.73 classes4.dex / classes3.dex
+    "confirm_follow": "457 LOOKUP-RESOLVED: FollowButtonBase.getCurrentTextType(), click via X/04Oh setOnClickListener",
+    "confirm_unfollow": "457 LOOKUP-RESOLVED: FollowButtonBase.getCurrentTextType(), click via X/04Oh setOnClickListener",
+}
+DONE_THIS_PHASE = {"add_follows_indicator", "confirm_follow", "confirm_unfollow"}
 
 
 def inventory():
@@ -51,7 +57,7 @@ def final_status(i, st, dec, why, state):
     if dec in ("port", "replace") and "Phase 5" in why:
         return "PLANNED Phase 5"
     if i in DONE_THIS_PHASE:
-        return "BEHAVIOR-VERIFIED (unit tests); 457 lookup unchanged; DEVICE: NOT RUN (no device)"
+        return "BEHAVIOR-VERIFIED (unit tests); " + LOOKUP_NOTE.get(i, "457 lookup unchanged") + "; DEVICE: NOT RUN (no device)"
     lvl = {"HOOKED": "LOOKUP-RESOLVED (457 offline: HOOKED)",
            "SILENT": "SOURCE (457 offline: SILENT, no hook fired)",
            "BROKEN": "SOURCE (457 offline: BROKEN)",

@@ -676,4 +676,13 @@
     <string name="ie_pacing_stop">Detener</string>
     <string name="ie_pacing_hide">Ocultar</string>
     <string name="ie_pacing_stopped">Detenido tras %1$d de %2$d</string>
+    <string name="ig_dialog_confirm_follow">Preguntar antes de seguir</string>
+    <string name="ig_dialog_confirm_unfollow">Preguntar antes de dejar de seguir o cancelar una solicitud</string>
+    <string name="ig_confirm_follow_title">¿Seguir este perfil?</string>
+    <string name="ig_confirm_unfollow_title">¿Dejar de seguir este perfil?</string>
+    <string name="ig_confirm_cancel_request_title">¿Retirar tu solicitud de seguimiento?</string>
+    <string name="ig_confirm_follow_action">Seguir</string>
+    <string name="ig_confirm_unfollow_action">Dejar de seguir</string>
+    <string name="ig_confirm_cancel_request_action">Retirar</string>
+    <string name="ig_confirm_follow_keep">Ahora no</string>
 </resources>

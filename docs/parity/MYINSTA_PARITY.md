@@ -28,11 +28,11 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 
 | Decision | Rows |
 |---|---|
-| defer | 166 |
+| defer | 164 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 43 |
-| port | 5 |
+| port | 7 |
 | reject | 3 |
 | replace | 3 |
 
@@ -97,9 +97,9 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Show comment GIF names | `settings.comment_gif_name` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
 | Open comments without the keyboard | `settings.comments_without_keyboard` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
 | Confirm before calling | `settings.confirm_calls` | missing | HideChatCallButtons | HideChatCallButtons: HOOKED | defer: needs call-start entry points on 457; queued for next batch | NONE FOUND | DEFERRED, blocker: needs call-start entry points on 457; queued for next batch |
-| Confirm before following | `settings.confirm_follow` | missing | - | not resolved | defer: needs the follow-button click path on 457 (FollowButton binder); queued for next batch | NONE | DEFERRED, blocker: needs the follow-button click path on 457 (FollowButton binder); queued for next batch |
+| Confirm before following | `settings.confirm_follow` | missing | ConfirmFollow (confirmFollow) | ConfirmFollow: NOT IN REPORT | port: ported: performClick gate on FollowButtonBase.getCurrentTextType() (FOLLOW/FOLLOW_BACK) | FollowConfirmTest | BEHAVIOR-VERIFIED (unit tests); 457 LOOKUP-RESOLVED: FollowButtonBase.getCurrentTextType(), click via X/04Oh setOnClickListener; DEVICE: NOT RUN (no device) |
 | Confirm before refreshing | `settings.confirm_refresh` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
-| Confirm before unfollowing | `settings.confirm_unfollow` | missing | - | not resolved | defer: same lookup as confirm_follow; queued for next batch | NONE | DEFERRED, blocker: same lookup as confirm_follow; queued for next batch |
+| Confirm before unfollowing | `settings.confirm_unfollow` | missing | ConfirmFollow (confirmUnfollow) | ConfirmFollow: NOT IN REPORT | port: ported: same gate; FOLLOWING/UNFOLLOW and REQUESTED (cancel request) | FollowConfirmTest | BEHAVIOR-VERIFIED (unit tests); 457 LOOKUP-RESOLVED: FollowButtonBase.getCurrentTextType(), click via X/04Oh setOnClickListener; DEVICE: NOT RUN (no device) |
 | Accounts to hide | `settings.content_filter_accounts` | missing | - | not resolved | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
 | Caption words | `settings.content_filter_words` | missing | - | not resolved | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
 | Conversation sounds | `settings.conversation_sounds` | missing | - | not resolved | defer: needs per-thread notification channel hook; device test required | NONE | DEFERRED, blocker: needs per-thread notification channel hook; device test required |

@@ -56,6 +56,14 @@
    "state": "HOOKED",
    "tests": "NONE FOUND"
   },
+  "ConfirmFollow": {
+   "prefs": [
+    "confirmFollow",
+    "confirmUnfollow"
+   ],
+   "state": "NOT IN REPORT",
+   "tests": "FollowConfirmTest"
+  },
   "CopyComment": {
    "prefs": [
     "enableCopyComment"

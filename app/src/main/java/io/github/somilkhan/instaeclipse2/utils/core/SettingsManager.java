@@ -195,6 +195,8 @@ public class SettingsManager {
         editor.putBoolean("profileFollowsYouLabel", FeatureFlags.profileFollowsYouLabel);
         editor.putBoolean("fancyBioFont", FeatureFlags.fancyBioFont);
         editor.putBoolean("copyProfileUsername", FeatureFlags.copyProfileUsername);
+        editor.putBoolean("confirmFollow", FeatureFlags.confirmFollow);
+        editor.putBoolean("confirmUnfollow", FeatureFlags.confirmUnfollow);
         editor.putBoolean("savedOnProfile", FeatureFlags.savedOnProfile);
         editor.putBoolean("lockSavedCollections", FeatureFlags.lockSavedCollections);
         editor.putString("lockedCollections", FeatureFlags.lockedCollections);
@@ -441,6 +443,8 @@ public class SettingsManager {
         FeatureFlags.profileFollowsYouLabel = prefs.getBoolean("profileFollowsYouLabel", false);
         FeatureFlags.fancyBioFont = prefs.getBoolean("fancyBioFont", false);
         FeatureFlags.copyProfileUsername = prefs.getBoolean("copyProfileUsername", false);
+        FeatureFlags.confirmFollow = prefs.getBoolean("confirmFollow", false);
+        FeatureFlags.confirmUnfollow = prefs.getBoolean("confirmUnfollow", false);
         FeatureFlags.savedOnProfile = prefs.getBoolean("savedOnProfile", false);
         FeatureFlags.lockSavedCollections = prefs.getBoolean("lockSavedCollections", false);
         FeatureFlags.lockedCollections = prefs.getString("lockedCollections", "");

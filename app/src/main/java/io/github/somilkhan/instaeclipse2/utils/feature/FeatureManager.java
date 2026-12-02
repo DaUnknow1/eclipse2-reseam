@@ -149,6 +149,7 @@ public class FeatureManager {
         }
 
         reg(FeatureFlags.copyProfileUsername, "CopyProfileUsername", R.string.ig_dialog_copy_profile_username);
+        reg(FeatureFlags.confirmFollow || FeatureFlags.confirmUnfollow, "ConfirmFollow", R.string.ig_dialog_confirm_follow);
 
         if (FeatureFlags.likeUndo) {
             FeatureStatusTracker.setEnabled("LikeUndo", R.string.ig_dialog_misc_like_undo);

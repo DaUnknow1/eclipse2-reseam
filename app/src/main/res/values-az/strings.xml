@@ -674,4 +674,13 @@
     <string name="ie_pacing_stop">Dayandır</string>
     <string name="ie_pacing_hide">Gizlət</string>
     <string name="ie_pacing_stopped">%2$d-dən %1$d sonra dayandırıldı</string>
+    <string name="ig_dialog_confirm_follow">İzləmədən əvvəl soruş</string>
+    <string name="ig_dialog_confirm_unfollow">İzləməni dayandırmadan və ya sorğunu ləğv etmədən əvvəl soruş</string>
+    <string name="ig_confirm_follow_title">Bu profili izləmək?</string>
+    <string name="ig_confirm_unfollow_title">Bu profili izləməyi dayandırmaq?</string>
+    <string name="ig_confirm_cancel_request_title">İzləmə sorğusunu geri götürmək?</string>
+    <string name="ig_confirm_follow_action">İzlə</string>
+    <string name="ig_confirm_unfollow_action">İzləməni dayandır</string>
+    <string name="ig_confirm_cancel_request_action">Geri götür</string>
+    <string name="ig_confirm_follow_keep">İndi yox</string>
 </resources>

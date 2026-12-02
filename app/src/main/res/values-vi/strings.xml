@@ -432,4 +432,13 @@
     <string name="ie_pacing_stop">Dừng</string>
     <string name="ie_pacing_hide">Ẩn</string>
     <string name="ie_pacing_stopped">Đã dừng sau %1$d/%2$d</string>
+    <string name="ig_dialog_confirm_follow">Hỏi trước khi theo dõi</string>
+    <string name="ig_dialog_confirm_unfollow">Hỏi trước khi bỏ theo dõi hoặc hủy yêu cầu</string>
+    <string name="ig_confirm_follow_title">Theo dõi trang cá nhân này?</string>
+    <string name="ig_confirm_unfollow_title">Bỏ theo dõi trang cá nhân này?</string>
+    <string name="ig_confirm_cancel_request_title">Rút lại yêu cầu theo dõi?</string>
+    <string name="ig_confirm_follow_action">Theo dõi</string>
+    <string name="ig_confirm_unfollow_action">Bỏ theo dõi</string>
+    <string name="ig_confirm_cancel_request_action">Rút lại</string>
+    <string name="ig_confirm_follow_keep">Để sau</string>
 </resources>

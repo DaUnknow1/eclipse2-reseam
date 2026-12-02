@@ -506,6 +506,15 @@
     <string name="ig_dialog_misc_profile_follows_label">Relationship label on profiles</string>
     <string name="ig_dialog_fancy_bio_font">Fancy Fonts in Bio</string>
     <string name="ig_dialog_copy_profile_username">Copy username on profile long-press</string>
+    <string name="ig_dialog_confirm_follow">Ask before following</string>
+    <string name="ig_dialog_confirm_unfollow">Ask before unfollowing or cancelling a request</string>
+    <string name="ig_confirm_follow_title">Follow this profile?</string>
+    <string name="ig_confirm_unfollow_title">Unfollow this profile?</string>
+    <string name="ig_confirm_cancel_request_title">Withdraw your follow request?</string>
+    <string name="ig_confirm_follow_action">Follow</string>
+    <string name="ig_confirm_unfollow_action">Unfollow</string>
+    <string name="ig_confirm_cancel_request_action">Withdraw</string>
+    <string name="ig_confirm_follow_keep">Not now</string>
     <string name="ig_fancy_font_button">Fancy font</string>
     <string name="ig_fancy_font_title">Bio font</string>
     <string name="ig_fancy_font_note">Pick a style and what you type next uses it; text already there stays as it is. Latin and Greek letters and numbers get every style, strikethrough and underline work in every language.</string>

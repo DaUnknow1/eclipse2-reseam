@@ -347,6 +347,8 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     isolatedInstall("LikeAnimationHook", () -> new io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimationHook().install());
                     // Copy Username is also reflection-only; install its lifecycle trigger early.
                     isolatedInstall("CopyProfileUsernameHook", () -> new io.github.somilkhan.instaeclipse2.mods.ui.CopyProfileUsernameHook().install(hostClassLoader));
+                    // Confirm follow/unfollow: reflection-only performClick gate (no-op while both switches are off).
+                    isolatedInstall("ConfirmFollowHook", () -> new io.github.somilkhan.instaeclipse2.mods.ui.ConfirmFollowHook().install(hostClassLoader));
 
                     try {
                         UIHookManager.registerConfigImportReceiver(context);

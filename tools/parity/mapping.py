@@ -100,8 +100,8 @@ MAP = {
  "analyzer_profile_button": D("-", ANALYZER), "analyzer_profile_changes": D("-", ANALYZER),
  "analyzer_reminder": D("-", ANALYZER), "analyzer_update_log": D("-", ANALYZER),
  "analyzer_clear_account": D("FollowersHistory", ANALYZER),
- "confirm_follow": D("-", "needs the follow-button click path on 457 (FollowButton binder); queued for next batch"),
- "confirm_unfollow": D("-", "same lookup as confirm_follow; queued for next batch"),
+ "confirm_follow": ("missing", "ConfirmFollow (confirmFollow)", "port", "ported: performClick gate on FollowButtonBase.getCurrentTextType() (FOLLOW/FOLLOW_BACK)"),
+ "confirm_unfollow": ("missing", "ConfirmFollow (confirmUnfollow)", "port", "ported: same gate; FOLLOWING/UNFOLLOW and REQUESTED (cancel request)"),
  "confirm_calls": D("HideChatCallButtons", "needs call-start entry points on 457; queued for next batch"),
  "confirm_refresh": D("-", SMALL),
 
