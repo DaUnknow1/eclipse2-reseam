@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 11 |
 | container | 32 |
-| existing | 106 |
+| existing | 108 |
 | incompatible | 3 |
-| missing | 149 |
+| missing | 147 |
 | partial | 57 |
 
 | Decision | Rows |
 |---|---|
-| defer | 145 |
+| defer | 143 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 43 |
-| port | 26 |
+| port | 28 |
 | reject | 3 |
 | replace | 3 |
 
@@ -98,7 +98,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Open comments without the keyboard | `settings.comments_without_keyboard` | existing | CommentsWithoutKeyboard (comments_without_keyboard) | CommentsWithoutKeyboard: HOOKED | port: ported in 0.10.0 batch 2 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Confirm before calling | `settings.confirm_calls` | missing | HideChatCallButtons | HideChatCallButtons: HOOKED | defer: needs call-start entry points on 457; queued for next batch | NONE FOUND | DEFERRED, blocker: needs call-start entry points on 457; queued for next batch |
 | Confirm before following | `settings.confirm_follow` | missing | ConfirmFollow (confirmFollow) | ConfirmFollow: NOT IN REPORT | port: ported: performClick gate on FollowButtonBase.getCurrentTextType() (FOLLOW/FOLLOW_BACK) | FollowConfirmTest | BEHAVIOR-VERIFIED (unit tests); 457 LOOKUP-RESOLVED: FollowButtonBase.getCurrentTextType(), click via X/04Oh setOnClickListener; DEVICE: NOT RUN (no device) |
-| Confirm before refreshing | `settings.confirm_refresh` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Confirm before refreshing | `settings.confirm_refresh` | existing | ConfirmRefresh (confirm_refresh) | ConfirmRefresh: HOOKED | port: ported in 0.10.0 batch 3 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Confirm before unfollowing | `settings.confirm_unfollow` | missing | ConfirmFollow (confirmUnfollow) | ConfirmFollow: NOT IN REPORT | port: ported: same gate; FOLLOWING/UNFOLLOW and REQUESTED (cancel request) | FollowConfirmTest | BEHAVIOR-VERIFIED (unit tests); 457 LOOKUP-RESOLVED: FollowButtonBase.getCurrentTextType(), click via X/04Oh setOnClickListener; DEVICE: NOT RUN (no device) |
 | Accounts to hide | `settings.content_filter_accounts` | missing | - | not resolved | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
 | Caption words | `settings.content_filter_words` | missing | - | not resolved | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
@@ -361,7 +361,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Export backup | `settings.settings_export` | existing | SettingsBackupManager | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Import backup | `settings.settings_import` | existing | SettingsRestore | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | MyInsta | `settings.settings_page` | container | - | n/a | n/a: MyInsta settings page/group, not a feature; its items are rows of their own | NONE | ACCOUNTED (not a feature) |
-| Split media by type | `settings.split_media_by_type` | missing | downloaderUsernameFolder | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Split media by type | `settings.split_media_by_type` | existing | SplitMediaByType (split_media_by_type) | SplitMediaByType: HOOKED | port: ported in 0.10.0 batch 3 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Split media by username | `settings.split_media_by_username` | existing | downloaderUsernameFolder | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Stories | `settings.stories_settings` | container | - | n/a | n/a: MyInsta settings page/group, not a feature; its items are rows of their own | NONE | ACCOUNTED (not a feature) |
 | Start Stories with sound | `settings.stories_sound_autoplay` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |

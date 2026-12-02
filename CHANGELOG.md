@@ -42,6 +42,8 @@ not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
 - **Comments**: open comments without the keyboard popping up (Likes & comments).
 - **Feed**: hide the "Interested?" prompt card under posts.
 - **Messages**: hide the option to share posts and reels to Notes.
+- **Gestures**: confirm before a pull to refresh reloads Feed, Explore or Reels.
+- **Downloads**: sort downloads into Photos, Videos and Audio folders.
 - **Relationship label** on profiles: Mutual, Follows you, You follow, or nothing. It updates
   after you follow or unfollow and never shows on the wrong profile. It replaces the old
   "follows you" toast; your setting is migrated.
