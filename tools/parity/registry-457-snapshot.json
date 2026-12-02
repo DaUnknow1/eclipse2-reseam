@@ -918,6 +918,14 @@
    ],
    "state": "HOOKED",
    "tests": "FeatureCatalogTest"
+  },
+  "FullscreenBars": {
+   "prefs": [
+    "fullscreen_home",
+    "fullscreen_reels"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
   }
  },
  "source": "docs/features/registry.yaml on agent/phase0-baseline @ 558c9681 (PR #26)"

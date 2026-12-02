@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 11 |
 | container | 32 |
-| existing | 109 |
+| existing | 111 |
 | incompatible | 3 |
-| missing | 146 |
+| missing | 144 |
 | partial | 57 |
 
 | Decision | Rows |
 |---|---|
-| defer | 142 |
+| defer | 140 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 43 |
-| port | 29 |
+| port | 31 |
 | reject | 3 |
 | replace | 3 |
 
@@ -178,8 +178,8 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Comments on the side | `settings.foldable_side_comments` | missing | - | not resolved | defer: no foldable/flip device or emulator profile for verification; layout work is device-specific | NONE | DEFERRED, blocker: no foldable/flip device or emulator profile for verification; layout work is device-specific |
 | Neighbouring stories | `settings.foldable_story_neighbours` | missing | - | not resolved | defer: no foldable/flip device or emulator profile for verification; layout work is device-specific | NONE | DEFERRED, blocker: no foldable/flip device or emulator profile for verification; layout work is device-specific |
 | Remember your lists | `settings.follow_back_tracking` | existing | FollowersHistory | FollowersHistory: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Full screen Home | `settings.fullscreen_home` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
-| Full screen Reels | `settings.fullscreen_reels` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Full screen Home | `settings.fullscreen_home` | existing | FullscreenBars (fullscreen_home) | FullscreenBars: HOOKED | port: ported in 0.10.0 batch 3 (catalog switch; system-bar hide, layout not re-framed) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
+| Full screen Reels | `settings.fullscreen_reels` | existing | FullscreenBars (fullscreen_reels) | FullscreenBars: HOOKED | port: ported in 0.10.0 batch 3 (catalog switch; system-bar hide, layout not re-framed) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Ghost | `settings.ghost_mode_settings` | container | - | n/a | n/a: MyInsta settings page/group, not a feature; its items are rows of their own | NONE | ACCOUNTED (not a feature) |
 | Ghost status icon | `settings.ghostmod_status_navbar` | missing | isGhostModeEnabled, quickToggle* | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
 | Only lightning options | `settings.ghostmod_status_quick_only` | missing | quickToggle* | not resolved | defer: depends on the ghost status icon row | NONE | DEFERRED, blocker: depends on the ghost status icon row |

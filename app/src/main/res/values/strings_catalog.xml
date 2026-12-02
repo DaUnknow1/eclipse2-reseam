@@ -55,6 +55,10 @@
     <string name="cat_confirm_refresh_s">Asks before a pull reloads Feed, Explore or Reels, so a stray swipe keeps your place.</string>
     <string name="cat_confirm_refresh_q">Refresh this page? You\'ll lose your place.</string>
     <string name="cat_confirm_refresh_yes">Refresh</string>
+    <string name="cat_fullscreen_home">Full screen Home</string>
+    <string name="cat_fullscreen_home_s">Hides the status and navigation bars on Home. Swipe from an edge to show them for a moment.</string>
+    <string name="cat_fullscreen_reels">Full screen Reels</string>
+    <string name="cat_fullscreen_reels_s">Hides the status and navigation bars in Reels. Swipe from an edge to show them for a moment.</string>
     <string name="cat_privacy_recent_searches">Don\'t save recent searches</string>
     <string name="cat_privacy_recent_searches_s">Accounts, tags, places and keywords you open from search stay out of Recent. Items already there stay until you clear them.</string>
     <string name="cat_split_media_by_type">Sort downloads by type</string>
