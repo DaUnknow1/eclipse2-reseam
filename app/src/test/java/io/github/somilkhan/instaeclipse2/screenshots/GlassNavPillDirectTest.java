@@ -155,13 +155,25 @@ public class GlassNavPillDirectTest {
         root.addView(pill, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 GlassNavPill.heightFor(activity)));
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(80));
-        pill.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(270, View.MeasureSpec.EXACTLY));
-        pill.layout(0, 0, 1080, 270);
+        // Measure and place the pill exactly as its FrameLayout parent does (MATCH_PARENT width,
+        // fixed height, top-start). With any other spec, an unrelated layout pass of the window
+        // (e.g. a Home card's async setText) re-measures the pill and is miscounted as spring
+        // layout work: the old hard-coded 1080 px width differed from the 1179 px root and made
+        // this test fail whenever such a pass landed in the window below.
+        int w = root.getWidth() - root.getPaddingLeft() - root.getPaddingRight();
+        int h = GlassNavPill.heightFor(activity);
+        assertTrue("root must be laid out", w > 0);
+        pill.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+        pill.layout(root.getPaddingLeft(), root.getPaddingTop(),
+                root.getPaddingLeft() + w, root.getPaddingTop() + h);
         pill.resetCounters();
         pill.setOnItemSelectedListener(null);
         pill.setSelectedItemId(R.id.nav_features);
         pill.setSelectedItemId(R.id.nav_logs);
+        // A sibling asks for layout mid-travel (deterministic stand-in for the async UI updates
+        // that made this flaky): the window's layout pass must not re-measure or re-layout the pill.
+        root.findViewById(R.id.content_stage).requestLayout();
         pill.setSelectedItemId(R.id.nav_help);
         pill.setSelectedItemId(R.id.nav_home);
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2300));
