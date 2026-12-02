@@ -100,6 +100,21 @@ public final class CompanionSync {
      * when the framework reports PROP_CAP_REMOTE). Fails closed: an empty map leaves
      * Instagram's own stored settings untouched.
      */
+    /**
+     * One companion string setting, read live through the same trusted pull as {@link #pull}
+     * (provider first, remote prefs fallback, fails closed to {@code def}). For cold-start /
+     * missed-broadcast fallbacks such as the download folder. Does IPC: call off the main thread.
+     */
+    public static String readCompanionString(Context context, String key, String def) {
+        try {
+            Map<String, ?> all = readCompanion(context);
+            Object v = all == null ? null : all.get(key);
+            return v instanceof String ? (String) v : def;
+        } catch (Throwable t) {
+            return def;
+        }
+    }
+
     static Map<String, ?> readCompanion(Context context) {
         Map<String, Object> viaProvider = pullFromProvider(context);
         if (viaProvider != null) return viaProvider;

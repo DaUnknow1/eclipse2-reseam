@@ -97,3 +97,20 @@ The first user device test should happen only after a clean CI build produces a 
 The Features screen now includes **Run patch diagnostics**. The companion sends an authenticated request to the selected Instagram package; the module answers from inside that process with the install-sweep state, enabled-feature health, failure details, and the low-level isolated-install ledger. The report distinguishes `PASS` (install returned normally), `RUNTIME_OBSERVED` (a real feature path reported success), `FAIL`, `SKIPPED`, and `NOT_EXERCISED`. It can be copied or shared.
 
 This is deliberately not described as a complete behavioral/UI test: features that require a user action remain installed or not exercised until Instagram executes that path. Device/framework runtime verification is still pending.
+
+## Compat shim review (agent, Phase 1)
+
+| Shim | Finding | Action | Evidence |
+|---|---|---|---|
+| `XposedHelpers.findMethodBestMatch` / `findConstructorBestMatch` | Returned the first assignable overload in `getDeclaredMethods()` order, which is unspecified. Legacy picks the most specific one. | Cost-based selection, ties go to the subclass | `XposedHelpersLookupTest` (SOURCE + JVM test) |
+| `XposedHelpers.get{Int,Long,…}Field` | Boxed cast threw ClassCastException on byte/short/char fields. Legacy widens. | `Field.getX` | `XposedHelpersLookupTest` |
+| `XModuleResources` | Called hidden `AssetManager.addAssetPath` on the shared system AssetManager (global mutation, blocked by hidden-API policy, leaked a Resources object per call) | `getResourcesForApplication(moduleApplicationInfo)`, cached | SOURCE; DEVICE: ghost/story icons, I18n fallback |
+| `XC_MethodReplacement` | Matches legacy: replace in before, throwable captured | none | SOURCE |
+| `AndroidAppHelper` | Returns the Application captured in `Application.attach`; null before that | none (callers null-check) | SOURCE |
+| `XSharedPreferences` | Remote prefs are never written by the companion; `reload`/listeners are no-ops | Live reads moved to `CompanionSync` provider pull (download folder fallback, startup pull) | SOURCE; DEVICE: cold-start download folder |
+| Entry install | `onPackageReady` can fire once per in-scope package in a process | `HookInstallCoordinator.tryClaimEntry()` | `HookInstallCoordinatorTest` |
+
+Logs (`Logging`, `LogMirrorProvider`), crash reports (`CrashReporter` pending dir in Instagram's
+`getFilesDir`, handed to the companion's provider) and downloads (MediaStore, or the SAF
+`DownloadSaveService` in the companion) do not depend on the Xposed API, so the API 102 process
+model does not change them. Status: SOURCE. Device checks are in the manual test script.

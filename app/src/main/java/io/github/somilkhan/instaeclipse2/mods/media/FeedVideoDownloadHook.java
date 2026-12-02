@@ -2445,15 +2445,11 @@ public class FeedVideoDownloadHook {
      * FeatureFlags — callers decide what to do with the value.
      */
     private static String readCompanionUri() {
-        try {
-            io.github.somilkhan.instaeclipse2.compat.XSharedPreferences cp =
-                    new io.github.somilkhan.instaeclipse2.compat.XSharedPreferences(
-                            "io.github.somilkhan.instaeclipse2", "instaeclipse_cache");
-            cp.reload();
-            return cp.getString("downloaderCustomUri", "");
-        } catch (Throwable t) {
-            return "";
-        }
+        // API 102: the companion never writes framework remote prefs, so read through the
+        // companion's trusted provider pull (CompanionSync) instead of XSharedPreferences.
+        android.content.Context ctx = io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
+        if (ctx == null) return "";
+        return io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.readCompanionString(ctx, "downloaderCustomUri", "");
     }
 
     /**

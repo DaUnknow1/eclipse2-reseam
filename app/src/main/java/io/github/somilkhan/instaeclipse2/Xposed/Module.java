@@ -331,17 +331,10 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     // Hand pending/previous-session crash reports to the companion (saved to the chosen folder).
                     io.github.somilkhan.instaeclipse2.utils.crash.CrashReporter.onAppReady(context);
 
-                    // Pull downloader path from companion app's cache so it's available even
-                    // when Instagram was started without ever receiving the sync broadcast.
-                    try {
-                        XSharedPreferences cp = new XSharedPreferences(CommonUtils.MY_PACKAGE_NAME, "instaeclipse_cache");
-                        cp.reload();
-                        String path = cp.getString("downloaderCustomPath", "");
-                        String uri  = cp.getString("downloaderCustomUri",  "");
-                        if (!path.isEmpty()) FeatureFlags.downloaderCustomPath = path;
-                        if (!uri.isEmpty())  FeatureFlags.downloaderCustomUri  = uri;
-                    } catch (Throwable ignored) {
-                    }
+                    // Pull companion settings changed while Instagram was not running (including
+                    // the download folder) through the companion's trusted provider. Off the main
+                    // thread; applies only entries newer than Instagram's own, then reloads flags.
+                    io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.pullAsync(context);
 
                     FeatureManager.refreshFeatureStatus(); // Update internal feature states
 
