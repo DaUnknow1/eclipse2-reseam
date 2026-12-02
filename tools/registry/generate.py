@@ -57,6 +57,14 @@ def feature_ids():
         if m.group("id") not in seen:
             seen.add(m.group("id"))
             out.append((m.group("id"), re.findall(r'FeatureFlags\.(\w+)', m.group("cond")), m.group("res")))
+    # ExtrasFeatures.ALL: FeatureManager registers each entry as setEnabled(e.flag, e.label);
+    # the flag is the FeatureFlags field, the pref key and the tracker id.
+    extras = read(os.path.join(SRC, "utils/feature/ExtrasFeatures.java"))
+    if re.search(r'ExtrasFeatures\.ALL', text):
+        for fid, res in re.findall(r'new\s+Entry\(\s*"(\w+)"\s*,\s*R\.string\.(\w+)', extras):
+            if fid not in seen:
+                seen.add(fid)
+                out.append((fid, [fid], res))
     # ids registered some other way
     for fid in re.findall(r'FeatureStatusTracker\.setEnabled\(\s*"([^"]+)"', text):
         if fid not in seen:
@@ -73,6 +81,10 @@ def pref_keys():
         m.setdefault(field, [])
         if key not in m[field]:
             m[field].append(key)
+    # ExtrasFeatures flags are loaded by name: pref key == field name.
+    extras = read(os.path.join(SRC, "utils/feature/ExtrasFeatures.java"))
+    for field in re.findall(r'new\s+Entry\(\s*"(\w+)"', extras):
+        m.setdefault(field, [field])
     return m
 
 
@@ -87,14 +99,101 @@ def java_files(base):
     return sorted(glob.glob(os.path.join(base, "**/*.java"), recursive=True))
 
 
+def mods_classes():
+    """class name -> repo-relative path for every class under mods/."""
+    return {os.path.splitext(os.path.basename(f))[0]: rel(f) for f in java_files(os.path.join(SRC, "mods"))}
+
+
+def module_gates():
+    """FeatureFlags gates around hook installs in Module.java: class -> set(flag).
+
+    Many hooks do not read their flag themselves; Module.java installs them inside
+    `if (FeatureFlags.x ...) { ... }` (or a one-line `if (...) new XHook()...`). Tracks the open
+    if-blocks by brace depth so a class gets every flag of the blocks enclosing its install line.
+    """
+    classes = mods_classes()
+    text = read(os.path.join(SRC, "Xposed/Module.java"))
+    gates, stack, depth = {}, [], 0
+    for line in text.splitlines():
+        code = re.sub(r'//.*$', '', line)
+        code = re.sub(r'"(?:\\.|[^"\\])*"', '""', code)
+        cond_flags = []
+        for m in re.finditer(r'\bif\s*\(', code):
+            # condition = text up to the matching ')'
+            i, d = m.end(), 1
+            while i < len(code) and d:
+                d += {'(': 1, ')': -1}.get(code[i], 0)
+                i += 1
+            cond_flags += re.findall(r'FeatureFlags\.(\w+)', code[m.end():i])
+        active = {fl for _, fls in stack for fl in fls} | set(cond_flags)
+        for c in set(re.findall(r'\b([A-Z]\w+)\b', code)) & set(classes):
+            if active:
+                gates.setdefault(c, set()).update(active)
+        opens, closes = code.count('{'), code.count('}')
+        if cond_flags and opens > closes:
+            stack.append((depth + 1, cond_flags))
+        depth += opens - closes
+        while stack and stack[-1][0] > depth:
+            stack.pop()
+    return gates
+
+
 def hook_classes_by_flag():
     m = {}
+    classes = mods_classes()
     for f in java_files(os.path.join(SRC, "mods")):
         text = read(f)
         cls = os.path.splitext(os.path.basename(f))[0]
         for flag in set(re.findall(r'FeatureFlags\.(\w+)', text)):
             m.setdefault(flag, set()).add((cls, rel(f)))
+    for cls, flags in module_gates().items():
+        for flag in flags:
+            m.setdefault(flag, set()).add((cls, classes[cls]))
     return m
+
+
+def hook_classes_by_tracker_id():
+    """feature id -> {(class, path)} for classes that report that id to FeatureStatusTracker."""
+    m = {}
+    for f in java_files(os.path.join(SRC, "mods")):
+        cls = os.path.splitext(os.path.basename(f))[0]
+        for fid in set(re.findall(r'FeatureStatusTracker\.(?:setHooked|setBroken)\(\s*"([^"]+)"', read(f))):
+            m.setdefault(fid, set()).add((cls, rel(f)))
+    return m
+
+
+def overrides():
+    """Reviewed facts the generator cannot infer (tools/registry/overrides.yaml)."""
+    p = os.path.join(ROOT, "tools/registry/overrides.yaml")
+    return (yaml.safe_load(read(p)) or {}) if os.path.exists(p) else {}
+
+
+def infrastructure():
+    """Shared helper classes that are not features."""
+    return {e["class"]: e for e in overrides().get("infrastructure", [])}
+
+
+def installed_via(inv):
+    """Classes not themselves a hook-verify step but installed from one: class -> installing class.
+
+    A class referenced from the source of an inventory class (transitively) is exercised when that
+    step runs. Reference is evidence of reachability, not proof of install; the field says which
+    step to read in the hook-verify report.
+    """
+    classes = mods_classes()
+    src = {c: read(os.path.join(ROOT, p)) for c, p in classes.items()}
+    via, frontier = {}, sorted(c for c in inv if c in classes)
+    seen = set(frontier)
+    while frontier:
+        nxt = []
+        for a in frontier:
+            for b in sorted(classes):
+                if b not in seen and re.search(r'\b' + re.escape(b) + r'\b', src[a]):
+                    seen.add(b)
+                    via[b] = via.get(a, a)
+                    nxt.append(b)
+        frontier = nxt
+    return via
 
 
 def verify_inventory():
@@ -148,26 +247,40 @@ def build():
     keys = pref_keys()
     s = strings()
     by_flag = hook_classes_by_flag()
+    by_tracker = hook_classes_by_tracker_id()
+    classes = mods_classes()
+    ov = overrides()
+    extra = ov.get("extra_hooks", {}) or {}
+    ids = ids + [(a["id"], [], None) for a in ov.get("always_on", []) or []]
+    always = {a["id"]: a for a in ov.get("always_on", []) or []}
     inv = set(verify_inventory())
+    via = installed_via(inv)
     steps, fstates = report_457()
     entries = []
     for fid, flags, res in ids:
-        hooks = sorted({c for fl in flags for c in by_flag.get(fl, set())})
+        hooks = sorted({c for fl in flags for c in by_flag.get(fl, set())} | by_tracker.get(fid, set())
+                       | {(h["class"], classes[h["class"]]) for h in extra.get(fid, []) if h["class"] in classes})
         hook_names = [h[0] for h in hooks]
         pkeys = [k for fl in flags for k in keys.get(fl, [])]
         step_hits = {k: v for k, v in steps.items() if k.split(".")[0] in hook_names}
         tests = tests_mentioning(hook_names) if hook_names else []
-        name = s.get(res, "UNKNOWN") if res else "UNKNOWN"
+        if fid in always:
+            hooks = sorted({(c, classes[c]) for c in always[fid].get("hooks", []) if c in classes})
+            hook_names = [h[0] for h in hooks]
+            step_hits = {k: v for k, v in steps.items() if k.split(".")[0] in hook_names}
+            tests = tests_mentioning(hook_names) if hook_names else []
+        name = s.get(res, "UNKNOWN") if res else always.get(fid, {}).get("name", "UNKNOWN")
         entries.append({
             "id": fid,
-            "preference_keys": pkeys or "UNKNOWN",
+            "preference_keys": pkeys or ("none (always on)" if fid in always else "UNKNOWN"),
             "name": re.sub(r"\s+", " ", name).strip(),
             "description": "UNKNOWN",
             "category": category(hooks[0][1]) if hooks else "UNKNOWN",
             "source": "UNKNOWN",
             "flags": flags,
-            "hooks": [{"class": c, "file": p, "in_verify_inventory": c in inv,
-                       "target_457": "UNKNOWN"} for c, p in hooks] or "UNKNOWN",
+            "hooks": [dict({"class": c, "file": p, "in_verify_inventory": c in inv},
+                           **({"verified_via_step": via[c]} if c not in inv and c in via else {}),
+                           target_457="UNKNOWN") for c, p in hooks] or "UNKNOWN",
             "api102_status": {
                 "status": "NOT_STARTED",
                 "evidence": "main uses compileOnly files('libs/api-82.jar') (app/build.gradle); API 102 work lives on PR #24",
@@ -195,15 +308,21 @@ def build():
 def consistency(entries, inv):
     """Problems per A12: hook classes with no registry entry; registered hooks missing from inventory."""
     registered = {h["class"] for e in entries if isinstance(e["hooks"], list) for h in e["hooks"]}
+    infra = infrastructure()
     problems = []
+    ov = overrides()
+    listed = set(infra) | {h["class"] for hs in (ov.get("extra_hooks") or {}).values() for h in hs} \
+        | {c for a in ov.get("always_on") or [] for c in a.get("hooks", [])}
+    for c in sorted(listed - set(mods_classes())):
+        problems.append(f"overrides.yaml lists {c}, which no longer exists")
     for e in entries:
         if isinstance(e["hooks"], list):
             for h in e["hooks"]:
-                if not h["in_verify_inventory"]:
+                if not h["in_verify_inventory"] and "verified_via_step" not in h and h["class"] not in infra:
                     problems.append(f"registered hook {h['class']} ({e['id']}) not in verify inventory")
     all_hooks = {os.path.splitext(os.path.basename(f))[0]
                  for f in java_files(os.path.join(SRC, "mods")) if re.search(r'Hook\w*\.java$', f)}
-    for c in sorted(all_hooks - registered):
+    for c in sorted(all_hooks - registered - set(infra)):
         problems.append(f"hook class {c} has no registry entry")
     return problems
 

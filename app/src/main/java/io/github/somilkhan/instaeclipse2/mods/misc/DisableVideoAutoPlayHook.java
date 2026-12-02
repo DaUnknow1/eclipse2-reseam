@@ -66,6 +66,7 @@ public class DisableVideoAutoPlayHook {
 
             if (methods.isEmpty()) {
                 ModuleLog.line("(InstaEclipse | AutoPlayDisable): ❌ No matching methods found.");
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setBroken("DisableVideoAutoPlay", "No matching methods found");
                 return;
             }
 
@@ -81,6 +82,7 @@ public class DisableVideoAutoPlayHook {
             }
 
             ModuleLog.line("(InstaEclipse | AutoPlayDisable): ❌ No matching methods with correct signature.");
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setBroken("DisableVideoAutoPlay", "No matching methods with correct signature");
         } catch (Exception e) {
             ModuleLog.line("(InstaEclipse | AutoPlayDisable): ❌ Error during method discovery: " + e.getMessage());
         }
@@ -105,6 +107,7 @@ public class DisableVideoAutoPlayHook {
                 if (FeatureFlags.disableVideoAutoPlay) param.setResult(true);
             }
         });
+        io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("DisableVideoAutoPlay");
     }
 
     private void hookManualPlayOverlayLifecycle() {
