@@ -53,7 +53,9 @@ public class AnalyzerSettingsTest {
         assertTrue(FeatureCatalog.entry("analyzer_safety").risk);
         assertTrue(FeatureCatalog.entry("analyzer_full_max_pages").risk);
         assertTrue(FeatureCatalog.entry("analyzer_full_ready_notify").risk);
-        assertFalse(FeatureCatalog.entry("analyzer_quick_check").risk);
+        // Owner decision: every Analyzer option shows the Risk label (see FeatureCatalogTest).
+        assertTrue(FeatureCatalog.entry("analyzer_quick_check").risk);
+        assertFalse(FeatureCatalog.entry("biometric_analyzer").risk);
     }
 
     @Test public void fullUpdateNeedsQuickCheck() {
