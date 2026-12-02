@@ -38,6 +38,47 @@ public final class PrefsMerge {
         return value instanceof Boolean || value instanceof Integer || value instanceof String;
     }
 
+    /** Cap on entries in one companion -> Instagram pull (payload size limit). */
+    public static final int MAX_PULL_ENTRIES = 2000;
+    /** Longest string value sent in a pull; longer values are dropped, not truncated. */
+    public static final int MAX_PULL_STRING_CHARS = 8192;
+
+    /**
+     * True for an entry the companion may export to Instagram: a shared setting (never a secret
+     * such as the lock passcode/salt) or the companion's {@code __ts_} stamp of a shared setting.
+     */
+    public static boolean isCompanionExport(String key, Object value) {
+        if (key != null && key.startsWith(TS)) {
+            String k = key.substring(TS.length());
+            return value instanceof Long && !k.isEmpty() && !k.startsWith("__") && !EXCLUDED.contains(k);
+        }
+        if (!isSharedSetting(key, value)) return false;
+        return !(value instanceof String) || ((String) value).length() <= MAX_PULL_STRING_CHARS;
+    }
+
+    /**
+     * The companion's export for a pull: {@link #isCompanionExport} entries in key order, at most
+     * {@link #MAX_PULL_ENTRIES}. A stamp is only exported together with its value.
+     */
+    public static java.util.LinkedHashMap<String, Object> exportForInstagram(Map<String, ?> cache) {
+        java.util.LinkedHashMap<String, Object> out = new java.util.LinkedHashMap<>();
+        if (cache == null) return out;
+        java.util.TreeMap<String, Object> sorted = new java.util.TreeMap<>();
+        for (Map.Entry<String, ?> e : cache.entrySet()) {
+            if (e.getKey() != null) sorted.put(e.getKey(), e.getValue());
+        }
+        for (Map.Entry<String, Object> e : sorted.entrySet()) {
+            String k = e.getKey();
+            if (k.startsWith(TS) || !isCompanionExport(k, e.getValue())) continue;
+            Object stamp = sorted.get(TS + k);
+            int need = isCompanionExport(TS + k, stamp) ? 2 : 1;
+            if (out.size() + need > MAX_PULL_ENTRIES) break;
+            out.put(k, e.getValue());
+            if (need == 2) out.put(TS + k, stamp);
+        }
+        return out;
+    }
+
     /** True for the stamps Instagram sends along with its settings. */
     public static boolean isSharedStamp(String key, Object value) {
         return key != null && value instanceof Long
