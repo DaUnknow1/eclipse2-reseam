@@ -49,6 +49,8 @@ public class FeatureStatusCoverageTest {
         Set<String> keys = registeredKeys(read(src("utils/feature/FeatureManager.java")),
                 read(src("utils/feature/ExtrasFeatures.java")));
         assertTrue("parser found too few keys: " + keys, keys.size() > 50);
+        // Catalog features are registered by status id (one per hook group).
+        for (FeatureCatalog.Entry e : FeatureCatalog.ALL) if (e.status != null) keys.add(e.status);
 
         List<String> hookedLines = new ArrayList<>();
         Path root = src("").toPath();

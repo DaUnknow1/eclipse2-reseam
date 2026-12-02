@@ -794,6 +794,67 @@
    ],
    "state": "HOOKED",
    "tests": "NONE FOUND"
+  },
+  "HideComposerButtons": {
+   "prefs": [
+    "hide_composer_camera",
+    "hide_composer_gallery",
+    "hide_composer_voice",
+    "hide_composer_sticker"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest, CatalogHooksTest"
+  },
+  "HideProfileTabs": {
+   "prefs": [
+    "hide_profile_reels_tab",
+    "hide_profile_reposts_tab",
+    "hide_profile_tagged_tab"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest, CatalogHooksTest"
+  },
+  "DisablePullToRefresh": {
+   "prefs": [
+    "disable_pull_to_refresh"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "DisableSwipeNavigation": {
+   "prefs": [
+    "disable_swipe_to_navigate"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "KeepHomeOnRetap": {
+   "prefs": [
+    "disable_home_retap_refresh"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "BackLeavesHome": {
+   "prefs": [
+    "back_leaves_home"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "DisablePinchZoom": {
+   "prefs": [
+    "disable_pinch_zoom"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "DisableLongPressPreview": {
+   "prefs": [
+    "disable_long_press_preview"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
   }
  },
  "source": "docs/features/registry.yaml on agent/phase0-baseline @ 558c9681 (PR #26)"

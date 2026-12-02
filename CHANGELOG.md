@@ -4,7 +4,7 @@
 
 ## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
 
-Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 748 unit tests;
+Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 769 unit tests;
 not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
 
 ### Framework
@@ -18,7 +18,24 @@ not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
 - Features → Run patch diagnostics shows, from inside Instagram, which features attached and
   which failed.
 
+### Hook loader
+- Each hook installs on its own and is timed. If one feature crashes Instagram twice, it is
+  paused and the rest keep working. After 3 crashes within a minute of starting, Eclipse
+  starts in safe mode with only its menu. A new Instagram or Eclipse version clears the
+  pause list.
+- **Hook health** (Eclipse section) shows safe mode, paused features and the slowest
+  installs, with buttons to retry or leave safe mode.
+
 ### New in Instagram
+- **"New" badge**: every feature added in this release has a yellow "New" pill in the
+  Instagram menu and the companion app. Sections that contain one show it too.
+- **Menu regrouped** into Privacy, Messages, Browsing, Media, Personal and Eclipse, plus a
+  new Gestures section.
+- **DM composer**: hide the camera, gallery, voice and sticker buttons (Messages).
+- **Profile tabs**: hide the Reels, Reposts and Tagged tabs (Profiles).
+- **Gestures**: disable pull to refresh on Home, Explore and Reels, disable
+  swiping between tabs, stop a Home re-tap from scrolling up and reloading, let Back on Home
+  close Instagram, disable pinch zoom, disable the long-press preview.
 - **Relationship label** on profiles: Mutual, Follows you, You follow, or nothing. It updates
   after you follow or unfollow and never shows on the wrong profile. It replaces the old
   "follows you" toast; your setting is migrated.

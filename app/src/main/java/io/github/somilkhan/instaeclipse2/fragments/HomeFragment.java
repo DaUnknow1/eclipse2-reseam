@@ -462,6 +462,11 @@ public class HomeFragment extends Fragment {
         for (String key : io.github.somilkhan.instaeclipse2.utils.feature.ExtrasFeatures.flags()) {
             if (localCache.getBoolean(key, false)) count++;
         }
+        for (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e
+                : io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.ALL) {
+            if (e.type == io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.BOOL && e.parent == null
+                    && localCache.getBoolean(e.key, e.def == 1)) count++;
+        }
         featuresCountText.setText(getResources().getQuantityString(R.plurals.home_features_enabled, count, count));
     }
 

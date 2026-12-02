@@ -1,0 +1,39 @@
+package io.github.somilkhan.instaeclipse2.utils.feature;
+
+import static io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.*;
+
+import io.github.somilkhan.instaeclipse2.R;
+
+/**
+ * Every catalog feature, one line each, grouped by menu section. Entries added in
+ * {@link FeatureCatalog#CURRENT_RELEASE} show a "New" badge in the menu.
+ *
+ * <p>Keys are stable pref keys: never rename one without adding a {@link FeatureCatalog#LEGACY} alias.
+ */
+final class CatalogEntries {
+    private CatalogEntries() {}
+
+    static Entry[] build() {
+        return flatten(
+                // ---- Messages: composer buttons ----
+                hook("HideComposerButtons",
+                bool("hide_composer_camera", S_MESSAGES, R.string.cat_hide_composer_camera, R.string.cat_hide_composer_camera_s, R.drawable.ic_ui_camera),
+                bool("hide_composer_gallery", S_MESSAGES, R.string.cat_hide_composer_gallery, R.string.cat_hide_composer_gallery_s, R.drawable.ic_ui_gallery),
+                bool("hide_composer_voice", S_MESSAGES, R.string.cat_hide_composer_voice, R.string.cat_hide_composer_voice_s, R.drawable.ic_ui_live),
+                bool("hide_composer_sticker", S_MESSAGES, R.string.cat_hide_composer_sticker, R.string.cat_hide_composer_sticker_s, R.drawable.ic_ui_sparkle)),
+
+                // ---- Profiles: tabs ----
+                hook("HideProfileTabs",
+                bool("hide_profile_reels_tab", S_PROFILES, R.string.cat_hide_profile_reels_tab, R.string.cat_hide_profile_reels_tab_s, R.drawable.ic_ui_movie),
+                bool("hide_profile_reposts_tab", S_PROFILES, R.string.cat_hide_profile_reposts_tab, R.string.cat_hide_profile_reposts_tab_s, R.drawable.ic_ui_restart),
+                bool("hide_profile_tagged_tab", S_PROFILES, R.string.cat_hide_profile_tagged_tab, R.string.cat_hide_profile_tagged_tab_s, R.drawable.ic_ui_at)),
+
+                // ---- Gestures ----
+                hook("DisablePullToRefresh", bool("disable_pull_to_refresh", S_GESTURES, R.string.cat_disable_pull_to_refresh, R.string.cat_disable_pull_to_refresh_s, R.drawable.ic_ui_refresh)),
+                hook("DisableSwipeNavigation", bool("disable_swipe_to_navigate", S_GESTURES, R.string.cat_disable_swipe_to_navigate, R.string.cat_disable_swipe_to_navigate_s, R.drawable.ic_ui_arrow_back)),
+                hook("KeepHomeOnRetap", bool("disable_home_retap_refresh", S_GESTURES, R.string.cat_disable_home_retap_refresh, R.string.cat_disable_home_retap_refresh_s, R.drawable.ic_ui_home)),
+                hook("BackLeavesHome", bool("back_leaves_home", S_GESTURES, R.string.cat_back_leaves_home, R.string.cat_back_leaves_home_s, R.drawable.ic_ui_external)),
+                hook("DisablePinchZoom", bool("disable_pinch_zoom", S_GESTURES, R.string.cat_disable_pinch_zoom, R.string.cat_disable_pinch_zoom_s, R.drawable.ic_ui_search)),
+                hook("DisableLongPressPreview", bool("disable_long_press_preview", S_GESTURES, R.string.cat_disable_long_press_preview, R.string.cat_disable_long_press_preview_s, R.drawable.ic_ui_eye_off)));
+    }
+}

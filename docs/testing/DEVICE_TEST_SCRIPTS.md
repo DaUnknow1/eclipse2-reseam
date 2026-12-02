@@ -71,6 +71,33 @@ Hide active status, Hide suggestions (follower lists, Home, profiles), Anonymous
 | d | Every button and switch | Touch target at least 48dp (use Accessibility Scanner) | |
 | e | Toggle a setting from the menu, restart Instagram | Kept | |
 
+### 3.4 New in 0.10.0: catalog switches (all marked "New")
+Turn each switch on, restart Instagram if asked, check it, then turn it off and check that normal behavior comes back.
+
+| # | Switch (menu) | Expected when on | Result |
+|---|---|---|---|
+| a | Messages → Hide camera / gallery / voice / sticker button | That button is gone from the DM composer; typing and sending still work | |
+| b | Profiles → Hide Reels / Reposts / Tagged tab | The tab is gone on your profile and others'; the posts grid stays; if every other tab is hidden, the profile still shows one tab | |
+| c | Gestures → Turn off pull to refresh | Pulling down on Home, Explore and Reels does not reload; DMs and profiles still refresh | |
+| d | Gestures → Disable swipe between tabs | Swiping sideways on the main screen does not switch to DMs or camera | |
+| e | Gestures → Home re-tap keeps your place | Tapping Home while on Home does not jump to the top or reload | |
+| f | Gestures → Back on Home leaves Instagram | Back at the top of Home closes Instagram (it does not scroll up or reload first) | |
+| g | Gestures → Disable pinch zoom | Pinching a feed photo or video does nothing; zooming the story sticker editor still works | |
+| h | Gestures → Disable long-press preview | Long-pressing a grid thumbnail no longer opens the peek preview; tapping still opens the post | |
+| i | "New" badges | Every switch above shows a yellow "New" pill, and so does each menu section holding one; TalkBack reads "new feature" | |
+| j | Companion app → Messages / Profiles / Gestures | The same switches with "New" pills; changes reach Instagram after a restart | |
+| k | Backup → export, change switches, import | Switches come back as exported | |
+
+### 3.5 Hook loader and Hook health
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| a | Eclipse → Hook health on a normal start | "All features loading normally"; slowest list shows times; total under ~1.5 s on a mid-range phone | |
+| b | Developer test only: build with a hook that throws in its install | That feature is listed as failed in Run patch diagnostics; every other feature works | |
+| c | Developer test only: a hook that crashes Instagram while installing, start Instagram twice | After the 2nd crash the feature shows under "Paused features"; Instagram starts normally the 3rd time | |
+| d | "Try paused features again" | List cleared; Instagram restarts and installs the feature again | |
+| e | Force 3 crashes within a minute of start (test build) | Safe mode: only the Eclipse menu loads; "Leave safe mode" restores everything | |
+| f | Update Instagram or Eclipse with something paused | Pause list cleared automatically | |
+
 ## 4. Companion app (Requirement #4)
 
 | # | Steps | Expected | Result |
