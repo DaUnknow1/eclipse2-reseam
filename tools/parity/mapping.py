@@ -13,13 +13,13 @@ def D(impl="-", why=""):  # missing, deferred
     return ("missing", impl, "defer", why)
 
 ANALYZER = "needs Analyzer v2 (automated list paging): account-safety risk, owner decision + device testing required"
-HISTORY = "needs a local History store + viewer UI (new feature area, >1,500 lines); planned after Phase 5"
+HISTORY = "needs a local History store + viewer UI (new feature area, >1,500 lines); planned for a release after 0.10.0"
 FOLD = "no foldable/flip device or emulator profile for verification; layout work is device-specific"
-MEDIA_CENTER = "needs a downloads database + browser UI (new feature area); planned after Phase 5"
+MEDIA_CENTER = "needs a downloads database + browser UI (new feature area); planned for a release after 0.10.0"
 FILTER = "needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet"
 LIKEP = "LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457"
 UNSENT = "KeepUnsentMessages keeps text/media generally; per-type switches need resolver changes + device test"
-SMALL = "low impact; needs a new 457 lookup and device test; queued for a later batch"
+SMALL = "low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0"
 
 MAP = {
  "about_backup": C, "about_help": C, "about_settings": C, "advanced_settings": C, "analyzer_settings": C,
@@ -197,7 +197,7 @@ MAP = {
  "hide_repost_feed": ("existing", "HideFeedRepostButton", "keep", "DisableRepost (blocks the action) is a different behaviour, kept"),
  "hide_repost_posts": ("partial", "DisableRepost", "keep", ""), "hide_repost_reels": ("partial", "DisableRepost", "keep", ""),
  "hide_save_feed": ("existing", "HideFeedSaveButton", "keep", ""),
- "hide_save_posts": D("HideFeedSaveButton", SMALL), "hide_save_reels": D("HideFeedSaveButton", SMALL),
+ "hide_save_posts": D("HideFeedSaveButton", "HideFeedSaveButton hides Save on the shared 457 UFI state; a per-surface split needs the UFI module name, which only a device run can confirm"), "hide_save_reels": D("HideFeedSaveButton", "HideFeedSaveButton hides Save on the shared 457 UFI state; a per-surface split needs the UFI module name, which only a device run can confirm"),
  "hide_share_group_button": ("existing", "HideShareCreateGroup", "keep", ""),
  "hide_header_call": ("existing", "HideChatCallButtons", "keep", ""),
  "hide_header_video_call": ("existing", "HideChatCallButtons", "keep", "one toggle for both"),
