@@ -150,6 +150,11 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     // ModuleLog.line("DexKitBridge initialized with target APK: " + lpparam.appInfo.sourceDir);
                 }
 
+                if (!INSTALL_COORDINATOR.tryClaimEntry()) {
+                    android.util.Log.i("InstaEclipse", "entry hooks already installed in this process; ignoring "
+                            + lpparam.packageName + " first=" + lpparam.isFirstApplication);
+                    return;
+                }
                 // Use the target app's ClassLoader
                 hostClassLoader = lpparam.classLoader;
 
