@@ -50,6 +50,13 @@ public class FeatureCatalogTest {
         for (String[] pair : FeatureCatalog.LEGACY) assertNotNull(FeatureCatalog.entry(pair[1]));
     }
 
+    @Test public void analyzerOptionsCarryRiskLabelsExceptTheLock() {
+        for (FeatureCatalog.Entry e : FeatureCatalog.section(FeatureCatalog.S_ANALYZER)) {
+            if ("biometric_analyzer".equals(e.key)) assertFalse(e.key, e.risk);
+            else assertTrue(e.key, e.risk);
+        }
+    }
+
     @Test public void everyEntryAddedThisReleaseIsMarkedNew() {
         for (FeatureCatalog.Entry e : FeatureCatalog.ALL) assertTrue(e.key, e.isNew());
     }
