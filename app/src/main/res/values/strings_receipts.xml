@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Read-receipt extras (ghost mode companions). -->
+<resources>
+    <string name="cat_seen_after_reacting">Seen after reacting</string>
+    <string name="cat_seen_after_reacting_s">With Hide seen on, reacting to a message marks that chat as read</string>
+    <string name="cat_story_seen_after_interaction">Story seen after like or reply</string>
+    <string name="cat_story_seen_after_interaction_s">With Hide story views on, liking or replying to a story marks only that story as seen</string>
+</resources>

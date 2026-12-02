@@ -60,6 +60,11 @@ features:
     file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ghost/GhostDMSeenHook.java
     in_verify_inventory: true
     target_457: UNKNOWN
+  - class: InteractionReceiptsHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/InteractionReceiptsHook.java
+    in_verify_inventory: false
+    verified_via_step: BatchHooks
+    target_457: UNKNOWN
   api102_status:
     status: NOT_STARTED
     evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
@@ -75,7 +80,8 @@ features:
     '458':
       device: NOT RUN (no device)
   tests:
-    unit_or_screenshot: NONE FOUND
+    unit_or_screenshot:
+    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/piko/InteractionReceiptsHookTest.java
     offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
@@ -202,6 +208,11 @@ features:
     file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/network/IGNetworkInterceptor.java
     in_verify_inventory: true
     target_457: UNKNOWN
+  - class: InteractionReceiptsHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/InteractionReceiptsHook.java
+    in_verify_inventory: false
+    verified_via_step: BatchHooks
+    target_457: UNKNOWN
   - class: StoryDownloadHook
     file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/media/StoryDownloadHook.java
     in_verify_inventory: true
@@ -220,7 +231,8 @@ features:
     '458':
       device: NOT RUN (no device)
   tests:
-    unit_or_screenshot: NONE FOUND
+    unit_or_screenshot:
+    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/piko/InteractionReceiptsHookTest.java
     offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN

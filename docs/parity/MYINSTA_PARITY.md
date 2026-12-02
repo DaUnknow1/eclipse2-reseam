@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 1 |
 | container | 32 |
-| existing | 141 |
+| existing | 143 |
 | incompatible | 3 |
-| missing | 125 |
+| missing | 123 |
 | partial | 56 |
 
 | Decision | Rows |
 |---|---|
-| defer | 120 |
+| defer | 118 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 33 |
-| port | 51 |
+| port | 53 |
 | reject | 3 |
 | replace | 13 |
 
@@ -356,7 +356,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Protect Analyzer | `settings.security_analyzer` | missing | - | not resolved | defer: needs Analyzer v2 (automated list paging): account-safety risk, owner decision + device testing required | NONE | DEFERRED, blocker: needs Analyzer v2 (automated list paging): account-safety risk, owner decision + device testing required |
 | Protect History | `settings.security_history` | missing | - | not resolved | defer: needs a local History store + viewer UI (new feature area, >1,500 lines); planned for a release after 0.10.0 | NONE | DEFERRED, blocker: needs a local History store + viewer UI (new feature area, >1,500 lines); planned for a release after 0.10.0 |
 | Area protection | `settings.security_settings` | container | Privacy > Security | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |
-| Seen after reacting | `settings.seen_after_reacting` | missing | MarkReadAfterReply | MarkReadAfterReply: HOOKED | defer: needs the reaction-sent callback on 457 | NONE FOUND | DEFERRED, blocker: needs the reaction-sent callback on 457 |
+| Seen after reacting | `settings.seen_after_reacting` | existing | InteractionReceipts (seen_after_reacting) | sub-option, no registry entry (verify on device) | port: reaction mutation success releases the chat's held receipt (MarkReadAfterReply store) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Seen after reply | `settings.seen_after_reply` | existing | MarkReadAfterReply | MarkReadAfterReply: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Export backup | `settings.settings_export` | existing | SettingsBackupManager | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Import backup | `settings.settings_import` | existing | SettingsRestore | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
@@ -377,7 +377,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Viewed accounts | `settings.story_organizer_seen` | missing | FilterStoryTray | FilterStoryTray: HOOKED | defer: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/piko/StoryTrayFilterHookTest.java'] | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 |
 | View available sticker results | `settings.story_results` | partial | StoryInfo | StoryInfo: HOOKED | keep: sticker results view to confirm on device | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Story ring size | `settings.story_ring_scale_factor` | existing | CustomStoryRingSize | CustomStoryRingSize: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Mark as seen after interaction | `settings.story_seen_after_interaction` | missing | GhostStories | GhostStories: HOOKED | defer: needs story like/reply success callback on 457 | NONE FOUND | DEFERRED, blocker: needs story like/reply success callback on 457 |
+| Mark as seen after interaction | `settings.story_seen_after_interaction` | existing | InteractionReceipts (story_seen_after_interaction) | sub-option, no registry entry (verify on device) | port: story like sender / story reply mutation -> GhostStorySeenHook.markSeen for that story | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Higher quality Story uploads | `settings.story_upload_quality` | existing | MaxUploadQuality | MaxUploadQuality: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Search who viewed | `settings.story_viewer_search` | existing | StoryViewerSearch | StoryViewerSearch: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Suggested content | `settings.suggested_content_settings` | container | Browsing > Suggestions | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |

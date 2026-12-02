@@ -20,6 +20,7 @@ final class BatchEntries {
                 AlertsEntries.build(),
                 BrowseEntries.build(),
                 SecurityEntries.build(),
-                FoldableEntries.build());
+                FoldableEntries.build(),
+                ReceiptsEntries.build());
     }
 }
