@@ -190,7 +190,8 @@ public class FollowStatusHook {
                         ? I18n.t(ctx, R.string.ig_toast_follows_you)
                         : I18n.t(ctx, R.string.ig_toast_not_follows_you);
 
-                if (FeatureFlags.showFollowerToast)
+                if (io.github.somilkhan.instaeclipse2.utils.core.FollowsLabelMigration.showLegacyToast(
+                        FeatureFlags.showFollowerToast, FeatureFlags.profileFollowsYouLabel))
                     CustomToast.showCustomToast(ctx, "(" + userId + ") " + statusStr);
 
                 // Clear tracker so we don't process duplicate callback triggers
