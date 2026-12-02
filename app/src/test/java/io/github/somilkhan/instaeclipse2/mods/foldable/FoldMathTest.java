@@ -93,6 +93,12 @@ public class FoldMathTest {
         assertArrayEquals(new int[]{0, 0, 880, 0}, FoldMath.avoidFoldInsets(1800, 2000, v, false, true));
         // fold at the very edge (not in this window): ignore
         assertNull(FoldMath.avoidFoldInsets(1800, 2000, new int[]{0, 1950, 1800, 1950}, true, false));
+        assertNull(FoldMath.avoidFoldInsets(1800, 2000, new int[]{1750, 0, 1750, 2000}, true, false));
+        // tabletop keeps the upright top half even when it is the smaller one
+        assertArrayEquals(new int[]{0, 0, 0, 1200}, FoldMath.avoidFoldInsets(1800, 2000, new int[]{0, 800, 1800, 800}, true, false));
+        // flat separating hinge: the larger pane wins
+        assertArrayEquals(new int[]{0, 800, 0, 0}, FoldMath.avoidFoldInsets(1800, 2000, new int[]{0, 760, 1800, 800}, false, true));
+        assertArrayEquals(new int[]{1000, 0, 0, 0}, FoldMath.avoidFoldInsets(1800, 2000, new int[]{600, 0, 1000, 2000}, false, true));
     }
 
     @Test

@@ -111,10 +111,13 @@ public final class FoldMath {
     /**
      * Insets that keep content off the fold (foldable_flex_avoid_fold).
      * <ul>
-     *   <li>Half-open with a horizontal fold (tabletop / flex mode): everything in the top half.</li>
+     *   <li>Half-open with a horizontal fold (tabletop / flex mode): everything in the top half
+     *       (the upright screen), also when the fold is exactly in the middle.</li>
      *   <li>Half-open with a vertical fold (book mode), or a physical separating hinge: content
-     *       in the larger pane (the left one on a tie).</li>
+     *       in the larger pane (the top / left one on a tie).</li>
      *   <li>Flat with a plain fold line: nothing to avoid.</li>
+     *   <li>A fold that leaves less than a quarter of the window on one side is not really in
+     *       this window (multi-window, or a fold at the very edge): nothing to avoid.</li>
      * </ul>
      * {@code fold} is in window coordinates; returns null when there is nothing to do.
      */
@@ -122,16 +125,14 @@ public final class FoldMath {
         if (fold == null || windowW <= 0 || windowH <= 0) return null;
         if (!halfOpened && !separating) return null;
         if (isHorizontalFold(fold, windowW, windowH)) {
-            int top = clamp(fold[1], 0, windowH), bottom = clamp(fold[3], 0, windowH);
-            if (top >= windowH * 0.25 && top > windowH - bottom) return new int[]{0, 0, 0, windowH - top};
-            if (windowH - bottom >= windowH * 0.25) return new int[]{0, bottom, 0, 0};
-            return null;
+            int topPane = clamp(fold[1], 0, windowH), bottomPane = windowH - clamp(fold[3], 0, windowH);
+            if (topPane < windowH * 0.25 || bottomPane < windowH * 0.25) return null;
+            if (halfOpened || topPane >= bottomPane) return new int[]{0, 0, 0, bottomPane};
+            return new int[]{0, windowH - bottomPane, 0, 0};
         }
-        int left = clamp(fold[0], 0, windowW), right = clamp(fold[2], 0, windowW);
-        if (left >= windowW - right) {
-            return left >= windowW * 0.25 ? new int[]{0, 0, windowW - left, 0} : null;
-        }
-        return windowW - right >= windowW * 0.25 ? new int[]{right, 0, 0, 0} : null;
+        int leftPane = clamp(fold[0], 0, windowW), rightPane = windowW - clamp(fold[2], 0, windowW);
+        if (leftPane < windowW * 0.25 || rightPane < windowW * 0.25) return null;
+        return leftPane >= rightPane ? new int[]{0, 0, rightPane, 0} : new int[]{windowW - rightPane, 0, 0, 0};
     }
 
     /**
