@@ -772,4 +772,11 @@ Stay on this screen until it finishes.</string>
     <string name="ie_pacing_hide">Hide</string>
     <string name="ie_pacing_stopped">Stopped after %1$d of %2$d</string>
     <string name="app_description">Enhance your Instagram experience</string>
+    <string name="community_section">Community</string>
+    <string name="community_title">Support Eclipse 2</string>
+    <string name="community_body">A star on GitHub helps more people find Eclipse 2 and keeps the project going. Join the Telegram group for news, help and test builds.</string>
+    <string name="community_star">Star on GitHub</string>
+    <string name="community_star_cd">Star Eclipse 2 on GitHub</string>
+    <string name="community_telegram">Join Telegram</string>
+    <string name="community_no_browser">No app can open this link. It was copied to the clipboard.</string>
 </resources>
