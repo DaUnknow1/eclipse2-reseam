@@ -33,16 +33,17 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * After UserDetailFragment's onUserUpdated (static method using "UserDetailFragment.onUserUpdated":
  * A0d on 452, A0h on 451) the viewed User is read from the fragment's UserDetailViewModel and its
  * followed_by getter (User ()Boolean using "followed_by"; null = unknown/own profile → no label).
- * A small coloured "· Follows you" / "· Doesn't follow you" span is appended to the profile name
- * (profile_header_full_name_above_vanity / profile_header_full_name) and re-applied when IG
- * rebinds the text.
+ * A small coloured inline tag with one of four states (Relationship: mutual / follows you /
+ * doesn't follow back / doesn't follow you; "following" comes from friendship_status) is appended
+ * to the profile name (profile_header_full_name_above_vanity / profile_header_full_name). The
+ * view tag stores the current state, so IG rebinding the text, a recycled header or a
+ * follow/unfollow replaces the label instead of keeping a stale one.
  */
 public class ProfileFollowsYouHook {
 
     private static final String TAG = "(InstaEclipse | FollowsYou): ";
     private static final String FRAGMENT = "com.instagram.profile.fragment.UserDetailFragment";
     private static final String VIEW_MODEL = "com.instagram.profile.fragment.UserDetailViewModel";
-    private static final String MARK = " · "; // separator our span starts with
     private static Method followedByGetter;
     private static volatile java.lang.ref.WeakReference<Object> lastFragment;
 
@@ -113,11 +114,17 @@ public class ProfileFollowsYouHook {
      */
     /** userId -> followed_by from /friendships/show/, kept so a result that arrives before the
      *  profile screen registers is still applied. */
-    private static final java.util.Map<String, Boolean> RESULTS = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<String, Relationship.State> RESULTS = new java.util.concurrent.ConcurrentHashMap<>();
 
     public static void onFollowResult(String userId, boolean followedBy) {
+        onFollowResult(userId, null, followedBy);
+    }
+
+    /** {@code following} may be null when the response didn't carry it (degrades to 2 states). */
+    public static void onFollowResult(String userId, Boolean following, boolean followedBy) {
         if (!FeatureFlags.profileFollowsYouLabel || userId == null) return;
-        RESULTS.put(userId, followedBy);
+        Relationship.State state = Relationship.of(following, followedBy);
+        RESULTS.put(userId, state);
         java.lang.ref.WeakReference<Object> ref = lastFragment;
         Object frag = ref != null ? ref.get() : null;
         if (frag == null) return;
@@ -125,26 +132,26 @@ public class ProfileFollowsYouHook {
             try {
                 Object vm = fieldOfType(frag, VIEW_MODEL);
                 Object user = vm != null ? fieldOfType(vm, IgModels.userClassName()) : null;
-                if (user != null && sameUser(user, userId)) apply(frag, followedBy);
+                if (user != null && sameUser(user, userId)) apply(frag, state);
             } catch (Throwable t) {
                 ModuleLog.line(TAG + "⚠️ follow result: " + t);
             }
         });
     }
 
-    private static void apply(Object frag, Boolean known) {
+    private static void apply(Object frag, Relationship.State known) {
         try {
             View root = (View) frag.getClass().getMethod("getView").invoke(frag);
             if (root == null) return;
-            Boolean followsMe = known != null ? known : followedBy(frag);
-            if (followsMe == null) followsMe = cachedResult(frag);
-            if (followsMe == null) {
+            Relationship.State st = known != null ? known : modelState(frag);
+            if (st == null) st = cachedResult(frag);
+            if (st == null) {
                 // result may still be on its way: look again shortly
                 final Object f = frag;
-                root.postDelayed(() -> { Boolean c = cachedResult(f); if (c != null) apply(f, c); }, 1500);
+                root.postDelayed(() -> { Relationship.State c = cachedResult(f); if (c != null) apply(f, c); }, 1500);
                 return;
             }
-            final boolean fm = followsMe;
+            final Relationship.State fm = st;
             Context ctx = root.getContext();
             for (String idName : new String[]{"profile_header_full_name_above_vanity", "profile_header_full_name"}) {
                 @SuppressWarnings("DiscouragedApi")
@@ -152,11 +159,17 @@ public class ProfileFollowsYouHook {
                 View v = id != 0 ? root.findViewById(id) : null;
                 if (v instanceof TextView tv && tv.getVisibility() == View.VISIBLE) {
                     if (tv.getText() == null || tv.getText().length() == 0) continue; // no display name
+                    // The tag holds the *current* state: a recycled header or a follow/unfollow
+                    // re-renders with the new state instead of the one captured first.
+                    boolean firstTime = !(tv.getTag(R.id.ie_follows_you_tag) instanceof Relationship.State);
+                    tv.setTag(R.id.ie_follows_you_tag, fm);
                     label(tv, fm);
-                    if (tv.getTag(R.id.ie_follows_you_tag) == null) {
-                        tv.setTag(R.id.ie_follows_you_tag, Boolean.TRUE);
-                        tv.addOnLayoutChangeListener((w, l, t, r, b, ol, ot, or, ob) ->
-                                w.post(() -> { if (FeatureFlags.profileFollowsYouLabel) label((TextView) w, fm); }));
+                    if (firstTime) {
+                        tv.addOnLayoutChangeListener((w, l, t, r, b, ol, ot, or, ob) -> w.post(() -> {
+                            Object cur = w.getTag(R.id.ie_follows_you_tag);
+                            if (FeatureFlags.profileFollowsYouLabel && cur instanceof Relationship.State cs)
+                                label((TextView) w, cs);
+                        }));
                     }
                     return;
                 }
@@ -176,21 +189,22 @@ public class ProfileFollowsYouHook {
         }
     }
 
-    private static void standalone(TextView tv, boolean followsMe) {
-        String text = I18n.t(tv.getContext(), followsMe ? R.string.ig_profile_follows_you : R.string.ig_profile_not_following_you);
+    private static void standalone(TextView tv, Relationship.State st) {
+        String text = labelText(tv.getContext(), st);
         SpannableStringBuilder sb = new SpannableStringBuilder(text);
-        sb.setSpan(new ForegroundColorSpan(followsMe ? 0xFF34C759 : 0xFFFF453A), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        boolean dark = Relationship.isLight(tv.getCurrentTextColor());
+        sb.setSpan(new ForegroundColorSpan(Relationship.color(st, dark)), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sb.setSpan(new RelativeSizeSpan(0.8f), 0, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         tv.setText(sb);
         tv.setVisibility(View.VISIBLE);
     }
 
-    private static Boolean cachedResult(Object frag) {
+    private static Relationship.State cachedResult(Object frag) {
         try {
             Object vm = fieldOfType(frag, VIEW_MODEL);
             Object user = vm != null ? fieldOfType(vm, IgModels.userClassName()) : null;
             if (user == null) return null;
-            for (java.util.Map.Entry<String, Boolean> e : RESULTS.entrySet())
+            for (java.util.Map.Entry<String, Relationship.State> e : RESULTS.entrySet())
                 if (sameUserStrict(user, e.getKey())) return e.getValue();
         } catch (Throwable ignored) {}
         return null;
@@ -206,18 +220,38 @@ public class ProfileFollowsYouHook {
         return false;
     }
 
-    private static void label(TextView tv, boolean followsMe) {
+    private static String labelText(Context ctx, Relationship.State st) {
+        switch (st) {
+            case MUTUAL: return I18n.t(ctx, R.string.ig_profile_mutual);
+            case FOLLOWS_YOU: return I18n.t(ctx, R.string.ig_profile_follows_you);
+            case YOU_FOLLOW: return I18n.t(ctx, R.string.ig_profile_not_following_back);
+            case NONE:
+            default: return I18n.t(ctx, R.string.ig_profile_not_following_you);
+        }
+    }
+
+    /** Every label we may have appended earlier, so a state change replaces rather than stacks. */
+    private static java.util.List<String> allLabels(Context ctx) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (Relationship.State st : Relationship.State.values()) out.add(labelText(ctx, st));
+        return out;
+    }
+
+    private static void label(TextView tv, Relationship.State st) {
         CharSequence cur = tv.getText();
         if (cur == null || cur.length() == 0) return;
-        String yes = I18n.t(tv.getContext(), R.string.ig_profile_follows_you);
-        String no = I18n.t(tv.getContext(), R.string.ig_profile_not_following_you);
+        Context ctx = tv.getContext();
+        String want = labelText(ctx, st);
         String s = cur.toString();
-        if (s.endsWith(MARK + yes) || s.endsWith(MARK + no)) return;
-        String text = MARK + (followsMe ? yes : no);
-        SpannableStringBuilder sb = new SpannableStringBuilder(cur);
+        if (s.endsWith(Relationship.MARK + want)) return;
+        String base = Relationship.strip(s, allLabels(ctx));
+        // Keep IG's own spans on the name when nothing of ours is there yet.
+        SpannableStringBuilder sb = base.length() == s.length()
+                ? new SpannableStringBuilder(cur) : new SpannableStringBuilder(cur.subSequence(0, base.length()));
         int start = sb.length();
-        sb.append(text);
-        sb.setSpan(new ForegroundColorSpan(followsMe ? 0xFF34C759 : 0xFFFF453A), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.append(Relationship.MARK).append(want);
+        boolean dark = Relationship.isLight(tv.getCurrentTextColor());
+        sb.setSpan(new ForegroundColorSpan(Relationship.color(st, dark)), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         sb.setSpan(new RelativeSizeSpan(0.8f), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         tv.setText(sb);
     }
@@ -242,6 +276,21 @@ public class ProfileFollowsYouHook {
             }
         }
         return !sawString;
+    }
+
+    /** Relationship from the viewed User model, or null when followed_by is unknown. */
+    private static Relationship.State modelState(Object frag) throws Exception {
+        Object vm = fieldOfType(frag, VIEW_MODEL);
+        Object user = vm != null ? fieldOfType(vm, IgModels.userClassName()) : null;
+        if (user == null) return null;
+        Boolean followedBy = followedBy(frag);
+        if (followedBy == null) return null;
+        Object following = null;
+        try { following = IgModels.read(IgModels.read(user, "friendship_status"), "following"); } catch (Throwable ignored) {}
+        if (!(following instanceof Boolean)) {
+            try { following = IgModels.read(user, "following"); } catch (Throwable ignored) {}
+        }
+        return Relationship.of(following instanceof Boolean b ? b : null, followedBy);
     }
 
     private static Boolean followedBy(Object frag) throws Exception {

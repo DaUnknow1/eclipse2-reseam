@@ -86,7 +86,7 @@ public class FollowStatusHook {
                             Boolean followedBy = parseFollowedBy(arg);
                             if (followedBy != null) {
                                 sPendingCallbacks.remove(hash);
-                                io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedBy);
+                                io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, parseFollowing(arg), followedBy);
                                 showFollowToast(uid, followedBy);
                                 return;
                             }
@@ -97,7 +97,7 @@ public class FollowStatusHook {
                         Boolean followedByFromObj = parseFollowedBy(p.thisObject);
                         if (followedByFromObj != null) {
                             sPendingCallbacks.remove(hash);
-                            io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, followedByFromObj);
+                            io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook.onFollowResult(uid, parseFollowing(p.thisObject), followedByFromObj);
                             showFollowToast(uid, followedByFromObj);
                         }
                     }
@@ -111,6 +111,11 @@ public class FollowStatusHook {
      * which may be a String, byte[], or object with a body-accessor method.
      * Returns null if the argument doesn't contain friendship data.
      */
+    /** "following" (you follow them) from the same friendship body, or null when absent. */
+    private static Boolean parseFollowing(Object arg) {
+        return io.github.somilkhan.instaeclipse2.mods.ui.Relationship.parseFollowing(toJsonString(arg, 3));
+    }
+
     private static Boolean parseFollowedBy(Object arg) {
         // Depth 3: Callback -> Response Wrapper -> Payload/Body
         String body = toJsonString(arg, 3);
