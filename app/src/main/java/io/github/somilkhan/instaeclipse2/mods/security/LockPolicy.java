@@ -14,7 +14,7 @@ public final class LockPolicy {
     public static final int DEVICE_CREDENTIAL = 0x8000;
 
     /** Grace values offered in the menu, in seconds. */
-    public static final int GRACE_MIN = 0, GRACE_MAX = 900, GRACE_STEP = 15, GRACE_DEFAULT = 30;
+    public static final int GRACE_MIN = 15, GRACE_MAX = 900, GRACE_STEP = 15, GRACE_DEFAULT = 30;
 
     /**
      * True when the app came back soon enough that it stays unlocked: {@code backgroundAt} and
