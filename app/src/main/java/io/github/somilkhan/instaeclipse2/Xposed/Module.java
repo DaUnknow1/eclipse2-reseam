@@ -614,7 +614,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     isolatedInstall("ActiveTimeHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.ActiveTimeHook().install(dexKitBridge));
                     isolatedInstall("FullscreenBarsControl", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.FullscreenBarsControl().install());
                     isolatedInstall("RecentSearchesHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.RecentSearchesHook().install(dexKitBridge));
-                    isolatedInstall("SplitMediaByType", io.github.somilkhan.instaeclipse2.mods.media.DownloadPublisher::markReady);
+                    isolatedInstall("SplitMediaByType", () -> io.github.somilkhan.instaeclipse2.mods.media.DownloadPublisher.markReady());
                     isolatedInstall("GestureHooks.refresh", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installPullToRefresh());
                     isolatedInstall("GestureHooks.confirmRefresh", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installConfirmRefresh(dexKitBridge));
                     isolatedInstall("GestureHooks.swipe", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installSwipeNavigation());

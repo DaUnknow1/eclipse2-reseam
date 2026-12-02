@@ -173,6 +173,7 @@ public final class DownloadPublisher {
     /** Downloads run in Instagram's process, where the catalog values are loaded. */
     public static void markReady() {
         io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("SplitMediaByType");
+        io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(InstaEclipse | Downloads): ✅ framework-only: sort by type ready");
     }
 
     private static boolean splitByType() {
