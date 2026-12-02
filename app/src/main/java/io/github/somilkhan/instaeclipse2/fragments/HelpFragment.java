@@ -70,6 +70,8 @@ public class HelpFragment extends Fragment {
         view.findViewById(R.id.github_button).setOnClickListener(v -> openUrl(RepoLinks.ISSUES_URL));
         view.findViewById(R.id.telegram_button).setOnClickListener(v -> openUrl(RepoLinks.TELEGRAM_URL));
         view.findViewById(R.id.star_button).setOnClickListener(v -> openUrl(RepoLinks.REPO_URL));
+        view.findViewById(R.id.update_button).setOnClickListener(v -> startActivity(
+                new Intent(requireContext(), io.github.somilkhan.instaeclipse2.utils.update.UpdateManagerActivity.class)));
         view.findViewById(R.id.source_button).setOnClickListener(v -> openUrl(ExportBrand.GITHUB));
 
         TextView version = view.findViewById(R.id.about_version);

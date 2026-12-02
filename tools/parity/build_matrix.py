@@ -19,12 +19,35 @@ EXTRA_TESTS = {
     "add_follows_indicator": "RelationshipTest (4 states, 16 transitions, recycled view, WCAG), FollowsLabelMigrationTest",
     "confirm_follow": "FollowConfirmTest",
     "confirm_unfollow": "FollowConfirmTest",
+    "ota_update": "ReleaseParserTest, UpdateHttpMockServerTest",
+    "auto_ota_update": "UpdatePolicyTest (ReminderPolicy), UpdateHttpMockServerTest (ETag)",
+    "ota_auto_install": "UpdatePolicyTest (ApkCheck every path), ReleaseParserTest (sha256)",
+    "ota_include_beta": "ReleaseParserTest (channel selection)",
+    "project_telegram": "UpdatePolicyTest (isSafeExternalLink)",
+    "project_releases": "UpdatePolicyTest (isRepoLink)",
+    "ota_official_source": "UpdatePolicyTest (urlPolicy), UpdateHttpMockServerTest (redirect refused)",
+    "ota_release_notes": "UpdatePolicyTest (markdownSubsetIsSafe)",
+    "ota_status": "UpdatePolicyTest (ApkCheck results)",
+    "ota_checked": "UpdateHttpMockServerTest (ETag)",
 }
 LOOKUP_NOTE = {  # evidence: dexlib2 dump of IG 457.0.0.55.73 classes4.dex / classes3.dex
     "confirm_follow": "457 LOOKUP-RESOLVED: FollowButtonBase.getCurrentTextType(), click via X/04Oh setOnClickListener",
     "confirm_unfollow": "457 LOOKUP-RESOLVED: FollowButtonBase.getCurrentTextType(), click via X/04Oh setOnClickListener",
+    "project_telegram": "companion app, no Instagram hook",
+    "project_releases": "companion app, no Instagram hook",
+    "project_source": "companion app, no Instagram hook",
+    "ota_update": "companion app, no Instagram hook",
+    "auto_ota_update": "companion app, no Instagram hook",
+    "ota_auto_install": "companion app, no Instagram hook",
+    "ota_include_beta": "companion app, no Instagram hook",
+    "ota_official_source": "companion app, no Instagram hook",
+    "ota_release_notes": "companion app, no Instagram hook",
+    "ota_status": "companion app, no Instagram hook",
+    "ota_checked": "companion app, no Instagram hook",
 }
-DONE_THIS_PHASE = {"add_follows_indicator", "confirm_follow", "confirm_unfollow"}
+DONE_THIS_PHASE = {"add_follows_indicator", "confirm_follow", "confirm_unfollow",
+                   "project_telegram", "project_releases", "project_source", "ota_update", "auto_ota_update", "ota_auto_install", "ota_include_beta",
+                   "ota_official_source", "ota_release_notes", "ota_status", "ota_checked"}
 
 
 def inventory():

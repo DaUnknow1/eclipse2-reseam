@@ -34,12 +34,12 @@ MAP = {
  "credits_translators": B, "original_credits": B, "original_myinsta": B, "project_developers": B,
  "project_maintainer": B, "support_myinsta": B,
  "project_discord": ("incompatible", "-", "reject", "Eclipse 2 has no Discord; owner: GitHub + Telegram only"),
- "project_telegram": ("missing", "-", "port", "Phase 5: Telegram link https://t.me/Eclipse2discussion in the companion About"),
- "project_releases": ("partial", "RepoLinks", "improve", "Phase 5: Releases link + update manager"),
+ "project_telegram": ("missing", "HelpFragment Community card (RepoLinks.TELEGRAM_URL)", "port", "Telegram https://t.me/Eclipse2discussion; copies the link if no browser"),
+ "project_releases": ("partial", "UpdateManagerActivity (RepoLinks.RELEASES_URL)", "improve", "Releases page button + in-app update manager"),
  "project_issues": ("existing", "RepoLinks (GitHub issues)", "keep", ""),
- "project_source": ("existing", "RepoLinks (GitHub)", "keep", "Phase 5 adds the Star action"),
+ "project_source": ("existing", "RepoLinks (GitHub) + Community Star button", "keep", "Star action opens the repo"),
  "project_wiki": D("docs/", "Eclipse docs live in the repo; a wiki is an owner/community decision"),
- "ota_official_source": ("partial", "RepoLinks", "improve", "Phase 5: show GitHub Releases as the only official source"),
+ "ota_official_source": ("partial", "UrlPolicy + RepoLinks", "improve", "only GitHub Releases of somilkhan/Eclipse-2 are trusted; other hosts are refused"),
 
  # Ghost / privacy
  "remove_seen_dms": ("existing", "GhostSeen", "keep", ""),
@@ -290,12 +290,12 @@ MAP = {
  "internal_menu": ("incompatible", "-", "reject", "MyInsta member-role tooling; no Eclipse equivalent"),
 
  # Updates (Phase 5, A11)
- "ota_update": ("partial", "VersionCheck (version.json)", "replace", "Phase 5: GitHub Releases update manager per A11"),
- "auto_ota_update": ("partial", "VersionCheck", "replace", "Phase 5: checks with ETag + 3-day reminder"),
- "ota_auto_install": ("missing", "-", "port", "Phase 5: background download, SHA-256 + signer check, user-confirmed PackageInstaller (A11)"),
- "ota_include_beta": ("missing", "-", "port", "Phase 5: GitHub prerelease channel"),
- "ota_status": ("partial", "VersionCheck", "replace", "Phase 5"), "ota_installed": ("existing", "companion About", "keep", ""),
- "ota_checked": ("missing", "-", "port", "Phase 5"), "ota_release_notes": ("missing", "-", "port", "Phase 5: release body from the API"),
+ "ota_update": ("partial", "UpdateManagerActivity + UpdateRepository (GitHub Releases API)", "replace", "A11 update manager; version.json kept as fallback"),
+ "auto_ota_update": ("partial", "UpdateChecker (6h cache, ETag) + ReminderPolicy", "replace", "Start-up check; 3-day snooze is a proposed default"),
+ "ota_auto_install": ("missing", "ApkDownloader + ApkCheck + UpdateInstaller", "port", "SHA-256 + package + versionCode + signer check; install is always user-confirmed (no silent install)"),
+ "ota_include_beta": ("missing", "UpdateController prerelease pref", "port", "GitHub prerelease channel, off by default"),
+ "ota_status": ("partial", "UpdateManagerActivity status line", "replace", "states: checking, up to date, available, downloading, verified, failed, offline/rate-limited"), "ota_installed": ("existing", "companion About", "keep", ""),
+ "ota_checked": ("missing", "UpdateRepository fetchedAt", "port", "Last checked time shown in the update manager"), "ota_release_notes": ("missing", "SafeMarkdown", "port", "release body from the API, safe Markdown subset (no HTML, https links only)"),
 }
 MAP = {k: v for k, v in MAP.items() if v is not None}
 

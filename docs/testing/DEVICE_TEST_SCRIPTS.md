@@ -1,0 +1,134 @@
+# Device test scripts (final device pass)
+
+Everything in phases 0–5 was verified offline (unit tests, Robolectric, offline
+hook checks against the exact Instagram APK). No device was available, so every
+row below is `NOT RUN (no device)` and `HANDED OFF` to the owner. Run these on
+the build from the top of the PR stack, then record the result in the last
+column (PASS / FAIL + screenshot, log or screen recording).
+
+## Setup
+
+| Item | Value |
+|---|---|
+| Instagram | `457.0.0.55.73` (the release gate; sha256 in `docs/agent/APK_EVIDENCE.md`) |
+| Framework | An LSPosed build that supports libxposed API 102 |
+| Eclipse 2 | Debug APK from CI of the top PR (`agent/phase5-update-manager`) |
+| Logs | Companion app → Logs tab; `adb logcat -s LSPosed-Bridge Eclipse2` |
+| Accounts | Account A (yours) and test account B; B should be private for the "Requested" cases |
+
+Report each failure with: step number, expected, actual, and the log lines around it (the logs are already redacted).
+
+## 1. Module loading and API 102 (Requirement #2)
+
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| 1.1 | Install Eclipse 2, open LSPosed → Modules | Eclipse 2 listed once, API 102, scope = Instagram | |
+| 1.2 | Enable, force-stop Instagram, open it | No crash; Logs show the hooks installed with no failure | |
+| 1.3 | Cold start, warm start, background 5 min + resume, kill from recents + reopen | Features still active each time | |
+| 1.4 | Change a toggle in the companion while Instagram is open, then while it is in the background | Applied after the documented refresh (restart prompt if required); no crash | |
+| 1.5 | Framework without remote-preference support (if available) | Module loads with safe defaults; nothing crashes | |
+| 1.6 | Export a backup, change settings, restore the backup | Settings return to the exported state | |
+
+## 2. Instagram 457 runtime-only hooks (Requirement #3)
+
+Priority: features the offline check reported as SILENT (the hook installed but did not fire offline):
+Hide active status, Hide suggestions (follower lists, Home, profiles), Anonymous Live viewing, Hide Stories tray.
+
+| # | Journey | Expected | Result |
+|---|---|---|---|
+| 2.1 | Each SILENT feature above: enable, restart Instagram, open the screen | The effect is visible (e.g. no suggestion carousel) | |
+| 2.2 | Feed, reels, stories, profile, DMs (open/send/read/typing/disappearing media) | No crash; enabled features behave as described | |
+| 2.3 | Download: post, carousel, reel, story, highlight, profile picture, voice message | File saved to the chosen folder, correct media | |
+| 2.4 | Ghost features (seen, typing, story view) | The other account does not see the read/seen state | |
+
+## 3. In-Instagram UI and MyInsta parity (Requirement #1)
+
+### 3.1 Relationship label ("Follows you")
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| a | Enable it; open the profile of B, who follows A and whom A follows | "Follows you" or "Mutual" state shown under the header | |
+| b | All 4 states: mutual, follows you, you follow, none | Correct label for each; nothing shown for "none" | |
+| c | Scroll a long profile up and down, open 5 profiles quickly, go back | The label never shows on the wrong profile (recycled header) | |
+| d | Follow / unfollow B from their profile | The label updates without reopening the profile | |
+| e | Upgrade from 0.9.1 with the old toast option enabled | The setting is migrated; no duplicate toast + label | |
+
+### 3.2 Confirm follow / unfollow / cancel request
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| a | Enable both options (Profiles menu) | | |
+| b | Tap Follow on a public profile | Confirmation dialog; Cancel does nothing; Confirm follows | |
+| c | Tap Following → Unfollow | Confirmation; confirm unfollows | |
+| d | Tap Requested on a private profile | "Cancel request" confirmation | |
+| e | Follow buttons in lists (followers, suggestions, search) | Same behavior | |
+| f | Disable both options | No dialog; normal one-tap behavior | |
+
+### 3.3 Eclipse menu inside Instagram
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| a | Open the Eclipse menu | Compact redesigned sections in the documented order (`tools/menu`, MenuSearchIndex) | |
+| b | Search "ghost", "download", a nonsense string | Matching rows / empty state; clearing restores all | |
+| c | System dark mode, light mode, font size 200% | Readable, no clipped text, contrast OK | |
+| d | Every button and switch | Touch target at least 48dp (use Accessibility Scanner) | |
+| e | Toggle a setting from the menu, restart Instagram | Kept | |
+
+## 4. Companion app (Requirement #4)
+
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| 4.1 | Visit Home, Features, Logs, Help in light, dark and 200% font | Nothing clipped or overlapping; Accessibility Scanner: no target/contrast issues | |
+| 4.2 | TalkBack across all four tabs | Every control has a label; quick-shortcut rows read as one switch with state | |
+| 4.3 | Rotate and use "Don't keep activities" on each tab | State kept, no crash | |
+| 4.4 | Logs: filter, copy, share, clear | Works; shared text has no URLs or user ids in clear | |
+| 4.5 | Choose a download folder, download something | Saved there | |
+
+## 5. Community (Requirement #5)
+
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| 5.1 | Help → Community → Star on GitHub | Opens https://github.com/somilkhan/Eclipse-2 in the browser/GitHub app | |
+| 5.2 | Join Telegram | Opens https://t.me/Eclipse2discussion (Telegram app or browser) | |
+| 5.3 | Disable all browsers (work profile / `pm disable-user`), tap both | Toast "copied to the clipboard"; the link is on the clipboard | |
+| 5.4 | Use the app for a while | No popups asking to star/join | |
+| 5.5 | GitHub Issues and Source code buttons | Still present and working | |
+
+## 6. Update manager (Requirement #6, A11)
+
+Already observed without a device (temporary local test against the live API, not committed):
+`GET /releases` → 200 with ETag, revalidation → 304; stable `0.9.1` parsed; the
+`.sha256` asset parsed; the real APK download redirected to
+`release-assets.githubusercontent.com` (allowed host), 17,306,500 bytes,
+SHA-256 `89647c4c…14d5f8` = published checksum. Level: RUNTIME-OBSERVED (JVM, real GitHub).
+Not possible without a release: a real prerelease (none is published), so prerelease rows are HANDED OFF.
+
+To test "update available" without publishing anything, install a debug build
+with a lower `versionName` (e.g. build 0.9.0 locally), or wait for the next real release.
+
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| 6.1 | Help → About → Check for updates (on 0.9.1) | Installed 0.9.1, Latest 0.9.1, "You have the latest version", release notes shown, "Last checked" time | |
+| 6.2 | Same with a lower installed version | "A new version is available", notes visible before Download | |
+| 6.3 | Download, watch progress, Cancel half-way, Retry | Progress in MB; cancel stops and deletes the partial file; retry restarts | |
+| 6.4 | Download to the end | "Downloaded and verified"; Install opens the Android installer; nothing installs without confirmation | |
+| 6.5 | First install with "Install unknown apps" off | Explanation dialog → Open settings → enable → back → Install works | |
+| 6.6 | Airplane mode during download | Clear network error; Retry works after reconnecting; installed app untouched | |
+| 6.7 | Airplane mode, open the update manager | Cached data with "Offline: showing data from …" | |
+| 6.8 | Exceed the GitHub limit (≈60 checks/hour from one IP, e.g. a loop of `curl https://api.github.com/repos/somilkhan/Eclipse-2/releases`) then Check | Saved data + "GitHub limit reached … try again after …" | |
+| 6.9 | Fill storage until < APK size + margin | "Not enough free storage"; nothing written | |
+| 6.10 | Checksum mismatch: on a fork, publish a test prerelease whose `.sha256` is wrong (owner only) | "Checksum mismatch … deleted" | |
+| 6.11 | Signature mismatch: test prerelease APK signed with another key | "Not signed by the Eclipse 2 developer … deleted" | |
+| 6.12 | Downgrade: test release with a lower versionCode | "Not newer than the installed version … deleted" | |
+| 6.13 | Prerelease: owner publishes a prerelease; toggle "Include pre-releases" off/on | Off: stable only; on: the prerelease is offered, marked pre-release | |
+| 6.14 | Start-up prompt: lower version, open the app, tap Later, reopen | Prompt once; no prompt again for 3 days unless a newer release appears | |
+| 6.15 | No installer (rare; e.g. a restricted profile) | "No app on this device can install APKs" + Releases page | |
+| 6.16 | Releases page button | Opens https://github.com/somilkhan/Eclipse-2/releases | |
+| 6.17 | Release notes with links and images | Only https links open; images aren't loaded; no HTML runs | |
+
+## 7. Release checks (Phase 6, owner)
+
+| # | Check | Result |
+|---|---|---|
+| 7.1 | Fresh install of the release APK | |
+| 7.2 | Upgrade over 0.9.1 keeps all settings (incl. migrated keys) | |
+| 7.3 | `apksigner verify --print-certs` matches the 0.9.1 signer | |
+| 7.4 | Published `.sha256` matches the APK | |
+| 7.5 | The update manager on 0.9.1 sees the new release and its changelog | |

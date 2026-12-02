@@ -414,6 +414,16 @@
                     android:text="@string/help_source_code"
                     app:icon="@drawable/ic_github_logo"
                     app:iconSize="18dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/update_button"
+                    style="@style/Widget.IE.Button.Text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="-12dp"
+                    android:text="@string/update_check_button"
+                    app:icon="@drawable/ic_ui_download"
+                    app:iconSize="18dp" />
             </LinearLayout>
         </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
 
