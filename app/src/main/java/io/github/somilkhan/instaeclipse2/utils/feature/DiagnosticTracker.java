@@ -36,6 +36,10 @@ public final class DiagnosticTracker {
         put(name, State.PASS, "install returned normally");
     }
 
+    public static synchronized void pass(String name, String detail) {
+        put(name, State.PASS, detail);
+    }
+
     public static synchronized void fail(String name, Throwable error) {
         String detail = error == null ? "unknown failure" : error.getClass().getSimpleName()
                 + ": " + String.valueOf(error.getMessage());

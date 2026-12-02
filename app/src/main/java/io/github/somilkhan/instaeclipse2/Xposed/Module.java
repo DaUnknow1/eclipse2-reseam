@@ -224,14 +224,8 @@ public class Module extends io.github.libxposed.api.XposedModule {
             io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.skipped(name, "debug skip");
             return;
         }
-        io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.pending(name);
-        try {
-            install.run();
-            io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.pass(name);
-        } catch (Throwable t) {
-            io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.fail(name, t);
-            ModuleLog.line("(InstaEclipse | Install): ❌ " + name + ": " + t);
-        }
+        // Quarantine, safe mode, timing and the in-flight crash marker: see HookLoader.
+        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.run(name, install);
     }
 
     /** Reads a system property (debug switches); empty string when unavailable. */
@@ -269,6 +263,8 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         // module update kept replaying descriptors resolved by the older lookup code
                         // (and debug rebuilds share one versionCode), so fixed hooks still failed.
                         DexKitCache.init(context, String.valueOf(vc) + "|" + moduleBuildId());
+                        // Crash guard: same key, so a new Instagram or module build clears quarantine.
+                        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.init(context, String.valueOf(vc) + "|" + moduleBuildId());
                     } catch (Throwable e) {
                         ModuleLog.line("(DexKitCache) ❌ init failed: " + e.getMessage());
                     }
