@@ -170,6 +170,8 @@ One table per batch; source notes in `docs/agent/batches/`.
 
 <!-- batch:alerts -->
 #### Alerts and DMs
+Instagram 457.0.0.55.73 arm64, LSPosed with Eclipse enabled. Open Eclipse menu > search each setting.
+
 | # | Steps and expected | Result |
 |---|---|---|
 | a | Pinned chats: turn on "Pin any number of chats". Open chat A, tap the pin button in the header, choose "Pin to top of inbox". Go back: A is first. Pin B and C as well (more than Instagram's own limit): C, B, A are at the top in that order, others keep Instagram's order. Unpin B: it drops back to its normal place. Turn the setting off: native order returns. Log: "(IE\|Pins) pinned chats sorted to top"; Hook health "PinnedChats" observed. | |
@@ -181,6 +183,43 @@ One table per batch; source notes in `docs/agent/batches/`.
 | g | Unsent own: turn on Keep unsent messages and "Log messages you unsend". Send and unsend a message: it appears in the unsent log as "You". Bulk unsend from Eclipse is still not logged. | |
 | h | Unsent notifications: turn on. From another account send then unsend a message: notification "<name> unsent a message" with "Saved to your Eclipse unsent log." Turn on "Show the message text": the next one shows the text. Your own unsends never notify. | |
 <!-- /batch:alerts -->
+
+<!-- batch:foldable -->
+#### Foldable and flip phones
+Emulator setup (Android Studio, Device Manager > Create device):
+
+| # | Steps and expected | Result |
+|---|---|---|
+| a | Inner screen: Phone > "7.6" Fold-in with outer display" (or "Pixel Fold"), API 34 Google APIs image. Use the extended controls (... > Virtual sensors > Device posture / the fold toolbar buttons) to switch Closed / Half-open / Open. | |
+| b | Generic large screen: Phone > "Resizable (Experimental)", switch Phone / Foldable / Tablet from the toolbar. | |
+| c | Flip cover screen: create a custom hardware profile 1.0" x 1.0" area around 720x748 px, 320 dpi (about 360x374dp) or use the Resizable emulator with `adb shell wm size 720x748; adb shell wm density 320`. To fake cover cameras: Developer options > Display cutout > "Punch hole"/"Corner cutout" (then `adb shell wm size reset` afterwards). | |
+| d | Install LSPosed + Eclipse 2 debug build, Instagram 457.0.0.55.73, enable all Foldable toggles in Personal > Foldable, restart Instagram. Check Eclipse > Hook health: FoldableLayout, FoldablePosture, FoldableCover, FoldableKeepPlace, FoldableRotation are green. `adb logcat \| grep "Foldable"` shows `FoldState{...}` lines on each change. | |
+
+Checks (inner screen open, unless noted):
+
+| # | Steps and expected | Result |
+|---|---|---|
+| a | Normal phone baseline: on a regular Pixel emulator (and the fold closed), nothing changes in feed, Reels, stories, Messages; rotating the phone to landscape in a video does not turn on any layout. | |
+| b | Navigation: the tab bar is a vertical rail at the left; tapping each icon switches tabs; content starts right of the rail. Fold: bottom bar returns at normal height. | |
+| c | Glass: bar / rail is translucent (dark in dark mode, light in light mode). | |
+| d | Feed width: feed is a centred column (default 600dp); change the width slider (360-1200) and reopen the feed; Fit tall posts makes 4:5 posts fully visible without scrolling. | |
+| e | Inner layout: Left / Right moves the feed and inbox columns to the start / end. | |
+| f | Messages list width: inbox list is capped at the chosen width. | |
+| g | Messages split: open a chat from the inbox; the inbox stays on the left (tappable to open another chat), chat on the right; back returns to the full inbox. Fold: chat is full screen again. | |
+| h | Side comments: open comments on a feed post and on a Reel; the comment sheet occupies the right ~40% and the post stays visible on the left. (Where Instagram shows its own two-pane comments, that is left alone.) | |
+| i | Media backdrop: open Reels and a story; the 9:16 video is centred and the side bars show a blurred, dimmed copy that updates about once a second. | |
+| j | Story neighbours: in stories, the previous / next user's story peeks at the sides, smaller and dimmed; swiping still animates normally. | |
+| k | Gestures: tap right margin of the feed -> scrolls down a page, left -> up; in stories right / left margin -> next / previous; in Reels -> next / previous reel. Swipes in the margins still scroll. | |
+| l | Inner rotation: with auto-rotate on, rotate the emulator on the inner screen; Instagram rotates to landscape. Fold: Instagram is portrait-locked again. | |
+| m | Keep place: scroll the feed far down, fold, unfold; the same post is on screen. Same in the Messages inbox and on a Reel (same reel index). | |
+| n | Flex avoid fold: posture Half-open (tabletop, landscape): content ends above the fold. Book posture with the fold vertical: content stays on one side. | |
+| o | Flex video: in tabletop posture open Reels: video sits in the top half, bottom half below the fold is empty (backdrop if enabled). | |
+| p | Cover compact bar (cover-size emulator): bottom bar is ~75% high with no tab labels. | |
+| q | Cover Reels fit: Reels video is fully visible in a 9:16 column. | |
+| r | Avoid cameras: with a cutout simulated on a side or bottom edge, content is padded clear of it. | |
+| s | Flip start tab: set to Messages; close the fold (switch to the cover display) while on the feed: Instagram jumps to Messages. Opening on the inner screen does not switch. | |
+| t | Switch every toggle off: all layouts return to Instagram's own immediately (next layout pass). | |
+<!-- /batch:foldable -->
 
 ## 4. Companion app (Requirement #4)
 

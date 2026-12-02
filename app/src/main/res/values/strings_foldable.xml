@@ -1,4 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings of the Foldable parity batch. -->
 <resources>
+    <string name="foldable_navigation">Navigation rail</string>
+    <string name="foldable_navigation_s">On the open screen, the bottom bar moves to a rail on the left side.</string>
+    <string name="foldable_glass">Glass bars</string>
+    <string name="foldable_glass_s">The bottom bar or navigation rail turns translucent, with a thin edge line.</string>
+    <string name="foldable_feed_width">Feed width</string>
+    <string name="foldable_feed_width_s">On the open screen, the home feed stays a readable column instead of stretching edge to edge.</string>
+    <string name="foldable_feed_width_dp">Feed column width</string>
+    <string name="foldable_feed_width_dp_s">Widest the feed column can get, in dp.</string>
+    <string name="foldable_fit_tall_media">Whole tall photos</string>
+    <string name="foldable_fit_tall_media_s">Narrows the feed column just enough that a tall (4:5) post fits on screen with its buttons.</string>
+    <string name="foldable_direct_list_width">List width</string>
+    <string name="foldable_direct_list_width_s">On the open screen, the chat list stays a column of the width you set.</string>
+    <string name="foldable_direct_list_width_dp">Chat list width</string>
+    <string name="foldable_direct_list_width_dp_s">Width of the chat list column, in dp.</string>
+    <string name="foldable_direct_split">Messages side by side</string>
+    <string name="foldable_direct_split_s">On the open screen, a chat opens next to the chat list instead of covering it.</string>
+    <string name="foldable_side_comments">Comments on the side</string>
+    <string name="foldable_side_comments_s">On the open screen, comments open in a pane on the right, so the post stays visible.</string>
+    <string name="foldable_media_backdrop">Reels and Stories background</string>
+    <string name="foldable_media_backdrop_s">On the open screen, Reels and Stories keep their shape in a column, with a blurred copy of the video filling the sides.</string>
+    <string name="foldable_story_neighbours">Neighbouring stories</string>
+    <string name="foldable_story_neighbours_s">On the open screen, the previous and next stories peek in beside the one you are watching.</string>
+    <string name="foldable_gestures">Side taps</string>
+    <string name="foldable_gestures_s">Tap the empty space beside a column: left goes back or up, right goes forward or down.</string>
+    <string name="foldable_inner_layout">Column position</string>
+    <string name="foldable_inner_layout_s">Where the feed and chat list columns sit on the open screen.</string>
+    <string name="foldable_layout_center">Centered</string>
+    <string name="foldable_layout_left">Left</string>
+    <string name="foldable_layout_right">Right</string>
+    <string name="foldable_inner_rotation">Rotate on the open screen</string>
+    <string name="foldable_inner_rotation_s">Lets Instagram turn to landscape on the open screen. The cover screen stays portrait.</string>
+    <string name="foldable_keep_place">Keep your place</string>
+    <string name="foldable_keep_place_s">Folding or unfolding keeps every list at the post you were looking at.</string>
+    <string name="foldable_flex_avoid_fold">Away from the fold</string>
+    <string name="foldable_flex_avoid_fold_s">When the phone is half folded, content moves off the fold: above it in tabletop mode, beside it in book mode.</string>
+    <string name="foldable_flex_video">Half-folded videos</string>
+    <string name="foldable_flex_video_s">When the phone stands half folded, Reels and Stories play on the top half.</string>
+    <string name="foldable_cover_compact_bar">Compact bar</string>
+    <string name="foldable_cover_compact_bar_s">On a flip phone\'s cover screen, the bottom bar gets shorter and drops its labels.</string>
+    <string name="foldable_cover_reels_fit">Reels on the cover screen</string>
+    <string name="foldable_cover_reels_fit_s">On the cover screen, the whole reel shows instead of a cropped middle.</string>
+    <string name="foldable_flip_avoid_cameras">Keep away from the cameras</string>
+    <string name="foldable_flip_avoid_cameras_s">On the cover screen, content is moved clear of the camera cut-outs.</string>
+    <string name="foldable_flip_start_tab">Start tab on the flip cover</string>
+    <string name="foldable_flip_start_tab_s">Tab Instagram switches to when you use it on the cover screen.</string>
+    <string name="foldable_tab_off">Don\'t change</string>
+    <string name="foldable_tab_feed">Home</string>
+    <string name="foldable_tab_reels">Reels</string>
+    <string name="foldable_tab_direct">Messages</string>
+    <string name="foldable_tab_search">Search</string>
+    <string name="foldable_tab_profile">Profile</string>
 </resources>

@@ -35,6 +35,14 @@ Built and unit-tested, not checked on a device yet (see `docs/testing/DEVICE_TES
 - New: Notify on unsent messages, optionally with the message text.
 <!-- /batch:alerts -->
 
+<!-- batch:foldable -->
+#### Foldable and flip phones
+- Foldable: navigation rail, translucent bar, feed and Messages column widths (with left / centre / right placement) and fit-tall-posts on unfolded screens.
+- Foldable: Messages split view, comments as a side pane, blurred backdrop and neighbouring stories beside centred Reels / stories, tap-the-margin navigation.
+- Foldable: free rotation on the inner screen, keep your place when folding / unfolding, flex mode (keep content and video off the fold).
+- Flip phones: compact tab bar, Reels fitted to the cover screen, keep clear of cover cameras, open a chosen tab on the cover screen.
+<!-- /batch:foldable -->
+
 ## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
 
 Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 769 unit tests;
