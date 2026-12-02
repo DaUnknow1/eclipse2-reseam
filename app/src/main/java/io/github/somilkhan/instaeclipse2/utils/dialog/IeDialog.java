@@ -278,6 +278,7 @@ public class IeDialog {
 
     public Dialog show() {
         dialog.setContentView(card);
+        io.github.somilkhan.instaeclipse2.mods.security.GlassStyle.attach(ctx, dialog, card); // Glass (security batch)
         dialog.setOnCancelListener(x -> { if (onClose != null) onClose.run(); });
         dialog.setOnDismissListener(x -> { if (onDismiss != null) onDismiss.run(); });
         dialog.show();

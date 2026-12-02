@@ -1,4 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings of the Security parity batch. -->
 <resources>
+    <!-- Catalog rows -->
+    <string name="cat_biometric_app_grace">Ask again only after a while</string>
+    <string name="cat_biometric_app_grace_s">After you leave Instagram, the app lock, protected areas and the companion lock stay open for a short time instead of locking at once</string>
+    <string name="cat_biometric_app_grace_seconds">Grace period (seconds)</string>
+    <string name="cat_biometric_app_grace_seconds_s">How long you can be away before Eclipse asks again</string>
+    <string name="cat_biometric_device_credential">Allow device screen lock</string>
+    <string name="cat_biometric_device_credential_s">Unlock Eclipse locks with your device PIN, pattern or password as well as fingerprint or face (Android 10 or newer)</string>
+    <string name="cat_biometric_settings">Protect Eclipse settings</string>
+    <string name="cat_biometric_settings_s">Ask for your passcode or biometrics before opening the Eclipse menu in Instagram, and lock the companion app</string>
+    <string name="cat_myinsta_glass">Glass dialogs</string>
+    <string name="cat_myinsta_glass_s">Translucent Eclipse sheets with the screen behind them blurred (Android 12 or newer; older versions get a dark tint)</string>
+    <string name="cat_glass_opacity">Sheet opacity (%)</string>
+    <string name="cat_glass_opacity_s">Lower values let more of the blurred screen show through</string>
+    <string name="cat_glass_blur_radius">Blur strength</string>
+    <string name="cat_glass_blur_radius_s">Blur radius of the screen behind Eclipse sheets, in dp</string>
+    <string name="cat_restore_experiments_mode">Experiment import mode</string>
+    <string name="cat_restore_experiments_mode_s">How importing a developer (experiment) config treats the overrides already on this device</string>
+    <string name="security_restore_full">Full restore (replace)</string>
+    <string name="security_restore_merge">Merge without overwrite</string>
+    <string name="security_restore_merge_overwrite">Merge with overwrite</string>
+    <string name="cat_myinsta_resume">Offer to resume after crashes</string>
+    <string name="cat_myinsta_resume_s">When Eclipse paused itself (safe mode) or some features after crashes, ask on the next start whether to resume them</string>
+
+    <!-- Lock prompts -->
+    <string name="security_prompt_desc">Use your fingerprint or face</string>
+    <string name="security_prompt_desc_credential">Use your fingerprint, face or screen lock</string>
+    <string name="security_use_passcode">Use passcode</string>
+    <string name="security_use_biometric">Biometric</string>
+    <string name="security_unlock">Unlock</string>
+    <string name="security_cancel">Cancel</string>
+    <string name="security_gate_title">Unlock to continue</string>
+    <string name="security_gate_message">This area is protected. Enter your Eclipse passcode.</string>
+    <string name="security_gate_hint">Passcode</string>
+    <string name="security_gate_no_secret">Set a passcode in Lock settings to protect this area</string>
+    <string name="security_companion_title">Eclipse 2 is locked</string>
+    <string name="security_companion_no_secret">Set a screen lock on this device to protect Eclipse settings</string>
+
+    <!-- Developer tools (Security menu) -->
+    <string name="security_dev_tools">Developer tools</string>
+    <string name="security_import_merge">Import experiments: merge without overwrite</string>
+    <string name="security_import_merge_overwrite">Import experiments: merge with overwrite</string>
+    <string name="security_extract_full">Extract all resolved names</string>
+    <string name="security_extract_names">Extract name list</string>
+    <string name="security_extract_empty">No resolved names yet: restart Instagram once so Eclipse can resolve them</string>
+    <string name="security_extract_failed">Export failed</string>
+
+    <!-- Resume after crashes -->
+    <string name="security_resume_title">Resume Eclipse 2</string>
+    <string name="security_resume_safe_msg">Instagram crashed several times in a row right after starting, so Eclipse 2 paused its features (safe mode). Resume them?</string>
+    <string name="security_resume_hooks_msg">These Eclipse 2 features were paused after they crashed. Retry them?</string>
+    <string name="security_resume_keep">Keep paused</string>
+    <string name="security_resume_now">Resume and restart</string>
 </resources>
