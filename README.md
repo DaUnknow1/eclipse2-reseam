@@ -59,6 +59,13 @@ Built and unit-tested on the development branch, not checked on a device yet.
 - **Foldable & flip** (Personal > Foldable): large-screen layouts for unfolded screens (rail, columns, split Messages, side comments, blurred backdrop, story neighbours, margin taps, free rotation, keep place), flex mode, and cover-screen tweaks for flip phones. Does nothing on normal phones.
 <!-- /batch:foldable -->
 
+<!-- batch:mediacenter -->
+**Media Center**
+- Media Center for all downloads, grouped by account, with collections
+- One-tap download buttons on posts, Reels and Stories
+- Keep the original post date on downloaded files
+<!-- /batch:mediacenter -->
+
 ## What's new in 0.10.0
 
 - **Modern framework.** Eclipse 2 now runs on libxposed API 102, with no legacy Xposed code left in the APK. You need a current framework; see [Installation](#installation).

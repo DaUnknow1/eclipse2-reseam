@@ -221,6 +221,25 @@ Checks (inner screen open, unless noted):
 | t | Switch every toggle off: all layouts return to Instagram's own immediately (next layout pass). | |
 <!-- /batch:foldable -->
 
+<!-- batch:mediacenter -->
+#### Media Center
+| # | Steps and expected | Result |
+|---|---|---|
+| a | Eclipse menu > Media Center: enable "Media Center". Tap "Open Media Center": the grid lists earlier Eclipse downloads (backfill), newest first. Hook health shows MediaCenter hooked. | |
+| b | Download a feed photo, a carousel (2 slides), a Reel and a story with the existing download sheet. Reopen Media Center: all items appear with thumbnails; type chips Photos/Videos filter; search "<username>" filters. | |
+| c | Tap an item: Open (system viewer), Share (share sheet), Open original (Instagram opens the post/reel/story), Details (owner, type, date, size), Delete (file removed from the gallery and the list). | |
+| d | Long-press two items: selection bar; Share sends both; Delete removes both after confirm. | |
+| e | Enable "Group by account": Accounts tab shows one folder per owner with counts; unknown-owner files last; tap a folder to drill in, back returns. | |
+| f | Enable "Download to collection" with mode "Ask every time". Download a post: a picker appears (New collection... / existing / Skip); create "Trips". Download a carousel: one prompt for the whole burst. Collections tab shows Trips with the right count. | |
+| g | Mode "Default collection": Manage collections > Trips > Set as default; next download goes straight to Trips without a prompt. Mode "Last used": goes to the last picked collection. | |
+| h | Manage collections: rename Trips to "Food" (renaming to an existing name is refused), move an item from Food to another collection from the item menu, remove it, delete the collection: files stay in All. | |
+| i | Enable "Download button on posts": a download glyph appears left of the save (bookmark) icon on feed posts; tap it: the Eclipse download sheet for that post. FeedDownloadButton hooked. | |
+| j | Enable "Download button on Reels": glyph above the like/comment column on Reels; tap: sheet for the current reel; swipe to the next reel and tap again: the new reel. ReelsDownloadButton hooked. | |
+| k | Enable "Download button on Stories": glyph under the story header; tap: sheet for the visible story item. StoryDownloadButton hooked. | |
+| l | Enable "Keep original post date". Download an old post (photo) and an old reel (video). In Google Photos / Files the items sort at the post date; `exiftool` shows DateTimeOriginal = post time; `ffprobe` shows creation_time = post time. KeepPostDate hooked. | |
+| m | Companion process: save from the companion share flow (custom folder / SAF): the item appears in the Instagram Media Center (via the companion provider) and can be opened/shared/deleted. | |
+<!-- /batch:mediacenter -->
+
 ## 4. Companion app (Requirement #4)
 
 | # | Steps | Expected | Result |
