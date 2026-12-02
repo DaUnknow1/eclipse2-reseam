@@ -35,7 +35,15 @@ Eclipse 2 is an Xposed module for Instagram on Android 9 and newer, built on the
 - **Modern framework.** Eclipse 2 now runs on libxposed API 102, with no legacy Xposed code left in the APK. You need a current framework; see [Installation](#installation).
 - **Relationship label.** Every profile shows Mutual, Follows you or You follow, and it updates as soon as you follow or unfollow.
 - **Confirm before follow, unfollow or cancelling a request.** This is optional and off by default.
-- **13 new switches, each marked "New".** Hide DM composer buttons (camera, gallery, voice, sticker) and profile tabs (Reels, Reposts, Tagged), plus a new Gestures section: turn off pull to refresh, tab swipes, Home re-tap reload, pinch zoom and long-press previews, and let Back on Home close Instagram.
+- **26 new switches, each marked "New".**
+  - **Messages:** hide DM composer buttons (camera, gallery, voice, sticker) and sharing posts to Notes. Show an exact active time ("Active at 15:42") and an accurate active status.
+  - **Profiles:** hide the Reels, Reposts and Tagged tabs and the note bubble.
+  - **Gestures:** turn off pull to refresh, tab swipes, Home re-tap reload, pinch zoom, long-press previews and the story swipe-up reply, or confirm before a pull refreshes. Back on Home can close Instagram.
+  - **Feed and Reels:** full screen Home and Reels, hide "Interested?" prompts, and turn off the HDR brightness boost.
+  - **Likes & comments:** open comments without the keyboard.
+  - **Privacy and Downloads:** don't save recent searches, and sort downloads into Photos, Videos and Audio.
+- **Open Instagram links here.** This jumps to Android's "Open by default" page for Instagram.
+- **Developer options fixed.** Instagram's own developer settings can be opened from Eclipse → Developer options.
 - **Regrouped menu.** Privacy, Messages, Browsing, Media, Personal and Eclipse, in the same order in Instagram and the companion app.
 - **Crash-safe hook loader.** A feature that crashes Instagram twice is paused on its own, and repeated crashes right after start switch to safe mode. Check it under Eclipse → Hook health.
 - **Search in the Eclipse menu.** Type a few letters to jump to any setting.
