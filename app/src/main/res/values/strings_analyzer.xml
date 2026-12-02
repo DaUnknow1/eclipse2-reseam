@@ -1,4 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings of the Analyzer parity batch. -->
 <resources>
+    <!-- Catalog rows -->
+    <string name="cat_analyzer_quick_check">Quick check</string>
+    <string name="cat_analyzer_quick_check_s">When you leave your own Followers or Following list, Eclipse saves what Instagram already loaded and compares it with last time. No extra requests; stored only on this device.</string>
+    <string name="cat_analyzer_profile_changes">Notice profile changes</string>
+    <string name="cat_analyzer_profile_changes_s">Log when someone in your lists changes their username or name</string>
+    <string name="cat_analyzer_keep_changes">Keep changes for</string>
+    <string name="cat_analyzer_keep_changes_s">Older entries of the change log are deleted from this device</string>
+    <string name="cat_analyzer_own_actions">Record your follows and unfollows</string>
+    <string name="cat_analyzer_own_actions_s">Log your own follow, unfollow and remove-follower taps, so they are not reported as changes later</string>
+    <string name="cat_analyzer_reminder">Update reminder</string>
+    <string name="cat_analyzer_reminder_s">A short reminder in Instagram to open your lists when the last snapshot is older than this</string>
+    <string name="cat_analyzer_full_update">Full update</string>
+    <string name="cat_analyzer_full_update_s">Adds a Full update button to your own lists. Only when you tap it, Instagram loads every page of the list, slowly. Off by default.</string>
+    <string name="cat_analyzer_full_ready_notify">Notify when Full update is available</string>
+    <string name="cat_analyzer_full_ready_notify_s">A short notice in Instagram once the waiting time between Full updates has passed</string>
+    <string name="cat_analyzer_safety">Safety limits: hours between Full updates</string>
+    <string name="cat_analyzer_safety_s">At least this long between two Full updates (never under 6 hours, at most 2 per day)</string>
+    <string name="cat_analyzer_full_max_pages">Safety limits: pages per Full update</string>
+    <string name="cat_analyzer_full_max_pages_s">A Full update stops after this many pages; the result then counts as partial</string>
+    <string name="cat_analyzer_profile_button">Analyzer on your profile</string>
+    <string name="cat_analyzer_profile_button_s">A button in your own profile\'s top bar that opens the Analyzer</string>
+    <string name="cat_biometric_analyzer">Protect Analyzer</string>
+    <string name="cat_biometric_analyzer_s">Ask for the Eclipse passcode, biometrics or the device screen lock before the Analyzer opens</string>
+
+    <!-- Choices -->
+    <string name="analyzer_keep_forever">Forever</string>
+    <string name="analyzer_days_7">7 days</string>
+    <string name="analyzer_days_30">30 days</string>
+    <string name="analyzer_days_90">90 days</string>
+    <string name="analyzer_days_365">1 year</string>
+    <string name="analyzer_reminder_off">Off</string>
+    <string name="analyzer_every_day">Every day</string>
+    <string name="analyzer_every_3_days">Every 3 days</string>
+    <string name="analyzer_every_week">Every week</string>
+    <string name="analyzer_every_month">Every month</string>
+
+    <!-- Menu + viewer -->
+    <string name="analyzer_title">Analyzer</string>
+    <string name="analyzer_open">Open Analyzer</string>
+    <string name="analyzer_clear_account">Clear this account\'s data</string>
+    <string name="analyzer_clear_confirm">Delete every Analyzer snapshot, change, keep-list entry and update-log entry of account %1$s from this device?</string>
+    <string name="analyzer_cleared">Deleted %1$d rows</string>
+    <string name="analyzer_delete">Delete</string>
+    <string name="analyzer_cancel">Cancel</string>
+    <string name="analyzer_close">Close</string>
+    <string name="analyzer_back">Back</string>
+    <string name="analyzer_empty">No snapshots yet. Turn on Quick check, then open your own Followers or Following list and go back.</string>
+    <string name="analyzer_empty_short">No Analyzer data on this device</string>
+    <string name="analyzer_account">Account %1$s</string>
+    <string name="analyzer_followers">Followers</string>
+    <string name="analyzer_following">Following</string>
+    <string name="analyzer_never">no snapshot yet</string>
+    <string name="analyzer_list_complete">%1$d, complete list, %2$s</string>
+    <string name="analyzer_list_partial">%1$d seen so far, partial list, %2$s</string>
+    <string name="analyzer_local_note">Stored only on this device. Unfollows show after a complete list (scroll to the end, or Full update).</string>
+    <string name="analyzer_tab_all">Change log</string>
+    <string name="analyzer_tab_new">New followers and follows</string>
+    <string name="analyzer_tab_lost">Unfollowers and unfollows</string>
+    <string name="analyzer_tab_profile">Profile changes</string>
+    <string name="analyzer_tab_own">Your own actions</string>
+    <string name="analyzer_tab_keep">Keep list (%1$d)</string>
+    <string name="analyzer_tab_log">Update log</string>
+    <string name="analyzer_no_changes">Nothing here yet</string>
+    <string name="analyzer_kept">on keep list</string>
+    <string name="analyzer_keep_add">Add to keep list</string>
+    <string name="analyzer_keep_remove">Remove from keep list</string>
+    <string name="analyzer_keep_add_q">Ignore %1$s in future comparisons?</string>
+    <string name="analyzer_keep_remove_q">Compare %1$s again in future snapshots?</string>
+    <string name="analyzer_keep_empty">No accounts on the keep list. Tap an account in the change log to add it.</string>
+    <string name="analyzer_keep_hint">These accounts are ignored when lists are compared. Tap one to remove it.</string>
+    <string name="analyzer_keep_removed">%1$s removed from the keep list</string>
+    <string name="analyzer_run_line">%1$s, %2$s: %3$d accounts, %4$s. +%5$d / -%6$d / %7$d profile changes</string>
+    <string name="analyzer_source_quick">quick check</string>
+    <string name="analyzer_source_full">full update</string>
+    <string name="analyzer_complete">complete</string>
+    <string name="analyzer_partial">partial</string>
+
+    <!-- Change log rows: %1$s = account, %2$s = old value -->
+    <string name="analyzer_ev_follower_gained">%1$s followed you</string>
+    <string name="analyzer_ev_follower_lost">%1$s unfollowed you</string>
+    <string name="analyzer_ev_following_gained">You now follow %1$s</string>
+    <string name="analyzer_ev_following_lost">You no longer follow %1$s</string>
+    <string name="analyzer_ev_username">%2$s is now %1$s</string>
+    <string name="analyzer_ev_name">%1$s changed their name from \"%2$s\"</string>
+    <string name="analyzer_ev_own_follow">You followed %1$s</string>
+    <string name="analyzer_ev_own_unfollow">You unfollowed %1$s</string>
+    <string name="analyzer_ev_own_remove">You removed %1$s as a follower</string>
+    <string name="analyzer_ev_other">%1$s</string>
+
+    <!-- Full update -->
+    <string name="analyzer_full_pill">Full update</string>
+    <string name="analyzer_full_confirm">Instagram will load every page of this list, one page every few seconds, up to %1$d pages. Keep this screen open. You can stop at any time.</string>
+    <string name="analyzer_full_start">Start</string>
+    <string name="analyzer_full_stop">Stop</string>
+    <string name="analyzer_full_progress">Loading page %1$d of at most %2$d</string>
+    <string name="analyzer_full_wait">Safety limit: the next Full update is possible in %1$s</string>
+    <string name="analyzer_full_unavailable">Full update is not available on this Instagram version</string>
+    <string name="analyzer_full_done">Complete list: %1$d accounts. %2$d new, %3$d gone.</string>
+    <string name="analyzer_full_partial">Stopped before the end: %1$d accounts saved as a partial list (only new accounts are compared).</string>
+    <string name="analyzer_full_ready_text">Analyzer: a Full update is available again</string>
+    <string name="analyzer_reminder_text">Analyzer: your last snapshot is over %1$d day(s) old. Open your Followers or Following list to refresh it.</string>
 </resources>

@@ -254,6 +254,8 @@ public class IGNetworkInterceptor {
                                         FeatureStatusTracker.setHooked("FollowerToast");
                                         FollowStatusHook.handleRequest(uri, param.args);
                                     }
+                                    // Analyzer batch: note your own follow / unfollow taps (local log only, request untouched)
+                                    io.github.somilkhan.instaeclipse2.mods.analyzer.AnalyzerOwnActions.onRequest(uri);
                                 }
                               } catch (Throwable ignored) {
                                   // A malformed/opaque request must never crash IG's network dispatch.
