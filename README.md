@@ -47,6 +47,13 @@ Built and unit-tested on the development branch, not checked on a device yet.
 - **History** — private on-device log of what you viewed (posts, reels, stories, highlights, profiles) with time on screen, a searchable viewer, storage limits and an optional lock. Eclipse menu → History.
 <!-- /batch:history -->
 
+<!-- batch:alerts -->
+**Alerts and DMs**
+- **Inbox and alerts**: unlimited local pinned chats, per-chat notification sounds, call confirmation, silenced incoming calls.
+- **Ghost status icon**: see at a glance whether ghost mode is on, tap to toggle.
+- **Unsent log extras**: lock it, include your own unsends, get a notification (with or without the text) when something new is saved.
+<!-- /batch:alerts -->
+
 ## What's new in 0.10.0
 
 - **Modern framework.** Eclipse 2 now runs on libxposed API 102, with no legacy Xposed code left in the APK. You need a current framework; see [Installation](#installation).

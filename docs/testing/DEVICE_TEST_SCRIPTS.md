@@ -168,6 +168,20 @@ One table per batch; source notes in `docs/agent/batches/`.
 | o | Hook health (Eclipse → Diagnostics) lists HistoryRecorder, HistoryProfileShortcut, HistoryLock as hooked. Log lines: `✅ feed: X.02rm.A01`, `✅ reels: X.08v5.Gs4 / …`, `✅ stories: 1 bind method(s)`. | |
 <!-- /batch:history -->
 
+<!-- batch:alerts -->
+#### Alerts and DMs
+| # | Steps and expected | Result |
+|---|---|---|
+| a | Pinned chats: turn on "Pin any number of chats". Open chat A, tap the pin button in the header, choose "Pin to top of inbox". Go back: A is first. Pin B and C as well (more than Instagram's own limit): C, B, A are at the top in that order, others keep Instagram's order. Unpin B: it drops back to its normal place. Turn the setting off: native order returns. Log: "(IE\|Pins) pinned chats sorted to top"; Hook health "PinnedChats" observed. | |
+| b | Sound per chat: turn on "Sound per chat". In chat A tap the header button > "Notification sound" > pick a ringtone (a 2 s preview plays). From another account send A a message with Instagram in the background: the picked sound plays. Android Settings > Apps > Instagram > Notifications shows group "Eclipse chat sounds" with A. Pick "Silent": next message is silent. Pick "Instagram default": channel removed, normal sound. Log: "(IE\|ChatSounds) DM notification moved to its chat channel". If the sound does not change, send the ModuleLog to the team (matching by id/title needs confirmation on device). | |
+| c | Confirm calls: turn on. In a chat tap the audio and then the video call button: "Start a call?" appears; Cancel = nothing happens; Call = the call starts. Log: "(IE\|Calls) call starter hooked: ...". | |
+| d | Silence calls: turn on. Call this account from another device, with Instagram in the background and with the screen locked: no ringing, no full-screen screen; a quiet "Incoming call ... Silenced by Eclipse" notification with Decline/Answer appears. Tap Answer: the call connects. Repeat with Instagram open: the incoming call screen closes right away (the quiet notification remains). Log: "(IE\|Calls) incoming call notification silenced" / "incoming call screen closed". | |
+| e | Ghost status icon: turn on. Home tab: a small ghost icon sits left of the inbox (messenger) button, faded while ghost mode is off. Tap it: quick toggle runs (toast) and the icon brightens. Turn on "Quick-toggle options only" and enable a ghost option that is not in the quick toggle: icon stays faded. | |
+| f | Unsent lock: turn on "Lock the unsent log". Open the unsent log (Eclipse menu or the bin button in a chat): the Eclipse lock (LockGate: passcode / fingerprint / device lock) appears; the log opens after success and stays unlocked for the foreground session. Background Instagram past the grace period and reopen: asked again. | |
+| g | Unsent own: turn on Keep unsent messages and "Log messages you unsend". Send and unsend a message: it appears in the unsent log as "You". Bulk unsend from Eclipse is still not logged. | |
+| h | Unsent notifications: turn on. From another account send then unsend a message: notification "<name> unsent a message" with "Saved to your Eclipse unsent log." Turn on "Show the message text": the next one shows the text. Your own unsends never notify. | |
+<!-- /batch:alerts -->
+
 ## 4. Companion app (Requirement #4)
 
 | # | Steps | Expected | Result |

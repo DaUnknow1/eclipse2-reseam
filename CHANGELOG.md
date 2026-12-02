@@ -23,6 +23,18 @@ Built and unit-tested, not checked on a device yet (see `docs/testing/DEVICE_TES
 - History shortcut on your own profile, and an optional passcode / fingerprint lock for the viewer.
 <!-- /batch:history -->
 
+<!-- batch:alerts -->
+#### Alerts and DMs
+- New: Pin any number of chats. Pin from the new chat-options button in a chat header; pinned chats stay at the top of the inbox on this device.
+- New: Sound per chat. Pick a notification sound (or Silent) for any chat; each chat gets its own Android notification channel under "Eclipse chat sounds".
+- New: Confirm before calling. Audio and video call buttons ask first.
+- New: Silence incoming calls. No ringing and no full-screen call screen; a quiet notification keeps Answer and Decline.
+- New: Ghost status icon beside the home inbox button (bright = ghost mode on, tap = quick toggle), with an option to count only quick-toggle options.
+- New: Lock the unsent log behind the Eclipse lock (passcode, fingerprint or device lock).
+- New: Log messages you unsend yourself (marked "You").
+- New: Notify on unsent messages, optionally with the message text.
+<!-- /batch:alerts -->
+
 ## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
 
 Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 769 unit tests;
