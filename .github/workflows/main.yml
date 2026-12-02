@@ -55,6 +55,11 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
 
+      # Record pass/fail/skip counts for the regression baseline, even when tests fail.
+      - name: Unit test counts
+        if: always()
+        run: python3 .github/scripts/test-summary.py app/build/test-results
+
       # Step 6: Sign debug builds with the release key, so they update over release installs.
       # Secrets are not passed to pull requests from forks; those keep Gradle's debug key.
       - name: Decode release keystore
