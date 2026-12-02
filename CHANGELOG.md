@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### MyInsta parity completion
+Built and unit-tested, not checked on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md` §3.8).
+
+<!-- batch:security -->
+#### Security
+- Locks: "Ask again only after a while" grace period (15 s to 15 min) shared by the app, Direct, collection and settings locks.
+- Locks: "Allow device screen lock" unlocks Eclipse locks with the device PIN, pattern or password (Android 10+).
+- Locks: "Protect Eclipse settings" asks for the passcode or biometrics before the Eclipse menu opens and locks the companion app.
+- Glass dialogs: translucent Eclipse sheets with a blurred background (Android 12+, tint fallback), adjustable opacity and blur.
+- Developer tools: import experiment configs with "merge without overwrite" or "merge with overwrite"; extract all resolved names or the name list.
+- Crash guard: after safe mode or paused features Eclipse offers to resume them on the next start; the feature batches now honor safe mode too.
+<!-- /batch:security -->
+
 ## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
 
 Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 769 unit tests;

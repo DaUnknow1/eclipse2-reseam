@@ -129,6 +129,23 @@ Turn each switch on, restart Instagram if asked, check it, then turn it off and 
 | o | Messages → "Exact active time" on, then also "Accurate active status"; check the inbox and a chat header for someone active earlier today, yesterday, and someone who just left | Today: "Active at HH:mm"; yesterday: "Active yesterday at HH:mm"; older: Instagram text; with Accurate on, a person who left 2 min ago no longer shows "Active now" | |
 | p | Eclipse menu → App → "Open Instagram links here" (Android 12+ and, if available, Android 11 or lower) | Android 12+: the Open by default page for Instagram; older: Instagram's App info page | |
 
+### 3.8 MyInsta parity completion
+One table per batch; source notes in `docs/agent/batches/`.
+
+<!-- batch:security -->
+#### Security
+| # | Steps and expected | Result |
+|---|---|---|
+| a | Security > enable "Protect the whole app" with a passcode. Enable "Ask again only after a while", 30 s. Leave Instagram for 10 s and return: no prompt. Leave for 45 s: prompt. Hook health shows LockGrace hooked. | |
+| b | Rotate the device while unlocked: no prompt (configuration change is not a background). | |
+| c | Enable "Allow device screen lock" (Android 10+). Trigger a lock with biometric enabled: the system prompt offers PIN/pattern; unlock with the PIN. LockDeviceCredential stays hooked. | |
+| d | Enable "Protect Eclipse settings". Open the Eclipse menu (search-bar long press): passcode dialog first; wrong code shows the failure text; correct code opens the menu. Re-open within the session: no prompt. Background past the grace: prompt again. SettingsLock shows hooked. | |
+| e | Open the companion app (after Instagram synced prefs): black lock overlay + system prompt; cancel, then tap Unlock; unlock. Device without biometrics uses the screen lock. | |
+| f | App > enable "Glass dialogs". Open any Eclipse sheet: translucent with the Instagram screen blurred (Android 12+); change opacity to 40 and blur to 40 and reopen. On Android 11 the sheet is a dark, nearly opaque tint. Close all sheets: blur removed from the Instagram window. | |
+| g | Developer options > export the current config, edit one value and add one key. Security > "Import experiments: merge without overwrite" and pick it: existing value kept, new key added (log shows counts). Repeat with "merge with overwrite": value replaced. Set "Experiment import mode" to Full restore and import from the dev menu: file replaced. | |
+| h | Security > "Extract all resolved names": companion save dialog with eclipse2-resolved-names JSON (count, resolving, lookups). "Extract name list": eclipse2-name-list JSON. | |
+| i | Force a crash loop (e.g. kill Instagram 3x within seconds after start) until safe mode: on the next start the "Resume Eclipse 2" dialog appears; "Keep paused" stays quiet until the state changes; "Resume and restart" exits safe mode and restarts with all features. Quarantined hooks: dialog lists them and resets the quarantine. | |
+<!-- /batch:security -->
 
 ## 4. Companion app (Requirement #4)
 
