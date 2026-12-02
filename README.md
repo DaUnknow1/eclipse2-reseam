@@ -22,13 +22,24 @@
 
 ---
 
-Eclipse 2 is an LSPosed module for Instagram on Android 9 and newer. It adds privacy switches, media downloads, feed cleanup and theming, all controlled from a menu inside Instagram, and it comes with a companion app for status, logs and settings backup. It runs on rooted phones through LSPosed and on unrooted phones through LSPatch.
+Eclipse 2 is an Xposed module for Instagram on Android 9 and newer, built on the modern libxposed API 102. It adds privacy switches, media downloads, feed cleanup and theming, all controlled from a menu inside Instagram, and it comes with a companion app for status, logs and settings backup. It runs on rooted phones through Vector or LSPosed, and on unrooted phones through LSPatch.
 
 **[Download the latest APK](https://github.com/somilkhan/Eclipse-2/releases/latest)**. If Eclipse 2 is useful to you, a star on this repo helps other people find it.
 
 > **Eclipse 2 was called InstaEclipse 2 until version 0.8.4.** It continues [InstaEclipse](https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse) by [ReSo7200](https://github.com/ReSo7200) and keeps its full history. See [MAINTAINERS.md](MAINTAINERS.md) and [NOTICE](NOTICE).
 >
 > **Coming from the original InstaEclipse?** Eclipse 2 has its own package name (`io.github.somilkhan.instaeclipse2`), so it installs next to the original. Settings do not carry over: back them up in the old app, restore them here, enable the new module in LSPosed, and re-patch Instagram if you use LSPatch.
+
+## What's new in 0.10.0
+
+- **Modern framework.** Eclipse 2 now runs on libxposed API 102, with no legacy Xposed code left in the APK. You need a current framework; see [Installation](#installation).
+- **Relationship label.** Every profile shows Mutual, Follows you or You follow, and it updates as soon as you follow or unfollow.
+- **Confirm before follow, unfollow or cancelling a request.** This is optional and off by default.
+- **Search in the Eclipse menu.** Type a few letters to jump to any setting.
+- **Built-in updates.** The companion app shows what's new, downloads the update and checks it, and Android asks you before anything is installed. See [Updates](#updates).
+- **Easier to use.** Every button is at least 48dp, text has proper contrast in both themes, and nothing clips at large font sizes.
+
+Full details are in the [changelog](CHANGELOG.md).
 
 ## Screenshots
 
@@ -217,8 +228,8 @@ All chat tools live in one Eclipse 2 button in the chat header, next to the back
 | Copy comments and captions | Copy any comment, or a caption with or without hashtags |
 | Translate | Translate captions, comments and chat messages with your own translator app |
 | Save comment GIFs and images | Download the media in comments |
-| "Follows you" label | See on any profile whether they follow you back |
-| Follower toast | A short message when you open a profile |
+| Relationship label | Mutual, Follows you or You follow, right on the profile header (replaces the old follower toast) |
+| Confirm follow and unfollow | Ask before following, unfollowing or cancelling a follow request, so a stray tap does nothing |
 | Export followers and following | Save the whole list as CSV |
 | Followers history | See who unfollowed you and who followed you since your last check |
 | Saved on your profile | A Saved button right on your profile |
@@ -316,7 +327,9 @@ All chat tools live in one Eclipse 2 button in the chat header, next to the back
 | Feature | What it does |
 |---|---|
 | Home dashboard | Module status, Instagram version, launch and restart buttons, and your pinned shortcuts |
-| Feature search | Find any switch by name |
+| Feature search | Find any switch by name, in the app and in the menu inside Instagram |
+| Update manager | Release notes, download progress, and checksum and signature checks before Android's own install prompt |
+| Community | Star the project on GitHub or join the Telegram group from the Help screen |
 | Live logs | Hook status from Instagram and the app, no adb needed |
 | Clone apps | Trust clones such as Instafel or InstaAlpha so they get settings sync and downloads |
 | Help | Frequently asked questions, setup links for LSPosed and LSPatch, and the community |
@@ -330,13 +343,14 @@ All chat tools live in one Eclipse 2 button in the chat header, next to the back
 
 | | |
 |---|---|
-| **Main target** | Instagram `458.0.0.0.67` (alpha), hooks checked offline, not device-tested yet |
-| **Also checked offline** | Instagram `457.0.0.55.73` (stable), not device-tested yet |
+| **Release target** | Instagram `457.0.0.55.73` (stable), hooks checked offline, not device-tested yet |
+| **Also checked offline** | Instagram `458.0.0.0.67` (alpha), not device-tested yet |
 | **Device-tested** | None yet for this release |
 | **Also works in** | Instafel and InstaAlpha, including their clone apps |
 | **Get a checked version** | [457.0.0.55.73 (stable)](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-457-0-0-55-73-release/) or [458.0.0.0.67 (alpha)](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-458-0-0-0-67-release/) on APKMirror |
 | **Survives updates** | Yes, DexKit finds what it needs at runtime |
 | **Android** | 9 and newer |
+| **Framework** | libxposed API 102: [Vector](https://github.com/JingMatrix/Vector/releases/latest) 2.2 or newer, official LSPosed 2.1 or newer, or [LSPatch](https://github.com/JingMatrix/LSPatch/releases/latest) 1.0 or newer. Old LSPosed 1.x builds can't load it |
 
 "Checked offline" means every hook lookup was run against that exact APK with the [hook checker](tools/hook-verify/README.md); it does not mean someone used the feature on a phone. The full list of builds, results and known failures is in [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md). The Home screen shows where your installed Instagram stands.
 
@@ -352,10 +366,10 @@ Download the latest Eclipse 2 APK from [**Releases**](https://github.com/somilkh
 
 ### Rooted, with LSPosed
 
-> Needs [JingMatrix's LSPosed](https://github.com/JingMatrix/LSPosed/releases/latest).
+> Needs a framework with libxposed API 102: [Vector](https://github.com/JingMatrix/Vector/releases/latest) 2.2 or newer (JingMatrix's LSPosed, renamed), or official LSPosed 2.1 or newer.
 
 1. **Install Eclipse 2** from the APK you downloaded.
-2. **Enable the module.** In LSPosed Manager, open Modules, enable Eclipse 2 and tick Instagram.
+2. **Enable the module.** In the Vector or LSPosed manager, open Modules, enable Eclipse 2 and tick Instagram.
 3. **Restart Instagram.** Force stop it and open it again.
 4. **Open the menu.** Long press the Explore (search) tab.
 
@@ -364,11 +378,11 @@ Download the latest Eclipse 2 APK from [**Releases**](https://github.com/somilkh
 
 ### No root, with LSPatch
 
-> Needs [JingMatrix's LSPatch](https://github.com/JingMatrix/LSPatch/releases/latest).
+> Needs [JingMatrix's LSPatch](https://github.com/JingMatrix/LSPatch/releases/latest) 1.0 or newer, which loads API 102 modules. Instagram patched with an older LSPatch has to be patched again.
 
 1. **Install Eclipse 2** from the APK.
 2. **Install LSPatch** (the JingMatrix fork).
-3. **Patch Instagram.** In LSPatch, tap **+**, pick the Instagram APK or the installed app, choose **Local Patch Mode**, turn on **Inject loader dex**, then tap **Start Patch**.
+3. **Patch Instagram.** In LSPatch, start a new patch, pick the Instagram APK or the installed app, and choose **Manager** mode so you can turn modules on and off without patching again (Embedded mode works too, but you re-patch to change modules).
 4. **Install the patched APK** and log in.
 5. **Enable the module.** In LSPatch, open Manage, pick Instagram, open Modules and enable Eclipse 2.
 6. **Open the menu.** Long press the Explore (search) tab.
@@ -377,9 +391,21 @@ There is also a [step by step guide](https://t.me/Eclipse2discussion) in the com
 
 ---
 
+## Updates
+
+Open the companion app and go to **Help → About → Check for updates**. The app also checks by itself when you open it, at most every 6 hours.
+
+- You see your version, the latest version and the full release notes before you download anything.
+- Stable releases only, unless you turn on **Include pre-releases**.
+- The download comes only from this repository's GitHub Releases. Before you can install it, the app checks its SHA-256 against the published checksum, then checks that it is Eclipse 2, newer than what you have, and signed with the same key. If any check fails, the file is deleted.
+- Android shows its own install screen, and nothing installs without your tap. The first time, Android asks you to allow "install unknown apps" for Eclipse 2, and the app explains why.
+- Tap **Later** and the prompt stays away for 3 days, unless a newer release comes out.
+- The **Releases page** button is always there as a manual fallback.
+
 ## Using it
 
 - **Open the menu:** long press the Explore (search) tab inside Instagram.
+- **Search the menu:** type in the search box at the top to jump straight to a setting.
 - **Find things:** sections are grouped into Appearance, Privacy, Media, Social and Tools. Each shows how many of its switches are on.
 - **Chat tools:** open any chat and tap the Eclipse 2 button next to the back arrow.
 - **Story tools:** open a story and tap its ⋯ menu for Story Info, links, mentions and results.
@@ -395,7 +421,10 @@ Updates and tips:
 ## FAQ
 
 **A feature is not doing anything.**
-Disable and enable the module again in LSPosed or LSPatch, then force stop and reopen Instagram.
+Disable and enable the module again in Vector, LSPosed or LSPatch, then force stop and reopen Instagram. Features → Run patch diagnostics shows which features attached inside Instagram.
+
+**The module does not show up, or shows as unsupported.**
+Eclipse 2 0.10.0 needs libxposed API 102. Update to Vector 2.2+, LSPosed 2.1+ or LSPatch 1.0+, and re-patch Instagram if you use LSPatch.
 
 **The text in the Eclipse 2 menus is missing.**
 Turn off Hide My Applist (HMA) for Instagram. Eclipse 2 reads its text from its own app, and HMA hides it.
@@ -461,7 +490,8 @@ Ask in the [Telegram group](https://t.me/Eclipse2discussion). Someone will help.
 
 ## Built with
 
-- [JingMatrix/LSPosed](https://github.com/JingMatrix/LSPosed), the Xposed framework it runs on
+- [libxposed API](https://github.com/libxposed/api), the modern module API (102)
+- [JingMatrix/Vector](https://github.com/JingMatrix/Vector), formerly JingMatrix's LSPosed, the framework it runs on
 - [JingMatrix/LSPatch](https://github.com/JingMatrix/LSPatch), for phones without root
 - [LuckyPray/DexKit](https://github.com/LuckyPray/DexKit), which finds Instagram's code at runtime
 
@@ -475,6 +505,26 @@ Pull requests, bug reports, ideas and translations are all welcome.
 - Have an idea? [Request a feature](https://github.com/somilkhan/Eclipse-2/issues/new/choose)
 - Want to build something? Fork the repo and open a pull request. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 - Maintainers: see [MAINTAINERS.md](MAINTAINERS.md) and [RELEASING.md](RELEASING.md).
+
+### Building and checks
+
+```sh
+./gradlew :app:testDebugUnitTest :app:assembleDebug   # unit tests + debug APK (JDK 17, Android SDK)
+python3 tools/registry/generate.py --check --strict    # feature registry (docs/features)
+python3 tools/parity/build_matrix.py --check           # feature parity matrix (docs/parity)
+python3 tools/menu/gen_menu_index.py --check           # in-Instagram menu search index
+```
+
+CI runs all of these on every pull request, then scans the APK for legacy Xposed references and checks 16 KB native-library alignment.
+
+| Document | What it covers |
+|---|---|
+| [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) | Instagram builds and hook-check results |
+| [docs/LIBXPOSED_API_102_MIGRATION.md](docs/LIBXPOSED_API_102_MIGRATION.md) | The API 102 migration and its gates |
+| [docs/features/REGISTRY_REPORT.md](docs/features/REGISTRY_REPORT.md) | Every feature, its preference keys, hooks and tests |
+| [docs/parity/MYINSTA_PARITY.md](docs/parity/MYINSTA_PARITY.md) | Feature parity decisions |
+| [docs/qa/COMPANION_QA.md](docs/qa/COMPANION_QA.md) | Companion app QA and accessibility |
+| [docs/testing/DEVICE_TEST_SCRIPTS.md](docs/testing/DEVICE_TEST_SCRIPTS.md) | Step-by-step device tests |
 
 ---
 

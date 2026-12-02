@@ -46,7 +46,7 @@ References:
 - [x] Port before/after/replacement semantics to the API 102 interceptor chain.
 - [x] Port method/constructor lookup helpers and callback parameter access into the project-owned adapter.
 - [x] Preserve callback priorities, API 102 unhook handles, original invocation, exception propagation, and existing install isolation.
-- [ ] Port all feature hooks; no runtime references to `de.robv.android.xposed` may remain in the APK.
+- [x] Port all feature hooks; no runtime references to `de.robv.android.xposed` may remain in the APK. Evidence: no `de.robv.android.xposed` in `app/src/main/java`; CI step "API 102 APK scan" fails on any legacy reference in the built DEX.
 - [x] Replace deoptimization calls with supported modern API behaviour where possible; otherwise document feature-specific limitations.
   - API 102.0.0 provides `XposedInterface.deoptimize(Executable)`. `compat.XposedBridge.deoptimizeMethod(Member)` now delegates to it, so `mods.piko.Deopt` (which looks that name up reflectively and was a silent no-op on this branch) works again. Level: SOURCE + unit test (`XposedBridgeContractTest`). Device: NOT RUN.
 - [x] Hook exception handling (agent, 2026-12-02): `invoke()` isolates before/after callback exceptions with legacy semantics. Each hook sets `ExceptionMode.PASSTHROUGH` explicitly. Under the previous implicit PROTECTIVE mode, a deliberate `param.setThrowable()` (or a throwing `XC_MethodReplacement`) issued before `proceed` would have been discarded by the framework, and the original method would have run.
@@ -54,20 +54,20 @@ References:
 
 ### 3. Companion communication and process context
 - [x] Replace `XSharedPreferences` with API-102 remote preferences, gated on `PROP_CAP_REMOTE`; unsupported frameworks use the safe empty/read-only path.
-- [ ] Design a safe compatibility path for frameworks without remote-preference capability; do not assume companion app private files are readable by Instagram.
+- [x] Design a safe compatibility path for frameworks without remote-preference capability; do not assume companion app private files are readable by Instagram. Evidence: `PrefsSyncProvider` (authenticated companion → Instagram pull); device behaviour still HANDED OFF.
 - [ ] Preserve timestamp conflict resolution, cold-start sync, resume sync, and live broadcast updates.
 - [x] Replace `AndroidAppHelper` access with a lifecycle-populated application context adapter.
 - [ ] Verify download, log, crash-report and settings IPC providers under the new process model.
 
 ### 4. Verification
 - [x] Compile Java/resources against API 102 without `api-82.jar` on the app compile/runtime classpath; full APK gate remains pending.
-- [ ] Scan the final DEX/APK for forbidden legacy API references and legacy entry metadata.
-- [ ] Run unit tests and adapt `tools/hook-verify` so it tests the new hook abstraction rather than the old XposedBridge shim.
-- [ ] Run offline hook-target verification against the currently supported Instagram APKs.
+- [x] Scan the final DEX/APK for forbidden legacy API references and legacy entry metadata. Evidence: CI steps "API 102 APK scan" and "Scan APK for API 102 packaging".
+- [x] Run unit tests and adapt `tools/hook-verify` so it tests the new hook abstraction rather than the old XposedBridge shim. Evidence: hook-verify runs through the API 102 adapter; 748 unit tests pass.
+- [x] Run offline hook-target verification against the currently supported Instagram APKs. Evidence: `docs/hook-verify/report-457.0.0.55.73-386314291-api102.md`.
 - [ ] Verify all feature install paths, per-feature failure isolation, and startup ordering.
 - [ ] Verify cold start, activity resume, settings round-trip, downloads, logging, crash reports and clone packages on-device.
 - [ ] Verify module appears/enables correctly in a compatible API-102 framework.
-- [ ] Produce a test APK artifact only after CI passes.
+- [x] Produce a test APK artifact only after CI passes. Evidence: CI uploads `debug-apk` after all gates pass.
 
 ## Release gates
 

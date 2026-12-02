@@ -2,6 +2,53 @@
 
 ## Unreleased
 
+## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
+
+Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 748 unit tests;
+not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
+
+### Framework
+- Eclipse 2 now runs on the modern libxposed **API 102** instead of the legacy Xposed API. It
+  needs an LSPosed build with API 102 support. The APK has no legacy Xposed code, `xposed_init` or
+  legacy metadata, and CI fails if any comes back.
+- Hook errors in one feature no longer affect others or Instagram. "Call original" skips the
+  module's own hooks, and unhooking works.
+- Settings reach Instagram through API 102 remote preferences, with an authenticated pull from the
+  companion app as a fallback.
+- Features → Run patch diagnostics shows, from inside Instagram, which features attached and
+  which failed.
+
+### New in Instagram
+- **Relationship label** on profiles: Mutual, Follows you, You follow, or nothing. It updates
+  after you follow or unfollow and never shows on the wrong profile. It replaces the old
+  "follows you" toast; your setting is migrated.
+- **Confirm before follow / unfollow / cancelling a request** (Profiles menu, off by default).
+- **Search in the Eclipse menu**: type part of a setting's name to jump to it.
+- Menu rows, switches and buttons are at least 48dp, and accent text meets 4.5:1 contrast.
+
+### Companion app
+- **Update manager** (Help → About → Check for updates): installed and latest version, release
+  notes before you download, stable or pre-release channel, progress with cancel and retry.
+  Before installing, the APK's SHA-256, package name, version and signing certificate are
+  checked; anything that fails is deleted. Android always asks you to confirm the install. The app
+  needs the "install unknown apps" permission for this and explains it when asked. "Later" on the
+  start-up prompt waits 3 days.
+- **Community card** on the Help screen: Star on GitHub and Join Telegram.
+- Accessibility: every button is at least 48dp, text contrast is at least 4.5:1 in light and
+  dark themes, and nothing clips at large font sizes. Quick-shortcut rows read as one switch in
+  TalkBack.
+
+### Fixes
+- 30 feature-registry inconsistencies resolved (wrong or missing preference keys and hook
+  reporting). Every feature now reports its hook state in the load toast.
+- Fixed blank labels in the injected media menu, the reel download option on Instagram 458 and
+  downloader quality selection under API 102.
+
+### Project
+- Every MyInsta 27.1.1 feature (358 items) has a documented Eclipse 2 decision
+  (`docs/parity/MYINSTA_PARITY.md`), checked in CI together with the feature registry and the
+  menu index.
+
 ## 0.9.1 - 2026-11-28
 
 ### Features

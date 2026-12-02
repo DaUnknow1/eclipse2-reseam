@@ -12,7 +12,7 @@ column (PASS / FAIL + screenshot, log or screen recording).
 |---|---|
 | Instagram | `457.0.0.55.73` (the release gate; sha256 in `docs/agent/APK_EVIDENCE.md`) |
 | Framework | An LSPosed build that supports libxposed API 102 |
-| Eclipse 2 | Debug APK from CI of the top PR (`agent/phase5-update-manager`) |
+| Eclipse 2 | `0.10.0` (versionCode 25) debug APK from the CI run of the release-candidate PR (`agent/phase6-rc`, artifact `debug-apk`) |
 | Logs | Companion app → Logs tab; `adb logcat -s LSPosed-Bridge Eclipse2` |
 | Accounts | Account A (yours) and test account B; B should be private for the "Requested" cases |
 
@@ -100,13 +100,16 @@ Already observed without a device (temporary local test against the live API, no
 SHA-256 `89647c4c…14d5f8` = published checksum. Level: RUNTIME-OBSERVED (JVM, real GitHub).
 Not possible without a release: a real prerelease (none is published), so prerelease rows are HANDED OFF.
 
-To test "update available" without publishing anything, install a debug build
-with a lower `versionName` (e.g. build 0.9.0 locally), or wait for the next real release.
+To test "update available" without publishing anything, use the local 0.9.0 / versionCode 23
+build from 6.2. Rows 6.3–6.9 and 6.14–6.17 run on that build; 6.4 then installs the real 0.9.1.
+Sign that build with the release key (as CI does) so 6.4 can install 0.9.1 over it. If it is
+signed with the local Gradle debug key, 6.4 must instead end in "not signed by the Eclipse 2
+developer", which is a valid run of 6.11.
 
 | # | Steps | Expected | Result |
 |---|---|---|---|
-| 6.1 | Help → About → Check for updates (on 0.9.1) | Installed 0.9.1, Latest 0.9.1, "You have the latest version", release notes shown, "Last checked" time | |
-| 6.2 | Same with a lower installed version | "A new version is available", notes visible before Download | |
+| 6.1 | Help → About → Check for updates (on 0.10.0 before it is published) | Installed 0.10.0, Latest 0.9.1, "You have the latest version" (older releases are never offered), release notes shown, "Last checked" time | |
+| 6.2 | Uninstall, then install a local build of this branch with `versionName '0.9.0'` and `versionCode 23` in `app/build.gradle`; open the manager | "A new version is available: 0.9.1", notes visible before Download | |
 | 6.3 | Download, watch progress, Cancel half-way, Retry | Progress in MB; cancel stops and deletes the partial file; retry restarts | |
 | 6.4 | Download to the end | "Downloaded and verified"; Install opens the Android installer; nothing installs without confirmation | |
 | 6.5 | First install with "Install unknown apps" off | Explanation dialog → Open settings → enable → back → Install works | |
