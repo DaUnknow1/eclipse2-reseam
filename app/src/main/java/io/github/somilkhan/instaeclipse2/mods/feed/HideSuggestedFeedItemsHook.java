@@ -34,7 +34,8 @@ public class HideSuggestedFeedItemsHook {
             @Override
             protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (!FeatureFlags.hideSuggestionsInFeed && !FeatureFlags.hideThreadsSuggestions
-                        && !FeatureFlags.hideLikedPosts) return;
+                        && !FeatureFlags.hideLikedPosts
+                        && !io.github.somilkhan.instaeclipse2.mods.filter.ContentFilter.active()) return;
 
                 Object result = param.getResult();
                 if (result == null) return;
@@ -70,6 +71,7 @@ public class HideSuggestedFeedItemsHook {
                     // Real post: only hidden when "Hide liked posts" is on and you already liked it.
                     // Applied at parse time, so a post liked now disappears on the next refresh.
                     if (FeatureFlags.hideLikedPosts && isLiked(media)) param.setResult(null);
+                    else if (io.github.somilkhan.instaeclipse2.mods.filter.ContentFilter.hides(media)) param.setResult(null);
                     return;
                 }
                 if (!FeatureFlags.hideSuggestionsInFeed && !FeatureFlags.hideThreadsSuggestions) return;
@@ -83,6 +85,9 @@ public class HideSuggestedFeedItemsHook {
         };
 
         resolveHasLikedGetter(bridge, classLoader);
+        try {
+            io.github.somilkhan.instaeclipse2.utils.core.MediaFields.resolveTyped(bridge, classLoader, "gen_ai_detection_method");
+        } catch (Throwable ignored) {}
 
         if (DexKitCache.isCacheValid()) {
             String cached = DexKitCache.loadString(CACHE_KEY_PARSER);
@@ -257,5 +262,7 @@ public class HideSuggestedFeedItemsHook {
         if (FeatureFlags.hideSuggestionsInFeed) FeatureStatusTracker.setHooked("HideSuggestionsInFeed");
         if (FeatureFlags.hideThreadsSuggestions) FeatureStatusTracker.setHooked("HideThreadsSuggestions");
         if (FeatureFlags.hideLikedPosts && (hasLikedGetter != null || hashedMediaClass != null)) FeatureStatusTracker.setHooked("HideLikedPosts");
+        // Content filters read Media through the generic accessor; the parser hook is all they need.
+        FeatureStatusTracker.setHooked("ContentFilter");
     }
 }

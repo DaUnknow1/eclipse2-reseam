@@ -2,6 +2,8 @@
 <resources>
     <string name="badge_new">New</string>
     <string name="badge_new_a11y">New in this version</string>
+    <string name="badge_risk">Risk</string>
+    <string name="risk_warning">May put your account at risk: Instagram can limit or block accounts that send automated requests.</string>
     <string name="cat_section_privacy">Privacy</string>
     <string name="cat_section_gestures">Gestures</string>
     <string name="cat_section_personal">Personal</string>
@@ -90,4 +92,30 @@
     <string name="hook_health_retry">Try paused features again and restart Instagram</string>
     <string name="hook_health_slowest">Slowest to load (total %1$d ms)</string>
     <string name="hook_health_hint">A feature that crashes Instagram twice is paused so the app stays usable. A new Instagram or Eclipse version clears this list.</string>
+    <string name="cat_section_filter">Content filters</string>
+    <string name="cat_section_like_protect">Like protection</string>
+    <string name="cat_section_history">History</string>
+    <string name="cat_section_media_center">Media Center</string>
+    <string name="cat_section_analyzer">Analyzer</string>
+    <string name="cat_section_alerts">Activity alerts</string>
+    <string name="cat_section_instants">Instants</string>
+    <string name="cat_section_foldable">Foldable and flip phones</string>
+    <string name="cat_section_security">Security</string>
+    <string name="cat_section_story_organizer">Story organizer</string>
+    <string name="cat_section_discover">Account suggestions</string>
+    <string name="cat_section_unsent">Unsent messages</string>
+
+    <!-- Content filters -->
+    <string name="cat_hide_chosen_accounts">Hide chosen accounts</string>
+    <string name="cat_hide_chosen_accounts_s">Posts from the accounts in your list are removed from the feed.</string>
+    <string name="cat_content_filter_accounts">Accounts to hide</string>
+    <string name="cat_content_filter_accounts_s">One username per line, with or without @.</string>
+    <string name="cat_hide_caption_words">Hide by caption words</string>
+    <string name="cat_hide_caption_words_s">Posts whose caption contains a word or phrase from your list are removed.</string>
+    <string name="cat_content_filter_words">Caption words</string>
+    <string name="cat_content_filter_words_s">One word, phrase or #hashtag per line. Case and accents are ignored.</string>
+    <string name="cat_hide_ai_labeled">Hide AI-labeled posts</string>
+    <string name="cat_hide_ai_labeled_s">Removes posts that Instagram marks with "AI info".</string>
+    <string name="cat_hide_paid_partnerships">Hide paid partnerships</string>
+    <string name="cat_hide_paid_partnerships_s">Removes posts labeled "Paid partnership".</string>
 </resources>

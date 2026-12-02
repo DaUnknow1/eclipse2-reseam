@@ -327,6 +327,8 @@ public class DialogUtils {
         browsing.addView(createMenuRow(context, R.drawable.ic_story_ring, I18n.t(context, R.string.menu_stories), A_APPEARANCE, () -> showStoriesOptions(context), onCount(context, "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch", "hideStoryFollowButton", "loopStories", "filterStoryTray", "customStoryRingSize")));
         browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_at, I18n.t(context, R.string.menu_profiles), A_APPEARANCE, () -> showProfilesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES), "profileFollowsYouLabel", "fancyBioFont", "copyProfileUsername", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES)));
         browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_heart, I18n.t(context, R.string.menu_likes_comments), A_APPEARANCE, () -> showLikesCommentsOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES), "disableDoubleTapLike", "likeUndo", "enableCopyComment", "commentSearch", "enableCaptionCopy")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES)));
+        browsing.addView(catalogMenuRow(context, R.drawable.ic_ui_funnel, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FILTER, A_APPEARANCE,
+                () -> showCatalogSection(context, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FILTER, A_APPEARANCE)));
         browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_tune, I18n.t(context, R.string.cat_section_gestures), A_APPEARANCE, () -> showGesturesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES))), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES)));
         mainLayout.addView(browsing);
 
@@ -1934,6 +1936,19 @@ public class DialogUtils {
     // Rows for FeatureCatalog entries (declarative features added in 0.10.0): one renderer for every
     // type, so a feature only needs its catalog line, strings and hook.
 
+    /** {@code label} followed by the red "Risk" pill. */
+    private static CharSequence riskLabel(Context context, CharSequence label) {
+        return io.github.somilkhan.instaeclipse2.utils.ui.NewBadge.appendRisk(label, I18n.t(context, R.string.badge_risk),
+                context.getResources().getDisplayMetrics().density);
+    }
+
+    /** Summary with the account-risk warning first for risky entries. */
+    private static String riskSummary(Context context, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e, String summary) {
+        if (!e.risk) return summary;
+        String w = I18n.t(context, R.string.risk_warning);
+        return summary == null ? w : w + " " + summary;
+    }
+
     /** {@code label} followed by the yellow "New" pill. */
     private static CharSequence newLabel(Context context, CharSequence label) {
         return io.github.somilkhan.instaeclipse2.utils.ui.NewBadge.append(label, I18n.t(context, R.string.badge_new),
@@ -1969,8 +1984,9 @@ public class DialogUtils {
             case BOOL: {
                 ToggleRow row = createSwitch(context, e.icon, accentHex, label,
                         io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.raw(e.key));
-                row.setSummary(summary);
+                row.setSummary(riskSummary(context, e, summary));
                 if (e.isNew()) row.markNew();
+                if (e.risk) row.markRisk();
                 row.setOnCheckedChangeListener((b, checked) -> {
                     io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.set(e.key, checked);
                     SettingsManager.saveAllFlags();
@@ -1980,10 +1996,11 @@ public class DialogUtils {
             }
             default: {
                 CharSequence title = e.isNew() ? newLabel(context, label) : label;
+                if (e.risk) title = riskLabel(context, title);
                 View row = createActionRow(context, e.icon, label, accentHex, v -> editCatalogValue(context, e, v, afterChange));
                 TextView t = (TextView) findFirstText(row);
                 if (t != null) t.setText(title);
-                setCatalogSubtitle(context, row, e, summary);
+                setCatalogSubtitle(context, row, e, riskSummary(context, e, summary));
                 return row;
             }
         }
@@ -2043,7 +2060,7 @@ public class DialogUtils {
         b.setTitle(I18n.t(context, e.label));
         Runnable done = () -> {
             SettingsManager.saveAllFlags();
-            setCatalogSubtitle(context, row, e, e.summary == 0 ? null : I18n.t(context, e.summary));
+            setCatalogSubtitle(context, row, e, riskSummary(context, e, e.summary == 0 ? null : I18n.t(context, e.summary)));
             afterChange.run();
         };
         if (e.type == io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.CHOICE) {
@@ -2163,6 +2180,26 @@ public class DialogUtils {
     }
 
     /** Gestures: pull to refresh, tab swipes, Home re-tap and Back, zoom, previews. */
+    /** One catalog section as its own screen, with optional action rows (open a viewer, ...) on top. */
+    static void showCatalogSection(Context context, String section, String accentHex, View... top) {
+        LinearLayout layout = createSwitchLayout(context);
+        if (top != null && top.length > 0) layout.addView(cardOf(context, top));
+        addCatalogCard(context, layout, section, accentHex);
+        showSectionDialog(context, I18n.t(context, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.sectionTitle(section)), layout, () -> {});
+    }
+
+    /** Main-menu row for a catalog section: "N on" count and the "New" pill. */
+    private static View catalogMenuRow(Context context, int iconRes, String section, String accentHex, Runnable open) {
+        return withNew(context, createMenuRow(context, iconRes,
+                I18n.t(context, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.sectionTitle(section)), accentHex, open,
+                onCount(context, catalogOn(section))), sectionHasNew(section));
+    }
+
+    /** Action row (icon, label, tap) for use on top of {@link #showCatalogSection}. */
+    static View actionRow(Context context, int iconRes, String label, String accentHex, Runnable onTap) {
+        return createActionRow(context, iconRes, label, accentHex, v -> onTap.run());
+    }
+
     private static void showGesturesOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
         addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES, A_SOCIAL);
@@ -3625,6 +3662,11 @@ public class DialogUtils {
         /** Shows the "New" pill after the label. */
         void markNew() {
             labelView.setText(newLabel(getContext(), labelView.getText()));
+        }
+
+        /** Shows the red "Risk" pill after the label. */
+        void markRisk() {
+            labelView.setText(riskLabel(getContext(), labelView.getText()));
         }
 
         boolean isChecked() { return toggle.isChecked(); }

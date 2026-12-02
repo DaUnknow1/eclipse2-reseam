@@ -21,26 +21,43 @@ public final class NewBadge {
 
     private NewBadge() {}
 
+    /** Red "Risk" pill for features that can put the account at risk (owner decision 2026-12-02).
+     *  White on #C4001A: contrast 6.6:1. */
+    public static final int RISK_FILL = 0xFFC4001A;
+    public static final int RISK_TEXT = 0xFFFFFFFF;
+
     /** {@code label + " " + badgeText} with the badge text drawn as a pill. */
     public static CharSequence append(CharSequence label, String badgeText, float density) {
+        return append(label, badgeText, density, FILL, TEXT);
+    }
+
+    /** Same as {@link #append(CharSequence, String, float)} with the red risk colours. */
+    public static CharSequence appendRisk(CharSequence label, String badgeText, float density) {
+        return append(label, badgeText, density, RISK_FILL, RISK_TEXT);
+    }
+
+    public static CharSequence append(CharSequence label, String badgeText, float density, int fill, int text) {
         SpannableStringBuilder b = new SpannableStringBuilder(label == null ? "" : label);
         b.append(' ');
         int start = b.length();
         b.append(badgeText);
-        b.setSpan(new Pill(density), start, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        b.setSpan(new Pill(density, fill, text), start, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return b;
     }
 
     static final class Pill extends ReplacementSpan {
         private final float d;
+        private final int fillColor, textColor;
 
-        Pill(float density) { d = density; }
+        Pill(float density) { this(density, FILL, TEXT); }
+
+        Pill(float density, int fill, int text) { d = density; fillColor = fill; textColor = text; }
 
         private Paint textPaint(Paint base) {
             Paint p = new Paint(base);
             p.setTextSize(base.getTextSize() * 0.68f);
             p.setTypeface(Typeface.create(base.getTypeface(), Typeface.BOLD));
-            p.setColor(TEXT);
+            p.setColor(textColor);
             p.setAntiAlias(true);
             return p;
         }
@@ -59,7 +76,7 @@ public final class NewBadge {
             float centre = y + (paint.getFontMetrics().ascent + paint.getFontMetrics().descent) / 2f;
             RectF r = new RectF(x + 2 * d, centre - h / 2f, x + w - 2 * d, centre + h / 2f);
             Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-            fill.setColor(FILL);
+            fill.setColor(fillColor);
             c.drawRoundRect(r, h / 2f, h / 2f, fill);
             c.drawText(text, start, end, x + 6 * d, centre - (m.ascent + m.descent) / 2f, tp);
         }

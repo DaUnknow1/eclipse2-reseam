@@ -45,6 +45,9 @@ public final class FeatureCatalog {
         public final boolean restart;
         /** Status id the feature's hook reports (FeatureStatusTracker.setHooked), set by {@link #hook}. */
         public String status;
+        /** Can put the Instagram account at risk (automated requests): the row shows a red "Risk"
+         *  pill and a warning line. Set by {@link #risky}. */
+        public boolean risk;
 
         Entry(String key, String section, Type type, int label, int summary, int icon, int def,
               int[] choices, int[] range, String parent, String since, boolean restart) {
@@ -70,6 +73,12 @@ public final class FeatureCatalog {
     /** Tags {@code entries} with the status id their shared hook reports. */
     static Entry[] hook(String status, Entry... entries) {
         for (Entry e : entries) e.status = status;
+        return entries;
+    }
+
+    /** Marks {@code entries} as account-risky (red "Risk" pill + warning in both menus). */
+    static Entry[] risky(Entry... entries) {
+        for (Entry e : entries) e.risk = true;
         return entries;
     }
 
@@ -106,7 +115,10 @@ public final class FeatureCatalog {
     /** Section ids, in menu order. Each has a title in {@link #sectionTitle}. */
     public static final String S_FEED = "feed", S_REELS = "reels", S_STORIES = "stories", S_PROFILES = "profiles",
             S_MESSAGES = "messages", S_GHOST = "ghost", S_PRIVACY = "privacy", S_GESTURES = "gestures",
-            S_DOWNLOADS = "downloads", S_LIKES = "likes", S_PERSONAL = "personal", S_APP = "app";
+            S_DOWNLOADS = "downloads", S_LIKES = "likes", S_PERSONAL = "personal", S_APP = "app",
+            S_FILTER = "filter", S_LIKE_PROTECT = "like_protect", S_HISTORY = "history", S_MEDIA_CENTER = "media_center",
+            S_ANALYZER = "analyzer", S_ALERTS = "alerts", S_INSTANTS = "instants", S_FOLDABLE = "foldable",
+            S_SECURITY = "security", S_STORY_ORGANIZER = "story_organizer", S_DISCOVER = "discover", S_UNSENT = "unsent";
 
     public static final Entry[] ALL = CatalogEntries.build();
 
@@ -219,6 +231,18 @@ public final class FeatureCatalog {
             case S_DOWNLOADS: return R.string.ig_dialog_menu_downloader;
             case S_LIKES: return R.string.menu_likes_comments;
             case S_PERSONAL: return R.string.cat_section_personal;
+            case S_FILTER: return R.string.cat_section_filter;
+            case S_LIKE_PROTECT: return R.string.cat_section_like_protect;
+            case S_HISTORY: return R.string.cat_section_history;
+            case S_MEDIA_CENTER: return R.string.cat_section_media_center;
+            case S_ANALYZER: return R.string.cat_section_analyzer;
+            case S_ALERTS: return R.string.cat_section_alerts;
+            case S_INSTANTS: return R.string.cat_section_instants;
+            case S_FOLDABLE: return R.string.cat_section_foldable;
+            case S_SECURITY: return R.string.cat_section_security;
+            case S_STORY_ORGANIZER: return R.string.cat_section_story_organizer;
+            case S_DISCOVER: return R.string.cat_section_discover;
+            case S_UNSENT: return R.string.cat_section_unsent;
             default: return R.string.menu_app;
         }
     }

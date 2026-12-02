@@ -49,6 +49,17 @@ final class CatalogEntries {
                 hook("DisableStorySwipeReply", bool("disable_story_swipe_reply", S_GESTURES, R.string.cat_disable_story_swipe_reply, R.string.cat_disable_story_swipe_reply_s, R.drawable.ic_ui_story_ring)),
                 hook("DisableHdrBoost", bool("disable_hdr_boost", S_REELS, R.string.cat_disable_hdr_boost, R.string.cat_disable_hdr_boost_s, R.drawable.ic_ui_sun)),
                 hook("CommentsWithoutKeyboard", bool("comments_without_keyboard", S_LIKES, R.string.cat_comments_without_keyboard, R.string.cat_comments_without_keyboard_s, R.drawable.ic_ui_chat)),
-                hook("HideInterestPrompt", bool("hide_interest_prompt", S_FEED, R.string.cat_hide_interest_prompt, R.string.cat_hide_interest_prompt_s, R.drawable.ic_ui_eye_off)));
+                hook("HideInterestPrompt", bool("hide_interest_prompt", S_FEED, R.string.cat_hide_interest_prompt, R.string.cat_hide_interest_prompt_s, R.drawable.ic_ui_eye_off)),
+
+                // ---- Content filters (feed parser) ----
+                hook("ContentFilter",
+                bool("hide_chosen_accounts", S_FILTER, R.string.cat_hide_chosen_accounts, R.string.cat_hide_chosen_accounts_s, R.drawable.ic_ui_block),
+                text("content_filter_accounts", "hide_chosen_accounts", S_FILTER, R.string.cat_content_filter_accounts, R.string.cat_content_filter_accounts_s, R.drawable.ic_ui_at),
+                bool("hide_caption_words", S_FILTER, R.string.cat_hide_caption_words, R.string.cat_hide_caption_words_s, R.drawable.ic_ui_funnel),
+                text("content_filter_words", "hide_caption_words", S_FILTER, R.string.cat_content_filter_words, R.string.cat_content_filter_words_s, R.drawable.ic_ui_text_aa),
+                bool("hide_ai_labeled", S_FILTER, R.string.cat_hide_ai_labeled, R.string.cat_hide_ai_labeled_s, R.drawable.ic_ui_sparkle),
+                bool("hide_paid_partnerships", S_FILTER, R.string.cat_hide_paid_partnerships, R.string.cat_hide_paid_partnerships_s, R.drawable.ic_ui_star)),
+
+                BatchEntries.build());
     }
 }

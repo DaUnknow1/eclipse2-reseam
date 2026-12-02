@@ -427,6 +427,8 @@ public class FeaturesFragment extends Fragment {
         public String subtitle;
         /** Added in this release: the title gets the "New" pill. */
         public boolean isNew;
+        /** Can put the account at risk: the title gets the red "Risk" pill. */
+        public boolean isRisk;
         /** Subtitle drawn in the accent (primary) colour instead of the muted variant colour. */
         public boolean subtitleActive;
         /** Row navigates into a sub-menu: shows a trailing chevron. */
@@ -536,10 +538,12 @@ public class FeaturesFragment extends Fragment {
             } else if (holder instanceof ItemViewHolder) {
                 ItemViewHolder itemHolder = (ItemViewHolder) holder;
 
-                itemHolder.tvTitle.setText(item.isNew
-                        ? io.github.somilkhan.instaeclipse2.utils.ui.NewBadge.append(item.title, getString(R.string.badge_new),
-                                itemHolder.itemView.getResources().getDisplayMetrics().density)
-                        : item.title);
+                float dens = itemHolder.itemView.getResources().getDisplayMetrics().density;
+                CharSequence shown = item.isNew
+                        ? io.github.somilkhan.instaeclipse2.utils.ui.NewBadge.append(item.title, getString(R.string.badge_new), dens)
+                        : item.title;
+                if (item.isRisk) shown = io.github.somilkhan.instaeclipse2.utils.ui.NewBadge.appendRisk(shown, getString(R.string.badge_risk), dens);
+                itemHolder.tvTitle.setText(shown);
                 bindIcon(itemHolder.ivIcon, item.iconRes, item.accentColor);
 
                 // Glass grouped rows: master switches stand out with accent bold text.
@@ -1101,6 +1105,8 @@ public class FeaturesFragment extends Fragment {
         c.add(new Category("interactions", GROUP_SOCIAL, R.drawable.ic_ui_heart, A_SOCIAL, getString(R.string.menu_likes_comments), this::buildInteractionsDefs, this::loadInteractionsMenu));
         c.add(new Category("profiles", GROUP_SOCIAL, R.drawable.ic_ui_at, A_SOCIAL, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
         c.add(new Category("gestures", GROUP_SOCIAL, R.drawable.ic_ui_tune, A_SOCIAL, getString(R.string.cat_section_gestures), this::buildGesturesDefs, this::loadGesturesMenu));
+        // MyInsta parity completion: one sub-menu per catalog section (same entries as Instagram's menu).
+        catalogCategory(c, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FILTER, GROUP_APPEARANCE, R.drawable.ic_ui_funnel, A_APPEARANCE);
 
         c.add(new Category("app", GROUP_TOOLS, R.drawable.ic_ui_settings_gear, A_TOOLS, getString(R.string.menu_app), this::buildAppDefs, this::loadAppMenu));
         c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_ui_terminal, A_TOOLS, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));
@@ -1828,12 +1834,30 @@ public class FeaturesFragment extends Fragment {
                     ? createSwitch(e.icon, accentHex, getString(e.label), e.key)
                     : createSwitchWithDependency(e.icon, accentHex, getString(e.label), e.key, e.parent);
             if (e.summary != 0) item.subtitle = getString(e.summary);
+            if (e.risk) item.subtitle = item.subtitle == null ? getString(R.string.risk_warning)
+                    : getString(R.string.risk_warning) + " " + item.subtitle;
             item.isNew = e.isNew();
+            item.isRisk = e.risk;
             items.add(item);
         }
         if (items.isEmpty()) return;
         defs.add(getString(R.string.cat_more_options));
         defs.add(items);
+    }
+
+    /** Adds a sub-menu holding one catalog section; skipped while the section has no entries. */
+    private void catalogCategory(List<Category> c, String section, int group, int icon, String accent) {
+        if (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.section(section).isEmpty()) return;
+        String title = getString(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.sectionTitle(section));
+        DefsBuilder b = () -> {
+            List<Object> defs = new ArrayList<>();
+            addCatalog(defs, section, accent);
+            return defs;
+        };
+        c.add(new Category("cat_" + section, group, icon, accent, title, b, () -> {
+            showMenu(title, b.build());
+            currentMenu = "cat_" + section;
+        }));
     }
 
     private List<Object> buildGesturesDefs() {

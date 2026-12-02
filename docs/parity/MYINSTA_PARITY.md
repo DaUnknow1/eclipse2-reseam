@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 11 |
 | container | 32 |
-| existing | 114 |
+| existing | 120 |
 | incompatible | 3 |
-| missing | 141 |
+| missing | 135 |
 | partial | 57 |
 
 | Decision | Rows |
 |---|---|
-| defer | 137 |
+| defer | 131 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 43 |
-| port | 34 |
+| port | 40 |
 | reject | 3 |
 | replace | 3 |
 
@@ -100,8 +100,8 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Confirm before following | `settings.confirm_follow` | missing | ConfirmFollow (confirmFollow) | ConfirmFollow: NOT IN REPORT | port: ported: performClick gate on FollowButtonBase.getCurrentTextType() (FOLLOW/FOLLOW_BACK) | FollowConfirmTest | BEHAVIOR-VERIFIED (unit tests); 457 LOOKUP-RESOLVED: FollowButtonBase.getCurrentTextType(), click via X/04Oh setOnClickListener; DEVICE: NOT RUN (no device) |
 | Confirm before refreshing | `settings.confirm_refresh` | existing | ConfirmRefresh (confirm_refresh) | ConfirmRefresh: HOOKED | port: ported in 0.10.0 batch 3 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Confirm before unfollowing | `settings.confirm_unfollow` | missing | ConfirmFollow (confirmUnfollow) | ConfirmFollow: NOT IN REPORT | port: ported: same gate; FOLLOWING/UNFOLLOW and REQUESTED (cancel request) | FollowConfirmTest | BEHAVIOR-VERIFIED (unit tests); 457 LOOKUP-RESOLVED: FollowButtonBase.getCurrentTextType(), click via X/04Oh setOnClickListener; DEVICE: NOT RUN (no device) |
-| Accounts to hide | `settings.content_filter_accounts` | missing | - | not resolved | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
-| Caption words | `settings.content_filter_words` | missing | - | not resolved | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
+| Accounts to hide | `settings.content_filter_accounts` | existing | ContentFilter (content_filter_accounts) | sub-option, no registry entry (verify on device) | port: ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
+| Caption words | `settings.content_filter_words` | existing | ContentFilter (content_filter_words) | sub-option, no registry entry (verify on device) | port: ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Conversation sounds | `settings.conversation_sounds` | missing | - | not resolved | defer: needs per-thread notification channel hook; device test required | NONE | DEFERRED, blocker: needs per-thread notification channel hook; device test required |
 | Copy text | `settings.copy_comments` | existing | CopyComment + CaptionCopy | CopyComment: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Features and inspiration | `settings.credits_features` | branding | - | n/a | n/a: MyInsta branding/credits/version text; Eclipse 2 keeps its own branding (handoff: no MyInsta assets) | NONE | ACCOUNTED (not a feature) |
@@ -187,10 +187,10 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Open hidden chats | `settings.hidden_chats` | existing | HideSpecificChats | HideSpecificChats: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Enable hidden chats | `settings.hidden_chats_enabled` | existing | HideSpecificChats | HideSpecificChats: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide your active status | `settings.hide_active_status` | partial | SpoofLastSeen | SpoofLastSeen: SILENT | keep: Eclipse freezes last seen; SILENT in 457 offline verify, device check required | NONE FOUND | SOURCE (457 offline: SILENT, no hook fired); DEVICE: NOT RUN (no device) |
-| Hide AI-labeled posts | `settings.hide_ai_labeled` | missing | - | not resolved | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
+| Hide AI-labeled posts | `settings.hide_ai_labeled` | existing | ContentFilter (hide_ai_labeled) | sub-option, no registry entry (verify on device) | port: ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Don't report Blend visits | `settings.hide_blend_visits` | partial | HideDmBlend | HideDmBlend: HOOKED | defer: Eclipse hides Blend; suppressing the visit receipt needs the Blend visit request on 457 | NONE FOUND | DEFERRED, blocker: Eclipse hides Blend; suppressing the visit receipt needs the Blend visit request on 457 |
-| Hide by caption words | `settings.hide_caption_words` | missing | - | not resolved | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
-| Hide chosen accounts | `settings.hide_chosen_accounts` | missing | - | not resolved | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
+| Hide by caption words | `settings.hide_caption_words` | existing | ContentFilter (hide_caption_words) | sub-option, no registry entry (verify on device) | port: ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
+| Hide chosen accounts | `settings.hide_chosen_accounts` | existing | ContentFilter (hide_chosen_accounts) | sub-option, no registry entry (verify on device) | port: ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Hide camera button | `settings.hide_composer_camera` | existing | HideComposerButtons (hide_composer_camera) | HideComposerButtons: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest, CatalogHooksTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide gallery button | `settings.hide_composer_gallery` | existing | HideComposerButtons (hide_composer_gallery) | HideComposerButtons: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest, CatalogHooksTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide sticker button | `settings.hide_composer_sticker` | existing | HideComposerButtons (hide_composer_sticker) | HideComposerButtons: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest, CatalogHooksTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
@@ -211,7 +211,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Hide Meta AI in Search | `settings.hide_meta_ai_search` | existing | RemoveMetaAI | RemoveMetaAI: HOOKED | keep: one toggle | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/ui/RemoveMetaAIHookTest.java'] | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide Notes reshare | `settings.hide_note_reshare` | existing | HideNoteReshare (hide_note_reshare) | HideNoteReshare: HOOKED | port: ported in 0.10.0 batch 2 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide Notes tray | `settings.hide_notes_tray` | existing | HideNotesTray | HideNotesTray: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Hide paid partnerships | `settings.hide_paid_partnerships` | missing | AdBlocker | AdBlocker: HOOKED | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE FOUND | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
+| Hide paid partnerships | `settings.hide_paid_partnerships` | existing | ContentFilter (hide_paid_partnerships) | sub-option, no registry entry (verify on device) | port: ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Hide profile highlights | `settings.hide_profile_highlights` | existing | DisableHighlights | DisableHighlights: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide Notes on profile photos | `settings.hide_profile_note_bubble` | existing | HideProfileNoteBubble (hide_profile_note_bubble) | HideProfileNoteBubble: HOOKED | port: ported in 0.10.0 batch 2 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide Reels tab on profiles | `settings.hide_profile_reels_tab` | existing | HideProfileTabs (hide_profile_reels_tab) | HideProfileTabs: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest, CatalogHooksTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
