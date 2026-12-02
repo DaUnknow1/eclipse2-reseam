@@ -244,6 +244,7 @@ public class IGNetworkInterceptor {
                                         shouldDrop |= uri.getPath().contains("discover/chaining/");
                                         FeatureStatusTracker.setHooked("DisableDiscoverPeople");
                                     }
+                                    shouldDrop |= io.github.somilkhan.instaeclipse2.mods.browse.DiscoverRules.dropNow(uri.getPath()); // Browse batch: hide_discover_*
 
                                     if (shouldDrop) {
                                         neutralizeUrlFields(requestObj, uri);

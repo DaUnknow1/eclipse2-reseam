@@ -93,6 +93,7 @@ public class FeedUfiButtonsHook {
 
     private static boolean anyOn() {
         return FeatureFlags.hideFeedShareButton || FeatureFlags.hideFeedSaveButton
+                || io.github.somilkhan.instaeclipse2.mods.browse.SaveRules.anyOn() // Browse batch: hide_save_posts
                 || FeatureFlags.hideFeedRepostButton || FeatureFlags.hideFeedLikeCount;
     }
 
@@ -103,7 +104,7 @@ public class FeedUfiButtonsHook {
             clear(map, state, SHARE);
             clear(map, state, SHARE_COUNT);
         }
-        if (FeatureFlags.hideFeedSaveButton) clear(map, state, SAVE);
+        if (io.github.somilkhan.instaeclipse2.mods.browse.SaveRules.hideUfiSaveNow(FeatureFlags.hideFeedSaveButton)) clear(map, state, SAVE);
         if (FeatureFlags.hideFeedRepostButton) clear(map, state, REPOST);
         if (FeatureFlags.hideFeedLikeCount) clear(map, state, LIKE_COUNT);
     }
