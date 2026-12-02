@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 11 |
 | container | 32 |
-| existing | 113 |
+| existing | 114 |
 | incompatible | 3 |
-| missing | 142 |
+| missing | 141 |
 | partial | 57 |
 
 | Decision | Rows |
 |---|---|
-| defer | 138 |
+| defer | 137 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 43 |
-| port | 33 |
+| port | 34 |
 | reject | 3 |
 | replace | 3 |
 
@@ -282,7 +282,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Protect Reels | `settings.like_protection_reels` | partial | LikeUndo | LikeUndo: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Like protection | `settings.like_protection_settings` | container | - | n/a | n/a: MyInsta settings page/group, not a feature; its items are rows of their own | NONE | ACCOUNTED (not a feature) |
 | Protect Story likes | `settings.like_protection_stories` | missing | LikeUndo | LikeUndo: HOOKED | defer: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 | NONE FOUND | DEFERRED, blocker: LikeUndo covers feed/reels with a fixed 4 s window; per-area delay needs extra like-sender lookups on 457 |
-| Open Instagram links here | `settings.link_handling` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Open Instagram links here | `settings.link_handling` | existing | App menu action (link_handling) | sub-option, no registry entry (verify on device) | port: ported in 0.10.0 batch 3 (opens Android Open by default settings) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Read locally | `settings.local_read` | missing | ReadReceiptChats | ReadReceiptChats: HOOKED | defer: needs local-only read state in the inbox model; risky to fake | NONE FOUND | DEFERRED, blocker: needs local-only read state in the inbox model; risky to fake |
 | Enable request logs | `settings.log_requests` | partial | ModuleLog / LogExport | sub-option, no registry entry (verify on device) | keep: Eclipse logs module events, not request hostnames | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Loop current Story | `settings.loop_story` | existing | LoopStories | LoopStories: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |

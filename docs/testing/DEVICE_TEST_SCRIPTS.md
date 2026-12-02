@@ -127,6 +127,7 @@ Turn each switch on, restart Instagram if asked, check it, then turn it off and 
 | m | Ads & tracking → "Don't save recent searches" on; restart; search and open an account, a tag and a place | None of them appears in Recent (also after restart); earlier Recent items stay; off = new opens are added again | |
 | n | Feed → "Full screen Home" on, then Reels → "Full screen Reels" on; open Home, Reels, a profile, DMs; leave and return to Instagram | Bars hidden only on Home / Reels; edge swipe shows them briefly; other screens and the launcher show bars; check nothing important sits under the camera cutout | |
 | o | Messages → "Exact active time" on, then also "Accurate active status"; check the inbox and a chat header for someone active earlier today, yesterday, and someone who just left | Today: "Active at HH:mm"; yesterday: "Active yesterday at HH:mm"; older: Instagram text; with Accurate on, a person who left 2 min ago no longer shows "Active now" | |
+| p | Eclipse menu → App → "Open Instagram links here" (Android 12+ and, if available, Android 11 or lower) | Android 12+: the Open by default page for Instagram; older: Instagram's App info page | |
 
 
 ## 4. Companion app (Requirement #4)
