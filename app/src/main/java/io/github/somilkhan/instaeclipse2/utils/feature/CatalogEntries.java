@@ -26,6 +26,9 @@ final class CatalogEntries {
                 bool("fullscreen_reels", S_REELS, R.string.cat_fullscreen_reels, R.string.cat_fullscreen_reels_s, R.drawable.ic_ui_movie)),
                 hook("SkipRecentSearches", bool("privacy_recent_searches", S_PRIVACY, R.string.cat_privacy_recent_searches, R.string.cat_privacy_recent_searches_s, R.drawable.ic_ui_search)),
                 hook("SplitMediaByType", bool("split_media_by_type", S_DOWNLOADS, R.string.cat_split_media_by_type, R.string.cat_split_media_by_type_s, R.drawable.ic_ui_folder)),
+                hook("ActiveTime",
+                bool("exact_active_time", S_MESSAGES, R.string.cat_exact_active_time, R.string.cat_exact_active_time_s, R.drawable.ic_ui_timer),
+                bool("accurate_active_status", S_MESSAGES, R.string.cat_accurate_active_status, R.string.cat_accurate_active_status_s, R.drawable.ic_ui_eye)),
                 hook("HideNoteReshare", bool("hide_note_reshare", S_MESSAGES, R.string.cat_hide_note_reshare, R.string.cat_hide_note_reshare_s, R.drawable.ic_ui_share)),
 
                 // ---- Profiles: tabs ----

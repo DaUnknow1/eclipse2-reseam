@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 11 |
 | container | 32 |
-| existing | 111 |
+| existing | 113 |
 | incompatible | 3 |
-| missing | 144 |
+| missing | 142 |
 | partial | 57 |
 
 | Decision | Rows |
 |---|---|
-| defer | 140 |
+| defer | 138 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 43 |
-| port | 31 |
+| port | 33 |
 | reject | 3 |
 | replace | 3 |
 
@@ -52,7 +52,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | MyInsta backup | `settings.about_backup` | container | - | n/a | n/a: MyInsta settings page/group, not a feature; its items are rows of their own | NONE | ACCOUNTED (not a feature) |
 | Help & support | `settings.about_help` | container | - | n/a | n/a: MyInsta settings page/group, not a feature; its items are rows of their own | NONE | ACCOUNTED (not a feature) |
 | About | `settings.about_settings` | container | - | n/a | n/a: MyInsta settings page/group, not a feature; its items are rows of their own | NONE | ACCOUNTED (not a feature) |
-| Accurate active status | `settings.accurate_active_status` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Accurate active status | `settings.accurate_active_status` | existing | ActiveTime (accurate_active_status) | ActiveTime: HOOKED | port: ported in 0.10.0 batch 3 (catalog switch; presence label) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Only chosen people | `settings.activity_alerts_chosen_only` | missing | - | not resolved | defer: depends on online/typing alerts | NONE | DEFERRED, blocker: depends on online/typing alerts |
 | Profile relationship indicator | `settings.add_follows_indicator` | partial | ProfileFollowsYou (profileFollowsYouLabel) | ProfileFollowsYou: HOOKED | improve: Phase 3 done: four inline states + recycled-view fix + toast duplicate replaced; marking rows in the Following list deferred (needs follow-list row binder on 457) | RelationshipTest (4 states, 16 transitions, recycled view, WCAG), FollowsLabelMigrationTest | BEHAVIOR-VERIFIED (unit tests); 457 lookup unchanged; DEVICE: NOT RUN (no device) |
 | Advanced options | `settings.advanced_settings` | container | - | n/a | n/a: MyInsta settings page/group, not a feature; its items are rows of their own | NONE | ACCOUNTED (not a feature) |
@@ -148,7 +148,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Download button on Stories | `settings.download_story_button` | missing | StoryDownload | StoryDownload: HOOKED | defer: needs a story-viewer button; menu download exists | NONE FOUND | DEFERRED, blocker: needs a story-viewer button; menu download exists |
 | Downloads | `settings.downloads_settings` | container | - | n/a | n/a: MyInsta settings page/group, not a feature; its items are rows of their own | NONE | ACCOUNTED (not a feature) |
 | Show employee tools | `settings.employee_stuff` | partial | DevOptions | DevOptions: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Exact active time | `settings.exact_active_time` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Exact active time | `settings.exact_active_time` | existing | ActiveTime (exact_active_time) | ActiveTime: HOOKED | port: ported in 0.10.0 batch 3 (catalog switch; presence label) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Date format | `settings.exact_post_date_format` | partial | ExactTimestamps (TimestampFormat) | ExactTimestamps: HOOKED | keep: fixed format; chooser deferred (low impact) | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Exact dates and times | `settings.exact_post_dates` | existing | ExactTimestamps | ExactTimestamps: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Extract all Experiment Settings | `settings.extract_decrypted_names` | missing | ConfigManager | not resolved | defer: dev-only report; low user value | NONE | DEFERRED, blocker: dev-only report; low user value |
