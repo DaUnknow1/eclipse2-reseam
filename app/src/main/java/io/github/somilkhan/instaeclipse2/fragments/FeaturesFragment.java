@@ -2450,6 +2450,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_movie, "#32D74B", getString(R.string.ig_feat_resume_reels), "resumeReels")
         ));
 
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS, A_APPEARANCE);
         return defs;
     }
 

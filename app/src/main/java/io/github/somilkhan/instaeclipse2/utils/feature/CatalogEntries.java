@@ -34,6 +34,8 @@ final class CatalogEntries {
                 hook("KeepHomeOnRetap", bool("disable_home_retap_refresh", S_GESTURES, R.string.cat_disable_home_retap_refresh, R.string.cat_disable_home_retap_refresh_s, R.drawable.ic_ui_home)),
                 hook("BackLeavesHome", bool("back_leaves_home", S_GESTURES, R.string.cat_back_leaves_home, R.string.cat_back_leaves_home_s, R.drawable.ic_ui_external)),
                 hook("DisablePinchZoom", bool("disable_pinch_zoom", S_GESTURES, R.string.cat_disable_pinch_zoom, R.string.cat_disable_pinch_zoom_s, R.drawable.ic_ui_search)),
-                hook("DisableLongPressPreview", bool("disable_long_press_preview", S_GESTURES, R.string.cat_disable_long_press_preview, R.string.cat_disable_long_press_preview_s, R.drawable.ic_ui_eye_off)));
+                hook("DisableLongPressPreview", bool("disable_long_press_preview", S_GESTURES, R.string.cat_disable_long_press_preview, R.string.cat_disable_long_press_preview_s, R.drawable.ic_ui_eye_off)),
+                hook("DisableStorySwipeReply", bool("disable_story_swipe_reply", S_GESTURES, R.string.cat_disable_story_swipe_reply, R.string.cat_disable_story_swipe_reply_s, R.drawable.ic_ui_story_ring)),
+                hook("DisableHdrBoost", bool("disable_hdr_boost", S_REELS, R.string.cat_disable_hdr_boost, R.string.cat_disable_hdr_boost_s, R.drawable.ic_ui_sun)));
     }
 }

@@ -855,6 +855,20 @@
    ],
    "state": "HOOKED",
    "tests": "FeatureCatalogTest"
+  },
+  "DisableStorySwipeReply": {
+   "prefs": [
+    "disable_story_swipe_reply"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "DisableHdrBoost": {
+   "prefs": [
+    "disable_hdr_boost"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
   }
  },
  "source": "docs/features/registry.yaml on agent/phase0-baseline @ 558c9681 (PR #26)"
