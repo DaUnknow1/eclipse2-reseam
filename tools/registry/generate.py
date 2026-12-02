@@ -65,12 +65,32 @@ def feature_ids():
             if fid not in seen:
                 seen.add(fid)
                 out.append((fid, [fid], res))
+    # FeatureCatalog: FeatureManager registers one status per hook("Status", entries...) group;
+    # its preference keys are the group's catalog keys.
+    if re.search(r'FeatureCatalog\.ALL', text):
+        for fid, keys, res in catalog_groups():
+            if fid not in seen:
+                seen.add(fid)
+                out.append((fid, keys, res))
     # ids registered some other way
     for fid in re.findall(r'FeatureStatusTracker\.setEnabled\(\s*"([^"]+)"', text):
         if fid not in seen:
             seen.add(fid)
             out.append((fid, [], None))
     return out
+
+
+def catalog_groups():
+    """(status_id, [catalog keys], first label res) from CatalogEntries.java hook(...) groups."""
+    text = read(os.path.join(SRC, "utils/feature/CatalogEntries.java"))
+    groups = []
+    for m in re.finditer(r'hook\(\s*"(\w+)"', text):
+        nxt = text.find('hook("', m.end())
+        body = text[m.end(): nxt if nxt >= 0 else len(text)]
+        entries = re.findall(r'(?:bool|sub|subOn|choice|number|text)\(\s*"(\w+)"[^;]*?R\.string\.(\w+)', body)
+        if entries:
+            groups.append((m.group(1), [k for k, _ in entries], entries[0][1]))
+    return groups
 
 
 def pref_keys():
@@ -81,6 +101,10 @@ def pref_keys():
         m.setdefault(field, [])
         if key not in m[field]:
             m[field].append(key)
+    # Catalog keys are their own preference keys (CatalogPrefs).
+    for _, ks, _ in catalog_groups():
+        for k in ks:
+            m.setdefault(k, [k])
     # ExtrasFeatures flags are loaded by name: pref key == field name.
     extras = read(os.path.join(SRC, "utils/feature/ExtrasFeatures.java"))
     for field in re.findall(r'new\s+Entry\(\s*"(\w+)"', extras):
@@ -89,10 +113,12 @@ def pref_keys():
 
 
 def strings():
-    p = os.path.join(ROOT, "app/src/main/res/values/strings.xml")
-    if not os.path.exists(p):
-        return {}
-    return dict(re.findall(r'<string name="(\w+)"[^>]*>(.*?)</string>', read(p), re.S))
+    out = {}
+    for name in ("strings_catalog.xml", "strings.xml"):
+        p = os.path.join(ROOT, "app/src/main/res/values", name)
+        if os.path.exists(p):
+            out.update(re.findall(r'<string name="(\w+)"[^>]*>(.*?)</string>', read(p), re.S))
+    return out
 
 
 def java_files(base):

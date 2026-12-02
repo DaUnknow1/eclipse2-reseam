@@ -425,6 +425,8 @@ public class FeaturesFragment extends Fragment {
 
         /** Secondary line under the title (e.g. "3 on" on main-menu category rows). */
         public String subtitle;
+        /** Added in this release: the title gets the "New" pill. */
+        public boolean isNew;
         /** Subtitle drawn in the accent (primary) colour instead of the muted variant colour. */
         public boolean subtitleActive;
         /** Row navigates into a sub-menu: shows a trailing chevron. */
@@ -534,7 +536,10 @@ public class FeaturesFragment extends Fragment {
             } else if (holder instanceof ItemViewHolder) {
                 ItemViewHolder itemHolder = (ItemViewHolder) holder;
 
-                itemHolder.tvTitle.setText(item.title);
+                itemHolder.tvTitle.setText(item.isNew
+                        ? io.github.somilkhan.instaeclipse2.utils.ui.NewBadge.append(item.title, getString(R.string.badge_new),
+                                itemHolder.itemView.getResources().getDisplayMetrics().density)
+                        : item.title);
                 bindIcon(itemHolder.ivIcon, item.iconRes, item.accentColor);
 
                 // Glass grouped rows: master switches stand out with accent bold text.
@@ -989,8 +994,13 @@ public class FeaturesFragment extends Fragment {
         item.title = io.github.somilkhan.instaeclipse2.utils.feature.RestartRequired.withNote(
                 title, prefKey, getString(R.string.ig_feat_restart_needed));
         item.prefKey = prefKey;
+        item.isNew = NEW_FLAGS.contains(prefKey);
         return item;
     }
+
+    /** Switches added in this release (catalog entries carry their own "since"). */
+    private static final java.util.Set<String> NEW_FLAGS = java.util.Collections.unmodifiableSet(new java.util.HashSet<>(
+            java.util.Arrays.asList("profileFollowsYouLabel", "confirmFollow", "confirmUnfollow")));
 
     private FeatureItem createSwitch(int iconRes, String accentHex, String title, String prefKey) {
         FeatureItem item = createSwitch(title, prefKey);
@@ -1090,6 +1100,7 @@ public class FeaturesFragment extends Fragment {
 
         c.add(new Category("interactions", GROUP_SOCIAL, R.drawable.ic_ui_heart, A_SOCIAL, getString(R.string.menu_likes_comments), this::buildInteractionsDefs, this::loadInteractionsMenu));
         c.add(new Category("profiles", GROUP_SOCIAL, R.drawable.ic_ui_eye, A_SOCIAL, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
+        c.add(new Category("gestures", GROUP_SOCIAL, R.drawable.ic_ui_tune, A_SOCIAL, getString(R.string.cat_section_gestures), this::buildGesturesDefs, this::loadGesturesMenu));
 
         c.add(new Category("app", GROUP_TOOLS, R.drawable.ic_ui_settings_gear, A_TOOLS, getString(R.string.menu_app), this::buildAppDefs, this::loadAppMenu));
         c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_ui_tune, A_TOOLS, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));
@@ -1160,6 +1171,7 @@ public class FeaturesFragment extends Fragment {
         Set<String> seen = new HashSet<>();
         int on = 0;
         for (FeatureItem fi : flattenItems(cat.builder.build())) {
+            if (fi.isNew) nav.isNew = true;
             if (fi.type != FeatureItem.TYPE_SWITCH || fi.prefKey == null || !seen.add(fi.prefKey)) continue;
             if (getCurrentState(fi.prefKey)) on++;
         }
@@ -1348,6 +1360,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_chat, "#5E5CE6", getString(R.string.ig_feat_mark_read_after_reply), "markReadAfterReply")
         ));
 
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES, A_PRIVACY);
         return defs;
     }
 
@@ -1803,6 +1816,34 @@ public class FeaturesFragment extends Fragment {
         return defs;
     }
 
+    /** Catalog switches of {@code section} under a "More" header; same entries as the in-Instagram menu. */
+    private void addCatalog(List<Object> defs, String section, String accentHex) {
+        List<FeatureItem> items = new ArrayList<>();
+        for (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e : io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.section(section)) {
+            if (e.type != io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.BOOL) continue; // value rows are edited in Instagram's menu
+            FeatureItem item = e.parent == null
+                    ? createSwitch(e.icon, accentHex, getString(e.label), e.key)
+                    : createSwitchWithDependency(e.icon, accentHex, getString(e.label), e.key, e.parent);
+            if (e.summary != 0) item.subtitle = getString(e.summary);
+            item.isNew = e.isNew();
+            items.add(item);
+        }
+        if (items.isEmpty()) return;
+        defs.add(getString(R.string.cat_more_options));
+        defs.add(items);
+    }
+
+    private List<Object> buildGesturesDefs() {
+        List<Object> defs = new ArrayList<>();
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES, A_SOCIAL);
+        return defs;
+    }
+
+    private void loadGesturesMenu() {
+        showMenu(getString(R.string.cat_section_gestures), buildGesturesDefs());
+        currentMenu = "gestures";
+    }
+
     private void loadProfilesMenu() {
         showMenu(getString(R.string.menu_profiles), buildProfilesDefs());
         currentMenu = "profiles";
@@ -1822,6 +1863,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_save, A_SOCIAL, getString(R.string.ig_saved_on_profile), "savedOnProfile")
         ));
 
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES, A_SOCIAL);
         return defs;
     }
 

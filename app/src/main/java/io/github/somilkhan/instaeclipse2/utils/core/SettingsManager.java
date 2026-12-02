@@ -244,6 +244,7 @@ public class SettingsManager {
         editor.putString("themePaletteJson", FeatureFlags.themePaletteJson);
 
         for (String flag : ExtrasFeatures.flags()) editor.putBoolean(flag, ExtrasFeatures.get(flag));
+        io.github.somilkhan.instaeclipse2.utils.feature.CatalogPrefs.save(editor);
 
         editor.apply();
         stampChangedKeys(before);
@@ -503,6 +504,7 @@ public class SettingsManager {
         FeatureFlags.themePaletteJson = prefs.getString("themePaletteJson", "");
 
         for (String flag : ExtrasFeatures.flags()) ExtrasFeatures.set(flag, prefs.getBoolean(flag, false));
+        io.github.somilkhan.instaeclipse2.utils.feature.CatalogPrefs.load(prefs);
         expireFocusLock();
 
         FeatureManager.refreshFeatureStatus();
