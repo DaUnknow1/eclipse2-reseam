@@ -1,0 +1,508 @@
+package io.github.somilkhan.instaeclipse2.mods.mediacenter;
+
+import android.app.Activity;
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
+import android.widget.Toast;
+
+import org.luckypray.dexkit.DexKitBridge;
+import org.luckypray.dexkit.query.FindClass;
+import org.luckypray.dexkit.query.FindMethod;
+import org.luckypray.dexkit.query.matchers.ClassMatcher;
+import org.luckypray.dexkit.query.matchers.FieldMatcher;
+import org.luckypray.dexkit.query.matchers.FieldsMatcher;
+import org.luckypray.dexkit.query.matchers.MethodMatcher;
+import org.luckypray.dexkit.result.ClassData;
+import org.luckypray.dexkit.result.MethodData;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
+import io.github.somilkhan.instaeclipse2.utils.core.MediaFields;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
+import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
+import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
+import io.github.somilkhan.instaeclipse2.utils.ui.ResIds;
+
+/**
+ * One-tap download buttons: in the feed post action row (next to Save), in the Reels action
+ * column (above the like/comment/share stack) and in the story viewer (under the header).
+ * Every button calls the same download path as Eclipse's menu "Download" entry
+ * ({@code SelectedMediaDownloads.captureAndShowPost}), so quality, carousel choice, folders,
+ * Media Center indexing and Keep-post-date all apply.
+ */
+final class MediaButtons {
+    private MediaButtons() {}
+
+    static final String TAG = "(IE|MediaButtons) ";
+    static final String MEDIA = "com.instagram.feed.media.Media";
+    private static final String UFI_BUTTON = "com.instagram.ui.widget.bouncyufibutton.IgBouncyUfiButtonImageView";
+    private static final String BUTTON_TAG = "ie_mc_download_button";
+
+    // ── Feed ─────────────────────────────────────────────────────────────────
+
+    /**
+     * Feed UFI view holder (X.03l1 on 457): the only class whose single-View constructor looks up
+     * row_feed_button_save and keeps several IgBouncyUfiButtonImageView fields.
+     */
+    static void installFeed(DexKitBridge bridge, ClassLoader cl) {
+        Set<Class<?>> holders = new LinkedHashSet<>();
+        String cached = DexKitCache.isCacheValid() ? DexKitCache.loadString("MediaCenter_FeedUfiHolder") : null;
+        if (cached != null) {
+            try { holders.add(Class.forName(cached, false, cl)); } catch (Throwable ignored) { }
+        }
+        if (holders.isEmpty()) {
+            Context app = AndroidAppHelper.currentApplication();
+            int save = app == null ? 0 : ResIds.id(app, "row_feed_button_save");
+            if (save != 0) {
+                try {
+                    for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                            .name("<init>").paramTypes("android.view.View").usingNumbers(save)))) {
+                        Class<?> c = Class.forName(md.getClassName(), false, cl);
+                        if (ufiButtonFields(c) >= 2) holders.add(c);
+                    }
+                } catch (Throwable t) { ModuleLog.line(TAG + "feed numbers lookup: " + t); }
+            }
+            if (holders.isEmpty()) {
+                try {
+                    for (ClassData cd : bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+                            .fields(FieldsMatcher.create().add(FieldMatcher.create().type(UFI_BUTTON)))))) {
+                        Class<?> c = cd.getInstance(cl);
+                        if (ufiButtonFields(c) >= 3 && viewCtor(c) != null) holders.add(c);
+                    }
+                } catch (Throwable t) { ModuleLog.line(TAG + "feed fields lookup: " + t); }
+            }
+        }
+        int hooked = 0;
+        for (Class<?> c : holders) {
+            Constructor<?> ctor = viewCtor(c);
+            if (ctor == null) continue;
+            XposedBridge.hookMethod(ctor, new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam p) {
+                    JitGuard.tick(p.method);
+                    if (!FeatureCatalog.on(MediaCenterSink.KEY_FEED_BUTTON)) return;
+                    if (p.args[0] instanceof View root) {
+                        try { attachFeed(p.thisObject, root); } catch (Throwable t) { ModuleLog.line(TAG + "feed attach: " + t); }
+                    }
+                }
+            });
+            hooked++;
+            if (DexKitCache.isCacheValid() || cached == null) DexKitCache.saveString("MediaCenter_FeedUfiHolder", c.getName());
+            ModuleLog.line(TAG + "✅ feed UFI holder " + c.getName());
+        }
+        if (hooked > 0) FeatureStatusTracker.setHooked("FeedDownloadButton");
+        else ModuleLog.line(TAG + "❌ feed UFI holder not found");
+    }
+
+    private static int ufiButtonFields(Class<?> c) {
+        int n = 0;
+        for (Field f : c.getDeclaredFields()) if (f.getType().getName().equals(UFI_BUTTON)) n++;
+        return n;
+    }
+
+    private static Constructor<?> viewCtor(Class<?> c) {
+        for (Constructor<?> k : c.getDeclaredConstructors()) {
+            Class<?>[] p = k.getParameterTypes();
+            if (p.length == 1 && p[0] == View.class) return k;
+        }
+        return null;
+    }
+
+    private static void attachFeed(Object holder, View root) {
+        Context ctx = root.getContext();
+        int saveId = ResIds.id(ctx, "row_feed_button_save");
+        View save = saveId == 0 ? null : root.findViewById(saveId);
+        if (save == null || !(save.getParent() instanceof ViewGroup parent)) return;
+        if (parent.findViewWithTag(BUTTON_TAG) != null) return;
+        int color = new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(ctx).text;
+        ImageView b = button(ctx, color, 24, false);
+        b.setOnClickListener(v -> download(v.getContext(), findMedia(holder, 3), "post"));
+        if (parent instanceof LinearLayout ll && ll.getOrientation() == LinearLayout.HORIZONTAL) {
+            ViewGroup.LayoutParams slp = save.getLayoutParams();
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    slp != null && slp.width > 0 ? slp.width : dp(ctx, 44), slp != null && slp.height > 0 ? slp.height : dp(ctx, 44));
+            lp.gravity = android.view.Gravity.CENTER_VERTICAL;
+            parent.addView(b, parent.indexOfChild(save), lp);
+        } else {
+            overlay(parent, save, b, dp(ctx, 40), Place.LEFT_OF);
+        }
+    }
+
+    // ── Reels ────────────────────────────────────────────────────────────────
+
+    /** ClipsViewPagerImpl.getViewAtIndex(int) → View: runs for every Reels page bind. */
+    static void installReels(DexKitBridge bridge, ClassLoader cl) {
+        Method bind = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("MediaCenter_ReelsPage", cl) : null;
+        if (bind == null) {
+            try {
+                outer:
+                for (String marker : new String[]{"ClipsViewPagerImpl_getViewAtIndex",
+                        "android_purge_26_q3_ClipsViewPagerImpl_getViewAtIndex"}) {
+                    for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                            .usingStrings(marker).returnType("android.view.View")))) {
+                        if (md.isConstructor()) continue;
+                        bind = md.getMethodInstance(cl);
+                        break outer;
+                    }
+                }
+            } catch (Throwable t) { ModuleLog.line(TAG + "reels lookup: " + t); }
+            if (bind != null) DexKitCache.saveMethod("MediaCenter_ReelsPage", bind);
+        }
+        if (bind == null) { ModuleLog.line(TAG + "❌ reels page bind not found"); return; }
+        XposedBridge.hookMethod(bind, new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam p) {
+                JitGuard.tick(p.method);
+                if (!FeatureCatalog.on(MediaCenterSink.KEY_REELS_BUTTON)) return;
+                if (p.getResult() instanceof View page) {
+                    page.post(() -> { try { attachReels(page); } catch (Throwable t) { ModuleLog.line(TAG + "reels attach: " + t); } });
+                }
+            }
+        });
+        FeatureStatusTracker.setHooked("ReelsDownloadButton");
+        ModuleLog.line(TAG + "✅ reels page " + bind.getDeclaringClass().getName() + "." + bind.getName());
+    }
+
+    private static void attachReels(View page) {
+        Context ctx = page.getContext();
+        int ufiId = ResIds.id(ctx, "clips_ufi_component");
+        View ufi = ufiId == 0 ? null : page.findViewById(ufiId);
+        if (ufi == null) {
+            // The column may inflate after the first bind; retry once on the next layout.
+            page.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+                @Override
+                public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                    View u = ufiId == 0 ? null : page.findViewById(ufiId);
+                    if (u == null) return;
+                    page.removeOnLayoutChangeListener(this);
+                    attachReelsTo(page, u);
+                }
+            });
+            return;
+        }
+        attachReelsTo(page, ufi);
+    }
+
+    private static void attachReelsTo(View page, View ufi) {
+        ViewGroup container = container(ufi, page);
+        if (container == null || container.findViewWithTag(BUTTON_TAG) != null) return;
+        Context ctx = page.getContext();
+        ImageView b = button(ctx, 0xFFFFFFFF, 28, true);
+        b.setOnClickListener(v -> {
+            Object media = findMedia(page, 3);
+            if (media == null) media = mediaFromAncestors(page);
+            download(v.getContext(), media, "reel");
+        });
+        overlay(container, ufi, b, dp(ctx, 44), Place.ABOVE);
+    }
+
+    // ── Stories ──────────────────────────────────────────────────────────────
+
+    private static volatile Object currentStoryMedia;
+
+    /** ReelViewerFragment.onCurrentActiveItemBound: caches the active story's Media and adds the button. */
+    static void installStories(DexKitBridge bridge, ClassLoader cl) {
+        java.util.List<Method> binds = DexKitCache.isCacheValid() ? DexKitCache.loadMethods("MediaCenter_StoryBound", cl) : null;
+        if (binds == null || binds.isEmpty()) {
+            binds = new java.util.ArrayList<>();
+            try {
+                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                        .usingStrings("ReelViewerFragment.onCurrentActiveItemBound")))) {
+                    if (!md.isConstructor()) binds.add(md.getMethodInstance(cl));
+                }
+            } catch (Throwable t) { ModuleLog.line(TAG + "story lookup: " + t); }
+            if (!binds.isEmpty()) DexKitCache.saveMethods("MediaCenter_StoryBound", binds);
+        }
+        if (binds.isEmpty()) { ModuleLog.line(TAG + "❌ story bind not found"); return; }
+        XC_MethodHook hook = new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam p) {
+                JitGuard.tick(p.method);
+                if (!FeatureCatalog.on(MediaCenterSink.KEY_STORY_BUTTON)) return;
+                Object media = null;
+                for (Object a : p.args) {
+                    if (a == null) continue;
+                    if (a.getClass().getName().equals("com.instagram.model.reels.ReelItem")) { media = findMedia(a, 2); break; }
+                    if (a.getClass().getName().equals(MEDIA)) { media = a; break; }
+                }
+                if (media == null) return;
+                currentStoryMedia = media;
+                Activity act = UIHookManager.getCurrentActivity();
+                if (act != null) act.getWindow().getDecorView().post(() -> {
+                    try { attachStory(act); } catch (Throwable t) { ModuleLog.line(TAG + "story attach: " + t); }
+                });
+            }
+        };
+        for (Method m : binds) XposedBridge.hookMethod(m, hook);
+        FeatureStatusTracker.setHooked("StoryDownloadButton");
+        ModuleLog.line(TAG + "✅ story bind x" + binds.size());
+    }
+
+    private static void attachStory(Activity act) {
+        int headerId = ResIds.id(act, "reel_viewer_header");
+        if (headerId == 0) return;
+        View header = visibleWithId(act.getWindow().getDecorView(), headerId);
+        if (header == null) return;
+        ViewGroup container = container(header, null);
+        if (container == null || container.findViewWithTag(BUTTON_TAG) != null) return;
+        ImageView b = button(act, 0xFFFFFFFF, 26, true);
+        b.setOnClickListener(v -> download(v.getContext(), currentStoryMedia, "story"));
+        overlay(container, header, b, dp(act, 44), Place.BELOW_END);
+    }
+
+    /** The on-screen view with {@code id} (the story pager keeps neighbour pages alive). */
+    private static View visibleWithId(View root, int id) {
+        View best = null;
+        int bestArea = 0;
+        java.util.ArrayDeque<View> q = new java.util.ArrayDeque<>();
+        q.add(root);
+        Rect r = new Rect();
+        int visited = 0;
+        while (!q.isEmpty() && visited++ < 6000) {
+            View v = q.poll();
+            if (v.getVisibility() != View.VISIBLE) continue;
+            if (v.getId() == id && v.isShown() && v.getGlobalVisibleRect(r)) {
+                int area = r.width() * r.height();
+                if (area > bestArea) { bestArea = area; best = v; }
+            }
+            if (v instanceof ViewGroup g) for (int i = 0; i < g.getChildCount(); i++) q.add(g.getChildAt(i));
+        }
+        return best;
+    }
+
+    // ── Download ─────────────────────────────────────────────────────────────
+
+    static void download(Context ctx, Object media, String type) {
+        if (media == null) {
+            IeToast.makeText(ctx, I18n.t(ctx, R.string.mediacenter_button_no_media), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            Object taken = MediaFields.get(media, "taken_at");
+            long ms = taken instanceof Number n ? n.longValue() : 0;
+            if (ms > 0 && ms < 100000000000L) ms *= 1000L;
+            MediaCenterSink.hint(MediaFields.mediaId(media), ms, MediaFields.code(media));
+        } catch (Throwable ignored) { }
+        try {
+            downloadEntry().invoke(null, ctx, media, type);
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "download: " + t);
+            IeToast.makeText(ctx, I18n.t(ctx, R.string.mediacenter_button_failed), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** The menu "Download" entry point (package-private in mods.media). */
+    static Method downloadEntry() throws ReflectiveOperationException {
+        Class<?> c = Class.forName("io.github.somilkhan.instaeclipse2.mods.media.SelectedMediaDownloads");
+        Method m = c.getDeclaredMethod("captureAndShowPost", Context.class, Object.class, String.class);
+        m.setAccessible(true);
+        return m;
+    }
+
+    // ── Media lookup ─────────────────────────────────────────────────────────
+
+    /** Breadth-limited field scan for a Media object (holders keep it a couple of hops away). */
+    static Object findMedia(Object root, int depth) {
+        if (root == null) return null;
+        return scan(root, depth, new IdentityHashMap<>(), new int[]{0});
+    }
+
+    private static Object scan(Object o, int depth, Map<Object, Boolean> seen, int[] budget) {
+        if (o == null || seen.put(o, Boolean.TRUE) != null || budget[0]++ > 4000) return null;
+        Class<?> c = o.getClass();
+        if (c.getName().equals(MEDIA)) return o;
+        if (depth <= 0 || c.isArray() || c.getName().startsWith("java.") || c.getName().startsWith("android.")
+                || c.getName().startsWith("kotlin.")) return null;
+        for (Class<?> k = c; k != null && k != Object.class && !k.getName().startsWith("android."); k = k.getSuperclass()) {
+            for (Field f : k.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) continue;
+                try {
+                    f.setAccessible(true);
+                    Object v = f.get(o);
+                    if (v == null) continue;
+                    if (v.getClass().getName().equals(MEDIA)) return v;
+                } catch (Throwable ignored) { }
+            }
+        }
+        for (Class<?> k = c; k != null && k != Object.class && !k.getName().startsWith("android."); k = k.getSuperclass()) {
+            for (Field f : k.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive() || f.getType() == String.class) continue;
+                try {
+                    Object v = f.get(o);
+                    if (v == null || v instanceof View || v instanceof Context) continue;
+                    Object r = scan(v, depth - 1, seen, budget);
+                    if (r != null) return r;
+                } catch (Throwable ignored) { }
+            }
+        }
+        return null;
+    }
+
+    /** Reels: the RecyclerView holder behind a page is reachable from the page's LayoutParams. */
+    private static Object mediaFromAncestors(View v) {
+        View cur = v;
+        for (int i = 0; i < 6 && cur != null; i++) {
+            Object lp = cur.getLayoutParams();
+            if (lp != null) {
+                Object m = findMedia(lp, 3);
+                if (m != null) return m;
+            }
+            ViewParent p = cur.getParent();
+            cur = p instanceof View pv ? pv : null;
+        }
+        return null;
+    }
+
+    // ── Views ────────────────────────────────────────────────────────────────
+
+    enum Place { LEFT_OF, ABOVE, BELOW_END }
+
+    /** Nearest ancestor that can host a freely positioned child (not a list, pager or scroller). */
+    private static ViewGroup container(View anchor, View stopAt) {
+        ViewParent p = anchor.getParent();
+        for (int i = 0; i < 10 && p instanceof ViewGroup g; i++) {
+            String n = g.getClass().getName();
+            boolean scroller = g instanceof android.widget.ScrollView || g instanceof android.widget.HorizontalScrollView
+                    || n.contains("RecyclerView") || n.contains("ViewPager") || n.contains("NestedScroll") || n.contains("Litho");
+            if (!scroller && (g instanceof FrameLayout || g instanceof RelativeLayout || n.contains("ConstraintLayout")))
+                return g;
+            if (g == stopAt) break;
+            p = g.getParent();
+        }
+        return null;
+    }
+
+    /** Adds {@code b} to {@code container} and keeps it next to {@code anchor} on every layout. */
+    private static void overlay(ViewGroup container, View anchor, ImageView b, int size, Place place) {
+        ViewGroup.LayoutParams lp = container instanceof FrameLayout
+                ? new FrameLayout.LayoutParams(size, size, android.view.Gravity.TOP | android.view.Gravity.START)
+                : container instanceof RelativeLayout ? new RelativeLayout.LayoutParams(size, size)
+                : new ViewGroup.MarginLayoutParams(size, size);
+        container.addView(b, lp);
+        Runnable place0 = () -> position(container, anchor, b, size, place);
+        View.OnLayoutChangeListener l = (v, a, c, d, e, f, g, h, i) -> b.post(place0);
+        anchor.addOnLayoutChangeListener(l);
+        container.addOnLayoutChangeListener(l);
+        b.post(place0);
+    }
+
+    private static void position(ViewGroup container, View anchor, ImageView b, int size, Place place) {
+        if (!anchor.isAttachedToWindow()) { if (b.getVisibility() != View.INVISIBLE) b.setVisibility(View.INVISIBLE); return; }
+        int[] a = new int[2], c = new int[2];
+        anchor.getLocationInWindow(a);
+        container.getLocationInWindow(c);
+        float ax = a[0] - c[0] - b.getLeft(), ay = a[1] - c[1] - b.getTop();
+        int gap = dp(b.getContext(), 6);
+        float x, y;
+        switch (place) {
+            case LEFT_OF:
+                x = ax - size - gap;
+                y = ay + (anchor.getHeight() - size) / 2f;
+                break;
+            case ABOVE:
+                x = ax + (anchor.getWidth() - size) / 2f;
+                y = ay - size - gap;
+                break;
+            default:
+                x = ax + anchor.getWidth() - size - gap;
+                y = ay + anchor.getHeight() + gap;
+                break;
+        }
+        b.setTranslationX(x);
+        b.setTranslationY(y);
+        int vis = anchor.isShown() && anchor.getWidth() > 0 ? View.VISIBLE : View.INVISIBLE;
+        if (b.getVisibility() != vis) b.setVisibility(vis); // INVISIBLE keeps the layout stable
+    }
+
+    private static ImageView button(Context ctx, int color, int iconDp, boolean shadow) {
+        ImageView b = new ImageView(ctx);
+        b.setTag(BUTTON_TAG);
+        b.setImageDrawable(new DownloadGlyph(color, dp(ctx, iconDp), shadow));
+        b.setScaleType(ImageView.ScaleType.CENTER);
+        b.setContentDescription(I18n.t(ctx, R.string.mediacenter_button_download));
+        b.setClickable(true);
+        b.setFocusable(true);
+        android.util.TypedValue tv = new android.util.TypedValue();
+        if (ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, tv, true))
+            b.setBackgroundResource(tv.resourceId);
+        return b;
+    }
+
+    static int dp(Context ctx, float v) { return Math.round(v * ctx.getResources().getDisplayMetrics().density); }
+
+    /** Download arrow over a tray, drawn in code (no module resources needed in Instagram). */
+    static final class DownloadGlyph extends Drawable {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int size;
+
+        DownloadGlyph(int color, int size, boolean shadow) {
+            this.size = size;
+            paint.setColor(color);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+            paint.setStrokeWidth(Math.max(2f, size / 12f));
+            if (shadow) paint.setShadowLayer(size / 8f, 0, size / 24f, 0x99000000);
+        }
+
+        @Override public int getIntrinsicWidth() { return size; }
+        @Override public int getIntrinsicHeight() { return size; }
+
+        @Override
+        public void draw(Canvas c) {
+            Rect r = getBounds();
+            float s = Math.min(r.width(), r.height());
+            float l = r.exactCenterX() - s / 2f, t = r.exactCenterY() - s / 2f;
+            float cx = l + s / 2f;
+            Path p = new Path();
+            p.moveTo(cx, t + s * 0.14f);
+            p.lineTo(cx, t + s * 0.62f);
+            p.moveTo(cx - s * 0.22f, t + s * 0.42f);
+            p.lineTo(cx, t + s * 0.64f);
+            p.lineTo(cx + s * 0.22f, t + s * 0.42f);
+            p.moveTo(l + s * 0.16f, t + s * 0.70f);
+            p.lineTo(l + s * 0.16f, t + s * 0.84f);
+            p.lineTo(l + s * 0.84f, t + s * 0.84f);
+            p.lineTo(l + s * 0.84f, t + s * 0.70f);
+            c.drawPath(p, paint);
+        }
+
+        @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); }
+        @Override public void setColorFilter(ColorFilter cf) { paint.setColorFilter(cf); }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    static List<String> statusIds() {
+        return java.util.Arrays.asList("FeedDownloadButton", "ReelsDownloadButton", "StoryDownloadButton");
+    }
+}
