@@ -14,8 +14,38 @@ Incremental log. Append new entries at the top of "Log"; do not rewrite older on
 5. **Fold-up:** after #49 is green and reviewed: #49 into #39, #39 into #34, #34 into `main` (owner decision, then device testing, then tag `v0.10.0` per `RELEASING.md`).
 6. **Device testing:** 0% done; reserved for the owner at the very end.
 
+## Completion tracker (evidence-based, 2026-12-02, head `083d441`)
+Measured by what was run, not by commits. Device testing is 0%, so nothing below is "device verified".
+
+| Category | Items |
+|---|---|
+| Completed and tested (unit tests, CI green) | Update manager chain (HTTPS + host allowlist, redirect re-checks, SHA-256, package/versionCode/signer checks, repo-pinned asset URLs); preference catalog and migration (no key regressions vs `main`); registry/menu/parity generator gates; pure logic of Alerts, Analyzer, History, Browse, Foldable, Ghost, Ads, catalog hooks. Local run: 980 of 982 tests pass, 2 skipped, 0 failed; `assembleDebug` OK; APK scans OK. |
+| Implemented but not fully verified | Hook wiring through `BatchHooks` (code-read only, isolated try/catch per batch); Browse `SurfaceTracker`, `TouchRouter` (API 28 pinch fix `083d441`), `ScrollBreak` background pause (no unit test, needs Android focus); Like Protection feed/comments/profile; Media Center; companion IPC providers (caller checks read in code, not run). |
+| Partially implemented | Parity matrix 358 rows: 14 behavior-verified, 115 resolved against 457 lookups only, 178 source-only, 33 containers/branding. Hook-verify report is stale (last regenerated at `3fea5d6`). |
+| Missing / deferred (named blockers) | Alerts online/typing, Like Protection stories/notes/DMs (needs trace LP6), local_read, secret voice notes, data saver, privacy cache, unsent_other_accounts, block_background_alarms, activity_alerts_chosen_only, hide_blend_visits. Rejected: app_icon, internal_menu, project_discord. |
+| Blocked on owner or device | All device testing; 457 reference APK for hook-verify (APKMirror returns 403 in the container); signer pinning (`PINNED_SIGNERS` empty until the release key is chosen); restore of `docs/parity/MYINSTA_PARITY.md` (100 KB, needs a local checkout); merge and tag decisions. |
+
+Lint (`lintDebug`, not a CI gate): 847 errors, of which 817 are `MissingTranslation`; real `NewApi` hazards were reviewed: `TouchRouter` fixed, `MediaBackfill` and `HistoryLock` already guarded. `GlassNavPill` and `TabReveal` RenderEffect/RuntimeShader calls are `SDK_INT`-guarded. `ValueAnimator.getDurationScale()` (GlassNavPill, HyperSpringIcons) is public only on API 33; on 28-32 it hits a hidden method (should work, unverified): check the glass nav on an Android 9-12 device.
+
+## Device-test checklist (owner, Instagram 457.0.0.55.73 only)
+Scripts: `docs/testing/DEVICE_TEST_SCRIPTS.md`.
+1. Clean install of the module, scope Instagram, open the Eclipse menu; crash-resume prompt and safe mode behave.
+2. Upgrade from 0.9.1: settings keep their values; "New" badges show only on 0.10.0 features.
+3. Backup and restore of settings; companion <-> Instagram settings sync (`prefsync`).
+4. Companion app: feature controls, navigation, Logs tab, crash reports, community card (Telegram link).
+5. Update manager: check, download, verify, install prompt on a test release; reject a wrong-signer APK.
+6. Each batch: Analyzer, History, Alerts, Foldable, Media Center (list/open/share/delete), Security (passcode, biometric, area locks), Browse (pinch zoom on Reels/Instants, swipe, tap-to-pause, scroll break, shortcuts), Like Protection (feed, comments, profile).
+7. Android 9 (API 28) pass for pinch zoom; Android 10+ for Media Center storage paths.
+8. Watch logcat and the module Logs tab for hook failures during all of the above.
+9. Regression pass on 0.9.1 features (ghost mode, ad blocking, content filters).
+
 ## Log
 ### 2026-12-02
+- Local build environment working (JDK 17, Android SDK, Maven mirror workaround for Maven Central 429s); 980/982 unit tests pass.
+- `9d7d120f`: update-manager assets and release links must belong to `somilkhan/Eclipse-2` (`UrlPolicy.isRepoLink`) with a test; `ScrollBreak` stops counting while Instagram is not focused. CI green.
+- `083d441`: `TouchRouter` no longer calls API 29 `MotionEvent.getRawX(int)` (minSdk 28). CI green.
+- Security read of exported components: `logmirror`, `crashreport`, `prefsync`, `mediacenter` providers and `DownloadBrokerService` all gate on `IpcSecurity.supportedCallerPackage` / `CompanionBridge.isTrustedCaller` (calling UID resolved to a supported Instagram package); crash reports are name-regex checked, size-capped and rate-limited per caller. Update FileProvider is non-exported. No issue found (code read, not exercised on a device).
+- Lint triage recorded in the tracker above. Open item 4 (no JDK/SDK) is now only true for fresh containers.
 - PR #49 CI was failing at the registry gate in 12 s (job 143665260968): commit `c83267c0` changed `registry.yaml` but `docs/features/REGISTRY_REPORT.md` was not regenerated.
 - Fixed in `40e30546` (one-line report change, byte-identical to generator output). CI run 46957170639 on that head: **success** (2m34s, tests and `assembleDebug` included).
 - PR #39's earlier failure (Analyzer risk-label test contradiction) is fixed by `d8abc31f`, already in `agent/integration`.
