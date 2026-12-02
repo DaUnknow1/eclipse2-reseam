@@ -9,6 +9,10 @@ public final class BatchHooks {
     private BatchHooks() {}
 
     public static void install(DexKitBridge bridge, ClassLoader cl) {
+        // Crash guard (security batch): the resume prompt is a core part of the crash reporter, and in
+        // safe mode none of the batches install, exactly like the non-core hooks in Module.
+        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.run("CrashReporter.resume", io.github.somilkhan.instaeclipse2.mods.security.SecurityHooks::installResumePrompt);
+        if (io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.isSafeMode()) { ModuleLog.line("(InstaEclipse | BatchHooks): safe mode, batches skipped"); return; }
         try { io.github.somilkhan.instaeclipse2.mods.likeprotect.LikeProtectHooks.install(bridge, cl); } catch (Throwable t) { ModuleLog.line("(InstaEclipse | LikeProtect): failed " + t); }
         try { io.github.somilkhan.instaeclipse2.mods.history.HistoryHooks.install(bridge, cl); } catch (Throwable t) { ModuleLog.line("(InstaEclipse | History): failed " + t); }
         try { io.github.somilkhan.instaeclipse2.mods.mediacenter.MediaCenterHooks.install(bridge, cl); } catch (Throwable t) { ModuleLog.line("(InstaEclipse | MediaCenter): failed " + t); }

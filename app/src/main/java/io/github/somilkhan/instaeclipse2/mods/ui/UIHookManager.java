@@ -280,8 +280,10 @@ public class UIHookManager {
 
     private static void applySearchHook(Activity activity, View v) {
         v.setOnLongClickListener(view -> {
-            DialogUtils.showEclipseOptionsDialog(activity);
             VibrationUtil.vibrate(activity);
+            // "Protect Eclipse settings" (security batch): passcode / biometric before the menu.
+            io.github.somilkhan.instaeclipse2.mods.security.LockGate.require(activity, "biometric_settings",
+                    () -> DialogUtils.showEclipseOptionsDialog(activity));
             return true;
         });
     }

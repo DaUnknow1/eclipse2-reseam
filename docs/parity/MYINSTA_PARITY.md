@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 1 |
 | container | 32 |
-| existing | 156 |
+| existing | 165 |
 | incompatible | 3 |
-| missing | 109 |
+| missing | 100 |
 | partial | 57 |
 
 | Decision | Rows |
 |---|---|
-| defer | 105 |
+| defer | 96 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 33 |
-| port | 66 |
+| port | 75 |
 | reject | 3 |
 | replace | 13 |
 
@@ -78,12 +78,12 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Backup | `settings.backup_settings` | existing | SettingsBackupManager / SettingsRestore | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Protect Analyzer | `settings.biometric_analyzer` | missing | - | not resolved | defer: needs Analyzer v2 (automated list paging): account-safety risk, owner decision + device testing required | NONE | DEFERRED, blocker: needs Analyzer v2 (automated list paging): account-safety risk, owner decision + device testing required |
 | Protect the whole app | `settings.biometric_app` | existing | LockWholeApp (lockUseFingerprint) | LockWholeApp: NOT IN REPORT | keep | NONE FOUND | SOURCE (not in 457 offline report); DEVICE: NOT RUN (no device) |
-| Ask again | `settings.biometric_app_grace` | missing | LockWholeApp | LockWholeApp: NOT IN REPORT | defer: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 | NONE FOUND | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 |
-| Allow device screen lock | `settings.biometric_device_credential` | missing | LockWholeApp | LockWholeApp: NOT IN REPORT | defer: needs BiometricPrompt DEVICE_CREDENTIAL path + device test | NONE FOUND | DEFERRED, blocker: needs BiometricPrompt DEVICE_CREDENTIAL path + device test |
+| Ask again | `settings.biometric_app_grace` | existing | LockGrace (biometric_app_grace) | sub-option, no registry entry (verify on device) | port: mods/security LockSession: one foreground epoch shared by the app, DM, collection and settings locks; re-locks after the grace period | NONE | SOURCE; DEVICE: NOT RUN (no device) |
+| Allow device screen lock | `settings.biometric_device_credential` | existing | LockDeviceCredential (biometric_device_credential) | sub-option, no registry entry (verify on device) | port: mods/security BiometricAuth: BiometricPrompt with BIOMETRIC_WEAK\|DEVICE_CREDENTIAL (API 30+) / setDeviceCredentialAllowed (API 29) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Protect Direct messages | `settings.biometric_direct_messages` | existing | LockDirectMessages | LockDirectMessages: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Protect Hidden Chats | `settings.biometric_hidden_chats` | partial | HideSpecificChats + LockDirectMessages | HideSpecificChats: HOOKED | keep: hidden chats sit behind the DM lock | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Protect History | `settings.biometric_history` | existing | HistoryLock (biometric_history) | sub-option, no registry entry (verify on device) | port: fingerprint / face unlock for the History lock (LockGate biometric area or platform BiometricPrompt) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Protect MyInsta settings | `settings.biometric_settings` | missing | - | not resolved | defer: companion-settings lock is new UI; queued for Phase 4 | NONE | DEFERRED, blocker: companion-settings lock is new UI; queued for Phase 4 |
+| Protect MyInsta settings | `settings.biometric_settings` | existing | SettingsLock (biometric_settings) | sub-option, no registry entry (verify on device) | port: mods/security LockGate.require gates the in-app Eclipse menu; CompanionLock locks the companion app | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Protect Unsent Messages | `settings.biometric_unsent` | missing | KeepUnsentMessages | KeepUnsentMessages: HOOKED | defer: needs lock gate on the unsent log screen; queued for Phase 4 | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/ghost/UnsentHookIntegrationTest.java'] | DEFERRED, blocker: needs lock gate on the unsent log screen; queued for Phase 4 |
 | Stop background alarms | `settings.block_background_alarms` | missing | - | not resolved | defer: blocking IG alarms can break notifications; needs device testing first | NONE | DEFERRED, blocker: blocking IG alarms can break notifications; needs device testing first |
 | App variant | `settings.build_variant` | existing | About/menu status chip (BuildConfig.BUILD_TYPE) | sub-option, no registry entry (verify on device) | replace: rebranded to Eclipse 2 | NONE | SOURCE; DEVICE: NOT RUN (no device) |
@@ -151,8 +151,8 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Exact active time | `settings.exact_active_time` | existing | ActiveTime (exact_active_time) | ActiveTime: HOOKED | port: ported in 0.10.0 batch 3 (catalog switch; presence label) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Date format | `settings.exact_post_date_format` | partial | ExactTimestamps (TimestampFormat) | ExactTimestamps: HOOKED | keep: fixed format; chooser deferred (low impact) | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Exact dates and times | `settings.exact_post_dates` | existing | ExactTimestamps | ExactTimestamps: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Extract all Experiment Settings | `settings.extract_decrypted_names` | missing | ConfigManager | not resolved | defer: dev-only report; low user value | NONE | DEFERRED, blocker: dev-only report; low user value |
-| Extract Experiment Name List | `settings.extract_decrypted_names_new` | missing | ConfigManager | not resolved | defer: dev-only report; low user value | NONE | DEFERRED, blocker: dev-only report; low user value |
+| Extract all Experiment Settings | `settings.extract_decrypted_names` | existing | ResolvedNamesExport | sub-option, no registry entry (verify on device) | port: mods/security ResolvedNamesExport full=true: every DexKit-resolved class/method/field as JSON via the companion exporter | NONE | SOURCE; DEVICE: NOT RUN (no device) |
+| Extract Experiment Name List | `settings.extract_decrypted_names_new` | existing | ResolvedNamesExport | sub-option, no registry entry (verify on device) | port: mods/security ResolvedNamesExport full=false: resolved name list only | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Feed | `settings.feed_settings` | container | Browsing > Feed | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |
 | Tap a feed video to pause | `settings.feed_video_tap_pause` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 |
 | Find the reel you came from | `settings.find_reel_origin` | missing | ResumeReels | ResumeReels: HOOKED | defer: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 | NONE FOUND | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 |
@@ -294,8 +294,8 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Profile photo viewer | `settings.modded_pfp_viewing` | existing | ProfileDownload | ProfileDownload: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Emoji | `settings.myinsta_emoji` | existing | CustomEmoji | CustomEmoji: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Fonts | `settings.myinsta_fonts` | existing | CustomFont + FancyBioFont | CustomFont: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Glass | `settings.myinsta_glass` | missing | CustomTheme | CustomTheme: HOOKED | defer: large UI-material feature; not a parity blocker | NONE FOUND | DEFERRED, blocker: large UI-material feature; not a parity blocker |
-| Resume MyInsta | `settings.myinsta_resume` | missing | CrashReporter | not resolved | defer: needs crash-loop counter at module start + safe-mode UI; queued for Phase 4 QA | NONE | DEFERRED, blocker: needs crash-loop counter at module start + safe-mode UI; queued for Phase 4 QA |
+| Glass | `settings.myinsta_glass` | existing | GlassDialogs (myinsta_glass) | sub-option, no registry entry (verify on device) | port: mods/security GlassStyle: translucent Eclipse sheets/dialogs, RenderEffect blur of the host window on API 31+, tint fallback below | NONE | SOURCE; DEVICE: NOT RUN (no device) |
+| Resume MyInsta | `settings.myinsta_resume` | existing | ResumePrompt (myinsta_resume) + CrashReporter safe mode | sub-option, no registry entry (verify on device) | port: mods/security ResumePrompt: after HookLoader safe mode/quarantine, asks on next start to resume and restarts; batches now honor safe mode | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Themes | `settings.myinsta_themes` | existing | CustomTheme | CustomTheme: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Navigation | `settings.navigation_tabs_settings` | container | Browsing > Navigation | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |
 | Online alerts | `settings.online_alerts` | missing | - | not resolved | defer: needs presence events on 457 + notifications | NONE | DEFERRED, blocker: needs presence events on 457 + notifications |
@@ -348,8 +348,8 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Remove Typing Status | `settings.remove_typing_status` | existing | GhostTyping | GhostTyping: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Restart Instagram? | `settings.restart` | container | Eclipse > Restart | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |
 | Full Restore | `settings.restore_experiments` | existing | ConfigManager.importConfigFromJson | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Merge Without Overwrite | `settings.restore_merge_experiments` | missing | ConfigManager | not resolved | defer: dev-only merge mode; low user value | NONE | DEFERRED, blocker: dev-only merge mode; low user value |
-| Merge With Overwrite | `settings.restore_mergeoverwrite_experiments` | missing | ConfigManager | not resolved | defer: dev-only merge mode; low user value | NONE | DEFERRED, blocker: dev-only merge mode; low user value |
+| Merge Without Overwrite | `settings.restore_merge_experiments` | existing | ExperimentRestore (restore_experiments_mode) | sub-option, no registry entry (verify on device) | port: mods/security ExperimentMerge MERGE mode applied by ConfigManager import (Security menu action or catalog choice) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
+| Merge With Overwrite | `settings.restore_mergeoverwrite_experiments` | existing | ExperimentRestore (restore_experiments_mode) | sub-option, no registry entry (verify on device) | port: mods/security ExperimentMerge MERGE_OVERWRITE mode applied by ConfigManager import | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Use at your own risk | `settings.risk` | container | Risk pill + warning on risky entries (FeatureCatalog.risky) | ShareLinkDownload: NOT IN REPORT | n/a: menu group in Eclipse 2 | NONE FOUND | ACCOUNTED (not a feature) |
 | Scroll break | `settings.scroll_break` | missing | reelsAutoScroll | reelsAutoScroll: HOOKED | defer: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 | NONE FOUND | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 |
 | Listen to voice notes secretly | `settings.secret_voice_notes` | missing | - | not resolved | defer: needs the voice 'played' receipt sender on 457; not resolved yet | NONE | DEFERRED, blocker: needs the voice 'played' receipt sender on 457; not resolved yet |

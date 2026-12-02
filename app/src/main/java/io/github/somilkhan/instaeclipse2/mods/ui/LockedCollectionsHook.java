@@ -298,7 +298,7 @@ public class LockedCollectionsHook {
                     ? LockDirectMessagesHook.failureText(a) : "✗"); }
         });
         d.show();
-        if (FeatureFlags.lockUseFingerprint && LockDirectMessagesHook.canAuthenticate(a))
+        if (io.github.somilkhan.instaeclipse2.mods.security.BiometricAuth.usable(a))
             LockDirectMessagesHook.promptBiometric(a, success);
     }
 
