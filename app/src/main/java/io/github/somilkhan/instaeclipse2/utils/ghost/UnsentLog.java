@@ -140,10 +140,17 @@ public class UnsentLog {
             Entry e = cache.get(i);
             if (th.equals(e.thread) && text.equals(e.text)) return;
         }
-        cache.add(new Entry(System.currentTimeMillis(), th, sender == null ? "" : sender, text));
+        Entry added = new Entry(System.currentTimeMillis(), th, sender == null ? "" : sender, text);
+        cache.add(added);
         while (cache.size() > MAX_ENTRIES) cache.remove(0);
         persist();
+        Listener l = listener;
+        if (l != null) try { l.added(added); } catch (Throwable ignored) {}
     }
+
+    /** Told about each new entry (used by the optional unsent-message notification). */
+    public interface Listener { void added(Entry entry); }
+    public static volatile Listener listener;
 
     /** All entries, newest first. */
     public static synchronized List<Entry> getAll() {
