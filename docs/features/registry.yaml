@@ -3653,7 +3653,8 @@ features:
     evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
   instagram_builds:
     457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
+      offline_hook_verify:
+        FullscreenBarsControl: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
       device: NOT RUN (no device)
@@ -3662,7 +3663,7 @@ features:
   tests:
     unit_or_screenshot:
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/FullscreenBarsControlTest.java
-    offline_verify: NOT RUN
+    offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
@@ -3685,7 +3686,8 @@ features:
     evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
   instagram_builds:
     457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
+      offline_hook_verify:
+        RecentSearchesHook: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
       device: NOT RUN (no device)
@@ -3693,7 +3695,7 @@ features:
       device: NOT RUN (no device)
   tests:
     unit_or_screenshot: NONE FOUND
-    offline_verify: NOT RUN
+    offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
@@ -3753,7 +3755,8 @@ features:
     evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
   instagram_builds:
     457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
+      offline_hook_verify:
+        ActiveTimeHook: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
       device: NOT RUN (no device)
@@ -3762,7 +3765,7 @@ features:
   tests:
     unit_or_screenshot:
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/ActiveTimeHookTest.java
-    offline_verify: NOT RUN
+    offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
@@ -3785,7 +3788,8 @@ features:
     evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
   instagram_builds:
     457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
+      offline_hook_verify:
+        NoteReshareHook: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
       device: NOT RUN (no device)
@@ -3794,7 +3798,7 @@ features:
   tests:
     unit_or_screenshot:
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/NoteReshareHookTest.java
-    offline_verify: NOT RUN
+    offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
@@ -3855,7 +3859,8 @@ features:
     evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
   instagram_builds:
     457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
+      offline_hook_verify:
+        ProfileNoteBubbleHook: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
       device: NOT RUN (no device)
@@ -3863,7 +3868,7 @@ features:
       device: NOT RUN (no device)
   tests:
     unit_or_screenshot: NONE FOUND
-    offline_verify: NOT RUN
+    offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
@@ -3887,10 +3892,12 @@ features:
   instagram_builds:
     457.0.0.55.73:
       offline_hook_verify:
+        GestureHooks.confirmRefresh: OK
         GestureHooks.home: OK
         GestureHooks.peek: OK
         GestureHooks.pinch: OK
         GestureHooks.refresh: OK
+        GestureHooks.storyReply: OK
         GestureHooks.swipe: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
@@ -3925,10 +3932,12 @@ features:
   instagram_builds:
     457.0.0.55.73:
       offline_hook_verify:
+        GestureHooks.confirmRefresh: OK
         GestureHooks.home: OK
         GestureHooks.peek: OK
         GestureHooks.pinch: OK
         GestureHooks.refresh: OK
+        GestureHooks.storyReply: OK
         GestureHooks.swipe: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
@@ -3963,10 +3972,12 @@ features:
   instagram_builds:
     457.0.0.55.73:
       offline_hook_verify:
+        GestureHooks.confirmRefresh: OK
         GestureHooks.home: OK
         GestureHooks.peek: OK
         GestureHooks.pinch: OK
         GestureHooks.refresh: OK
+        GestureHooks.storyReply: OK
         GestureHooks.swipe: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
@@ -4001,10 +4012,12 @@ features:
   instagram_builds:
     457.0.0.55.73:
       offline_hook_verify:
+        GestureHooks.confirmRefresh: OK
         GestureHooks.home: OK
         GestureHooks.peek: OK
         GestureHooks.pinch: OK
         GestureHooks.refresh: OK
+        GestureHooks.storyReply: OK
         GestureHooks.swipe: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
@@ -4039,10 +4052,12 @@ features:
   instagram_builds:
     457.0.0.55.73:
       offline_hook_verify:
+        GestureHooks.confirmRefresh: OK
         GestureHooks.home: OK
         GestureHooks.peek: OK
         GestureHooks.pinch: OK
         GestureHooks.refresh: OK
+        GestureHooks.storyReply: OK
         GestureHooks.swipe: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
@@ -4077,10 +4092,12 @@ features:
   instagram_builds:
     457.0.0.55.73:
       offline_hook_verify:
+        GestureHooks.confirmRefresh: OK
         GestureHooks.home: OK
         GestureHooks.peek: OK
         GestureHooks.pinch: OK
         GestureHooks.refresh: OK
+        GestureHooks.storyReply: OK
         GestureHooks.swipe: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
@@ -4115,10 +4132,12 @@ features:
   instagram_builds:
     457.0.0.55.73:
       offline_hook_verify:
+        GestureHooks.confirmRefresh: OK
         GestureHooks.home: OK
         GestureHooks.peek: OK
         GestureHooks.pinch: OK
         GestureHooks.refresh: OK
+        GestureHooks.storyReply: OK
         GestureHooks.swipe: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
@@ -4153,10 +4172,12 @@ features:
   instagram_builds:
     457.0.0.55.73:
       offline_hook_verify:
+        GestureHooks.confirmRefresh: OK
         GestureHooks.home: OK
         GestureHooks.peek: OK
         GestureHooks.pinch: OK
         GestureHooks.refresh: OK
+        GestureHooks.storyReply: OK
         GestureHooks.swipe: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
@@ -4190,7 +4211,8 @@ features:
     evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
   instagram_builds:
     457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
+      offline_hook_verify:
+        HdrBoostControl: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
       device: NOT RUN (no device)
@@ -4199,7 +4221,7 @@ features:
   tests:
     unit_or_screenshot:
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/HdrBoostControlTest.java
-    offline_verify: NOT RUN
+    offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
@@ -4222,7 +4244,8 @@ features:
     evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
   instagram_builds:
     457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
+      offline_hook_verify:
+        CommentKeyboardControl: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
       device: NOT RUN (no device)
@@ -4231,7 +4254,7 @@ features:
   tests:
     unit_or_screenshot:
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/CommentKeyboardControlTest.java
-    offline_verify: NOT RUN
+    offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
@@ -4254,7 +4277,8 @@ features:
     evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
   instagram_builds:
     457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
+      offline_hook_verify:
+        InterestPromptHook: OK
       offline_feature_state: NOT IN REPORT
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
       device: NOT RUN (no device)
@@ -4263,7 +4287,7 @@ features:
   tests:
     unit_or_screenshot:
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/InterestPromptHookTest.java
-    offline_verify: NOT RUN
+    offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
