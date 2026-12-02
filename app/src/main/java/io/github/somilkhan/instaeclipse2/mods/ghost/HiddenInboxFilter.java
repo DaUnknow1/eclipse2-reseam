@@ -26,7 +26,7 @@ import io.github.somilkhan.instaeclipse2.utils.ghost.InboxListFilter;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /** Local inbox-result projection only. Header actions live in the shared discreet-menu hook. */
-final class HiddenInboxFilter {
+public final class HiddenInboxFilter {
     private static final String ANCHOR = "DirectThreadStoreImpl.getSortedCopyOfThreadSummaries";
     private static final String CACHE = "HideChats_inbox_account_v3";
     private static final String KEY = "com.instagram.model.direct.DirectThreadKey";

@@ -237,7 +237,13 @@ public class KeepUnsentMessagesHook {
                         param.args[2] instanceof String ? (String) param.args[2] : null);
                 if (selected != null && selected.own) {
                     retained.forget(selected.threadEntry, selected.identity());
-                    return; // Do not save our own message; native deletion still runs.
+                    if (io.github.somilkhan.instaeclipse2.mods.alerts.UnsentOwn.enabled()) { // opt-in: unsent_own
+                        String thread = CurrentConversation.threadIdOfKey(param.args[0]);
+                        io.github.somilkhan.instaeclipse2.mods.alerts.UnsentOwn.record(() -> logMessage(selected.message, thread,
+                                selected.accountId + ":" + thread + ":" + selected.identity(),
+                                io.github.somilkhan.instaeclipse2.mods.alerts.UnsentOwn.label()));
+                    }
+                    return; // Our own message is only saved with unsent_own; native deletion still runs.
                 }
                 if (selected != null) {
                     String thread = CurrentConversation.threadIdOfKey(param.args[0]);
@@ -445,11 +451,16 @@ public class KeepUnsentMessagesHook {
     }
 
     private static void logMessage(Object message, String threadId, String identity) {
+        logMessage(message, threadId, identity, null);
+    }
+
+    private static void logMessage(Object message, String threadId, String identity, String sender) {
         if (loggedIds.contains(identity)) return;
         String body = bodyOf(message);
         if (body == null) return;
         loggedIds.add(identity);
-        io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.add(threadId, ThreadNames.resolve(threadId), body);
+        io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.add(threadId,
+                sender != null ? sender : ThreadNames.resolve(threadId), body);
         ModuleLog.line("(IE|KeepUnsent) saved local history entry; thread resolved=" + (threadId != null));
     }
 

@@ -1,4 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Strings of the Alerts parity batch. -->
 <resources>
+    <string name="cat_unlimited_pinned_chats">Pin any number of chats</string>
+    <string name="cat_unlimited_pinned_chats_s">Pin chats from the button in the chat header. Pinned chats stay at the top of your inbox on this device, with no limit.</string>
+    <string name="cat_confirm_calls">Confirm before calling</string>
+    <string name="cat_confirm_calls_s">Ask before an audio or video call starts, so a mistaken tap doesn\'t ring anyone.</string>
+    <string name="cat_conversation_sounds">Sound per chat</string>
+    <string name="cat_conversation_sounds_s">Pick a notification sound (or silence) for a chat from the button in its header. Each chat gets its own notification channel.</string>
+    <string name="cat_disable_calls">Silence incoming calls</string>
+    <string name="cat_disable_calls_s">Incoming calls don\'t ring or open the full-screen call screen. A quiet notification still lets you answer or decline.</string>
+    <string name="cat_unsent_notifications">Notify on unsent messages</string>
+    <string name="cat_unsent_notifications_s">Show a notification when someone unsends a message and it lands in your unsent log.</string>
+    <string name="cat_unsent_preview">Show the message text</string>
+    <string name="cat_unsent_preview_s">Include the unsent message in the notification. Off: only who unsent it.</string>
+    <string name="cat_biometric_unsent">Lock the unsent log</string>
+    <string name="cat_biometric_unsent_s">Unlock with your Eclipse passcode, fingerprint or device lock before the unsent messages log opens.</string>
+    <string name="cat_unsent_own">Log messages you unsend</string>
+    <string name="cat_unsent_own_s">Also save messages you unsend yourself, marked \"You\". Needs Keep unsent messages on.</string>
+    <string name="cat_ghostmod_status_navbar">Ghost status icon</string>
+    <string name="cat_ghostmod_status_navbar_s">A small ghost icon next to the inbox button on the home bar: bright while ghost mode is on. Tap it to quick-toggle.</string>
+    <string name="cat_ghostmod_status_quick_only">Quick-toggle options only</string>
+    <string name="cat_ghostmod_status_quick_only_s">Light the icon only for the ghost options picked for the quick toggle.</string>
+
+    <string name="alerts_chat_options">Eclipse chat options</string>
+    <string name="alerts_no_chat">Open a chat first</string>
+    <string name="alerts_pin_chat">Pin to top of inbox</string>
+    <string name="alerts_unpin_chat">Unpin from top</string>
+    <string name="alerts_pinned">Chat pinned</string>
+    <string name="alerts_unpinned">Chat unpinned</string>
+    <string name="alerts_save_failed">Couldn\'t save. Try again.</string>
+    <string name="alerts_sound_row">Notification sound: %1$s</string>
+    <string name="alerts_sound_default">Instagram default</string>
+    <string name="alerts_sound_silent">Silent</string>
+    <string name="alerts_sound_title">Notification sound</string>
+    <string name="alerts_sound_saved">Sound set: %1$s</string>
+    <string name="alerts_close">Close</string>
+    <string name="alerts_cancel">Cancel</string>
+    <string name="alerts_channel_group">Eclipse chat sounds</string>
+    <string name="alerts_channel_chat_desc">Messages from this chat, with the sound picked in Eclipse.</string>
+    <string name="alerts_channel_calls">Silenced calls (Eclipse)</string>
+    <string name="alerts_call_silenced_title">Incoming call</string>
+    <string name="alerts_call_silenced_text">Silenced by Eclipse. %1$s</string>
+    <string name="alerts_call_answer">Answer</string>
+    <string name="alerts_call_decline">Decline</string>
+    <string name="alerts_call_confirm_title">Start a call?</string>
+    <string name="alerts_call_confirm_msg">This will ring the people in this chat.</string>
+    <string name="alerts_call_confirm_yes">Call</string>
+    <string name="alerts_ghost_badge">Ghost mode status. Tap to quick-toggle.</string>
+    <string name="alerts_unsent_locked">Unsent messages are locked</string>
+    <string name="alerts_unsent_enter_pass">Enter your Eclipse passcode.</string>
+    <string name="alerts_unsent_pass_hint">Passcode</string>
+    <string name="alerts_unlock">Unlock</string>
+    <string name="alerts_unlock_device">Use device lock</string>
+    <string name="alerts_unsent_no_lock">Set a device screen lock or an Eclipse passcode (Lock DMs) to use this lock.</string>
+    <string name="alerts_unsent_you">You</string>
+    <string name="alerts_channel_unsent">Unsent messages (Eclipse)</string>
+    <string name="alerts_channel_unsent_desc">When a message someone unsent is saved to your unsent log.</string>
+    <string name="alerts_unsent_someone">Someone</string>
+    <string name="alerts_unsent_hidden">Saved to your Eclipse unsent log.</string>
+    <string name="alerts_unsent_notice_title">%1$s unsent a message</string>
 </resources>
