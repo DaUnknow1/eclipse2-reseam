@@ -71,7 +71,14 @@ lifecycle (onViewCreated/onPause/onResume), `Activity.onResume`, the fragment ar
 `IgSessionManager.SESSION_TOKEN_KEY` / `FollowListFragment.FollowListData` already used by
 FollowListExportHook, and the resource ids `profile_header_create_button` /
 `right_action_bar_buttons` used by the history batch for the own-profile check and toolbar.
-The 457 APK was not available in this sandbox, so no new smali evidence is quoted.
+String evidence from the 457.0.0.55.73 sibling build (`/tmp/apks/ig457.apk`, vc 386413691; strings
+only, its DEX differs from the gate build):
+
+- `FollowListFragment.FollowListData` literal in classes20.dex; `IgSessionManager.SESSION_TOKEN_KEY` in classes.dex.
+- `friendships/create/` and `friendships/destroy/` literals in classes3.dex; `remove_follower` is a bare
+  literal (classes7/12/19.dex), so the path is assembled at runtime. AnalyzerOwnActions matches the final
+  request path (`/api/vN/friendships/<action>/<id>/`), not the literals.
+- `profile_header_create_button` and `right_action_bar_buttons` present in resources.arsc.
 
 ## Shared-file edits
 
