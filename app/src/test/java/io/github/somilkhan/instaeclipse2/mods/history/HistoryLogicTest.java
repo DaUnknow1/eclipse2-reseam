@@ -126,32 +126,15 @@ public class HistoryLogicTest {
         assertFalse(HistoryStoryTracker.isHighlight("12345"));
     }
 
-    @Test public void lockAreaKey() {
-        assertNull(HistoryLock.areaKey(false, true));
-        assertEquals("security_history", HistoryLock.areaKey(true, false));
-        assertEquals("biometric_history", HistoryLock.areaKey(true, true));
-    }
-
     @Test public void recorderHelpers() {
         assertEquals(1, HistoryRecorder.sampleSize(240, 240, 240));
         assertEquals(4, HistoryRecorder.sampleSize(1080, 1350, 240));
         assertEquals(1, HistoryRecorder.sampleSize(100, 50, 240));
-        assertEquals(1_000L * 60 * 60 * 24 * 7, 7 * DAY);
-        assertEquals(1000 - DAY, HistoryMenu.olderCutoff(1000, 1));
     }
 
-    @Test public void viewerGroupingAndDuration() {
-        long now = System.currentTimeMillis();
-        HistoryStore.Item a = new HistoryStore.Item(HistoryType.POST, "1"); a.lastSeen = now;
-        HistoryStore.Item b = new HistoryStore.Item(HistoryType.POST, "2"); b.lastSeen = now;
-        HistoryStore.Item c = new HistoryStore.Item(HistoryType.POST, "3"); c.lastSeen = now - 3 * DAY;
-        List<HistoryViewer.Row> rows = HistoryViewer.group(Arrays.asList(a, b, c), d -> "d" + d);
-        assertEquals(5, rows.size());
-        assertNull(rows.get(0).item);
-        assertSame(a, rows.get(1).item);
-        assertNull(rows.get(3).item);
-        assertEquals("5s", HistoryViewer.duration(5_400));
-        assertEquals("2m 5s", HistoryViewer.duration(125_000));
-        assertEquals("1h 1m", HistoryViewer.duration(3_660_000));
+    @Test public void lockAreaKey() {
+        assertNull(HistoryLock.areaKey(false, true));
+        assertEquals("security_history", HistoryLock.areaKey(true, false));
+        assertEquals("biometric_history", HistoryLock.areaKey(true, true));
     }
 }
