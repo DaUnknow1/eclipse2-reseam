@@ -869,6 +869,20 @@
    ],
    "state": "HOOKED",
    "tests": "FeatureCatalogTest"
+  },
+  "HideProfileNoteBubble": {
+   "prefs": [
+    "hide_profile_note_bubble"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "CommentsWithoutKeyboard": {
+   "prefs": [
+    "comments_without_keyboard"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
   }
  },
  "source": "docs/features/registry.yaml on agent/phase0-baseline @ 558c9681 (PR #26)"

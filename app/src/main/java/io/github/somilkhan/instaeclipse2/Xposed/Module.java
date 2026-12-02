@@ -300,6 +300,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     if (param.thisObject instanceof android.app.Application) {
                         io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.registerApplication((android.app.Application) param.thisObject);
                         isolatedInstall("HdrBoostControl", () -> io.github.somilkhan.instaeclipse2.mods.catalog.HdrBoostControl.register((android.app.Application) param.thisObject));
+                        isolatedInstall("CommentKeyboardControl", () -> io.github.somilkhan.instaeclipse2.mods.catalog.CommentKeyboardControl.register((android.app.Application) param.thisObject));
                         ((android.app.Application) param.thisObject).registerActivityLifecycleCallbacks(
                                 new android.app.Application.ActivityLifecycleCallbacks() {
                                     @Override public void onActivityResumed(android.app.Activity a) {
@@ -606,6 +607,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     // Catalog features (0.10.0). Settings live in FeatureCatalog; each hook reads them live.
                     isolatedInstall("ComposerButtonsHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.ComposerButtonsHook().install(dexKitBridge));
                     isolatedInstall("ProfileTabsHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.ProfileTabsHook().install(dexKitBridge));
+                    isolatedInstall("ProfileNoteBubbleHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.ProfileNoteBubbleHook().install());
                     isolatedInstall("GestureHooks.refresh", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installPullToRefresh());
                     isolatedInstall("GestureHooks.swipe", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installSwipeNavigation());
                     isolatedInstall("GestureHooks.home", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installHomeTab(dexKitBridge));

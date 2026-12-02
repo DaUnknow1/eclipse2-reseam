@@ -28,6 +28,8 @@
     <string name="cat_hide_profile_reposts_tab_s">Drops the reposts grid from profiles.</string>
     <string name="cat_hide_profile_tagged_tab">Hide Tagged tab</string>
     <string name="cat_hide_profile_tagged_tab_s">Drops the photos-of-you grid from profiles.</string>
+    <string name="cat_hide_profile_note_bubble">Hide note bubble on profiles</string>
+    <string name="cat_hide_profile_note_bubble_s">Hides the note that floats above a profile picture.</string>
 
     <string name="cat_disable_pull_to_refresh">Turn off pull to refresh</string>
     <string name="cat_disable_pull_to_refresh_s">Pulling down on Home, Explore or Reels no longer reloads the page.</string>
@@ -45,6 +47,8 @@
     <string name="cat_disable_story_swipe_reply_s">Swiping up on a story no longer opens the reply box. Tap the reply field to reply.</string>
     <string name="cat_disable_hdr_boost">Turn off HDR brightness boost</string>
     <string name="cat_disable_hdr_boost_s">HDR videos and photos stop making the screen flash brighter. Android 15 or newer with an HDR screen.</string>
+    <string name="cat_comments_without_keyboard">Open comments without the keyboard</string>
+    <string name="cat_comments_without_keyboard_s">The keyboard no longer pops up over the comments. Tap the comment field when you want to write.</string>
 
     <string name="ig_dialog_dev_open_ig">Open Instagram developer options</string>
     <string name="ig_dialog_dev_open_ig_needs_dev">Turn on Developer mode above, then restart Instagram. After that this opens Instagram\'s own developer settings. The first time, Instagram may need a moment to download that screen.</string>

@@ -117,6 +117,9 @@ Turn each switch on, restart Instagram if asked, check it, then turn it off and 
 | c | Reels → "Turn off HDR brightness boost" on (Android 15+, HDR screen); play an HDR reel | Screen stays at normal brightness; no flash when the HDR reel starts | |
 | d | Same switch off, play the HDR reel again | Instagram's normal HDR brightness boost | |
 | e | Android 14 or older | Switch has no effect; log shows "skipped: needs Android 15" | |
+| f | Profiles → "Hide note bubble on profiles" on; open a profile that has a note (and your own) | No note bubble above the picture; turning it off brings it back on the next layout | |
+| g | Likes & comments → "Open comments without the keyboard" on; tap the comment icon on a post and on a reel | Comments open, keyboard stays down; tapping the comment field opens the keyboard | |
+| h | Same switch on; Reply on a comment | Keyboard behavior when tapping the field is unchanged; DMs, search and captions are not affected | |
 
 
 ## 4. Companion app (Requirement #4)

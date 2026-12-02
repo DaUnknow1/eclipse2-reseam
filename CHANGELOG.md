@@ -38,6 +38,8 @@ not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
   close Instagram, disable pinch zoom, disable the long-press preview, turn off swipe up
   to reply on stories.
 - **Reels**: turn off the HDR brightness boost (Android 15+ phones with HDR screens).
+- **Profiles**: hide the note bubble above profile pictures.
+- **Comments**: open comments without the keyboard popping up (Likes & comments).
 - **Relationship label** on profiles: Mutual, Follows you, You follow, or nothing. It updates
   after you follow or unfollow and never shows on the wrong profile. It replaces the old
   "follows you" toast; your setting is migrated.
