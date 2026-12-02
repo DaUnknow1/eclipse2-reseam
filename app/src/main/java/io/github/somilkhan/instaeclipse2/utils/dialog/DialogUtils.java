@@ -556,6 +556,7 @@ public class DialogUtils {
         versions.setGravity(Gravity.CENTER);
         versions.addView(statusChip(context, "Eclipse 2 " + moduleVersion(context), C_TEXT2, null));
         versions.addView(statusChip(context, I18n.t(context, R.string.menu_chip_instagram, hostVersion(context)), C_TEXT2, null));
+        versions.addView(statusChip(context, io.github.somilkhan.instaeclipse2.BuildConfig.BUILD_TYPE, C_TEXT2, null));
         box.addView(versions);
 
         java.util.Map<String, FeatureStatusTracker.HealthState> status = FeatureStatusTracker.getHealthStatus();
@@ -3327,7 +3328,20 @@ public class DialogUtils {
                 v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.TELEGRAM)));
         links.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_contributors), "#BF5AF2",
                 v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.CONTRIBUTORS_URL)));
+        links.addView(createActionRow(context, R.drawable.ic_ui_info, I18n.t(context, R.string.about_docs), "#0A84FF",
+                v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.DOCS_URL)));
         layout.addView(links);
+
+        // Credits: maintainer, original author, contributors and translators (MAINTAINERS.md).
+        layout.addView(sectionHeader(context, I18n.t(context, R.string.about_credits)));
+        LinearLayout credits = card(context);
+        credits.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_credit_maintainer), "#5E5CE6",
+                v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.MAINTAINER_URL)));
+        credits.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_credit_original), "#FF9F0A",
+                v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.ORIGINAL_AUTHOR_URL)));
+        credits.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_credit_team), "#BF5AF2",
+                v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.MAINTAINERS_URL)));
+        layout.addView(credits);
 
         TextView footer = new TextView(context);
         footer.setText(I18n.t(context, R.string.about_footer));

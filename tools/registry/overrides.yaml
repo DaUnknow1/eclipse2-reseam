@@ -3,6 +3,33 @@
 
 # Shared helpers under mods/ that are not features themselves.
 infrastructure:
+  - class: BatchHooks
+    reason: Installs the parity-completion batch entry points; not a feature itself
+    evidence: mods/BatchHooks.java, called from Module.java skip("BatchHooks")
+  - class: LikeProtectHooks
+    reason: Batch entry point that installs the LikeProtect features; each feature reports its own status id
+    evidence: called from mods/BatchHooks.java
+  - class: HistoryHooks
+    reason: Batch entry point that installs the History features; each feature reports its own status id
+    evidence: called from mods/BatchHooks.java
+  - class: MediaCenterHooks
+    reason: Batch entry point that installs the MediaCenter features; each feature reports its own status id
+    evidence: called from mods/BatchHooks.java
+  - class: AnalyzerHooks
+    reason: Batch entry point that installs the Analyzer features; each feature reports its own status id
+    evidence: called from mods/BatchHooks.java
+  - class: AlertsHooks
+    reason: Batch entry point that installs the Alerts features; each feature reports its own status id
+    evidence: called from mods/BatchHooks.java
+  - class: BrowseHooks
+    reason: Batch entry point that installs the Browse features; each feature reports its own status id
+    evidence: called from mods/BatchHooks.java
+  - class: SecurityHooks
+    reason: Batch entry point that installs the Security features; each feature reports its own status id
+    evidence: called from mods/BatchHooks.java
+  - class: FoldableHooks
+    reason: Batch entry point that installs the Foldable features; each feature reports its own status id
+    evidence: called from mods/BatchHooks.java
   - class: UIHookManager
     reason: Shared Activity/View hook dispatcher used by many features
     evidence: referenced from 20+ mods classes (rg UIHookManager)

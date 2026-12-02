@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- About page credits (MyInsta branding rows rebranded to Eclipse 2). -->
+<resources>
+    <string name="about_docs">Documentation</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_credit_maintainer">Maintainer: @somilkhan</string>
+    <string name="about_credit_original">Original author: @ReSo7200 (InstaEclipse)</string>
+    <string name="about_credit_team">Maintainers, contributors and translators</string>
+</resources>

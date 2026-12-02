@@ -23,6 +23,10 @@ public final class RepoLinks {
     /** GitHub REST endpoint for this repo's releases (A11: api.github.com, hard-coded repo only). */
     public static final String API_RELEASES_URL = "https://api.github.com/repos/" + REPO + "/releases?per_page=10";
     /** Official community (Requirement #5). */
+    public static final String DOCS_URL = REPO_URL + "/tree/main/docs";
+    public static final String MAINTAINERS_URL = REPO_URL + "/blob/main/MAINTAINERS.md";
+    public static final String ORIGINAL_AUTHOR_URL = "https://github.com/ReSo7200";
+    public static final String MAINTAINER_URL = "https://github.com/somilkhan";
     public static final String TELEGRAM_URL = "https://t.me/Eclipse2discussion";
     /** Update checker manifest, served from the default branch. */
     public static final String VERSION_JSON_URL =
