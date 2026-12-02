@@ -103,6 +103,7 @@ public final class Runner {
 
     /** Flags on (so every feature's install path runs), statics the hooks read from Module. */
     private void prepareModuleState() throws Exception {
+        Api102Shim.attach(moduleLoader);
         Class<?> flags = Class.forName("io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags", true, moduleLoader);
         int on = 0;
         for (Field f : flags.getDeclaredFields()) {
@@ -195,6 +196,23 @@ public final class Runner {
             case "classLoader": return igLoader;
             case "moduleSourceDir": return moduleSource;
             case "lpparam": {
+                // API 102 branch: the module takes its own compat LoadPackageParam; legacy main takes
+                // de.robv's. Build whichever the module has so both branches stay checkable.
+                try {
+                    Class<?> c = Class.forName(
+                            "io.github.somilkhan.instaeclipse2.compat.callbacks.XC_LoadPackage$LoadPackageParam",
+                            true, moduleLoader);
+                    Object p = c.getDeclaredConstructor().newInstance();
+                    c.getField("packageName").set(p, "com.instagram.android");
+                    c.getField("processName").set(p, "com.instagram.android");
+                    c.getField("classLoader").set(p, igLoader);
+                    c.getField("isFirstApplication").setBoolean(p, true);
+                    return p;
+                } catch (ClassNotFoundException legacy) {
+                    // fall through to the de.robv stub
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException("cannot build compat LoadPackageParam", e);
+                }
                 XC_LoadPackage.LoadPackageParam p = new XC_LoadPackage.LoadPackageParam();
                 p.packageName = "com.instagram.android";
                 p.processName = "com.instagram.android";
