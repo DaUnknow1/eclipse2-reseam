@@ -158,6 +158,7 @@ public abstract class XC_MethodHook extends XCallback {
 		@SuppressWarnings("deprecation")
 		@Override
 		public void unhook() {
+			XposedBridge.forget(hookMethod, XC_MethodHook.this);
 			handle.unhook();
 		}
 

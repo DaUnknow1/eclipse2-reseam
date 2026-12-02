@@ -34,7 +34,19 @@ public final class XposedBridge {
                 .setPriority(callback.priority)
                 .setExceptionMode(XposedInterface.ExceptionMode.PASSTHROUGH)
                 .intercept(chain -> invoke(callback, chain));
+        HANDLES.computeIfAbsent(member, k -> java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>()))
+                .put(callback, handle);
         return callback.new Unhook(member, handle);
+    }
+
+    /** Live hook handles per member and callback, so {@link #unhookMethod} can remove one (A10). */
+    private static final java.util.Map<Member, java.util.Map<XC_MethodHook, XposedInterface.HookHandle>> HANDLES =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Called by {@link XC_MethodHook.Unhook#unhook()} so both removal paths stay consistent. */
+    static void forget(Member member, XC_MethodHook callback) {
+        java.util.Map<XC_MethodHook, XposedInterface.HookHandle> m = HANDLES.get(member);
+        if (m != null) m.remove(callback);
     }
     /**
      * Runs one legacy callback around {@code chain}, matching legacy XposedBridge semantics:
@@ -81,7 +93,13 @@ public final class XposedBridge {
         }
     }
 
-    public static void unhookMethod(Member member, XC_MethodHook callback) { /* handle owns removal */ }
+    /** Legacy API: removes {@code callback} from {@code member}; no-op when it isn't hooked there. */
+    public static void unhookMethod(Member member, XC_MethodHook callback) {
+        if (member == null || callback == null) return;
+        java.util.Map<XC_MethodHook, XposedInterface.HookHandle> m = HANDLES.get(member);
+        XposedInterface.HookHandle h = m != null ? m.remove(callback) : null;
+        if (h != null) h.unhook();
+    }
     public static Set<XC_MethodHook.Unhook> hookAllMethods(Class<?> type, String name, XC_MethodHook cb) {
         Set<XC_MethodHook.Unhook> result = new HashSet<>();
         for (Method m : type.getDeclaredMethods()) if (m.getName().equals(name)) result.add(hookMethod(m, cb));

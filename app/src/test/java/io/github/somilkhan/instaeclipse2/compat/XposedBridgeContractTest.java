@@ -257,6 +257,25 @@ public class XposedBridgeContractTest {
         assertEquals(greet(), u.getHookedMethod());
     }
 
+    /** A10: the legacy unhookMethod path is implemented, not a stub. */
+    @Test public void unhookMethodRemovesOnlyThatCallback() throws Throwable {
+        XC_MethodHook a = new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) { p.setResult(p.getResult() + "+a"); }
+        };
+        XC_MethodHook b = new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) { p.setResult(p.getResult() + "+b"); }
+        };
+        XposedBridge.hookMethod(greet(), a);
+        XposedBridge.hookMethod(greet(), b);
+        XposedBridge.unhookMethod(greet(), a);
+        String r = (String) call(greet(), new Target(), "x");
+        assertEquals("hi x+b", r);
+        XposedBridge.unhookMethod(greet(), a); // second removal is a no-op
+        XposedBridge.unhookMethod(greet(), null);
+        XposedBridge.unhookMethod(greet(), b);
+        assertEquals("hi x", call(greet(), new Target(), "x"));
+    }
+
     @Test public void invokeOriginalMethodSkipsHooks() throws Throwable {
         XposedBridge.hookMethod(greet(), new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam p) { p.setResult("hooked"); }
