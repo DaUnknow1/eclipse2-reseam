@@ -35,7 +35,9 @@ not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
 - **Profile tabs**: hide the Reels, Reposts and Tagged tabs (Profiles).
 - **Gestures**: disable pull to refresh on Home, Explore and Reels, disable
   swiping between tabs, stop a Home re-tap from scrolling up and reloading, let Back on Home
-  close Instagram, disable pinch zoom, disable the long-press preview.
+  close Instagram, disable pinch zoom, disable the long-press preview, turn off swipe up
+  to reply on stories.
+- **Reels**: turn off the HDR brightness boost (Android 15+ phones with HDR screens).
 - **Relationship label** on profiles: Mutual, Follows you, You follow, or nothing. It updates
   after you follow or unfollow and never shows on the wrong profile. It replaces the old
   "follows you" toast; your setting is migrated.

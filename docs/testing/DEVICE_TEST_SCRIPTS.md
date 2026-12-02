@@ -109,6 +109,15 @@ Turn each switch on, restart Instagram if asked, check it, then turn it off and 
 | f | Reel "..." and comment long-press menus with Copy caption / Download / Copy link | Same: correct icons, no Meta logo; Instagram's own rows unchanged | |
 | g | Eclipse menu and companion app: Dev options, Distraction-free, Profiles, Post menu | Terminal, moon, @ and list icons; no duplicates with Navigation/Ghost/Backup | |
 
+### 3.7 New in 0.10.0 batch 2 (marked "New")
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| a | Gestures → "Turn off swipe up to reply on stories" on; open a friend's story, swipe up | Reply box does not open; tapping the reply field still opens it; swipe down still closes the story | |
+| b | Same switch off | Swipe up opens the reply box as before | |
+| c | Reels → "Turn off HDR brightness boost" on (Android 15+, HDR screen); play an HDR reel | Screen stays at normal brightness; no flash when the HDR reel starts | |
+| d | Same switch off, play the HDR reel again | Instagram's normal HDR brightness boost | |
+| e | Android 14 or older | Switch has no effect; log shows "skipped: needs Android 15" | |
+
 
 ## 4. Companion app (Requirement #4)
 

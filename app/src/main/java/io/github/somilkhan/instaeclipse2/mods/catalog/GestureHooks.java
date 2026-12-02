@@ -297,6 +297,68 @@ public class GestureHooks {
         }
     }
 
+    // ---------------- story swipe-up reply ----------------
+
+    private static final ThreadLocal<Boolean> IN_STORY_FLING = new ThreadLocal<>();
+
+    /**
+     * Story viewer fling handler (X.067p.GX0 on 457: (MotionEvent, MotionEvent, Object, float,
+     * float, boolean)Z, reads ReelViewerFragment.mViewPager) opens the reply composer by calling
+     * its own (Integer)V method (X.067p.Gmb) once. While the switch is on, that call is skipped
+     * only inside the fling; the gesture is still consumed, so nothing else opens.
+     */
+    public void installStorySwipeReply(DexKitBridge bridge) {
+        try {
+            ClassLoader cl = Module.hostClassLoader;
+            List<MethodData> flings = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    .returnType("boolean")
+                    .paramTypes("android.view.MotionEvent", "android.view.MotionEvent", "java.lang.Object", "float", "float", "boolean")
+                    .addUsingField(FieldMatcher.create()
+                            .declaredClass("instagram.features.stories.fragment.ReelViewerFragment")
+                            .name("mViewPager"))));
+            if (flings.size() != 1) {
+                ModuleLog.line(TAG + "❌ story swipe reply: " + flings.size() + " fling handlers");
+                return;
+            }
+            MethodData fling = flings.get(0);
+            Method openReply = null;
+            for (MethodData inv : fling.getInvokes()) {
+                if (!inv.getClassName().equals(fling.getClassName()) || !"void".equals(String.valueOf(inv.getReturnTypeName()))) continue;
+                List<String> pt = inv.getParamTypeNames();
+                if (pt.size() != 1 || !"java.lang.Integer".equals(pt.get(0))) continue;
+                if (openReply != null) {
+                    ModuleLog.line(TAG + "❌ story swipe reply: several (Integer)V calls in " + fling.getClassName());
+                    return;
+                }
+                openReply = inv.getMethodInstance(cl);
+            }
+            if (openReply == null) {
+                ModuleLog.line(TAG + "❌ story swipe reply: no reply call in " + fling.getClassName());
+                return;
+            }
+            XposedBridge.hookMethod(fling.getMethodInstance(cl), new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                    if (FeatureCatalog.on("disable_story_swipe_reply")) IN_STORY_FLING.set(Boolean.TRUE);
+                }
+
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) { IN_STORY_FLING.remove(); }
+            });
+            XposedBridge.hookMethod(openReply, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) {
+                    if (IN_STORY_FLING.get() == Boolean.TRUE) param.setResult(null);
+                }
+            });
+            ModuleLog.line(TAG + "✅ Hooked story swipe reply (" + fling.getClassName() + "." + fling.getName()
+                    + " → " + openReply.getName() + ")");
+            FeatureStatusTracker.setHooked("DisableStorySwipeReply");
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "❌ story swipe reply: " + t);
+        }
+    }
+
     /** Swallow the release of a long press (so no preview opens); let short taps through as clicks. */
     static synchronized boolean consumeAfterLongPress(int action, long time) {
         if (action == MotionEvent.ACTION_DOWN) peekDown = time;

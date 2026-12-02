@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 11 |
 | container | 32 |
-| existing | 100 |
+| existing | 102 |
 | incompatible | 3 |
-| missing | 155 |
+| missing | 153 |
 | partial | 57 |
 
 | Decision | Rows |
 |---|---|
-| defer | 151 |
+| defer | 149 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 43 |
-| port | 20 |
+| port | 22 |
 | reject | 3 |
 | replace | 3 |
 
@@ -112,14 +112,14 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Enable Developer Options | `settings.developer_options` | existing | DevOptions | DevOptions: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Save diagnostic report | `settings.diagnostic_report` | existing | CrashReporter + LogExport | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Disable calls | `settings.disable_calls` | partial | HideChatCallButtons | HideChatCallButtons: HOOKED | defer: hiding buttons exists; blocking incoming calls risks breaking call notifications | NONE FOUND | DEFERRED, blocker: hiding buttons exists; blocking incoming calls risks breaking call notifications |
-| Normal brightness for HDR | `settings.disable_hdr_boost` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Normal brightness for HDR | `settings.disable_hdr_boost` | existing | DisableHdrBoost (disable_hdr_boost) | DisableHdrBoost: HOOKED | port: ported in 0.10.0 batch 2 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Keep Home in place on re-tap | `settings.disable_home_retap_refresh` | existing | KeepHomeOnRetap (disable_home_retap_refresh) | KeepHomeOnRetap: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Disable hold to preview | `settings.disable_long_press_preview` | existing | DisableLongPressPreview (disable_long_press_preview) | DisableLongPressPreview: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Disable pinch to zoom on posts | `settings.disable_pinch_zoom` | existing | DisablePinchZoom (disable_pinch_zoom) | DisablePinchZoom: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Disable Pull to Refresh | `settings.disable_pull_to_refresh` | existing | DisablePullToRefresh (disable_pull_to_refresh) | DisablePullToRefresh: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Disable Reels Scrolling | `settings.disable_reels_scrolling` | existing | reelsLockScroll | reelsLockScroll: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Pause automatic Story advance | `settings.disable_stories_flipping` | existing | DisableStoryFlipping | DisableStoryFlipping: NOT IN REPORT | keep | NONE FOUND | SOURCE (not in 457 offline report); DEVICE: NOT RUN (no device) |
-| Disable swipe up to reply on Stories | `settings.disable_story_swipe_reply` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Disable swipe up to reply on Stories | `settings.disable_story_swipe_reply` | existing | DisableStorySwipeReply (disable_story_swipe_reply) | DisableStorySwipeReply: HOOKED | port: ported in 0.10.0 batch 2 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Disable swipe to camera | `settings.disable_swipe_to_camera` | existing | disableSwipeToCamera | disableSwipeToCamera: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Disable swipes between tabs | `settings.disable_swipe_to_navigate` | existing | DisableSwipeNavigation (disable_swipe_to_navigate) | DisableSwipeNavigation: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Disable Double Tap to Like Comments | `settings.disable_twotap_likes_comments` | existing | DisableDoubleTapLike (DoubleTapExtrasHook) | DisableDoubleTapLike: HOOKED | keep | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/misc/DisableDoubleTapLikeBindingTest.java'] | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
