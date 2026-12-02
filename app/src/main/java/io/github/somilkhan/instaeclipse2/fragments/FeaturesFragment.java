@@ -1093,17 +1093,17 @@ public class FeaturesFragment extends Fragment {
         c.add(new Category("lock", GROUP_PRIVACY, R.drawable.ic_ui_shield, A_PRIVACY, getString(R.string.ig_dialog_misc_lock_section), this::buildLockDefs, this::loadLockMenu));
         c.add(new Category("ads", GROUP_PRIVACY, R.drawable.ic_ui_block, A_PRIVACY, getString(R.string.menu_ads_tracking), this::buildAdsDefs, this::loadAdsMenu));
         c.add(new Category("location", GROUP_PRIVACY, R.drawable.ic_ui_pin, A_PRIVACY, getString(R.string.ig_dialog_menu_location), this::buildLocationDefs, this::loadLocationMenu));
-        c.add(new Category("distract", GROUP_PRIVACY, R.drawable.ic_ui_notification, A_PRIVACY, getString(R.string.ig_dialog_menu_distraction_free), this::buildDistractionDefs, this::loadDistractionMenu));
+        c.add(new Category("distract", GROUP_PRIVACY, R.drawable.ic_ui_moon, A_PRIVACY, getString(R.string.ig_dialog_menu_distraction_free), this::buildDistractionDefs, this::loadDistractionMenu));
 
         c.add(new Category("downloader", GROUP_MEDIA, R.drawable.ic_ui_download, A_MEDIA, getString(R.string.ig_dialog_menu_downloader), this::buildDownloaderDefs, this::loadDownloaderMenu));
-        c.add(new Category("postmenu", GROUP_MEDIA, R.drawable.ic_ui_save, A_MEDIA, getString(R.string.menu_post_menu), this::buildPostMenuDefs, this::loadPostMenuMenu));
+        c.add(new Category("postmenu", GROUP_MEDIA, R.drawable.ic_ui_features, A_MEDIA, getString(R.string.menu_post_menu), this::buildPostMenuDefs, this::loadPostMenuMenu));
 
         c.add(new Category("interactions", GROUP_SOCIAL, R.drawable.ic_ui_heart, A_SOCIAL, getString(R.string.menu_likes_comments), this::buildInteractionsDefs, this::loadInteractionsMenu));
-        c.add(new Category("profiles", GROUP_SOCIAL, R.drawable.ic_ui_eye, A_SOCIAL, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
+        c.add(new Category("profiles", GROUP_SOCIAL, R.drawable.ic_ui_at, A_SOCIAL, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
         c.add(new Category("gestures", GROUP_SOCIAL, R.drawable.ic_ui_tune, A_SOCIAL, getString(R.string.cat_section_gestures), this::buildGesturesDefs, this::loadGesturesMenu));
 
         c.add(new Category("app", GROUP_TOOLS, R.drawable.ic_ui_settings_gear, A_TOOLS, getString(R.string.menu_app), this::buildAppDefs, this::loadAppMenu));
-        c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_ui_tune, A_TOOLS, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));
+        c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_ui_terminal, A_TOOLS, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));
 
         // Quick toggles live inside Ghost Mode; searchable, but not a main-menu row.
         c.add(new Category("qt", GROUP_HIDDEN, R.drawable.ic_ui_tune, A_PRIVACY, getString(R.string.ig_dialog_section_quick_toggle), this::buildQuickTogglesDefs, this::loadQuickTogglesMenu));
@@ -1274,7 +1274,7 @@ public class FeaturesFragment extends Fragment {
         List<Object> defs = new ArrayList<>();
 
         defs.add(getString(R.string.feat_features));
-        defs.add(Arrays.asList(createSwitch(R.drawable.ic_ui_tune, "#0A84FF", getString(R.string.ig_dialog_dev_enable), "isDevEnabled")));
+        defs.add(Arrays.asList(createSwitch(R.drawable.ic_ui_terminal, "#0A84FF", getString(R.string.ig_dialog_dev_enable), "isDevEnabled")));
 
         defs.add(getString(R.string.feat_config));
         defs.add(Arrays.asList(

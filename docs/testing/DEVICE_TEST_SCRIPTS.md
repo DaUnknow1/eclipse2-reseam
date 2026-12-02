@@ -98,6 +98,18 @@ Turn each switch on, restart Instagram if asked, check it, then turn it off and 
 | e | Force 3 crashes within a minute of start (test build) | Safe mode: only the Eclipse menu loads; "Leave safe mode" restores everything | |
 | f | Update Instagram or Eclipse with something paused | Pause list cleared automatically | |
 
+### 3.6 Fixes from owner testing (Developer options, menu icons)
+| # | Steps | Expected | Result |
+|---|---|---|---|
+| a | Eclipse → Dev options → turn on Developer mode, restart Instagram, wait ~10 s on the feed | Log shows "learned employee config id …" once (later starts read it from the cache) | |
+| b | Eclipse → Dev options → "Open Instagram developer options" (New) | Instagram's developer settings open (the first time Instagram may download the screen) | |
+| c | Same as b with Developer mode off | Dialog explains to turn it on and restart; nothing opens | |
+| d | Long-press the Instagram home tab (if your build shows the dev shortcut) | Developer settings open | |
+| e | Feed post "..." with Download, Copy link, Copy caption, Media info, Playback speed, External downloader on | Each row shows its own icon (download, link, copy, info, play, external); no Meta logo | |
+| f | Reel "..." and comment long-press menus with Copy caption / Download / Copy link | Same: correct icons, no Meta logo; Instagram's own rows unchanged | |
+| g | Eclipse menu and companion app: Dev options, Distraction-free, Profiles, Post menu | Terminal, moon, @ and list icons; no duplicates with Navigation/Ghost/Backup | |
+
+
 ## 4. Companion app (Requirement #4)
 
 | # | Steps | Expected | Result |

@@ -325,7 +325,7 @@ public class DialogUtils {
         browsing.addView(createMenuRow(context, R.drawable.ic_tune, I18n.t(context, R.string.menu_navigation), A_APPEARANCE, () -> showNavigationOptions(context), navCount(context)));
         browsing.addView(createMenuRow(context, R.drawable.ic_movie, I18n.t(context, R.string.menu_reels), A_APPEARANCE, () -> showReelsOptions(context), onCount(context, "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "hideReelsFollowButton", "resumeReels")));
         browsing.addView(createMenuRow(context, R.drawable.ic_story_ring, I18n.t(context, R.string.menu_stories), A_APPEARANCE, () -> showStoriesOptions(context), onCount(context, "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch", "hideStoryFollowButton", "loopStories", "filterStoryTray", "customStoryRingSize")));
-        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_eye, I18n.t(context, R.string.menu_profiles), A_APPEARANCE, () -> showProfilesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES), "profileFollowsYouLabel", "fancyBioFont", "copyProfileUsername", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES)));
+        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_at, I18n.t(context, R.string.menu_profiles), A_APPEARANCE, () -> showProfilesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES), "profileFollowsYouLabel", "fancyBioFont", "copyProfileUsername", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES)));
         browsing.addView(createMenuRow(context, R.drawable.ic_heart, I18n.t(context, R.string.menu_likes_comments), A_APPEARANCE, () -> showLikesCommentsOptions(context), onCount(context, "disableDoubleTapLike", "likeUndo", "enableCopyComment", "commentSearch", "enableCaptionCopy")));
         browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_tune, I18n.t(context, R.string.cat_section_gestures), A_APPEARANCE, () -> showGesturesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES))), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES)));
         mainLayout.addView(browsing);
@@ -333,19 +333,19 @@ public class DialogUtils {
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_media)));
         LinearLayout media = createGroupCard(context);
         media.addView(createMenuRow(context, R.drawable.ic_download, I18n.t(context, R.string.ig_dialog_menu_downloader), A_MEDIA, () -> showDownloaderOptions(context), onCount(context, "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload", "enableVoiceDownload", "enableDmMediaDownload", "offerAudioDownload", "saveInstants", "cacheStories", "downloaderUsernameFolder", "downloaderAddTimestamp")));
-        media.addView(createMenuRow(context, R.drawable.ic_save, I18n.t(context, R.string.menu_post_menu), A_MEDIA, () -> showPostMenuOptions(context), onCount(context, "copyMediaLink", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed", "externalDownloader", "maxUploadQuality", "uploadInstants")));
+        media.addView(createMenuRow(context, R.drawable.ic_ui_features, I18n.t(context, R.string.menu_post_menu), A_MEDIA, () -> showPostMenuOptions(context), onCount(context, "copyMediaLink", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed", "externalDownloader", "maxUploadQuality", "uploadInstants")));
         mainLayout.addView(media);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_personal)));
         LinearLayout personal = createGroupCard(context);
         personal.addView(createMenuRow(context, R.drawable.ic_palette, I18n.t(context, R.string.ig_dialog_menu_theme), A_SOCIAL, () -> showThemeOptions(context), onCount(context, "customThemeEnabled", "customFontEnabled", "customEmojiEnabled")));
-        personal.addView(createMenuRow(context, R.drawable.ic_notification, I18n.t(context, R.string.ig_dialog_menu_distraction_free), A_SOCIAL, () -> showDistractionOptions(context), onCount(context, "isExtremeMode", "disableStories", "disableFeed", "disableReels", "disableReelsExceptDM", "disableExplore", "disableComments")));
+        personal.addView(createMenuRow(context, R.drawable.ic_ui_moon, I18n.t(context, R.string.ig_dialog_menu_distraction_free), A_SOCIAL, () -> showDistractionOptions(context), onCount(context, "isExtremeMode", "disableStories", "disableFeed", "disableReels", "disableReelsExceptDM", "disableExplore", "disableComments")));
         mainLayout.addView(personal);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_eclipse)));
         LinearLayout eclipse = createGroupCard(context);
         eclipse.addView(createMenuRow(context, R.drawable.ic_settings_gear, I18n.t(context, R.string.menu_app), A_TOOLS, () -> showAppOptions(context), onCount(context, "unlimitedAccounts", "fixNotificationRegistration", "showFeatureToasts", "safePacing")));
-        eclipse.addView(createMenuRow(context, R.drawable.ic_tune, I18n.t(context, R.string.ig_dialog_menu_dev_options), A_TOOLS, () -> showDevOptions(context), onCount(context, "isDevEnabled", "removeBuildExpiredPopup")));
+        eclipse.addView(createMenuRow(context, R.drawable.ic_terminal, I18n.t(context, R.string.ig_dialog_menu_dev_options), A_TOOLS, () -> showDevOptions(context), onCount(context, "isDevEnabled", "removeBuildExpiredPopup")));
         eclipse.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_shield, I18n.t(context, R.string.hook_health_title), A_TOOLS, () -> showHookHealth(context), hookHealthSummary(context)), true));
         eclipse.addView(createMenuRow(context, R.drawable.ic_save, I18n.t(context, R.string.ig_dialog_menu_backup_restore), A_TOOLS, () -> showBackupRestoreOptions(context)));
         eclipse.addView(createMenuRow(context, R.drawable.ic_restart, I18n.t(context, R.string.ig_dialog_menu_restart), A_TOOLS, () -> showRestartSection(context)));
@@ -906,11 +906,33 @@ public class DialogUtils {
     // ==== SECTIONS ====
 
     @SuppressLint("SetTextI18n")
+    /** Launches Instagram's developer settings; needs Developer mode on and a restart to apply. */
+    private static void openInstagramDevOptions(Context context) {
+        if (!FeatureFlags.isDevEnabled) {
+            showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_dev_open_ig),
+                    I18n.t(context, R.string.ig_dialog_dev_open_ig_needs_dev));
+            return;
+        }
+        Activity activity = UIHookManager.getCurrentActivity();
+        if (activity == null || activity.isFinishing()) {
+            showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_instagram_not_ready));
+            return;
+        }
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("instagram://settings_devoptions"));
+            i.setPackage(activity.getPackageName());
+            activity.startActivity(i);
+        } catch (Throwable t) {
+            ModuleLog.line("InstaEclipse | ❌ Failed to open Instagram developer options: " + t);
+            showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_unable_open_ui));
+        }
+    }
+
     private static void showDevOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
         // Developer Mode Switch
-        ToggleRow devModeSwitch = createSwitch(context, R.drawable.ic_tune, "#0A84FF", I18n.t(context, R.string.ig_dialog_dev_enable), FeatureFlags.isDevEnabled);
+        ToggleRow devModeSwitch = createSwitch(context, R.drawable.ic_terminal, "#0A84FF", I18n.t(context, R.string.ig_dialog_dev_enable), FeatureFlags.isDevEnabled);
         devModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             FeatureFlags.isDevEnabled = isChecked;
             SettingsManager.saveAllFlags();
@@ -918,6 +940,11 @@ public class DialogUtils {
 
         layout.addView(devModeSwitch);
         layout.addView(createDivider(context));
+
+        // Opens Instagram's own internal developer settings (deep link settings_devoptions). The
+        // screen is an on-demand module that Instagram may download the first time it opens.
+        layout.addView(withNew(context, createActionRow(context, R.drawable.ic_ui_external,
+                I18n.t(context, R.string.ig_dialog_dev_open_ig), "#0A84FF", v -> openInstagramDevOptions(context)), true));
 
         layout.addView(createActionRow(context, R.drawable.ic_download, I18n.t(context, R.string.ig_dialog_dev_import), "#30D158", v -> {
             Activity instagramActivity = UIHookManager.getCurrentActivity();

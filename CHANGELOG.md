@@ -60,6 +60,14 @@ not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
   reporting). Every feature now reports its hook state in the load toast.
 - Fixed blank labels in the injected media menu, the reel download option on Instagram 458 and
   downloader quality selection under API 102.
+- Developer options now open. Instagram's developer settings screen checks its own copy of the
+  employee flag instead of the shared check Eclipse unlocked, so it stayed closed. Eclipse now
+  learns that flag's id the first time the shared check runs, caches it per Instagram build and
+  answers it everywhere. New in Eclipse → Dev options: "Open Instagram developer options".
+- Eclipse's rows in post, reel and other "..." menus no longer show the Meta logo (e.g. on Copy
+  caption, Download, Copy link). The icon fix now also works in sheets that use other layouts.
+- Clearer menu icons: Dev options (terminal), Distraction-free (moon), Profiles (@) and Post menu
+  no longer reuse other rows' icons.
 
 ### Project
 - Every MyInsta 27.1.1 feature (358 items) has a documented Eclipse 2 decision
