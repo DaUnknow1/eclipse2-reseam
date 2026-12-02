@@ -27,23 +27,60 @@ public final class XposedBridge {
     public static XC_MethodHook.Unhook hookMethod(Member member, XC_MethodHook callback) {
         if (!(member instanceof Executable)) throw new IllegalArgumentException("Not executable: " + member);
         if (callback == null) throw new IllegalArgumentException("callback was null");
+        // PASSTHROUGH is deliberate: invoke() already isolates callback exceptions with legacy
+        // semantics. Under PROTECTIVE the framework would treat a deliberate param.setThrowable()
+        // (or an XC_MethodReplacement that throws) as a hooker failure and run the original instead.
         XposedInterface.HookHandle handle = framework().hook((Executable) member)
                 .setPriority(callback.priority)
+                .setExceptionMode(XposedInterface.ExceptionMode.PASSTHROUGH)
                 .intercept(chain -> invoke(callback, chain));
         return callback.new Unhook(member, handle);
     }
-    private static Object invoke(XC_MethodHook callback, Chain chain) throws Throwable {
+    /**
+     * Runs one legacy callback around {@code chain}, matching legacy XposedBridge semantics:
+     * <ul>
+     *   <li>before throws: log it, clear any early result, call the original (args as mutated);</li>
+     *   <li>original throws: the throwable becomes the param's throwable;</li>
+     *   <li>after throws: log it, restore the result/throwable seen before the after-callback.</li>
+     * </ul>
+     * Only the original's (or a callback-set) throwable ever reaches the caller.
+     */
+    static Object invoke(XC_MethodHook callback, Chain chain) throws Throwable {
         XC_MethodHook.MethodHookParam p = new XC_MethodHook.MethodHookParam();
         p.method = chain.getExecutable(); p.thisObject = chain.getThisObject();
         java.util.List<Object> args = chain.getArgs(); p.args = args.toArray();
-        callback.callBefore(p);
+        try {
+            callback.callBefore(p);
+        } catch (Throwable t) {
+            logCallbackFailure("before", p, t);
+            p.setProceedingResult(null);
+            p.returnEarly = false;
+        }
         if (!p.returnEarly) {
             try { p.setProceedingResult(chain.proceed(p.args)); }
             catch (Throwable t) { p.setProceedingThrowable(t); }
         }
-        callback.callAfter(p);
+        Object lastResult = p.getResult();
+        Throwable lastThrowable = p.getThrowable();
+        try {
+            callback.callAfter(p);
+        } catch (Throwable t) {
+            logCallbackFailure("after", p, t);
+            if (lastThrowable == null) p.setProceedingResult(lastResult);
+            else p.setProceedingThrowable(lastThrowable);
+        }
         return p.getResultOrThrowable();
     }
+
+    private static void logCallbackFailure(String phase, XC_MethodHook.MethodHookParam p, Throwable t) {
+        try {
+            String where = p.method == null ? "?" : p.method.getDeclaringClass().getName() + "#" + p.method.getName();
+            android.util.Log.e("InstaEclipse", "hook " + phase + "-callback threw in " + where + ": " + t);
+        } catch (Throwable ignored) {
+            // Logging must never affect the host call (android.util.Log is a stub in JVM tests).
+        }
+    }
+
     public static void unhookMethod(Member member, XC_MethodHook callback) { /* handle owns removal */ }
     public static Set<XC_MethodHook.Unhook> hookAllMethods(Class<?> type, String name, XC_MethodHook cb) {
         Set<XC_MethodHook.Unhook> result = new HashSet<>();
@@ -55,9 +92,39 @@ public final class XposedBridge {
         for (Constructor<?> c : type.getDeclaredConstructors()) result.add(hookMethod(c, cb));
         return result;
     }
+    /**
+     * Calls the original executable, skipping every hook (legacy semantics). The API default
+     * invoker type is the FULL chain, which would re-enter this module's own hooks, so ORIGIN is
+     * set explicitly. Static methods use {@code invoke(null, ...)}; an existing instance is
+     * dispatched non-virtually; a constructor with no instance creates a new object.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
     public static Object invokeOriginalMethod(Member member, Object self, Object[] args) throws Throwable {
-        if (member instanceof Method) return framework().getInvoker((Method) member).invokeSpecial(self, args);
-        if (member instanceof Constructor) return framework().getInvoker((Constructor<?>) member).newInstanceSpecial((Class) member.getDeclaringClass(), args);
+        Object[] a = args == null ? new Object[0] : args;
+        XposedInterface.Invoker.Type origin = XposedInterface.Invoker.Type.ORIGIN;
+        if (member instanceof Method) {
+            XposedInterface.Invoker<?, Method> inv = framework().getInvoker((Method) member);
+            inv.setType(origin);
+            if (Modifier.isStatic(member.getModifiers()) || self == null) return inv.invoke(self, a);
+            return inv.invokeSpecial(self, a);
+        }
+        if (member instanceof Constructor) {
+            XposedInterface.CtorInvoker inv = framework().getInvoker((Constructor<?>) member);
+            inv.setType(origin);
+            if (self == null) return inv.newInstance(a);
+            return inv.invokeSpecial(self, a);
+        }
         throw new IllegalArgumentException("Unsupported executable: " + member);
+    }
+
+    /**
+     * API 102 {@code XposedInterface.deoptimize(Executable)}. Kept under the legacy name that
+     * {@code mods.piko.Deopt} looks up, so its inlining workaround runs again. Returns false when
+     * the framework declines or the member is not an executable.
+     */
+    public static boolean deoptimizeMethod(Member member) {
+        if (!(member instanceof Executable)) return false;
+        try { return framework().deoptimize((Executable) member); }
+        catch (Throwable t) { return false; }
     }
 }

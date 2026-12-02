@@ -118,4 +118,6 @@ dependencies {
 
     // libxposed API 102 is supplied by the framework at runtime.
     compileOnly 'io.github.libxposed:api:102.0.0'
+    // Same pinned artifact on the JVM test classpath, for the adapter contract tests.
+    testImplementation 'io.github.libxposed:api:102.0.0'
 }

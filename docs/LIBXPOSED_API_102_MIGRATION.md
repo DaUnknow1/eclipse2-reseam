@@ -47,7 +47,10 @@ References:
 - [x] Port method/constructor lookup helpers and callback parameter access into the project-owned adapter.
 - [x] Preserve callback priorities, API 102 unhook handles, original invocation, exception propagation, and existing install isolation.
 - [ ] Port all feature hooks; no runtime references to `de.robv.android.xposed` may remain in the APK.
-- [ ] Replace deoptimization calls with supported modern API behaviour where possible; otherwise document feature-specific limitations.
+- [x] Replace deoptimization calls with supported modern API behaviour where possible; otherwise document feature-specific limitations.
+  - API 102.0.0 provides `XposedInterface.deoptimize(Executable)`. `compat.XposedBridge.deoptimizeMethod(Member)` now delegates to it, so `mods.piko.Deopt` (which looks that name up reflectively and was a silent no-op on this branch) works again. Level: SOURCE + unit test (`XposedBridgeContractTest`). Device: NOT RUN.
+- [x] Hook exception handling (agent, 2026-12-02): `invoke()` isolates before/after callback exceptions with legacy semantics. Each hook sets `ExceptionMode.PASSTHROUGH` explicitly. Under the previous implicit PROTECTIVE mode, a deliberate `param.setThrowable()` (or a throwing `XC_MethodReplacement`) issued before `proceed` would have been discarded by the framework, and the original method would have run.
+- [x] `invokeOriginalMethod` sets `Invoker.Type.ORIGIN`. The API default is the FULL chain, which re-enters this module's own hooks (this affects `MarkReadAfterReplyHook`, `LikeUndoHook`, `GhostStorySeenHook` and `StoryDownloadHook`). Static methods with a null receiver now use `invoke` instead of `invokeSpecial`, which requires a non-null receiver.
 
 ### 3. Companion communication and process context
 - [x] Replace `XSharedPreferences` with API-102 remote preferences, gated on `PROP_CAP_REMOTE`; unsupported frameworks use the safe empty/read-only path.
