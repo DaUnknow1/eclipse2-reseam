@@ -38,6 +38,7 @@ final class CatalogEntries {
                 hook("DisableLongPressPreview", bool("disable_long_press_preview", S_GESTURES, R.string.cat_disable_long_press_preview, R.string.cat_disable_long_press_preview_s, R.drawable.ic_ui_eye_off)),
                 hook("DisableStorySwipeReply", bool("disable_story_swipe_reply", S_GESTURES, R.string.cat_disable_story_swipe_reply, R.string.cat_disable_story_swipe_reply_s, R.drawable.ic_ui_story_ring)),
                 hook("DisableHdrBoost", bool("disable_hdr_boost", S_REELS, R.string.cat_disable_hdr_boost, R.string.cat_disable_hdr_boost_s, R.drawable.ic_ui_sun)),
-                hook("CommentsWithoutKeyboard", bool("comments_without_keyboard", S_LIKES, R.string.cat_comments_without_keyboard, R.string.cat_comments_without_keyboard_s, R.drawable.ic_ui_chat)));
+                hook("CommentsWithoutKeyboard", bool("comments_without_keyboard", S_LIKES, R.string.cat_comments_without_keyboard, R.string.cat_comments_without_keyboard_s, R.drawable.ic_ui_chat)),
+                hook("HideInterestPrompt", bool("hide_interest_prompt", S_FEED, R.string.cat_hide_interest_prompt, R.string.cat_hide_interest_prompt_s, R.drawable.ic_ui_eye_off)));
     }
 }

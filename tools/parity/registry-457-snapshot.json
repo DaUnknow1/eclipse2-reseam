@@ -883,6 +883,13 @@
    ],
    "state": "HOOKED",
    "tests": "FeatureCatalogTest"
+  },
+  "HideInterestPrompt": {
+   "prefs": [
+    "hide_interest_prompt"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
   }
  },
  "source": "docs/features/registry.yaml on agent/phase0-baseline @ 558c9681 (PR #26)"
