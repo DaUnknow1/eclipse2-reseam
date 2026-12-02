@@ -126,17 +126,4 @@ public class AlertsLogicTest {
         assertTrue(cut.endsWith("\u2026"));
         assertEquals(UnsentNotice.id("t1"), UnsentNotice.id("t1"));
     }
-
-    // ---- unlock window ----
-    @Test public void unlockWindowExpiresAndRelocks() {
-        UnlockWindow w = new UnlockWindow(1000);
-        assertFalse(w.isUnlocked(0));
-        w.unlock(5000);
-        assertTrue(w.isUnlocked(5500));
-        assertFalse(w.isUnlocked(6000));
-        assertFalse(w.isUnlocked(4000));
-        w.unlock(7000);
-        w.relock();
-        assertFalse(w.isUnlocked(7001));
-    }
 }

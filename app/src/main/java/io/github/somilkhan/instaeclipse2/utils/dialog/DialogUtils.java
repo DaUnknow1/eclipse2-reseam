@@ -3918,6 +3918,7 @@ public class DialogUtils {
 
     private static AlertDialog createBottomSheetDialog(Context context, View contentView) {
         AlertDialog dialog = new AlertDialog.Builder(context).setView(contentView).setCancelable(true).create();
+        io.github.somilkhan.instaeclipse2.mods.security.GlassStyle.attach(context, dialog, contentView); // Glass (security batch)
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));

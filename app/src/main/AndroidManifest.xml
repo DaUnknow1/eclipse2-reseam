@@ -152,6 +152,7 @@
     <uses-permission android:name="io.github.somilkhan.instaeclipse2.permission.MODULE_IPC" />
 
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <!-- Foreground service (required API 28+) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

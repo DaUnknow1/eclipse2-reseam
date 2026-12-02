@@ -47,12 +47,6 @@
     <string name="alerts_call_confirm_msg">This will ring the people in this chat.</string>
     <string name="alerts_call_confirm_yes">Call</string>
     <string name="alerts_ghost_badge">Ghost mode status. Tap to quick-toggle.</string>
-    <string name="alerts_unsent_locked">Unsent messages are locked</string>
-    <string name="alerts_unsent_enter_pass">Enter your Eclipse passcode.</string>
-    <string name="alerts_unsent_pass_hint">Passcode</string>
-    <string name="alerts_unlock">Unlock</string>
-    <string name="alerts_unlock_device">Use device lock</string>
-    <string name="alerts_unsent_no_lock">Set a device screen lock or an Eclipse passcode (Lock DMs) to use this lock.</string>
     <string name="alerts_unsent_you">You</string>
     <string name="alerts_channel_unsent">Unsent messages (Eclipse)</string>
     <string name="alerts_channel_unsent_desc">When a message someone unsent is saved to your unsent log.</string>

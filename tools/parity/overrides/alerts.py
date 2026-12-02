@@ -13,7 +13,7 @@ MAP = {
     "ghostmod_status_quick_only": ("existing", "GhostStatusIcon (mods/alerts/GhostBadge)", "port",
                                    "GhostBadge counts only quick-toggle ghost options when this sub-switch is on"),
     "biometric_unsent": ("existing", "UnsentLock (mods/alerts/UnsentGate)", "port",
-                         "UnsentGate puts LockGate (or the Eclipse passcode / device lock fallback) in front of both unsent log viewers"),
+                         "UnsentGate puts the shared LockGate in front of both unsent log viewers"),
     "unsent_own": ("existing", "UnsentOwn (mods/alerts/UnsentOwn + KeepUnsentMessagesHook)", "port",
                    "KeepUnsentMessagesHook's own-message branch records your unsends via UnsentOwn, labelled You"),
     "unsent_notifications": ("existing", "UnsentNotifications (mods/alerts/UnsentAlerts)", "port",
