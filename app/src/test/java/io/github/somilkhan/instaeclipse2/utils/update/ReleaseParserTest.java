@@ -75,4 +75,13 @@ public class ReleaseParserTest {
         assertNull(ReleaseParser.parseSha256("not a hash", "a.apk"));
         assertNull(ReleaseParser.parseSha256(null, "a.apk"));
     }
+
+    @Test public void assetsFromAnotherRepoAreNotInstallable() {
+        String other = "https://github.com/someone-else/Eclipse-2/releases";
+        String n = "Eclipse2-v0.9.1.apk";
+        String assets = asset(n, other + "/download/v0.9.1/" + n, 1000) + "," + asset(n + ".sha256", other + "/download/v0.9.1/" + n + ".sha256", 86);
+        List<ReleaseInfo> l = ReleaseParser.parse("[" + rel("v0.9.1", false, false, assets) + "]");
+        assertEquals(1, l.size());
+        assertFalse(l.get(0).installable());
+    }
 }

@@ -22,12 +22,15 @@ final class ScrollBreak {
     private static final ScrollBreakTimer TIMER = new ScrollBreakTimer();
     private static final long TICK_MS = 20_000L;
     private static boolean showing;
+    /** True while the Reels timer is stopped because Instagram is not the focused window. */
+    private static boolean paused;
     private static final Runnable TICK = ScrollBreak::tick;
 
     static void install() {
         SurfaceTracker.listen((a, now, before) -> {
             long t = SystemClock.uptimeMillis();
             if (now == Surface.REELS) {
+                paused = false;
                 TIMER.enter(t);
                 SurfaceTracker.MAIN.removeCallbacks(TICK);
                 SurfaceTracker.MAIN.postDelayed(TICK, TICK_MS);
@@ -42,8 +45,16 @@ final class ScrollBreak {
     private static void tick() {
         if (SurfaceTracker.current() != Surface.REELS) return;
         SurfaceTracker.MAIN.postDelayed(TICK, TICK_MS);
-        if (!Keys.on(Keys.SCROLL_BREAK) || showing) return;
         long now = SystemClock.uptimeMillis();
+        // The surface does not change when the app is backgrounded; stop counting until it is focused again.
+        Activity fg = SurfaceTracker.activity();
+        boolean focused = fg != null && !fg.isFinishing() && fg.hasWindowFocus();
+        if (!focused) {
+            if (!paused) { TIMER.leave(now); paused = true; }
+            return;
+        }
+        if (paused) { TIMER.enter(now); paused = false; }
+        if (!Keys.on(Keys.SCROLL_BREAK) || showing) return;
         long limit = Math.max(1, Keys.num(Keys.SCROLL_BREAK_MINUTES)) * 60_000L;
         if (!TIMER.due(now, limit)) return;
         Activity a = SurfaceTracker.activity();

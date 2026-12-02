@@ -41,7 +41,7 @@ public final class ReleaseParser {
                 String tag = str(o, "tag_name");
                 if (tag == null || tag.isEmpty()) continue;
                 String html = str(o, "html_url");
-                if (!UrlPolicy.isAllowed(html)) html = null;
+                if (!UrlPolicy.isRepoLink(html)) html = null;
                 String apkName = null, apkUrl = null, shaUrl = null;
                 long apkSize = 0;
                 JsonArray assets = o.has("assets") && o.get("assets").isJsonArray() ? o.getAsJsonArray("assets") : new JsonArray();
@@ -49,7 +49,7 @@ public final class ReleaseParser {
                     if (!a.isJsonObject()) continue;
                     JsonObject ao = a.getAsJsonObject();
                     String n = str(ao, "name"), u = str(ao, "browser_download_url");
-                    if (n == null || !UrlPolicy.isAllowed(u)) continue;
+                    if (n == null || !UrlPolicy.isRepoLink(u)) continue;
                     if (apkUrl == null && n.toLowerCase(Locale.ROOT).endsWith(".apk")) {
                         apkName = n; apkUrl = u;
                         apkSize = ao.has("size") && ao.get("size").isJsonPrimitive() ? ao.get("size").getAsLong() : 0;
@@ -60,7 +60,7 @@ public final class ReleaseParser {
                         if (!a.isJsonObject()) continue;
                         JsonObject ao = a.getAsJsonObject();
                         String n = str(ao, "name"), u = str(ao, "browser_download_url");
-                        if ((apkName + ".sha256").equalsIgnoreCase(n) && UrlPolicy.isAllowed(u)) shaUrl = u;
+                        if ((apkName + ".sha256").equalsIgnoreCase(n) && UrlPolicy.isRepoLink(u)) shaUrl = u;
                     }
                 }
                 String body = str(o, "body");
