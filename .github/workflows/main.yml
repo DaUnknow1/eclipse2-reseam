@@ -22,6 +22,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # MyInsta parity gate: every MyInsta 27.1.1 item has a decision and status (Phase 3, A10).
+      - name: MyInsta parity check
+        run: python3 tools/parity/build_matrix.py --check
+
       # Step 2: Set up JDK 17 (also caches Gradle dependencies/wrapper)
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -54,11 +58,6 @@ jobs:
       # Step 5: Run unit tests before building
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
-
-      # Record pass/fail/skip counts for the regression baseline, even when tests fail.
-      - name: Unit test counts
-        if: always()
-        run: python3 .github/scripts/test-summary.py app/build/test-results
 
       # Record pass/fail/skip counts for the regression baseline, even when tests fail.
       - name: Unit test counts
