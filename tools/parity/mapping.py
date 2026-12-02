@@ -117,7 +117,7 @@ MAP = {
  "hide_discover_inbox": D("DisableDiscoverPeople", SMALL), "hide_discover_news": D("DisableDiscoverPeople", SMALL),
  "hide_discover_reels": D("DisableDiscoverPeople", SMALL), "hide_discover_search": D("DisableDiscoverPeople", SMALL),
  "hide_discover_stories": D("DisableDiscoverPeople", SMALL),
- "hide_interest_prompt": D("-", SMALL), "hide_ai_labeled": D("-", FILTER), "hide_paid_partnerships": D("AdBlocker", FILTER),
+ "hide_interest_prompt": ("existing", "HideInterestPrompt (hide_interest_prompt)", "port", "ported in 0.10.0 batch 2 (catalog switch)"), "hide_ai_labeled": D("-", FILTER), "hide_paid_partnerships": D("AdBlocker", FILTER),
  "hide_caption_words": D("-", FILTER), "hide_chosen_accounts": D("-", FILTER),
  "content_filter_accounts": D("-", FILTER), "content_filter_words": D("-", FILTER),
  "remove_posts": ("existing", "isDistractionFree: disableFeed", "keep", ""),
