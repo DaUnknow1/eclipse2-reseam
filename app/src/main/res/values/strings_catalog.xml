@@ -51,6 +51,8 @@
     <string name="cat_comments_without_keyboard_s">The keyboard no longer pops up over the comments. Tap the comment field when you want to write.</string>
     <string name="cat_hide_interest_prompt">Hide interest prompts</string>
     <string name="cat_hide_interest_prompt_s">Removes the "Interested?" card Instagram shows under some posts.</string>
+    <string name="cat_hide_note_reshare">Hide sharing posts to Notes</string>
+    <string name="cat_hide_note_reshare_s">Removes the option to share a post or reel as a note.</string>
 
     <string name="ig_dialog_dev_open_ig">Open Instagram developer options</string>
     <string name="ig_dialog_dev_open_ig_needs_dev">Turn on Developer mode above, then restart Instagram. After that this opens Instagram\'s own developer settings. The first time, Instagram may need a moment to download that screen.</string>

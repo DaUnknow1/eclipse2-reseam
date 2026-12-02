@@ -890,6 +890,13 @@
    ],
    "state": "HOOKED",
    "tests": "FeatureCatalogTest"
+  },
+  "HideNoteReshare": {
+   "prefs": [
+    "hide_note_reshare"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
   }
  },
  "source": "docs/features/registry.yaml on agent/phase0-baseline @ 558c9681 (PR #26)"
