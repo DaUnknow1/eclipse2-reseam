@@ -361,7 +361,7 @@ public class PostDownloadContextMenuHook {
                 if (wantSpeed) injectRow(param, speedOptionValue, R.string.ig_playback_speed_title);
                 if (wantExternal) injectRow(param, externalOptionValue, R.string.ig_external_downloader_title);
                 // Our carriers are debug options Instagram draws with the Meta logo; give them real icons.
-                if (wantCopyImage || wantInfo || wantSpeed || wantExternal) io.github.somilkhan.instaeclipse2.mods.ui.MenuIcons.fixSoon();
+                if (wantDownload || wantCopyLink || wantCopyImage || wantInfo || wantSpeed || wantExternal) io.github.somilkhan.instaeclipse2.mods.ui.MenuIcons.fixSoon();
             }
         });
 

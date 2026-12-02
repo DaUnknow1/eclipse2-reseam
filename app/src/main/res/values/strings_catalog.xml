@@ -42,6 +42,9 @@
     <string name="cat_disable_long_press_preview">Turn off long-press previews</string>
     <string name="cat_disable_long_press_preview_s">Holding a grid post no longer pops up a preview.</string>
 
+    <string name="ig_dialog_dev_open_ig">Open Instagram developer options</string>
+    <string name="ig_dialog_dev_open_ig_needs_dev">Turn on Developer mode above, then restart Instagram. After that this opens Instagram\'s own developer settings. The first time, Instagram may need a moment to download that screen.</string>
+
     <string name="hook_health_title">Hook health</string>
     <string name="hook_health_state">Status</string>
     <string name="hook_health_ok">All features loading normally</string>
