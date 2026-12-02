@@ -45,6 +45,7 @@ not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
 - **Gestures**: confirm before a pull to refresh reloads Feed, Explore or Reels.
 - **Downloads**: sort downloads into Photos, Videos and Audio folders.
 - **Ads & tracking**: don't save recent searches (nothing is sent or added to Recent).
+- **Feed / Reels**: full screen Home and full screen Reels (system bars hidden; swipe from an edge to show them).
 - **Relationship label** on profiles: Mutual, Follows you, You follow, or nothing. It updates
   after you follow or unfollow and never shows on the wrong profile. It replaces the old
   "follows you" toast; your setting is migrated.
