@@ -60,7 +60,7 @@ public final class ConfirmFollowHook {
                     }
                 }
             });
-            FeatureStatusTracker.setHooked(FEATURE);
+            FeatureStatusTracker.setHooked("ConfirmFollow"); // literal key: FeatureStatusCoverageTest
             ModuleLog.line(TAG + "performClick hook installed");
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ install failed: " + t);
