@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 11 |
 | container | 32 |
-| existing | 105 |
+| existing | 106 |
 | incompatible | 3 |
-| missing | 150 |
+| missing | 149 |
 | partial | 57 |
 
 | Decision | Rows |
 |---|---|
-| defer | 146 |
+| defer | 145 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 43 |
-| port | 25 |
+| port | 26 |
 | reject | 3 |
 | replace | 3 |
 
@@ -209,7 +209,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Hide the Interested question | `settings.hide_interest_prompt` | existing | HideInterestPrompt (hide_interest_prompt) | HideInterestPrompt: HOOKED | port: ported in 0.10.0 batch 2 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide Meta AI in Messages | `settings.hide_meta_ai_direct` | existing | RemoveMetaAI | RemoveMetaAI: HOOKED | keep: one toggle | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/ui/RemoveMetaAIHookTest.java'] | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide Meta AI in Search | `settings.hide_meta_ai_search` | existing | RemoveMetaAI | RemoveMetaAI: HOOKED | keep: one toggle | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/ui/RemoveMetaAIHookTest.java'] | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Hide Notes reshare | `settings.hide_note_reshare` | missing | HideNotesTray | HideNotesTray: HOOKED | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE FOUND | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Hide Notes reshare | `settings.hide_note_reshare` | existing | HideNoteReshare (hide_note_reshare) | HideNoteReshare: HOOKED | port: ported in 0.10.0 batch 2 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide Notes tray | `settings.hide_notes_tray` | existing | HideNotesTray | HideNotesTray: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide paid partnerships | `settings.hide_paid_partnerships` | missing | AdBlocker | AdBlocker: HOOKED | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE FOUND | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
 | Hide profile highlights | `settings.hide_profile_highlights` | existing | DisableHighlights | DisableHighlights: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |

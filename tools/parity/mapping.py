@@ -206,7 +206,7 @@ MAP = {
  "hide_composer_sticker": ("existing", "HideComposerButtons (hide_composer_sticker)", "port", "ported in 0.10.0 batch 1 (catalog switch)"), "hide_composer_voice": ("existing", "HideComposerButtons (hide_composer_voice)", "port", "ported in 0.10.0 batch 1 (catalog switch)"),
  "hide_meta_ai_direct": ("existing", "RemoveMetaAI", "keep", "one toggle"),
  "hide_meta_ai_search": ("existing", "RemoveMetaAI", "keep", "one toggle"),
- "hide_note_reshare": D("HideNotesTray", SMALL),
+ "hide_note_reshare": ("existing", "HideNoteReshare (hide_note_reshare)", "port", "ported in 0.10.0 batch 2 (catalog switch)"),
  "hide_notes_tray": ("existing", "HideNotesTray", "keep", ""),
  "chat_options_gallery": D("ThreadHeaderMenu", SMALL),
  "chat_options_place": ("partial", "ThreadHeaderMenu / ConversationMenuHook", "keep", "header placement only"),

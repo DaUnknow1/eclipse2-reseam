@@ -21,6 +21,7 @@ final class CatalogEntries {
                 bool("hide_composer_gallery", S_MESSAGES, R.string.cat_hide_composer_gallery, R.string.cat_hide_composer_gallery_s, R.drawable.ic_ui_gallery),
                 bool("hide_composer_voice", S_MESSAGES, R.string.cat_hide_composer_voice, R.string.cat_hide_composer_voice_s, R.drawable.ic_ui_live),
                 bool("hide_composer_sticker", S_MESSAGES, R.string.cat_hide_composer_sticker, R.string.cat_hide_composer_sticker_s, R.drawable.ic_ui_sparkle)),
+                hook("HideNoteReshare", bool("hide_note_reshare", S_MESSAGES, R.string.cat_hide_note_reshare, R.string.cat_hide_note_reshare_s, R.drawable.ic_ui_share)),
 
                 // ---- Profiles: tabs ----
                 hook("HideProfileTabs",

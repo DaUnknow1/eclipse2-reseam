@@ -41,6 +41,7 @@ not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
 - **Profiles**: hide the note bubble above profile pictures.
 - **Comments**: open comments without the keyboard popping up (Likes & comments).
 - **Feed**: hide the "Interested?" prompt card under posts.
+- **Messages**: hide the option to share posts and reels to Notes.
 - **Relationship label** on profiles: Mutual, Follows you, You follow, or nothing. It updates
   after you follow or unfollow and never shows on the wrong profile. It replaces the old
   "follows you" toast; your setting is migrated.

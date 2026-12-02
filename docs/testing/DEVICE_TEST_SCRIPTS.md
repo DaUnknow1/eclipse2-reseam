@@ -121,6 +121,7 @@ Turn each switch on, restart Instagram if asked, check it, then turn it off and 
 | g | Likes & comments → "Open comments without the keyboard" on; tap the comment icon on a post and on a reel | Comments open, keyboard stays down; tapping the comment field opens the keyboard | |
 | h | Same switch on; Reply on a comment | Keyboard behavior when tapping the field is unchanged; DMs, search and captions are not affected | |
 | i | Feed → "Hide interest prompts" on; scroll Home until a suggested post with an "Interested?" card | No card under the post; the post itself and its buttons are unchanged | |
+| j | Messages → "Hide sharing posts to Notes" on; restart Instagram; Share a post and a reel | No "Add to note" / note option in the share sheet; DMs, story share and copy link still there | |
 
 
 ## 4. Companion app (Requirement #4)
