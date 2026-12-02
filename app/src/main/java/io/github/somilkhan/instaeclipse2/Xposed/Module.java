@@ -610,6 +610,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     isolatedInstall("ProfileNoteBubbleHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.ProfileNoteBubbleHook().install());
                     isolatedInstall("InterestPromptHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.InterestPromptHook().install(dexKitBridge));
                     isolatedInstall("NoteReshareHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.NoteReshareHook().install(dexKitBridge));
+                    isolatedInstall("ActiveTimeHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.ActiveTimeHook().install(dexKitBridge));
                     isolatedInstall("FullscreenBarsControl", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.FullscreenBarsControl().install());
                     isolatedInstall("RecentSearchesHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.RecentSearchesHook().install(dexKitBridge));
                     isolatedInstall("SplitMediaByType", io.github.somilkhan.instaeclipse2.mods.media.DownloadPublisher::markReady);

@@ -3732,6 +3732,40 @@ features:
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
+- id: ActiveTime
+  preference_keys:
+  - exact_active_time
+  - accurate_active_status
+  name: Exact active time
+  description: UNKNOWN
+  category: catalog
+  source: UNKNOWN
+  flags:
+  - exact_active_time
+  - accurate_active_status
+  hooks:
+  - class: ActiveTimeHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/ActiveTimeHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify: NOT IN REPORT
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot:
+    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/ActiveTimeHookTest.java
+    offline_verify: NOT RUN
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
 - id: HideNoteReshare
   preference_keys:
   - hide_note_reshare

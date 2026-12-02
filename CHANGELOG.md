@@ -42,6 +42,7 @@ not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
 - **Comments**: open comments without the keyboard popping up (Likes & comments).
 - **Feed**: hide the "Interested?" prompt card under posts.
 - **Messages**: hide the option to share posts and reels to Notes.
+- **Messages**: exact active time ("Active at 15:42") and accurate active status (no "Active now" after someone leaves).
 - **Gestures**: confirm before a pull to refresh reloads Feed, Explore or Reels.
 - **Downloads**: sort downloads into Photos, Videos and Audio folders.
 - **Ads & tracking**: don't save recent searches (nothing is sent or added to Recent).
