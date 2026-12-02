@@ -510,6 +510,18 @@ public class FollowListExportHook {
         }
     }
 
+    // ---- Analyzer batch (mods/analyzer) reuses the resolved fragment, IG's pager and the adapter reader ----
+    public static Class<?> fragmentClass() { return fragClass; }
+    public static Map<String, String[]> loadedUsers(View root) { return listUsers(root); }
+    /** True/false: IG's pager has / has no next page; null: no pager resolved. */
+    public static Boolean hasMorePages(Object frag) {
+        try { Object pg = pagerField != null ? pagerField.get(frag) : null; return pg == null ? null : nextMaxIdField.get(pg) != null; } catch (Throwable t) { return null; }
+    }
+    /** Asks IG's pager for the next page (IG sends the request); false when there is none. */
+    public static boolean requestNextPage(Object frag) {
+        try { Object pg = pagerField != null ? pagerField.get(frag) : null; if (pg == null || pagerLoadMore == null || nextMaxIdField.get(pg) == null) return false; pagerLoadMore.invoke(pg); return true; } catch (Throwable t) { return false; }
+    }
+
     private static String q(String s) {
         if (s == null) return "";
         return s.contains(",") || s.contains("\"") || s.contains("\n") ? "\"" + s.replace("\"", "\"\"") + "\"" : s;
