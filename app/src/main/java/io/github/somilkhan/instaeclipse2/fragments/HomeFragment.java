@@ -610,6 +610,19 @@ public class HomeFragment extends Fragment {
             });
             row.setOnClickListener(v -> sw.toggle());
         }
+        // A10: the whole >=52dp row is the touch target; the 31dp switch is visual only, and
+        // the row is announced as a switch with its checked state (one accessibility node).
+        sw.setClickable(false);
+        sw.setFocusable(false);
+        sw.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(android.widget.Switch.class.getName());
+                info.setCheckable(true);
+                info.setChecked(sw.isChecked());
+            }
+        });
         return row;
     }
 

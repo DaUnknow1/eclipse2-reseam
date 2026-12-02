@@ -320,7 +320,8 @@
     </style>
     <!-- Neutral capsule secondary action; only primary/selected controls are coral. -->
     <style name="Widget.IE.Button.Capsule" parent="Widget.Material3.Button.TonalButton">
-        <item name="android:minHeight">40dp</item>
+        <!-- A10: 48dp minimum touch target -->
+        <item name="android:minHeight">48dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="android:paddingStart">8dp</item>
@@ -345,8 +346,9 @@
         <item name="buttonTint">@color/ie_checkbox_tint</item>
     </style>
     <style name="Widget.IE.Button.PlainIcon" parent="Widget.Material3.Button.IconButton">
-        <item name="android:minWidth">44dp</item>
-        <item name="android:minHeight">44dp</item>
+        <!-- A10: 48dp minimum touch target -->
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="iconTint">?attr/colorPrimary</item>
