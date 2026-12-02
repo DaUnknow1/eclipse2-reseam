@@ -68,7 +68,7 @@ MAP = {
  "privacy_analytics": ("existing", "isAnalyticsBlocked (IGNetworkInterceptor)", "keep", "registry gap: not a separate registry feature yet"),
  "privacy_disableads": ("existing", "AdBlocker", "keep", ""),
  "privacy_cachebatch": D("-", SMALL),
- "privacy_recent_searches": D("-", SMALL),
+ "privacy_recent_searches": ("existing", "SkipRecentSearches (privacy_recent_searches)", "port", "ported in 0.10.0 batch 3 (catalog switch)"),
  "clean_shared_links": ("existing", "DisableTrackingLinks", "keep", ""),
  "block_background_alarms": D("-", "blocking IG alarms can break notifications; needs device testing first"),
  "log_requests": ("partial", "ModuleLog / LogExport", "keep", "Eclipse logs module events, not request hostnames"),

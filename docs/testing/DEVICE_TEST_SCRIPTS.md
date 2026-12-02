@@ -124,6 +124,7 @@ Turn each switch on, restart Instagram if asked, check it, then turn it off and 
 | j | Messages → "Hide sharing posts to Notes" on; restart Instagram; Share a post and a reel | No "Add to note" / note option in the share sheet; DMs, story share and copy link still there | |
 | k | Gestures → "Confirm before pull to refresh" on; pull down on Feed, Explore and Reels | A dialog asks first; Cancel springs back and keeps your place; Refresh reloads; a short pull that would not refresh shows no dialog | |
 | l | Downloads → "Sort downloads by type" on; download a photo, a video and a voice/audio item (default folder, then a custom SAF folder) | Files land in Photos/, Videos/ and Audio/ under the download folder (after the username folder if that is on); off = unchanged | |
+| m | Ads & tracking → "Don't save recent searches" on; restart; search and open an account, a tag and a place | None of them appears in Recent (also after restart); earlier Recent items stay; off = new opens are added again | |
 
 
 ## 4. Companion app (Requirement #4)

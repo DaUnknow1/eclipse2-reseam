@@ -1419,6 +1419,7 @@ public class FeaturesFragment extends Fragment {
                 createExtrasSwitch("#FF453A", "hideOnboardingPrompts")
         ));
 
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY, A_PRIVACY);
         return defs;
     }
 
