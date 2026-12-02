@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 11 |
 | container | 32 |
-| existing | 102 |
+| existing | 104 |
 | incompatible | 3 |
-| missing | 153 |
+| missing | 151 |
 | partial | 57 |
 
 | Decision | Rows |
 |---|---|
-| defer | 149 |
+| defer | 147 |
 | improve | 4 |
 | keep | 134 |
 | n/a | 43 |
-| port | 22 |
+| port | 24 |
 | reject | 3 |
 | replace | 3 |
 
@@ -95,7 +95,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Clean shared links | `settings.clean_shared_links` | existing | DisableTrackingLinks | DisableTrackingLinks: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Clear media cache now | `settings.clear_media_cache` | partial | autoClearCache (CacheAutoClear) | sub-option, no registry entry (verify on device) | keep: manual 'clear now' button deferred | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Show comment GIF names | `settings.comment_gif_name` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
-| Open comments without the keyboard | `settings.comments_without_keyboard` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Open comments without the keyboard | `settings.comments_without_keyboard` | existing | CommentsWithoutKeyboard (comments_without_keyboard) | CommentsWithoutKeyboard: HOOKED | port: ported in 0.10.0 batch 2 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Confirm before calling | `settings.confirm_calls` | missing | HideChatCallButtons | HideChatCallButtons: HOOKED | defer: needs call-start entry points on 457; queued for next batch | NONE FOUND | DEFERRED, blocker: needs call-start entry points on 457; queued for next batch |
 | Confirm before following | `settings.confirm_follow` | missing | ConfirmFollow (confirmFollow) | ConfirmFollow: NOT IN REPORT | port: ported: performClick gate on FollowButtonBase.getCurrentTextType() (FOLLOW/FOLLOW_BACK) | FollowConfirmTest | BEHAVIOR-VERIFIED (unit tests); 457 LOOKUP-RESOLVED: FollowButtonBase.getCurrentTextType(), click via X/04Oh setOnClickListener; DEVICE: NOT RUN (no device) |
 | Confirm before refreshing | `settings.confirm_refresh` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
@@ -213,7 +213,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Hide Notes tray | `settings.hide_notes_tray` | existing | HideNotesTray | HideNotesTray: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide paid partnerships | `settings.hide_paid_partnerships` | missing | AdBlocker | AdBlocker: HOOKED | defer: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet | NONE FOUND | DEFERRED, blocker: needs a feed-item filter on the HideSuggestedFeedItems path + list editor UI; not resolved on 457 yet |
 | Hide profile highlights | `settings.hide_profile_highlights` | existing | DisableHighlights | DisableHighlights: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
-| Hide Notes on profile photos | `settings.hide_profile_note_bubble` | missing | HideNotesTray | HideNotesTray: HOOKED | defer: low impact; needs a new 457 lookup and device test; queued for a later batch | NONE FOUND | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a later batch |
+| Hide Notes on profile photos | `settings.hide_profile_note_bubble` | existing | HideProfileNoteBubble (hide_profile_note_bubble) | HideProfileNoteBubble: HOOKED | port: ported in 0.10.0 batch 2 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide Reels tab on profiles | `settings.hide_profile_reels_tab` | existing | HideProfileTabs (hide_profile_reels_tab) | HideProfileTabs: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest, CatalogHooksTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide Reposts tab on profiles | `settings.hide_profile_reposts_tab` | existing | HideProfileTabs (hide_profile_reposts_tab) | HideProfileTabs: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest, CatalogHooksTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide Tagged tab on profiles | `settings.hide_profile_tagged_tab` | existing | HideProfileTabs (hide_profile_tagged_tab) | HideProfileTabs: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest, CatalogHooksTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |

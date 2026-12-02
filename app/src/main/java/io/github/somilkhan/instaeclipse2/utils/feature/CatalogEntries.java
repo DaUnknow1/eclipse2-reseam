@@ -27,6 +27,7 @@ final class CatalogEntries {
                 bool("hide_profile_reels_tab", S_PROFILES, R.string.cat_hide_profile_reels_tab, R.string.cat_hide_profile_reels_tab_s, R.drawable.ic_ui_movie),
                 bool("hide_profile_reposts_tab", S_PROFILES, R.string.cat_hide_profile_reposts_tab, R.string.cat_hide_profile_reposts_tab_s, R.drawable.ic_ui_restart),
                 bool("hide_profile_tagged_tab", S_PROFILES, R.string.cat_hide_profile_tagged_tab, R.string.cat_hide_profile_tagged_tab_s, R.drawable.ic_ui_at)),
+                hook("HideProfileNoteBubble", bool("hide_profile_note_bubble", S_PROFILES, R.string.cat_hide_profile_note_bubble, R.string.cat_hide_profile_note_bubble_s, R.drawable.ic_ui_chat)),
 
                 // ---- Gestures ----
                 hook("DisablePullToRefresh", bool("disable_pull_to_refresh", S_GESTURES, R.string.cat_disable_pull_to_refresh, R.string.cat_disable_pull_to_refresh_s, R.drawable.ic_ui_refresh)),
@@ -36,6 +37,7 @@ final class CatalogEntries {
                 hook("DisablePinchZoom", bool("disable_pinch_zoom", S_GESTURES, R.string.cat_disable_pinch_zoom, R.string.cat_disable_pinch_zoom_s, R.drawable.ic_ui_search)),
                 hook("DisableLongPressPreview", bool("disable_long_press_preview", S_GESTURES, R.string.cat_disable_long_press_preview, R.string.cat_disable_long_press_preview_s, R.drawable.ic_ui_eye_off)),
                 hook("DisableStorySwipeReply", bool("disable_story_swipe_reply", S_GESTURES, R.string.cat_disable_story_swipe_reply, R.string.cat_disable_story_swipe_reply_s, R.drawable.ic_ui_story_ring)),
-                hook("DisableHdrBoost", bool("disable_hdr_boost", S_REELS, R.string.cat_disable_hdr_boost, R.string.cat_disable_hdr_boost_s, R.drawable.ic_ui_sun)));
+                hook("DisableHdrBoost", bool("disable_hdr_boost", S_REELS, R.string.cat_disable_hdr_boost, R.string.cat_disable_hdr_boost_s, R.drawable.ic_ui_sun)),
+                hook("CommentsWithoutKeyboard", bool("comments_without_keyboard", S_LIKES, R.string.cat_comments_without_keyboard, R.string.cat_comments_without_keyboard_s, R.drawable.ic_ui_chat)));
     }
 }

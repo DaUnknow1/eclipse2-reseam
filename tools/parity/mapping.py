@@ -130,7 +130,7 @@ MAP = {
  "open_home_following": ("existing", "FollowingOnlyFeed / StartupTab", "keep", ""),
  "disable_home_retap_refresh": ("existing", "KeepHomeOnRetap (disable_home_retap_refresh)", "port", "ported in 0.10.0 batch 1 (catalog switch)"), "disable_pull_to_refresh": ("existing", "DisablePullToRefresh (disable_pull_to_refresh)", "port", "ported in 0.10.0 batch 1 (catalog switch)"),
  "feed_video_tap_pause": D("-", SMALL), "fullscreen_home": D("-", SMALL), "fullscreen_reels": D("-", SMALL),
- "back_leaves_home": ("existing", "BackLeavesHome (back_leaves_home)", "port", "ported in 0.10.0 batch 1 (catalog switch)"), "comments_without_keyboard": D("-", SMALL), "comment_gif_name": D("-", SMALL),
+ "back_leaves_home": ("existing", "BackLeavesHome (back_leaves_home)", "port", "ported in 0.10.0 batch 1 (catalog switch)"), "comments_without_keyboard": ("existing", "CommentsWithoutKeyboard (comments_without_keyboard)", "port", "ported in 0.10.0 batch 2 (catalog switch)"), "comment_gif_name": D("-", SMALL),
  "disable_long_press_preview": ("existing", "DisableLongPressPreview (disable_long_press_preview)", "port", "ported in 0.10.0 batch 1 (catalog switch)"), "disable_pinch_zoom": ("existing", "DisablePinchZoom (disable_pinch_zoom)", "port", "ported in 0.10.0 batch 1 (catalog switch)"),
  "disable_swipe_to_navigate": ("existing", "DisableSwipeNavigation (disable_swipe_to_navigate)", "port", "ported in 0.10.0 batch 1 (catalog switch)"), "disable_story_swipe_reply": ("existing", "DisableStorySwipeReply (disable_story_swipe_reply)", "port", "ported in 0.10.0 batch 2 (catalog switch)"),
  "disable_hdr_boost": ("existing", "DisableHdrBoost (disable_hdr_boost)", "port", "ported in 0.10.0 batch 2 (catalog switch)"), "data_saver_mobile": D("ForceReelQuality", "needs metered-network check + rendition cap on 457 player"),
@@ -189,7 +189,7 @@ MAP = {
  # Profiles UI
  "hide_profile_highlights": ("existing", "DisableHighlights", "keep", ""),
  "hide_home_highlights": ("partial", "DisableHighlights", "keep", ""),
- "hide_profile_note_bubble": D("HideNotesTray", SMALL), "hide_profile_reels_tab": ("existing", "HideProfileTabs (hide_profile_reels_tab)", "port", "ported in 0.10.0 batch 1 (catalog switch)"),
+ "hide_profile_note_bubble": ("existing", "HideProfileNoteBubble (hide_profile_note_bubble)", "port", "ported in 0.10.0 batch 2 (catalog switch)"), "hide_profile_reels_tab": ("existing", "HideProfileTabs (hide_profile_reels_tab)", "port", "ported in 0.10.0 batch 1 (catalog switch)"),
  "hide_profile_reposts_tab": ("existing", "HideProfileTabs (hide_profile_reposts_tab)", "port", "ported in 0.10.0 batch 1 (catalog switch)"), "hide_profile_tagged_tab": ("existing", "HideProfileTabs (hide_profile_tagged_tab)", "port", "ported in 0.10.0 batch 1 (catalog switch)"),
  "profile_select_place": ("partial", "SelectedMediaDownloads", "keep", "placement option deferred"),
 

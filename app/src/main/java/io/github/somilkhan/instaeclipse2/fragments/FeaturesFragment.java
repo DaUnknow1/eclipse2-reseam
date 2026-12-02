@@ -1813,6 +1813,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_caption), "enableCaptionCopy")
         ));
 
+        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES, A_SOCIAL);
         return defs;
     }
 
