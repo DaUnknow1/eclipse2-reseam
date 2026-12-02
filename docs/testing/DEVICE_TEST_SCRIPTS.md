@@ -129,6 +129,58 @@ Turn each switch on, restart Instagram if asked, check it, then turn it off and 
 | o | Messages → "Exact active time" on, then also "Accurate active status"; check the inbox and a chat header for someone active earlier today, yesterday, and someone who just left | Today: "Active at HH:mm"; yesterday: "Active yesterday at HH:mm"; older: Instagram text; with Accurate on, a person who left 2 min ago no longer shows "Active now" | |
 | p | Eclipse menu → App → "Open Instagram links here" (Android 12+ and, if available, Android 11 or lower) | Android 12+: the Open by default page for Instagram; older: Instagram's App info page | |
 
+### 3.8 MyInsta parity completion
+One table per batch; source notes in `docs/agent/batches/`.
+
+<!-- batch:security -->
+#### Security
+| # | Steps and expected | Result |
+|---|---|---|
+| a | Security > enable "Protect the whole app" with a passcode. Enable "Ask again only after a while", 30 s. Leave Instagram for 10 s and return: no prompt. Leave for 45 s: prompt. Hook health shows LockGrace hooked. | |
+| b | Rotate the device while unlocked: no prompt (configuration change is not a background). | |
+| c | Enable "Allow device screen lock" (Android 10+). Trigger a lock with biometric enabled: the system prompt offers PIN/pattern; unlock with the PIN. LockDeviceCredential stays hooked. | |
+| d | Enable "Protect Eclipse settings". Open the Eclipse menu (search-bar long press): passcode dialog first; wrong code shows the failure text; correct code opens the menu. Re-open within the session: no prompt. Background past the grace: prompt again. SettingsLock shows hooked. | |
+| e | Open the companion app (after Instagram synced prefs): black lock overlay + system prompt; cancel, then tap Unlock; unlock. Device without biometrics uses the screen lock. | |
+| f | App > enable "Glass dialogs". Open any Eclipse sheet: translucent with the Instagram screen blurred (Android 12+); change opacity to 40 and blur to 40 and reopen. On Android 11 the sheet is a dark, nearly opaque tint. Close all sheets: blur removed from the Instagram window. | |
+| g | Developer options > export the current config, edit one value and add one key. Security > "Import experiments: merge without overwrite" and pick it: existing value kept, new key added (log shows counts). Repeat with "merge with overwrite": value replaced. Set "Experiment import mode" to Full restore and import from the dev menu: file replaced. | |
+| h | Security > "Extract all resolved names": companion save dialog with eclipse2-resolved-names JSON (count, resolving, lookups). "Extract name list": eclipse2-name-list JSON. | |
+| i | Force a crash loop (e.g. kill Instagram 3x within seconds after start) until safe mode: on the next start the "Resume Eclipse 2" dialog appears; "Keep paused" stays quiet until the state changes; "Resume and restart" exits safe mode and restarts with all features. Quarantined hooks: dialog lists them and resets the quarantine. | |
+<!-- /batch:security -->
+
+<!-- batch:history -->
+#### History
+| # | Steps and expected | Result |
+|---|---|---|
+| a | Eclipse menu → History. The hint "Recording is off" shows. Turn on "Record history"; leave all types on, Time on screen 0. | |
+| b | Scroll the home feed slowly past 3 posts (hold each ~3 s). Open History → Posts: the 3 posts appear under "Today" with `@owner`, caption, "3s on screen". Tap one: Instagram opens that post. | |
+| c | Open Reels, watch 2 reels and swipe. History → Reels shows both with their watch time (the preloaded next reel is not counted until it is shown). | |
+| d | Open someone's story, tap through 3 pages, close. History → Stories shows 3 entries; tap one → the story opens (while it is live). | |
+| e | Open a highlight on a profile, view 2 pages. History → Highlights shows the highlight; tap opens it. | |
+| f | Open 2 other profiles and your own. History → Profiles shows the 2 others, not yours. Tap → profile opens. | |
+| g | Scroll back to a post viewed in step 2 after 1+ min: its row shows "2 views" and the summed time. | |
+| h | Search "owner name" in the viewer: only matching entries remain. Long-press → Copy link (paste shows instagram.com link) → Delete removes the row. | |
+| i | Turn on Previews: newly recorded rows get thumbnails. Menu "Space used" shows size, entries and previews. "Clear previews" removes thumbnails only. | |
+| j | Set Time on screen = 5 s; flick past a post in 1 s: it is not recorded. | |
+| k | Set Keep at most = 500 / Delete after = 1 day / Expire stories: restart Instagram; logcat `(InstaEclipse \| History): pruned …` when something was over the limits. | |
+| l | "Delete older than… → 1 day", "Clear one type… → Reels", "Delete everything" (confirm shows the count): the viewer updates accordingly. | |
+| m | Turn on History shortcut, open your own profile: a clock button is next to Threads/Options; tap opens History. | |
+| n | Turn on Protect History (and Fingerprint): opening History asks for the passcode / fingerprint; after unlocking it opens without asking again until Instagram goes to the background. With no passcode set, a toast explains and History opens. | |
+| o | Hook health (Eclipse → Diagnostics) lists HistoryRecorder, HistoryProfileShortcut, HistoryLock as hooked. Log lines: `✅ feed: X.02rm.A01`, `✅ reels: X.08v5.Gs4 / …`, `✅ stories: 1 bind method(s)`. | |
+<!-- /batch:history -->
+
+<!-- batch:alerts -->
+#### Alerts and DMs
+| # | Steps and expected | Result |
+|---|---|---|
+| a | Pinned chats: turn on "Pin any number of chats". Open chat A, tap the pin button in the header, choose "Pin to top of inbox". Go back: A is first. Pin B and C as well (more than Instagram's own limit): C, B, A are at the top in that order, others keep Instagram's order. Unpin B: it drops back to its normal place. Turn the setting off: native order returns. Log: "(IE\|Pins) pinned chats sorted to top"; Hook health "PinnedChats" observed. | |
+| b | Sound per chat: turn on "Sound per chat". In chat A tap the header button > "Notification sound" > pick a ringtone (a 2 s preview plays). From another account send A a message with Instagram in the background: the picked sound plays. Android Settings > Apps > Instagram > Notifications shows group "Eclipse chat sounds" with A. Pick "Silent": next message is silent. Pick "Instagram default": channel removed, normal sound. Log: "(IE\|ChatSounds) DM notification moved to its chat channel". If the sound does not change, send the ModuleLog to the team (matching by id/title needs confirmation on device). | |
+| c | Confirm calls: turn on. In a chat tap the audio and then the video call button: "Start a call?" appears; Cancel = nothing happens; Call = the call starts. Log: "(IE\|Calls) call starter hooked: ...". | |
+| d | Silence calls: turn on. Call this account from another device, with Instagram in the background and with the screen locked: no ringing, no full-screen screen; a quiet "Incoming call ... Silenced by Eclipse" notification with Decline/Answer appears. Tap Answer: the call connects. Repeat with Instagram open: the incoming call screen closes right away (the quiet notification remains). Log: "(IE\|Calls) incoming call notification silenced" / "incoming call screen closed". | |
+| e | Ghost status icon: turn on. Home tab: a small ghost icon sits left of the inbox (messenger) button, faded while ghost mode is off. Tap it: quick toggle runs (toast) and the icon brightens. Turn on "Quick-toggle options only" and enable a ghost option that is not in the quick toggle: icon stays faded. | |
+| f | Unsent lock: turn on "Lock the unsent log". Open the unsent log (Eclipse menu or the bin button in a chat): the Eclipse lock (LockGate: passcode / fingerprint / device lock) appears; the log opens after success and stays unlocked for the foreground session. Background Instagram past the grace period and reopen: asked again. | |
+| g | Unsent own: turn on Keep unsent messages and "Log messages you unsend". Send and unsend a message: it appears in the unsent log as "You". Bulk unsend from Eclipse is still not logged. | |
+| h | Unsent notifications: turn on. From another account send then unsend a message: notification "<name> unsent a message" with "Saved to your Eclipse unsent log." Turn on "Show the message text": the next one shows the text. Your own unsends never notify. | |
+<!-- /batch:alerts -->
 
 ## 4. Companion app (Requirement #4)
 

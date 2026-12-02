@@ -1029,6 +1029,7 @@ public class DialogUtils {
 
     /** Styled per-thread Unsent Messages viewer, opened from the in-thread bin button. */
     public static void showThreadUnsent(Context context, String threadId, String chatName) {
+        if (!io.github.somilkhan.instaeclipse2.mods.alerts.UnsentGate.pass(context, () -> showThreadUnsent(context, threadId, chatName))) return;
         LinearLayout layout = createSwitchLayout(context);
 
         // Never widen to every chat: an unknown thread (null) shows only the entries that were
@@ -1197,6 +1198,7 @@ public class DialogUtils {
     }
 
     private static void showUnsentMessages(Context context) {
+        if (!io.github.somilkhan.instaeclipse2.mods.alerts.UnsentGate.pass(context, () -> showUnsentMessages(context))) return;
         LinearLayout layout = createSwitchLayout(context);
 
         java.util.List<io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.Entry> entries =
