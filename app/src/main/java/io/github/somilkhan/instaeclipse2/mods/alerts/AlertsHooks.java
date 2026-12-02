@@ -16,7 +16,7 @@ public final class AlertsHooks {
         run("unsent", () -> {
             UnsentAlerts.install();
             UnsentGate.markInstalled();
-            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked(UnsentOwn.STATUS);
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("UnsentOwn");
         });
     }
 

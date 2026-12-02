@@ -63,9 +63,9 @@ final class NotificationRouter {
                 }
             });
         } catch (Throwable t) { ModuleLog.line("(IE|Alerts) call screen hook failed"); }
-        if (notifyOk) FeatureStatusTracker.setHooked(ChatSounds.STATUS);
+        if (notifyOk) FeatureStatusTracker.setHooked("ConversationSounds");
         else FeatureStatusTracker.setBroken(ChatSounds.STATUS, "notify hook failed");
-        if (notifyOk || fgsOk) FeatureStatusTracker.setHooked(CallSilencer.STATUS);
+        if (notifyOk || fgsOk) FeatureStatusTracker.setHooked("DisableCalls");
         else FeatureStatusTracker.setBroken(CallSilencer.STATUS, "notification hooks failed");
     }
 

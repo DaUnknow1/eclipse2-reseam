@@ -56,7 +56,7 @@ final class AlertsScreens {
         };
         XposedBridge.hookAllMethods(Activity.class, "onPause", release);
         XposedBridge.hookAllMethods(Activity.class, "onDestroy", release);
-        FeatureStatusTracker.setHooked(GhostBadge.STATUS);
+        FeatureStatusTracker.setHooked("GhostStatusIcon");
     }
 
     static boolean anyOn() {

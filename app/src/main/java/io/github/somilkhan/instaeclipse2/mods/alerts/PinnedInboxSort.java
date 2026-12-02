@@ -80,7 +80,7 @@ final class PinnedInboxSort {
                 hooked++;
             } catch (Throwable ignored) {}
         }
-        if (hooked > 0) FeatureStatusTracker.setHooked(STATUS);
+        if (hooked > 0) FeatureStatusTracker.setHooked("PinnedChats");
         else FeatureStatusTracker.setBroken(STATUS, "inbox builder not found");
     }
 

@@ -31,5 +31,5 @@ public final class UnsentGate {
         return false;
     }
 
-    static void markInstalled() { FeatureStatusTracker.setHooked(STATUS); }
+    static void markInstalled() { FeatureStatusTracker.setHooked("UnsentLock"); }
 }

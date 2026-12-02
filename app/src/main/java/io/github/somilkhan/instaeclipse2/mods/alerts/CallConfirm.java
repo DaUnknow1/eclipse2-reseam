@@ -56,7 +56,7 @@ final class CallConfirm {
                     a.runOnUiThread(() -> ask(a, target, self, args));
                 }
             });
-            FeatureStatusTracker.setHooked(STATUS);
+            FeatureStatusTracker.setHooked("ConfirmCalls");
             ModuleLog.line("(IE|Calls) call starter hooked: " + target.getDeclaringClass().getName() + "." + target.getName());
         } catch (Throwable t) {
             FeatureStatusTracker.setBroken(STATUS, "hook failed");

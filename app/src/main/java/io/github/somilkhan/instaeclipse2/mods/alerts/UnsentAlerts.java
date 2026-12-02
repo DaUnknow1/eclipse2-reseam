@@ -37,7 +37,7 @@ final class UnsentAlerts {
             if (!FeatureCatalog.on(KEY) || UnsentOwn.isRecording()) return;
             new Handler(Looper.getMainLooper()).post(() -> post(entry));
         };
-        FeatureStatusTracker.setHooked(STATUS);
+        FeatureStatusTracker.setHooked("UnsentNotifications");
     }
 
     static boolean isOurs(Notification n) {
