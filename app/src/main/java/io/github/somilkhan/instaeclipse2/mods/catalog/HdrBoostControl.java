@@ -61,7 +61,7 @@ public final class HdrBoostControl {
         if (registered || app == null) return;
         registered = true;
         if (!supported()) {
-            ModuleLog.line(TAG + "skipped: needs Android 15 (API 35), device has " + Build.VERSION.SDK_INT);
+            ModuleLog.line(TAG + "framework-only; inactive below Android 15 (API 35), device has " + Build.VERSION.SDK_INT);
             return;
         }
         try {
@@ -91,7 +91,7 @@ public final class HdrBoostControl {
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
         });
         FeatureStatusTracker.setHooked("DisableHdrBoost");
-        ModuleLog.line(TAG + "✅ watching Instagram windows");
+        ModuleLog.line(TAG + "✅ framework-only: watching Instagram windows");
     }
 
     private static void set(Method setter, Object target, float value) {

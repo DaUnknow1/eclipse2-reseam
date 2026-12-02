@@ -195,6 +195,7 @@ public final class Runner {
             case "hostClassLoader":
             case "classLoader": return igLoader;
             case "moduleSourceDir": return moduleSource;
+            case "hostApplication": return new android.app.Application(); // mockable android.jar
             case "lpparam": {
                 // API 102 branch: the module takes its own compat LoadPackageParam; legacy main takes
                 // de.robv's. Build whichever the module has so both branches stay checkable.
@@ -258,15 +259,19 @@ public final class Runner {
 
     private final Map<String, Object> vars = new HashMap<>();
 
+    /** App-lifecycle installs pass the host Application; the harness gives them a mock one. */
+    static final String APP_CAST = "(android.app.Application) param.thisObject";
+
     void execute(StepSpec s) throws Exception {
-        Matcher n = NEW_CALL.matcher(s.expr);
+        String expr = s.expr.replace(APP_CAST, "hostApplication");
+        Matcher n = NEW_CALL.matcher(expr);
         if (n.matches()) {
             Class<?> c = Class.forName(resolveClass(n.group(1)), true, moduleLoader);
             Object o = construct(c, args(n.group(2)));
             invoke(c, o, n.group(3), args(n.group(4)));
             return;
         }
-        Matcher m = CALL.matcher(s.expr);
+        Matcher m = CALL.matcher(expr);
         if (m.matches()) {
             String q = m.group(1);
             if (varTypes.containsKey(q)) { // instance held in a local, e.g. metaAi.install(...)
