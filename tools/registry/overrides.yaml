@@ -1,0 +1,34 @@
+# Reviewed facts the generator cannot infer from code patterns. Every entry needs a reason and
+# evidence; generate.py --check fails if a listed class no longer exists.
+
+# Shared helpers under mods/ that are not features themselves.
+infrastructure:
+  - class: UIHookManager
+    reason: Shared Activity/View hook dispatcher used by many features
+    evidence: referenced from 20+ mods classes (rg UIHookManager)
+  - class: BottomSheetHookUtil
+    reason: Bottom-sheet helper used by UIHookManager
+    evidence: mods/ui/BottomSheetHookUtil.java
+  - class: LifecycleHookUtil
+    reason: Lifecycle helper used by HideChatsHook, ReadReceiptChatHook, UIHookManager, UnsentThreadButtonHook
+    evidence: mods/**/LifecycleHookUtil.java
+  - class: ViewHookUtil
+    reason: View helper; currently has no callers (dead code, kept; deletion needs owner OK)
+    evidence: rg ViewHookUtil finds only its own file
+  - class: IgThemeColorSourceHooks
+    reason: Colour-source hooks installed by IgThemeHook for the CustomTheme feature
+    evidence: referenced only from IgThemeHook
+
+# Hook classes that belong to a feature but neither read its flag nor report its tracker id.
+extra_hooks:
+  HideSpecificChats:
+    - class: HideChatsHook
+      reason: Installs HiddenInboxFilter for account-scoped inbox filtering
+      evidence: Module.java skip("HideChatsHook"); HideChatsHook class comment
+
+# Features with no on/off flag (always available) and so no FeatureManager registration.
+always_on:
+  - id: ShareLinkDownload
+    name: Download from a shared link
+    hooks: [ShareLinkDownloadHook]
+    evidence: companion ShareDownloadActivity -> Module.java skip("ShareLinkDownloadHook")

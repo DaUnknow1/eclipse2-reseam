@@ -91,6 +91,8 @@ public class FeatureManager {
         }
 
         reg(FeatureFlags.lockWholeApp, "LockWholeApp", R.string.ig_dialog_misc_lock_whole_app);
+        reg(FeatureFlags.disableStoryFlipping, "DisableStoryFlipping", R.string.ig_dialog_misc_disable_story_autoswipe);
+        reg(FeatureFlags.disableVideoAutoPlay, "DisableVideoAutoPlay", R.string.ig_dialog_misc_disable_video_autoplay);
 
         if (FeatureFlags.hideSpecificChats) {
             FeatureStatusTracker.setEnabled("HideSpecificChats", R.string.ig_hide_chats_title);
