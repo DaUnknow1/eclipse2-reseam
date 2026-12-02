@@ -102,4 +102,4 @@ Instagram 457.0.0.55.73 (`aapt dump resources`, `aapt dump xmltree`, smali):
 - Messages split needs the inbox to still exist: as the Messages tab page behind the thread, or kept under the thread in layout_container_main. If a future build destroys the inbox view when a chat opens, the chat simply stays full width.
 - Story neighbours rely on ReboundViewPager keeping the adjacent pages attached (true in 457).
 - Avoid cameras only acts on cut-outs the OEM reports through DisplayCutout.
-- Posture rules need the device to ship androidx.window.extensions (all current Samsung / Pixel / Moto / Oppo foldables do); without it only the size-based rules work, logged once as "window extensions unavailable".
+- Posture rules need the device to ship androidx.window.extensions (all current Samsung / Pixel / Moto / Oppo foldables do); without it only the size-based rules work, logged as "no window extensions on this device: size rules only".
