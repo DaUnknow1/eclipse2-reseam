@@ -96,7 +96,6 @@ public final class XposedHelpers {
 
     // ── methods ──────────────────────────────────────────────────────────────
 
-
     public static XC_MethodHook.Unhook findAndHookMethod(Class<?> clazz, String methodName, Object... parameterTypesAndCallback) {
         if (parameterTypesAndCallback.length == 0 || !(parameterTypesAndCallback[parameterTypesAndCallback.length - 1] instanceof XC_MethodHook))
             throw new IllegalArgumentException("no callback defined");
@@ -161,12 +160,21 @@ public final class XposedHelpers {
 
     public static Method findMethodBestMatch(Class<?> clazz, String methodName, Class<?>... parameterTypes) {
         try { return findMethodExact(clazz, methodName, parameterTypes); } catch (NoSuchMethodError ignored) {}
+        // Legacy semantics: of all assignable overloads in the hierarchy pick the most specific
+        // (lowest conversion cost); ties keep the first found, i.e. the subclass declaration.
+        // getDeclaredMethods() order is unspecified, so "first assignable" is not stable.
+        Method best = null;
+        float bestCost = Float.MAX_VALUE;
         for (Class<?> c = clazz; c != null; c = c.getSuperclass()) {
             for (Method m : c.getDeclaredMethods()) {
                 if (!m.getName().equals(methodName)) continue;
-                if (isAssignable(parameterTypes, m.getParameterTypes())) { m.setAccessible(true); return m; }
+                Class<?>[] to = m.getParameterTypes();
+                if (!isAssignable(parameterTypes, to)) continue;
+                float cost = cost(parameterTypes, to);
+                if (best == null || cost < bestCost) { best = m; bestCost = cost; }
             }
         }
+        if (best != null) { best.setAccessible(true); return best; }
         throw new NoSuchMethodError(clazz.getName() + '#' + methodName + Arrays.toString(parameterTypes) + "#bestmatch");
     }
 
@@ -204,8 +212,15 @@ public final class XposedHelpers {
 
     public static Constructor<?> findConstructorBestMatch(Class<?> clazz, Class<?>... parameterTypes) {
         try { return findConstructorExact(clazz, parameterTypes); } catch (NoSuchMethodError ignored) {}
-        for (Constructor<?> c : clazz.getDeclaredConstructors())
-            if (isAssignable(parameterTypes, c.getParameterTypes())) { c.setAccessible(true); return c; }
+        Constructor<?> best = null;
+        float bestCost = Float.MAX_VALUE;
+        for (Constructor<?> c : clazz.getDeclaredConstructors()) {
+            Class<?>[] to = c.getParameterTypes();
+            if (!isAssignable(parameterTypes, to)) continue;
+            float cost = cost(parameterTypes, to);
+            if (best == null || cost < bestCost) { best = c; bestCost = cost; }
+        }
+        if (best != null) { best.setAccessible(true); return best; }
         throw new NoSuchMethodError(clazz.getName() + Arrays.toString(parameterTypes) + "#bestmatch");
     }
 
@@ -220,6 +235,51 @@ public final class XposedHelpers {
             if (!box(to[i]).isAssignableFrom(box(from[i]))) return false;
         }
         return true;
+    }
+
+    /** Conversion cost in the spirit of commons-lang MemberUtils (used by legacy XposedHelpers). */
+    static float cost(Class<?>[] from, Class<?>[] to) {
+        float total = 0f;
+        for (int i = 0; i < from.length; i++) total += cost(from[i], to[i]);
+        return total;
+    }
+
+    private static final Class<?>[] WIDENING = {
+            byte.class, short.class, char.class, int.class, long.class, float.class, double.class };
+
+    private static float cost(Class<?> from, Class<?> to) {
+        if (from == null) return to.isPrimitive() ? 1000f : 1.5f; // null matches any reference type
+        if (from == to) return 0f;
+        if (to.isPrimitive() || from.isPrimitive()) {
+            Class<?> f = unbox(from), t = unbox(to);
+            float c = (from.isPrimitive() != to.isPrimitive()) ? 0.1f : 0f; // boxing step
+            if (f == t) return c;
+            int fi = indexOf(f), ti = indexOf(t);
+            return c + (fi >= 0 && ti > fi ? (ti - fi) * 0.1f : 0.5f);
+        }
+        if (to.isInterface()) return 0.25f;
+        float steps = 0f;
+        for (Class<?> c = from; c != null; c = c.getSuperclass()) {
+            if (c == to) return steps;
+            steps += 1f;
+        }
+        return steps + 1.5f;
+    }
+
+
+    private static int indexOf(Class<?> c) { for (int i = 0; i < WIDENING.length; i++) if (WIDENING[i] == c) return i; return -1; }
+
+    private static Class<?> unbox(Class<?> c) {
+        if (c.isPrimitive()) return c;
+        if (c == Integer.class) return int.class;
+        if (c == Long.class) return long.class;
+        if (c == Boolean.class) return boolean.class;
+        if (c == Byte.class) return byte.class;
+        if (c == Character.class) return char.class;
+        if (c == Short.class) return short.class;
+        if (c == Float.class) return float.class;
+        if (c == Double.class) return double.class;
+        return c;
     }
 
     private static Class<?> box(Class<?> c) {
@@ -279,11 +339,11 @@ public final class XposedHelpers {
 
     public static Object getObjectField(Object obj, String fieldName) { return getField(obj, fieldName); }
     public static Object getSurroundingThis(Object obj) { return getField(obj, "this$0"); }
-    public static boolean getBooleanField(Object obj, String fieldName) { return (Boolean) getField(obj, fieldName); }
-    public static int getIntField(Object obj, String fieldName) { return (Integer) getField(obj, fieldName); }
-    public static long getLongField(Object obj, String fieldName) { return (Long) getField(obj, fieldName); }
-    public static float getFloatField(Object obj, String fieldName) { return (Float) getField(obj, fieldName); }
-    public static double getDoubleField(Object obj, String fieldName) { return (Double) getField(obj, fieldName); }
+    public static boolean getBooleanField(Object obj, String fieldName) { try { return findField(obj.getClass(), fieldName).getBoolean(obj); } catch (IllegalAccessException e) { throw new IllegalAccessError(e.getMessage()); } }
+    public static int getIntField(Object obj, String fieldName) { try { return findField(obj.getClass(), fieldName).getInt(obj); } catch (IllegalAccessException e) { throw new IllegalAccessError(e.getMessage()); } }
+    public static long getLongField(Object obj, String fieldName) { try { return findField(obj.getClass(), fieldName).getLong(obj); } catch (IllegalAccessException e) { throw new IllegalAccessError(e.getMessage()); } }
+    public static float getFloatField(Object obj, String fieldName) { try { return findField(obj.getClass(), fieldName).getFloat(obj); } catch (IllegalAccessException e) { throw new IllegalAccessError(e.getMessage()); } }
+    public static double getDoubleField(Object obj, String fieldName) { try { return findField(obj.getClass(), fieldName).getDouble(obj); } catch (IllegalAccessException e) { throw new IllegalAccessError(e.getMessage()); } }
     public static void setObjectField(Object obj, String fieldName, Object value) { setField(obj, fieldName, value); }
     public static void setBooleanField(Object obj, String fieldName, boolean value) { setField(obj, fieldName, value); }
     public static void setIntField(Object obj, String fieldName, int value) { setField(obj, fieldName, value); }
@@ -292,8 +352,8 @@ public final class XposedHelpers {
 
     public static Object getStaticObjectField(Class<?> clazz, String fieldName) { return getStatic(clazz, fieldName); }
     public static boolean getStaticBooleanField(Class<?> clazz, String fieldName) { return (Boolean) getStatic(clazz, fieldName); }
-    public static int getStaticIntField(Class<?> clazz, String fieldName) { return (Integer) getStatic(clazz, fieldName); }
-    public static long getStaticLongField(Class<?> clazz, String fieldName) { return (Long) getStatic(clazz, fieldName); }
+    public static int getStaticIntField(Class<?> clazz, String fieldName) { try { return findField(clazz, fieldName).getInt(null); } catch (IllegalAccessException e) { throw new IllegalAccessError(e.getMessage()); } }
+    public static long getStaticLongField(Class<?> clazz, String fieldName) { try { return findField(clazz, fieldName).getLong(null); } catch (IllegalAccessException e) { throw new IllegalAccessError(e.getMessage()); } }
     public static void setStaticObjectField(Class<?> clazz, String fieldName, Object value) { setStatic(clazz, fieldName, value); }
     public static void setStaticBooleanField(Class<?> clazz, String fieldName, boolean value) { setStatic(clazz, fieldName, value); }
     public static void setStaticIntField(Class<?> clazz, String fieldName, int value) { setStatic(clazz, fieldName, value); }
