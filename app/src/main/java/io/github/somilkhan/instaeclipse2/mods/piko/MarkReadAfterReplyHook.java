@@ -38,7 +38,8 @@ public final class MarkReadAfterReplyHook {
 
     /** Called by GhostDMSeenHook when it blocks a receipt. */
     public static void hold(Method method, Object[] args) {
-        if (!FeatureFlags.markReadAfterReply || sendBase == null || method == null || args == null) return;
+        if (!(FeatureFlags.markReadAfterReply || io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(InteractionReceiptsHook.KEY_SEEN_AFTER_REACTING))
+                || sendBase == null || method == null || args == null) return;
         String thread = null;
         for (Object a : args) if (a instanceof String s) { thread = s; break; }
         if (thread == null) return;
@@ -87,6 +88,16 @@ public final class MarkReadAfterReplyHook {
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ " + t);
         }
+    }
+
+    /** Sends the held receipt(s) of the thread(s) in {@code threadKey}; returns how many went out. */
+    static int releaseFor(String threadKey) {
+        int n = 0;
+        for (String id : ThreadKeyIds.parse(threadKey)) {
+            Object[] args = PENDING.release(id);
+            if (args != null) { send(args); n++; }
+        }
+        return n;
     }
 
     private static void send(Object[] args) {
