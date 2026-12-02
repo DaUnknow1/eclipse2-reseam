@@ -86,6 +86,10 @@ jobs:
         run: ./gradlew assembleDebug
 
       # 16 KB-page devices (Android 15+) can't load native libs with 4 KB-aligned segments.
+      # API 102 packaging gate: no legacy Xposed API, correct META-INF/xposed metadata.
+      - name: API 102 APK scan
+        run: python3 .github/scripts/check-api102-apk.py app/build/outputs/apk/debug/*.apk
+
       - name: Check native libs are 16 KB aligned
         run: bash .github/scripts/check-native-alignment.sh app/build/outputs/apk/debug/*.apk
 
