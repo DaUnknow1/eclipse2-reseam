@@ -139,6 +139,73 @@ public class DexKitCache {
         return prefs.getString("s_" + key, null);
     }
 
+    // ── Cached lookups ───────────────────────────────────────────────────────
+    // A hook that wraps its DexKit lookup in one of these does no DexKit work on a launch where
+    // the lookup is already cached, which is what keeps utils/core/Dex from opening the bridge
+    // (and parsing every dex file of the Instagram APK) at all. {@code find} runs only on a miss.
+
+    /**
+     * A DexKit lookup. Separate from {@link java.util.function.Supplier} so a lookup body can keep
+     * throwing {@code NoSuchMethodException} / {@code ClassNotFoundException} as it did before it
+     * moved into a lambda: the throw reaches the hook's own try/catch unchanged.
+     */
+    public interface Lookup<T> {
+        T get() throws Throwable;
+    }
+
+    private static <T> T resolve(Lookup<T> find) {
+        try {
+            return find.get();
+        } catch (Throwable t) {
+            return sneakyThrow(t);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T, E extends Throwable> T sneakyThrow(Throwable t) throws E {
+        throw (E) t;
+    }
+
+    /** Cached single-method lookup. Returns null when the lookup finds nothing. */
+    public static Method method(String key, ClassLoader loader, Lookup<Method> find) {
+        if (isCacheValid()) {
+            Method cached = loadMethod(key, loader);
+            if (cached != null) return cached;
+        }
+        Method found = resolve(find);
+        if (found != null) saveMethod(key, found);
+        return found;
+    }
+
+    /** Cached multi-method lookup. Returns an empty list when the lookup finds nothing. */
+    public static List<Method> methods(String key, ClassLoader loader, Lookup<List<Method>> find) {
+        if (isCacheValid()) {
+            List<Method> cached = loadMethods(key, loader);
+            if (cached != null && !cached.isEmpty()) return cached;
+        }
+        List<Method> found = resolve(find);
+        if (found == null) found = new ArrayList<>();
+        if (!found.isEmpty()) saveMethods(key, found);
+        return found;
+    }
+
+    /** Cached class lookup, stored by name. Returns null when the lookup finds nothing. */
+    public static Class<?> type(String key, ClassLoader loader, Lookup<Class<?>> find) {
+        if (isCacheValid()) {
+            String name = loadString(key);
+            if (name != null) {
+                try {
+                    return Class.forName(name, false, loader);
+                } catch (Throwable ignored) {
+                    // stale name (Instagram changed): fall through to the lookup
+                }
+            }
+        }
+        Class<?> found = resolve(find);
+        if (found != null) saveString(key, found.getName());
+        return found;
+    }
+
     // ── Encoding / Decoding ──────────────────────────────────────────────────
 
     private static String encode(Method m) {

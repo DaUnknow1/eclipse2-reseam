@@ -30,6 +30,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.utils.core.Dex;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 
 /**
  * Gesture switches. Each install is independent and reports its own status key.
@@ -153,11 +154,16 @@ public class GestureHooks {
             ModuleLog.line(TAG + "❌ confirm refresh (feed): " + t);
         }
         try {
-            Class<?> swipe = XposedHelpers.findClass("com.instagram.ui.widget.refresh.IgSwipeRefreshLayout", cl).getSuperclass();
-            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                    .declaredClass(swipe.getName()).paramTypes("float").returnType("void")
-                    .addInvoke(MethodMatcher.create().declaredClass("android.view.animation.Animation").name("setDuration"))))) {
-                Method finish = md.getMethodInstance(cl);
+            final Method finish = DexKitCache.method("Gestures_FinishSpinner", cl, () -> {
+                Class<?> swipe = XposedHelpers.findClass("com.instagram.ui.widget.refresh.IgSwipeRefreshLayout", cl).getSuperclass();
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                        .declaredClass(swipe.getName()).paramTypes("float").returnType("void")
+                        .addInvoke(MethodMatcher.create().declaredClass("android.view.animation.Animation").name("setDuration"))))) {
+                    return md.getMethodInstance(cl);
+                }
+                return null;
+            });
+            if (finish != null) {
                 finish.setAccessible(true);
                 XposedBridge.hookMethod(finish, new XC_MethodHook() {
                     @Override
@@ -172,7 +178,6 @@ public class GestureHooks {
                     }
                 });
                 hooks++;
-                break;
             }
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ confirm refresh (reels): " + t);
@@ -232,27 +237,31 @@ public class GestureHooks {
     public void installHomeTab(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<ClassData> enums = Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
-                    .superClass("java.lang.Enum").usingStrings("HOME_PRESS", "LOGO_PRESS", "BACK_BUTTON_PRESS_AT_TOP")));
-            if (enums.size() != 1) {
-                ModuleLog.line(TAG + "❌ expected 1 home scroll reason enum, found " + enums.size());
-                return;
-            }
-            Class<?> reason = enums.get(0).getInstance(cl);
-            Method retap = null;
-            int n = 0;
-            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                    .returnType("void").paramTypes(reason.getName())
-                    .declaredClass(ClassMatcher.create().usingStrings("MAIN_FEED_FRAGMENT_CREATED"))))) {
-                Method m = md.getMethodInstance(cl);
-                if (Modifier.isStatic(m.getModifiers())) continue;
-                retap = m;
-                n++;
-            }
-            if (n != 1) {
-                ModuleLog.line(TAG + "❌ expected 1 home scroll-to-top handler, found " + n);
-                return;
-            }
+            Method retap = DexKitCache.method("Gestures_HomeRetap", cl, () -> {
+                List<ClassData> enums = Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
+                        .superClass("java.lang.Enum").usingStrings("HOME_PRESS", "LOGO_PRESS", "BACK_BUTTON_PRESS_AT_TOP")));
+                if (enums.size() != 1) {
+                    ModuleLog.line(TAG + "❌ expected 1 home scroll reason enum, found " + enums.size());
+                    return null;
+                }
+                Class<?> reason = enums.get(0).getInstance(cl);
+                Method hit = null;
+                int n = 0;
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                        .returnType("void").paramTypes(reason.getName())
+                        .declaredClass(ClassMatcher.create().usingStrings("MAIN_FEED_FRAGMENT_CREATED"))))) {
+                    Method m = md.getMethodInstance(cl);
+                    if (Modifier.isStatic(m.getModifiers())) continue;
+                    hit = m;
+                    n++;
+                }
+                if (n != 1) {
+                    ModuleLog.line(TAG + "❌ expected 1 home scroll-to-top handler, found " + n);
+                    return null;
+                }
+                return hit;
+            });
+            if (retap == null) return;
             XposedBridge.hookMethod(retap, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
@@ -313,28 +322,32 @@ public class GestureHooks {
     public void installPinchZoom(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<ClassData> found = Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
-                    .addInterface("android.view.ScaleGestureDetector$OnScaleGestureListener")
-                    .addField(FieldMatcher.create().type("android.view.ScaleGestureDetector"))
-                    .addField(FieldMatcher.create().type("java.util.Set"))));
-            // Exactly {ScaleGestureDetector, Set} on a plain Object: the shared dispatcher (X.03e2 on 457).
-            // Excludes views that also listen for scale, e.g. the story sticker editor
-            // (InteractiveDrawableContainer), which must keep pinch-to-resize.
-            Class<?> c = null;
-            int n = 0;
-            for (ClassData cd : found) {
-                Class<?> k = cd.getInstance(cl);
-                if (k.getSuperclass() != Object.class) continue;
-                int fields = 0;
-                for (java.lang.reflect.Field f : k.getDeclaredFields()) if (!Modifier.isStatic(f.getModifiers())) fields++;
-                if (fields != 2) continue;
-                c = k;
-                n++;
-            }
-            if (n != 1) {
-                ModuleLog.line(TAG + "❌ expected 1 zoom gesture dispatcher, found " + n + " of " + found.size());
-                return;
-            }
+            Class<?> c = DexKitCache.type("Gestures_ZoomDispatcher", cl, () -> {
+                List<ClassData> found = Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
+                        .addInterface("android.view.ScaleGestureDetector$OnScaleGestureListener")
+                        .addField(FieldMatcher.create().type("android.view.ScaleGestureDetector"))
+                        .addField(FieldMatcher.create().type("java.util.Set"))));
+                // Exactly {ScaleGestureDetector, Set} on a plain Object: the shared dispatcher (X.03e2 on 457).
+                // Excludes views that also listen for scale, e.g. the story sticker editor
+                // (InteractiveDrawableContainer), which must keep pinch-to-resize.
+                Class<?> hit = null;
+                int n = 0;
+                for (ClassData cd : found) {
+                    Class<?> k = cd.getInstance(cl);
+                    if (k.getSuperclass() != Object.class) continue;
+                    int fields = 0;
+                    for (java.lang.reflect.Field f : k.getDeclaredFields()) if (!Modifier.isStatic(f.getModifiers())) fields++;
+                    if (fields != 2) continue;
+                    hit = k;
+                    n++;
+                }
+                if (n != 1) {
+                    ModuleLog.line(TAG + "❌ expected 1 zoom gesture dispatcher, found " + n + " of " + found.size());
+                    return null;
+                }
+                return hit;
+            });
+            if (c == null) return;
             XposedHelpers.findAndHookMethod(c, "onScaleBegin", android.view.ScaleGestureDetector.class, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
@@ -364,13 +377,19 @@ public class GestureHooks {
                     param.setResult(consumeAfterLongPress(e.getActionMasked(), e.getEventTime()));
                 }
             };
-            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                    .returnType("boolean").paramCount(5)
-                    .declaredClass(ClassMatcher.create().addInterface("android.view.View$OnTouchListener"))))) {
-                Method m = md.getMethodInstance(cl);
-                Class<?>[] p = m.getParameterTypes();
-                if (Modifier.isStatic(m.getModifiers()) || p[0] != MotionEvent.class || p[1] != View.class
-                        || p[3] != String.class || p[4] != int.class) continue;
+            for (Method m : DexKitCache.methods("Gestures_GridPeek", cl, () -> {
+                List<Method> hits = new java.util.ArrayList<>();
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                        .returnType("boolean").paramCount(5)
+                        .declaredClass(ClassMatcher.create().addInterface("android.view.View$OnTouchListener"))))) {
+                    Method found = md.getMethodInstance(cl);
+                    Class<?>[] p = found.getParameterTypes();
+                    if (Modifier.isStatic(found.getModifiers()) || p[0] != MotionEvent.class || p[1] != View.class
+                            || p[3] != String.class || p[4] != int.class) continue;
+                    hits.add(found);
+                }
+                return hits;
+            })) {
                 XposedBridge.hookMethod(m, hook);
                 n++;
             }
@@ -398,33 +417,40 @@ public class GestureHooks {
     public void installStorySwipeReply(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> flings = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                    .returnType("boolean")
-                    .paramTypes("android.view.MotionEvent", "android.view.MotionEvent", "java.lang.Object", "float", "float", "boolean")
-                    .addUsingField(FieldMatcher.create()
-                            .declaredClass("instagram.features.stories.fragment.ReelViewerFragment")
-                            .name("mViewPager"))));
-            if (flings.size() != 1) {
-                ModuleLog.line(TAG + "❌ story swipe reply: " + flings.size() + " fling handlers");
-                return;
-            }
-            MethodData fling = flings.get(0);
-            Method openReply = null;
-            for (MethodData inv : fling.getInvokes()) {
-                if (!inv.getClassName().equals(fling.getClassName()) || !"void".equals(String.valueOf(inv.getReturnTypeName()))) continue;
-                List<String> pt = inv.getParamTypeNames();
-                if (pt.size() != 1 || !"java.lang.Integer".equals(pt.get(0))) continue;
-                if (openReply != null) {
-                    ModuleLog.line(TAG + "❌ story swipe reply: several (Integer)V calls in " + fling.getClassName());
-                    return;
+            // [fling handler, (Integer)V reply call]; cached together, so a warm launch does no lookup.
+            List<Method> pair = DexKitCache.methods("Gestures_StorySwipeReply", cl, () -> {
+                List<MethodData> flings = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                        .returnType("boolean")
+                        .paramTypes("android.view.MotionEvent", "android.view.MotionEvent", "java.lang.Object", "float", "float", "boolean")
+                        .addUsingField(FieldMatcher.create()
+                                .declaredClass("instagram.features.stories.fragment.ReelViewerFragment")
+                                .name("mViewPager"))));
+                if (flings.size() != 1) {
+                    ModuleLog.line(TAG + "❌ story swipe reply: " + flings.size() + " fling handlers");
+                    return List.of();
                 }
-                openReply = inv.getMethodInstance(cl);
-            }
-            if (openReply == null) {
-                ModuleLog.line(TAG + "❌ story swipe reply: no reply call in " + fling.getClassName());
-                return;
-            }
-            XposedBridge.hookMethod(fling.getMethodInstance(cl), new XC_MethodHook() {
+                MethodData fling = flings.get(0);
+                Method openReply = null;
+                for (MethodData inv : fling.getInvokes()) {
+                    if (!inv.getClassName().equals(fling.getClassName()) || !"void".equals(String.valueOf(inv.getReturnTypeName()))) continue;
+                    List<String> pt = inv.getParamTypeNames();
+                    if (pt.size() != 1 || !"java.lang.Integer".equals(pt.get(0))) continue;
+                    if (openReply != null) {
+                        ModuleLog.line(TAG + "❌ story swipe reply: several (Integer)V calls in " + fling.getClassName());
+                        return List.of();
+                    }
+                    openReply = inv.getMethodInstance(cl);
+                }
+                if (openReply == null) {
+                    ModuleLog.line(TAG + "❌ story swipe reply: no reply call in " + fling.getClassName());
+                    return List.of();
+                }
+                return List.of(fling.getMethodInstance(cl), openReply);
+            });
+            if (pair.size() != 2) return;
+            Method fling = pair.get(0);
+            Method openReply = pair.get(1);
+            XposedBridge.hookMethod(fling, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
                     if (FeatureCatalog.on("disable_story_swipe_reply")) IN_STORY_FLING.set(Boolean.TRUE);
@@ -439,7 +465,7 @@ public class GestureHooks {
                     if (IN_STORY_FLING.get() == Boolean.TRUE) param.setResult(null);
                 }
             });
-            ModuleLog.line(TAG + "✅ Hooked story swipe reply (" + fling.getClassName() + "." + fling.getName()
+            ModuleLog.line(TAG + "✅ Hooked story swipe reply (" + fling.getDeclaringClass().getName() + "." + fling.getName()
                     + " → " + openReply.getName() + ")");
             FeatureStatusTracker.setHooked("DisableStorySwipeReply");
         } catch (Throwable t) {

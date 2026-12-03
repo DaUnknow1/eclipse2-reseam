@@ -47,7 +47,7 @@ public class DexTest {
     }
 
     @Test public void queriesAreAttributedToTheInstallingStep() {
-        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.run("GestureHooks.home", Dex::kit);
-        assertTrue(Dex.report(), Dex.report().contains("GestureHooks.home=1"));
+        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.run("ExampleStep", Dex::kit);
+        assertTrue(Dex.report(), Dex.report().contains("ExampleStep=1"));
     }
 }

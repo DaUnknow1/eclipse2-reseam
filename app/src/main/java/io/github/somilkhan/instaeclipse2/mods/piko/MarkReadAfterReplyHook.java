@@ -16,6 +16,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.utils.core.Dex;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 
 /**
  * "Mark as read after reply" (Piko port). With Ghost seen on, GhostDMSeenHook drops each read
@@ -51,20 +52,28 @@ public final class MarkReadAfterReplyHook {
     public void install(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> text = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                    .usingStrings("send_text_message").paramCount(0).returnType(String.class.getName())));
-            Class<?> base = null;
-            for (MethodData m : text) {
-                Class<?> sup = m.getMethodInstance(cl).getDeclaringClass().getSuperclass();
-                Method keys = sup == null ? null : listGetter(sup);
-                if (keys != null) { base = sup; threadKeys = keys; break; }
-            }
+            // Both lookups are cached: on the owner's device this step was the main thread's 15 s
+            // in DexKit during the startup ANR, and it ran on every launch.
+            Class<?> base = DexKitCache.type("MarkReadAfterReply_SendBase", cl, () -> {
+                List<MethodData> text = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                        .usingStrings("send_text_message").paramCount(0).returnType(String.class.getName())));
+                for (MethodData m : text) {
+                    Class<?> sup = m.getMethodInstance(cl).getDeclaringClass().getSuperclass();
+                    if (sup != null && listGetter(sup) != null) return sup;
+                }
+                return null;
+            });
             if (base == null) { ModuleLog.line(TAG + "❌ message send class not found, skipping"); return; }
+            threadKeys = listGetter(base);
+            if (threadKeys == null) { ModuleLog.line(TAG + "❌ thread-key getter not found, skipping"); return; }
 
-            List<MethodData> ok = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                    .usingStrings("Mutation Successfully Sent").paramCount(2).returnType("void")));
-            if (ok.size() != 1) { ModuleLog.line(TAG + "❌ " + ok.size() + " send callbacks, skipping"); return; }
-            Method callback = ok.get(0).getMethodInstance(cl);
+            Method callback = DexKitCache.method("MarkReadAfterReply_SendCallback", cl, () -> {
+                List<MethodData> ok = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                        .usingStrings("Mutation Successfully Sent").paramCount(2).returnType("void")));
+                if (ok.size() != 1) { ModuleLog.line(TAG + "❌ " + ok.size() + " send callbacks, skipping"); return null; }
+                return ok.get(0).getMethodInstance(cl);
+            });
+            if (callback == null) return;
             final Class<?> sendClass = base;
             XposedBridge.hookMethod(callback, new XC_MethodHook() {
                 @Override
