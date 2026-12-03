@@ -112,7 +112,7 @@ final class MediaButtons {
                     JitGuard.tick(p.method);
                     if (!FeatureCatalog.on(MediaCenterSink.KEY_FEED_BUTTON)) { ModuleLog.line(TAG + "feed button switch is off"); return; }
                     if (p.args[0] instanceof View root) {
-                        try { attachFeed(p.thisObject, root); } catch (Throwable t) { ModuleLog.line(TAG + "feed attach: " + t); }
+                        try { Object h = p.thisObject; attachFeed(() -> findMedia(h, 3), root); } catch (Throwable t) { ModuleLog.line(TAG + "feed attach: " + t); }
                     }
                 }
             });
@@ -120,8 +120,64 @@ final class MediaButtons {
             if (DexKitCache.isCacheValid() || cached == null) DexKitCache.saveString("MediaCenter_FeedUfiHolder", c.getName());
             ModuleLog.line(TAG + "✅ feed UFI holder " + c.getName());
         }
+        registerScanner();
         if (hooked > 0) FeatureStatusTracker.setHooked("FeedDownloadButton");
         else ModuleLog.line(TAG + "❌ feed UFI holder not found");
+    }
+
+    private static volatile boolean scannerOn;
+
+    /**
+     * Fallback for views that were inflated before the hooks were installed (the install sweep takes
+     * tens of seconds, so existing feed rows never pass through the constructor hook again): scans the
+     * visible window after layout passes and adds the feed button where it is missing.
+     */
+    private static void registerScanner() {
+        if (scannerOn) return;
+        Context app = AndroidAppHelper.currentApplication();
+        if (!(app instanceof android.app.Application a)) return;
+        scannerOn = true;
+        a.registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityResumed(android.app.Activity act) {
+                final View decor = act.getWindow().getDecorView();
+                final long[] last = {0};
+                decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
+                    long now = android.os.SystemClock.uptimeMillis();
+                    if (now - last[0] < 500) return;
+                    last[0] = now;
+                    try { scanFeed(decor); } catch (Throwable t) { ModuleLog.line(TAG + "scan: " + t); }
+                });
+            }
+            @Override public void onActivityCreated(android.app.Activity x, android.os.Bundle b) { }
+            @Override public void onActivityStarted(android.app.Activity x) { }
+            @Override public void onActivityPaused(android.app.Activity x) { }
+            @Override public void onActivityStopped(android.app.Activity x) { }
+            @Override public void onActivitySaveInstanceState(android.app.Activity x, android.os.Bundle b) { }
+            @Override public void onActivityDestroyed(android.app.Activity x) { }
+        });
+        ModuleLog.line(TAG + "feed scanner registered");
+    }
+
+    private static boolean scanLogged;
+
+    private static void scanFeed(View decor) {
+        if (!FeatureCatalog.on(MediaCenterSink.KEY_FEED_BUTTON)) return;
+        int saveId = ResIds.id(decor.getContext(), "row_feed_button_save");
+        if (saveId == 0) return;
+        java.util.ArrayDeque<View> q = new java.util.ArrayDeque<>();
+        q.add(decor);
+        int n = 0;
+        while (!q.isEmpty() && n++ < 5000) {
+            View v = q.poll();
+            if (v.getVisibility() != View.VISIBLE) continue;
+            if (v.getId() == saveId && v.isShown() && v.getParent() instanceof ViewGroup parent
+                    && parent.findViewWithTag(BUTTON_TAG) == null) {
+                if (!scanLogged) { scanLogged = true; ModuleLog.line(TAG + "scan: feed row found without button, attaching"); }
+                final View saveView = v;
+                attachFeed(() -> mediaFromViewTree(saveView), parent);
+            }
+            if (v instanceof ViewGroup g) for (int i = 0; i < g.getChildCount(); i++) q.add(g.getChildAt(i));
+        }
     }
 
     private static int ufiButtonFields(Class<?> c) {
@@ -138,7 +194,7 @@ final class MediaButtons {
         return null;
     }
 
-    private static void attachFeed(Object holder, View root) {
+    private static void attachFeed(java.util.function.Supplier<Object> media, View root) {
         Context ctx = root.getContext();
         int saveId = ResIds.id(ctx, "row_feed_button_save");
         View save = saveId == 0 ? null : root.findViewById(saveId);
@@ -147,7 +203,7 @@ final class MediaButtons {
         ModuleLog.line(TAG + "feed attach: parent=" + parent.getClass().getName());
         int color = new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(ctx).text;
         ImageView b = button(ctx, color, 24, false);
-        b.setOnClickListener(v -> download(v.getContext(), findMedia(holder, 3), "post"));
+        b.setOnClickListener(v -> download(v.getContext(), media.get(), "post"));
         if (parent instanceof LinearLayout ll && ll.getOrientation() == LinearLayout.HORIZONTAL) {
             ViewGroup.LayoutParams slp = save.getLayoutParams();
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -403,6 +459,23 @@ final class MediaButtons {
     }
 
     /** Reels: the RecyclerView holder behind a page is reachable from the page's LayoutParams. */
+    /** Media of a feed row found by scanning: view tags and layout params up the tree. */
+    private static Object mediaFromViewTree(View v) {
+        View cur = v;
+        for (int i = 0; i < 12 && cur != null; i++) {
+            Object t = cur.getTag();
+            Object m = t == null ? null : findMedia(t, 3);
+            if (m != null) return m;
+            Object lp = cur.getLayoutParams();
+            m = lp == null ? null : findMedia(lp, 3);
+            if (m != null) return m;
+            ViewParent p = cur.getParent();
+            cur = p instanceof View pv ? pv : null;
+        }
+        ModuleLog.line(TAG + "feed media not found from view tree");
+        return null;
+    }
+
     private static Object mediaFromAncestors(View v) {
         View cur = v;
         for (int i = 0; i < 6 && cur != null; i++) {
