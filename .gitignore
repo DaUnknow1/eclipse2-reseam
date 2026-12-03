@@ -1,25 +1,32 @@
-*.iml
-.gradle
-/local.properties
-.idea/
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build/
-/captures
-.externalNativeBuild
-.cxx
+# Reseam bundle builds
+.gradle/
+.kotlin/
+build/
+**/build/
 local.properties
-/app/release
-/app/debug
-/.claude
-/APK
+*.reseam
 
-# Release signing material (never commit)
+# Bundle signing material (never commit)
+bundle-signing.key
 *.jks
 *.keystore
 keystore.b64
+
+# Upstream Eclipse-2 Android module (reference only, not built here)
+upstream/.gradle/
+upstream/build/
+upstream/app/build/
+upstream/local.properties
+upstream/.idea/
+
+# Test inputs and outputs
+*.apk
+*.apks
+*.xapk
+*.apkm
+!upstream/**/*.apk
+
+# Editors
+.idea/
+*.iml
+.DS_Store

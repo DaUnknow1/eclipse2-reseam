@@ -1,51 +1,90 @@
-# Contributing to Eclipse 2
+# Contributing a port
 
-Thanks for helping. Eclipse 2 is maintained at
-[somilkhan/Eclipse-2](https://github.com/somilkhan/Eclipse-2) as the continuation of the
-project created by [ReSo7200](https://github.com/ReSo7200).
+Each Eclipse-2 feature is ported in four steps. Keep the original Java file open next to the new
+Kotlin patch; most hook bodies survive with mechanical edits.
 
-## Reporting bugs
+## 1. Turn the runtime query into a static target
 
-1. Search [existing issues](https://github.com/somilkhan/Eclipse-2/issues) first.
-2. Use the bug report template and include:
-   - Eclipse 2 version and Instagram version (Instagram build matters: hooks are found per build).
-   - Root (LSPosed) or no-root (LSPatch), Android version and device.
-   - The log: companion app -> Logs -> **Save to storage**, then attach the `.txt` file. It already
-     contains a header with app, Instagram and Android versions. Remove anything private first.
+Eclipse-2 finds code at runtime with DexKit. Reseam finds it at patch time with a query that must
+match exactly one method or class.
 
-## Proposing features
+```java
+// Eclipse-2
+bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        .usingStrings("mark_thread_seen-")));
+```
 
-Open a feature request. Features that need device fingerprint spoofing, "anti-ban" evasion, or
-automating actions at scale will not be accepted. Bulk tools must keep safe pacing on by default.
+```kotlin
+// Reseam
+val dmSeen = method("dmSeen") {
+    strings("mark_thread_seen-")
+    returns(Type.Void)
+}
+```
 
-## Development setup
+Rules:
 
-- JDK 17, Android SDK (compileSdk 34), no extra tooling.
-- Build and test:
+- Anchor every query on a string or numeric literal. Structural-only queries drift on every IG
+  release and match siblings.
+- Never call `first()` on a weak query. If it matches more than one method, add a constraint.
+- Declare targets as top-level `val`s in the patch file, named after the behaviour.
+- If no literal exists, use a class name Eclipse-2 already relies on (they are stable where the
+  upstream module relies on them) plus a distinctive call, field, parameter list, or return type.
 
-  ```sh
-  ./gradlew assembleDebug testDebugUnitTest
-  ```
+## 2. Port the body
 
-- Install the debug APK, enable it in LSPosed for Instagram (or patch with LSPatch), force-stop
-  Instagram and reopen it.
-- Hooks locate Instagram classes with DexKit at runtime. Prefer string/structure matchers over
-  obfuscated class names, and log a clear "not found" line instead of crashing when a match fails.
+Use the shim in `apps/instagram/extensions/shim` for reflection. It mirrors the Xposed helpers at
+the same call sites.
 
-## Pull requests
+| Eclipse-2 | Reseam / shim |
+|---|---|
+| `XposedHelpers.getObjectField / setObjectField` | `Fields.get(obj, "name")` / `Fields.set(obj, "name", value)` |
+| `XposedHelpers.callMethod / callStaticMethod` | `Calls.invoke(obj, "name", args)` / `Calls.invokeStatic(...)` |
+| `XposedHelpers.findClass` | `Classes.find(name)` |
+| `param.args[0] = v` | `args[0].set(v)` |
+| `param.setResult(x)` | `returnValue(x)` / `alwaysReturn(x)` |
+| `param.setResult(null); return;` | `returnNull()` |
+| `getResult()` | `result` |
+| `invokeOriginalMethod` | `call(target, args)` / `thisObject.callSuper(...)` |
+| `XposedBridge.log` | `Shim.log(...)` or `Log.i` |
+| `if (!FeatureFlags.isX) return;` | wrap the whole hook in `gate(XSettings.isX) { … }` |
 
-- Branch from `main`, keep each PR focused on one change.
-- Put pure logic in small classes without Android/Xposed dependencies and cover it with JUnit
-  tests under `app/src/test`. CI runs `testDebugUnitTest` and `assembleDebug` on every PR.
-- Keep user-facing strings in `res/values/strings*.xml`; translations are welcome in the
-  matching `values-xx` folders.
-- Describe what you tested and on which Instagram version.
-- Do not bump `versionCode`/`versionName` or edit `CHANGELOG.md` release headings; maintainers
-  do that when releasing (see [RELEASING.md](RELEASING.md)).
+A feature that reads a setting on every call should keep the gate at the hook level so the stock
+code path is untouched while the toggle is off. Extension functions that need to keep state use
+`@Export`, exactly like `extensions/ghost/GhostMode.kt`.
 
-## License
+## 3. Declare the setting
 
-Eclipse 2 is licensed under the GNU General Public License v3.0 (see [LICENSE](LICENSE) and
-[NOTICE](NOTICE)). By opening a pull request you agree that your contribution is released under
-GPL-3.0-only. Do not copy in code that has an incompatible license. If you adapt code from another
-project, say where it came from in the pull request and keep its copyright header.
+Add the toggle to the right object in `apps/instagram/settings` and its title/summary to
+`apps/instagram/settings/src/main/strings/values/strings.xml`. Use the Eclipse-2 string as the
+title, and say what it does in the summary. Ban-risk features get a summary that says so and stay
+`default = false`.
+
+## 4. Verify
+
+```bash
+./gradlew bundle
+reseam patch <IG 457 xapk> --bundle build/reseam/eclipse2.reseam \
+  --trust <pubkey> --output /tmp/patched.apks
+```
+
+The run must report every enabled patch as applied. Then install it, toggle the setting on and off,
+and confirm the off state behaves exactly like stock. Update `docs/eclipse2-parity.md`.
+
+## Ported files
+
+Keep the original copyright line and add the SPDX header for the port:
+
+```kotlin
+// SPDX-FileCopyrightText: 2024-2026 Eclipse 2 contributors
+// SPDX-FileCopyrightText: 2026 eclipse2-reseam contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
+```
+
+Do not copy Eclipse-2's translations in bulk; add English now, translations later.
+
+## Naming
+
+- One patch per Eclipse-2 area, named after the behaviour, not the class.
+- One `method { }` per target, top level, in the same file as the patch that uses it.
+- Settings keep their keys stable after the first release.
