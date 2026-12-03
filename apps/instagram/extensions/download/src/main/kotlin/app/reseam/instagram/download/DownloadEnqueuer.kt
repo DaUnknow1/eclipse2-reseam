@@ -8,6 +8,7 @@ import app.reseam.bundle.Logger
 import app.reseam.bundle.saveMedia
 import app.reseam.instagram.refs.children
 import app.reseam.instagram.settings.DownloadSettings
+import app.reseam.instagram.settings.Eclipse2DownloadSettings
 import app.reseam.instagram.settings.InstagramStrings
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -102,11 +103,16 @@ private fun downloadSingle(metaMedia: Any, media: Any?, context: Context, index:
 }
 
 private fun buildFilename(media: Any, type: MediaType, index: Int): String {
-    val user = username(media)?.takeIf { it.isNotEmpty() } ?: "unknown"
-    val timestamp = SimpleDateFormat("yyyy_MM_dd_HH_mm_ss", Locale.US).format(Date())
-    val uuid = UUID.randomUUID()
+    val parts = mutableListOf<String>()
+    if (Eclipse2DownloadSettings.downloaderUsernameFolder.value) {
+        parts += username(media)?.takeIf { it.isNotEmpty() } ?: "unknown"
+    }
+    if (Eclipse2DownloadSettings.downloaderAddTimestamp.value) {
+        parts += SimpleDateFormat("yyyy_MM_dd_HH_mm_ss", Locale.US).format(Date())
+    }
+    parts += UUID.randomUUID().toString()
     val suffix = if (index > 1) "_$index" else ""
-    return "${user}_${timestamp}_$uuid$suffix${type.extension}"
+    return parts.joinToString("_") + suffix + type.extension
 }
 
 internal fun enqueue(context: Context, media: Any, source: MediaUrl, index: Int): Boolean {

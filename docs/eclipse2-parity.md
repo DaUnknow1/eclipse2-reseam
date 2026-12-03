@@ -8,7 +8,7 @@ Legend: **Ported** = patch builds and applies on 457; **Partial** = some toggles
 > This file is the human-readable view. The machine-readable source of truth is
 > `apps/instagram/settings` — every setting declared there appears below.
 >
-> **Coverage:** 115 Eclipse-2 settings declared, **38 read by a patch** (the rest are declared but
+> **Coverage:** 115 Eclipse-2 settings declared, **40 read by a patch** (the rest are declared but
 > not yet wired), 39 patches apply on IG 457, 4 are still drifted.
 
 ## Areas

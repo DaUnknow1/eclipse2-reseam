@@ -42,6 +42,8 @@ val downloadMedia = patch(InstagramPatchStrings.downloadMedia) {
             Eclipse2DownloadSettings.enablePostDownload,
             Eclipse2DownloadSettings.enableReelDownload,
             Eclipse2DownloadSettings.enableStoryDownload,
+            Eclipse2DownloadSettings.downloaderUsernameFolder,
+            Eclipse2DownloadSettings.downloaderAddTimestamp,
         ),
     )
 
