@@ -65,7 +65,8 @@ public final class CopyProfileUsernameHook {
         String username = profileUsername(fragment);
         TextView handle = findHandle(root, username);
         if (handle == null) {
-            if (loggedMissingHandle.compareAndSet(false, true)) ModuleLog.line(TAG + "profile handle view not found");
+            if (loggedMissingHandle.compareAndSet(false, true))
+                ModuleLog.line(TAG + "profile handle view not found (model username=" + (username != null) + ")");
             return;
         }
         handle.setOnLongClickListener(v -> {
@@ -84,15 +85,34 @@ public final class CopyProfileUsernameHook {
         }
     }
 
+    private static final String[] HANDLE_IDS = {"profile_header_username", "action_bar_title",
+            "action_bar_large_title", "action_bar_textview_title", "action_bar_title_text"};
+
+    /**
+     * The profile handle view. IG 457 does not always expose the username through the profile model
+     * (so {@code username} can be null) and the handle can sit in the action bar outside the fragment
+     * view, so look in the fragment first, then the whole window, by known ids and then by text.
+     */
     private static TextView findHandle(View root, String username) {
-        if (username == null) return null;
         Context context = root.getContext();
-        try {
-            int id = context.getResources().getIdentifier("profile_header_username", "id", context.getPackageName());
-            View byId = id != 0 ? root.findViewById(id) : null;
-            if (byId instanceof TextView tv && matches(tv.getText(), username)) return tv;
-        } catch (Throwable ignored) { }
-        return findMatchingText(root, username);
+        View window = root.getRootView() != null ? root.getRootView() : root;
+        for (View scope : new View[]{root, window}) {
+            for (String name : HANDLE_IDS) {
+                try {
+                    int id = context.getResources().getIdentifier(name, "id", context.getPackageName());
+                    View byId = id != 0 ? scope.findViewById(id) : null;
+                    if (byId instanceof TextView tv && tv.getVisibility() == View.VISIBLE) {
+                        if (username != null ? matches(tv.getText(), username) : normalize(String.valueOf(tv.getText())) != null)
+                            return tv;
+                    }
+                } catch (Throwable ignored) { }
+            }
+            if (username != null) {
+                TextView byText = findMatchingText(scope, username);
+                if (byText != null) return byText;
+            }
+        }
+        return null;
     }
 
     private static TextView findMatchingText(View view, String username) {

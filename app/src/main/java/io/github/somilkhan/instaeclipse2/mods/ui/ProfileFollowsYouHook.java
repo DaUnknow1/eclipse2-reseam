@@ -139,6 +139,8 @@ public class ProfileFollowsYouHook {
         });
     }
 
+    private static boolean loggedNoState, loggedNoName;
+
     private static void apply(Object frag, Relationship.State known) {
         try {
             View root = (View) frag.getClass().getMethod("getView").invoke(frag);
@@ -146,6 +148,13 @@ public class ProfileFollowsYouHook {
             Relationship.State st = known != null ? known : modelState(frag);
             if (st == null) st = cachedResult(frag);
             if (st == null) {
+                if (!loggedNoState) {
+                    loggedNoState = true;
+                    Object vm0 = fieldOfType(frag, VIEW_MODEL);
+                    ModuleLog.line(TAG + "no relationship state yet: viewModel=" + (vm0 != null)
+                            + " user=" + (vm0 != null && IgModels.userClassName() != null && fieldOfType(vm0, IgModels.userClassName()) != null)
+                            + " results=" + RESULTS.size());
+                }
                 // result may still be on its way: look again shortly
                 final Object f = frag;
                 root.postDelayed(() -> { Relationship.State c = cachedResult(f); if (c != null) apply(f, c); }, 1500);
@@ -174,6 +183,7 @@ public class ProfileFollowsYouHook {
                     return;
                 }
             }
+            if (!loggedNoName) { loggedNoName = true; ModuleLog.line(TAG + "name view not visible; state=" + fm); }
             // No visible display name: show the label on its own in the (hidden/empty) name view.
             for (String idName : new String[]{"profile_header_full_name_above_vanity", "profile_header_full_name"}) {
                 @SuppressWarnings("DiscouragedApi")
