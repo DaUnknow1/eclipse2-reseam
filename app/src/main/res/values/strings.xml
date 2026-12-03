@@ -864,4 +864,10 @@ Stay on this screen until it finishes.</string>
     <string name="menu_desc_restart">Restart Instagram to apply changes</string>
     <string name="menu_desc_clear_cache">Free space used by Instagram\'s cache</string>
     <string name="menu_desc_auto_clear_cache">Clear the cache when it grows too big</string>
+    <string name="cat_myinsta_glass">Glass dialogs</string>
+    <string name="cat_myinsta_glass_s">Translucent Eclipse sheets with the screen behind them blurred (Android 12 or newer; older versions get a dark tint)</string>
+    <string name="cat_glass_opacity">Sheet opacity (%)</string>
+    <string name="cat_glass_opacity_s">Lower values let more of the blurred screen show through</string>
+    <string name="cat_glass_blur_radius">Blur strength</string>
+    <string name="cat_glass_blur_radius_s">Blur radius of the screen behind Eclipse sheets, in dp</string>
 </resources>

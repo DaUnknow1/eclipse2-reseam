@@ -9,6 +9,12 @@ verified on a device yet**: nothing below is claimed to work on a phone until a 
 says so (see `docs/testing/DEVICE_TEST_SCRIPTS.md` and Known issues).
 
 ### Fixed after first device log
+- Reels tab ⋯ sheet now also gets Copy caption, Media info and Copy media link (it never goes through the feed post menu, so these rows were missing there). Not verified on a device.
+- Ghost Mode, appear-offline and the theme now install before Instagram opens its first screen on a warm launch (same order as InstaEclipse 0.8.x); on the first launch after an update they lead the background sweep. Not verified on a device.
+- A hook is no longer quarantined because Instagram was swiped away, restarted from the companion or killed for memory while that hook was installing; only real crashes count (Android 11+). This is what disabled Story download. Not verified on a device.
+- In-Instagram menu: smaller header (one chip row, icon-only Support), sections open and close without the slide/flash and Back returns to the same scroll position.
+- Theme: Glass dialogs (translucent, blurred menu pages) with opacity and blur settings are back. Not verified on a device.
+- Exact active time: logs why an inbox row shows "Sent …" instead of the active time, to fix it from the next device log.
 - Module icons and the icons on our post/reel menu rows were missing: the host Application was never captured, so every module drawable and the menu-row icon fixer silently did nothing. It is now taken from the attached Application and falls back to ActivityThread. Not verified on a device.
 - In-Instagram menu redesigned: full-page menu with search, List/Grid switch, descriptions and counts per section, pinned Backup / About / Advanced bar; the companion Features list keeps its scroll position on Back and has a grid view. Not verified on a device.
 - Reel "Download" row in the reel ⋯ sheet did not appear on 457: the row is added by a different class and signature than the hook expected, so it never attached. The hook now always hooks the 457 row adder (X.0Ckv.A0d) and adds one Download row per sheet. Not verified on a device.

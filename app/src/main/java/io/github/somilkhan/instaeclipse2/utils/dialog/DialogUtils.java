@@ -109,10 +109,10 @@ public class DialogUtils {
         TextView title = new TextView(context);
         title.setText(stripEdgeEmoji(I18n.t(context, R.string.ig_dialog_title)));
         title.setTextColor(C_TEXT);
-        title.setTextSize(26);
+        title.setTextSize(22);
         title.setTypeface(null, Typeface.BOLD);
         title.setSingleLine(true);
-        title.setPadding(dp(context, 8), 0, dp(context, 6), 0);
+        title.setPadding(dp(context, 4), 0, dp(context, 6), 0);
         top.addView(title);
         top.addView(statusChip(context, moduleVersion(context), C_TEXT2, null));
         View spacer = new View(context);
@@ -121,8 +121,9 @@ public class DialogUtils {
         LinearLayout support = new LinearLayout(context);
         support.setOrientation(LinearLayout.HORIZONTAL);
         support.setGravity(Gravity.CENTER_VERTICAL);
-        support.setMinimumHeight(dp(context, 44));
-        support.setPadding(dp(context, 12), 0, dp(context, 14), 0);
+        support.setMinimumHeight(dp(context, 40));
+        support.setMinimumWidth(dp(context, 40));
+        support.setPadding(dp(context, 10), 0, dp(context, 10), 0);
         GradientDrawable supportBg = roundedColor(C_CARD, dp(context, 16));
         supportBg.setStroke(dp(context, 1), C_HAIRLINE);
         support.setBackground(supportBg);
@@ -135,18 +136,14 @@ public class DialogUtils {
         supportText.setTextColor(accent());
         supportText.setTextSize(14);
         supportText.setPadding(dp(context, 8), 0, 0, 0);
-        support.addView(supportText);
+        // Icon only: the label was clipped next to the title on narrow screens.
+        support.setContentDescription(supportText.getText());
         support.setClickable(true);
         support.setOnClickListener(v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.TELEGRAM));
         top.addView(support);
         outer.addView(top);
 
-        TextView tagline = new TextView(context);
-        tagline.setText(I18n.t(context, R.string.about_tagline));
-        tagline.setTextColor(C_TEXT2);
-        tagline.setTextSize(16);
-        tagline.setPadding(dp(context, 20), dp(context, 8), dp(context, 20), dp(context, 10));
-        outer.addView(tagline);
+        // Compact header: one row of chips (Instagram version, hook health) instead of tagline + two rows.
         outer.addView(buildStatusChips(context));
 
         // Scrollable middle: grouped sections as a list or as tiles.
@@ -164,7 +161,7 @@ public class DialogUtils {
         final LinearLayout[] mainRef = {mainLayout};
         View search = buildSearchField(context, scrollView, () -> mainRef[0]);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-        slp.setMargins(dp(context, 16), dp(context, 4), dp(context, 8), dp(context, 10));
+        slp.setMargins(dp(context, 16), dp(context, 2), dp(context, 8), dp(context, 6));
         search.setLayoutParams(slp);
         searchRow.addView(search);
         // List / Grid redraw the list in place: reopening the whole dialog made the screen flash.
@@ -212,14 +209,20 @@ public class DialogUtils {
             GhostEmojiManager.addGhostEmojiNextToInbox(activity, GhostModeUtils.isGhostModeActive());
         }
 
-        if (currentDialog != null && currentDialog.isShowing()) {
-            try { currentDialog.dismiss(); } catch (Exception ignored) {}
-        }
-        currentDialog = null;
-
+        // Show the new page first, then drop the old one: no blank frame between pages.
+        AlertDialog previous = currentDialog;
         currentDialog = createFullScreenDialog(context, outer);
         currentDialog.show();
+        if (previous != null) { try { previous.dismiss(); } catch (Exception ignored) {} }
+        mainScroll = new java.lang.ref.WeakReference<>(scrollView);
+        final int restore = mainScrollY;
+        mainScrollY = 0;
+        if (restore > 0) scrollView.post(() -> scrollView.scrollTo(0, restore));
     }
+
+    /** Main menu scroll position, kept while a section is open so Back lands in the same place. */
+    private static int mainScrollY;
+    private static java.lang.ref.WeakReference<ScrollView> mainScroll = new java.lang.ref.WeakReference<>(null);
 
     /** List / Grid switch next to the search field; the choice is kept and the menu redrawn. */
     private static View viewToggle(Context context, int iconRes, int labelRes, boolean active, boolean grid,
@@ -228,8 +231,8 @@ public class DialogUtils {
         LinearLayout box = new LinearLayout(context);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
-        box.setMinimumWidth(dp(context, 52));
-        box.setMinimumHeight(dp(context, 52));
+        box.setMinimumWidth(dp(context, 44));
+        box.setMinimumHeight(dp(context, 44));
         box.setPadding(dp(context, 6), dp(context, 2), dp(context, 6), dp(context, 2));
         box.setBackground(rowRipple(context, dp(context, 12)));
         View icon = glyph(context, iconRes, "", color, 22);
@@ -239,8 +242,7 @@ public class DialogUtils {
         label.setText(I18n.t(context, labelRes));
         label.setTextColor(color);
         label.setTextSize(11);
-        label.setSingleLine(true);
-        box.addView(label);
+        label.setSingleLine(true); // label kept for accessibility only; the icon carries the meaning
         box.setContentDescription(I18n.t(context, labelRes));
         box.setSelected(active);
         box.setClickable(true);
@@ -722,16 +724,11 @@ public class DialogUtils {
      */
     private static View buildStatusChips(Context context) {
         LinearLayout box = new LinearLayout(context);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setPadding(dp(context, 12), 0, dp(context, 12), dp(context, 14));
-
-        LinearLayout versions = new LinearLayout(context);
-        versions.setOrientation(LinearLayout.HORIZONTAL);
-        versions.setGravity(Gravity.CENTER);
-        versions.addView(statusChip(context, "Eclipse 2 " + moduleVersion(context), C_TEXT2, null));
-        versions.addView(statusChip(context, I18n.t(context, R.string.menu_chip_instagram, hostVersion(context)), C_TEXT2, null));
-        box.addView(versions);
+        box.setOrientation(LinearLayout.HORIZONTAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setPadding(dp(context, 13), dp(context, 6), dp(context, 13), dp(context, 6));
+        // The module version is already beside the title; only the Instagram version goes here.
+        box.addView(statusChip(context, I18n.t(context, R.string.menu_chip_instagram, hostVersion(context)), C_TEXT2, null));
 
         java.util.Map<String, FeatureStatusTracker.HealthState> status = FeatureStatusTracker.getHealthStatus();
         java.util.List<String> runtime = new java.util.ArrayList<>();
@@ -768,11 +765,14 @@ public class DialogUtils {
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = dp(context, 6);
+            lp.leftMargin = dp(context, 3);
             health.setLayoutParams(lp);
             box.addView(health);
         }
-        return box;
+        android.widget.HorizontalScrollView hs = new android.widget.HorizontalScrollView(context);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.addView(box);
+        return hs;
     }
 
     private static void appendHealthGroup(StringBuilder out, String heading, java.util.List<String> rows) {
@@ -3050,6 +3050,7 @@ public class DialogUtils {
         layout.addView(sectionHeader(context, I18n.t(context, R.string.theme_section_fonts)));
         layout.addView(buildFontsCard(context));
 
+        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PERSONAL, A_SOCIAL);
         showSectionDialog(context, I18n.t(context, R.string.theme_title), layout, () -> {
         });
     }
@@ -3753,12 +3754,17 @@ public class DialogUtils {
     }
 
     private static void showSectionDialog(Context context, String title, LinearLayout contentLayout, Runnable onSave) {
+        AlertDialog toDismiss = null, toHide = null;
         if (currentDialog != null) {
             if (currentSectionTitle != null && !currentSectionTitle.equals(title) && currentDialog.isShowing()) {
-                currentDialog.hide(); // opened from another section: keep it to come back to
+                toHide = currentDialog; // opened from another section: keep it to come back to
                 sectionStack.push(new Object[]{currentDialog, currentSectionTitle});
             } else {
-                try { currentDialog.dismiss(); } catch (Exception ignored) {}
+                if (currentSectionTitle == null) {
+                    ScrollView sv = mainScroll.get();
+                    if (sv != null) mainScrollY = sv.getScrollY();
+                }
+                toDismiss = currentDialog;
             }
             currentDialog = null;
         }
@@ -3796,11 +3802,13 @@ public class DialogUtils {
             SettingsManager.saveAllFlags();
             Object[] parent = sectionStack.poll();
             if (parent != null) {
-                if (currentDialog != null) { try { currentDialog.dismiss(); } catch (Exception ignored) {} }
+                AlertDialog leaving = currentDialog;
                 currentDialog = (AlertDialog) parent[0];
                 currentSectionTitle = (String) parent[1];
                 currentDialog.show();
+                if (leaving != null) { try { leaving.dismiss(); } catch (Exception ignored) {} }
             } else {
+                currentSectionTitle = null;
                 showEclipseOptionsDialog(context);
             }
         });
@@ -3835,7 +3843,7 @@ public class DialogUtils {
         currentDialog = createFullScreenDialog(context, container);
         currentSectionTitle = title;
         // Tapping outside closes the whole chain, including hidden parents.
-        currentDialog.setOnCancelListener(d -> clearSectionStack());
+        currentDialog.setOnCancelListener(d -> { clearSectionStack(); mainScrollY = 0; });
         // System Back on a section goes back to the main menu (same as the ‹ arrow); only the
         // main menu closes on Back.
         currentDialog.setOnKeyListener((d, keyCode, event) -> {
@@ -3844,6 +3852,9 @@ public class DialogUtils {
             return true;
         });
         currentDialog.show();
+        // Swap after the new page is up, so opening a section never flashes the app behind it.
+        if (toHide != null) toHide.hide();
+        if (toDismiss != null) { try { toDismiss.dismiss(); } catch (Exception ignored) {} }
     }
 
 
@@ -4148,12 +4159,13 @@ public class DialogUtils {
             }
         };
         dialog.setCancelable(true);
+        io.github.somilkhan.instaeclipse2.mods.security.GlassStyle.attach(context, dialog, contentView);
         // The page draws its own C_SHEET background, so the Glass style can still make it translucent.
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            window.getAttributes().windowAnimations = android.R.style.Animation_Activity;
+            window.getAttributes().windowAnimations = 0; // pages swap in place; see showSectionDialog
         }
         return dialog;
     }
