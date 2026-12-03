@@ -38,6 +38,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Story link stickers: when the open story has link stickers, the story ⋯ menu gets
@@ -87,7 +88,7 @@ public class StoryLinksHook {
         }
         for (String key : KEYS) {
             try {
-                List<MethodData> found = bridge.findMethod(FindMethod.create()
+                List<MethodData> found = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass("com.instagram.feed.media.Media")
                                 .paramCount(0)
@@ -114,7 +115,7 @@ public class StoryLinksHook {
         if (DexKitCache.isCacheValid()) builders = DexKitCache.loadMethods("MentionButtons", classLoader);
         if (builders == null || builders.isEmpty()) {
             try {
-                List<MethodData> methods = bridge.findMethod(FindMethod.create()
+                List<MethodData> methods = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings("[INTERNAL] Pause Playback")));
                 builders = new ArrayList<>(
                         io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyOptionBuilders(methods, classLoader));

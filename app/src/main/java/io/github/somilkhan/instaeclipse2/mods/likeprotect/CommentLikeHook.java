@@ -22,6 +22,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Like Protection for comments: holds a comment like behind the UNDO bar, like LikeUndoHook does
@@ -105,7 +106,7 @@ public final class CommentLikeHook {
 
     private static MethodData find(DexKitBridge bridge) {
         try {
-            List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings(COMMENT_PATHS).returnType("void")));
             if (found.isEmpty())
                 found = StringTables.findMethodUsingStrings(bridge, m -> m.returnType("void"), COMMENT_PATHS);

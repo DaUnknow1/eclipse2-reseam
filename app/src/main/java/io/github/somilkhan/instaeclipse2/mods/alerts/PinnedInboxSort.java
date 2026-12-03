@@ -19,6 +19,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * unlimited_pinned_chats: chats pinned with Eclipse sort to the top of the inbox, in any number.
@@ -40,7 +41,7 @@ final class PinnedInboxSort {
         if (methods == null || methods.isEmpty()) {
             methods = new ArrayList<>();
             try {
-                for (MethodData data : bridge.findMethod(FindMethod.create()
+                for (MethodData data : Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings(ANCHOR)))) {
                     Method m = data.getMethodInstance(loader);
                     if (valid(m)) methods.add(m);

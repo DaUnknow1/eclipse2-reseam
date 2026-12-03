@@ -14,6 +14,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.SettingsManager;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Custom UI font: replace Instagram's text typeface with a user-supplied .ttf/.otf.
@@ -369,9 +370,9 @@ public class CustomFontHook {
 
     private boolean installEmojiWorkerHook(final ClassLoader cl) {
         try {
-            if (io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge == null) return false;
+            if (Dex.kit() == null) return false;
             java.util.List<org.luckypray.dexkit.result.MethodData> found =
-                    io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge.findMethod(
+                    Dex.kit().findMethod(
                             org.luckypray.dexkit.query.FindMethod.create().matcher(
                                     org.luckypray.dexkit.query.matchers.MethodMatcher.create()
                                             .name("run")

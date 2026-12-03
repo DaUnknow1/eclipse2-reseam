@@ -19,6 +19,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Filters the story tray by reel type and by verified / unverified owner (Piko's "Filter
@@ -45,7 +46,7 @@ public class StoryTrayFilterHook {
             Class<?> intf = Class.forName(INTF, false, cl);
             Method target = null;
             int n = 0, listIndex = -1;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void").usingStrings("ReelStore.maybeAddNewTrayReelResponseItemIntfs")))) {
                 Method m = md.getMethodInstance(cl);
                 if (!Modifier.isStatic(m.getModifiers())) continue;

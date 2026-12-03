@@ -52,6 +52,7 @@ import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
 import io.github.somilkhan.instaeclipse2.utils.ui.ResIds;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * One-tap download buttons: in the feed post action row (next to Save), in the Reels action
@@ -85,7 +86,7 @@ final class MediaButtons {
             int save = app == null ? 0 : ResIds.id(app, "row_feed_button_save");
             if (save != 0) {
                 try {
-                    for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                             .name("<init>").paramTypes("android.view.View").usingNumbers(save)))) {
                         Class<?> c = Class.forName(md.getClassName(), false, cl);
                         if (ufiButtonFields(c) >= 2) holders.add(c);
@@ -94,7 +95,7 @@ final class MediaButtons {
             }
             if (holders.isEmpty()) {
                 try {
-                    for (ClassData cd : bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+                    for (ClassData cd : Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
                             .fields(FieldsMatcher.create().add(FieldMatcher.create().type(UFI_BUTTON)))))) {
                         Class<?> c = cd.getInstance(cl);
                         if (ufiButtonFields(c) >= 3 && viewCtor(c) != null) holders.add(c);
@@ -264,7 +265,7 @@ final class MediaButtons {
                 outer:
                 for (String marker : new String[]{"ClipsViewPagerImpl_getViewAtIndex",
                         "android_purge_26_q3_ClipsViewPagerImpl_getViewAtIndex"}) {
-                    for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                             .usingStrings(marker).returnType("android.view.View")))) {
                         if (md.isConstructor()) continue;
                         bind = md.getMethodInstance(cl);
@@ -382,7 +383,7 @@ final class MediaButtons {
         if (binds == null || binds.isEmpty()) {
             binds = new java.util.ArrayList<>();
             try {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings("ReelViewerFragment.onCurrentActiveItemBound")))) {
                     if (!md.isConstructor()) binds.add(md.getMethodInstance(cl));
                 }

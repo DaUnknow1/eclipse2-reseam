@@ -19,6 +19,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class GhostScreenshotDetectionHook {
 
@@ -42,7 +43,7 @@ public class GhostScreenshotDetectionHook {
 
         try {
             // Step 1: Find class referencing "ScreenshotNotificationManager"
-            List<ClassData> classes = bridge.findClass(FindClass.create()
+            List<ClassData> classes = Dex.kit().findClass(FindClass.create()
                     .matcher(ClassMatcher.create().usingStrings("ScreenshotNotificationManager")));
 
             if (classes.isEmpty()) {
@@ -54,7 +55,7 @@ public class GhostScreenshotDetectionHook {
                 String className = classData.getName();
 
                 // Step 2: Find all methods in that class
-                List<MethodData> methods = bridge.findMethod(FindMethod.create()
+                List<MethodData> methods = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create().declaredClass(className)));
 
                 for (MethodData method : methods) {

@@ -15,6 +15,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * "Don't save recent searches": opening an account, tag, place or keyword from search neither
@@ -40,7 +41,7 @@ public class RecentSearchesHook {
         };
         int hooks = 0;
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void").paramCount(4)
                     .usingStrings("fbsearch/register_recent_search_click/")))) {
                 if (!md.isMethod()) continue;
@@ -51,9 +52,9 @@ public class RecentSearchesHook {
             ModuleLog.line(TAG + "❌ register click: " + t);
         }
         try {
-            for (ClassData cache : bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+            for (ClassData cache : Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
                     .usingStrings("Error saving recent searches. Clearing results.")))) {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(cache.getName()).returnType("void").paramTypes("java.lang.Object")
                         .addInvoke(MethodMatcher.create().declaredClass("java.lang.System").name("currentTimeMillis"))))) {
                     XposedBridge.hookMethod(md.getMethodInstance(cl), skip);

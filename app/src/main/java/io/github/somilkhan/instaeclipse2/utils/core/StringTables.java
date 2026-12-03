@@ -89,7 +89,7 @@ public final class StringTables {
         java.util.Set<String> tables = new java.util.HashSet<>();
         for (TableRef r : refs) tables.add(r.table.getDescriptor());
         try {
-            for (MethodData m : bridge.findMethod(FindMethod.create().matcher(
+            for (MethodData m : Dex.kit().findMethod(FindMethod.create().matcher(
                     MethodMatcher.create().addUsingString(value, StringMatchType.Equals))))
                 if (!tables.contains(m.getDescriptor())) out.put(m.getDescriptor(), m);
         } catch (Throwable t) {
@@ -116,7 +116,7 @@ public final class StringTables {
         if (extra != null) extra.accept(direct);
         List<MethodData> found;
         try {
-            found = bridge.findMethod(FindMethod.create().matcher(direct));
+            found = Dex.kit().findMethod(FindMethod.create().matcher(direct));
         } catch (Throwable t) {
             ModuleLog.line("(StringTables) direct query failed: " + t);
             found = Collections.emptyList();
@@ -144,7 +144,7 @@ public final class StringTables {
         if (extra != null) extra.accept(viaTable);
         try {
             List<MethodData> out = new ArrayList<>();
-            for (MethodData m : bridge.findMethod(FindMethod.create().matcher(viaTable)))
+            for (MethodData m : Dex.kit().findMethod(FindMethod.create().matcher(viaTable)))
                 if (!tables.contains(m.getDescriptor())) out.add(m);
             return out;
         } catch (Throwable t) {
@@ -197,10 +197,10 @@ public final class StringTables {
     /** Every (table method, case index) pair that returns {@code value}. */
     public static List<TableRef> findTableRefs(DexKitBridge bridge, String value) {
         List<TableRef> refs = new ArrayList<>();
-        if (bridge == null || value == null) return refs;
+        if (Dex.kit() == null || value == null) return refs;
         List<MethodData> tables;
         try {
-            tables = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            tables = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .addUsingString(value, StringMatchType.Equals)
                     .modifiers(Modifier.STATIC)
                     .paramTypes(int.class)
@@ -219,7 +219,7 @@ public final class StringTables {
         Map<String, MethodData> out = new LinkedHashMap<>();
         for (TableRef r : refs) {
             try {
-                for (MethodData m : bridge.findMethod(FindMethod.create().matcher(r.userMatcher())))
+                for (MethodData m : Dex.kit().findMethod(FindMethod.create().matcher(r.userMatcher())))
                     if (!m.getDescriptor().equals(r.table.getDescriptor())) out.putIfAbsent(m.getDescriptor(), m);
             } catch (Throwable t) {
                 ModuleLog.line("(StringTables) user lookup failed for " + r + ": " + t);

@@ -24,6 +24,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * DM presence label ("Active 5m ago" / "Active now" in the inbox and chat header).
@@ -46,7 +47,7 @@ public class ActiveTimeHook {
 
     public void install(DexKitBridge bridge) {
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .paramTypes("android.content.res.Resources", "java.util.List").returnType("java.lang.String")
                     .usingNumbers(NOW_WINDOW)
                     .addInvoke(MethodMatcher.create().declaredClass("android.content.res.Resources").name("getQuantityString"))))) {

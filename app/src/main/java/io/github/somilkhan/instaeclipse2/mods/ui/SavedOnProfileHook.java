@@ -25,6 +25,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Saved one tap away on your own profile (#237): a bookmark button in the profile action bar
@@ -57,7 +58,7 @@ public class SavedOnProfileHook {
         try {
             java.util.List<MethodData> handlerMethods = new java.util.ArrayList<>();
             for (String handler : HANDLERS) {
-                handlerMethods.addAll(bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                handlerMethods.addAll(Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(handler).paramCount(3))));
                 if (!handlerMethods.isEmpty()) break;
             }

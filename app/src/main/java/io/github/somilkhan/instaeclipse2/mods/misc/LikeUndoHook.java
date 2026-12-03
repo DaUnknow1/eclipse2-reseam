@@ -24,6 +24,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Like undo window (#235): a like is held for the Like Protection delay (2–10 s, default 4) behind a
@@ -61,14 +62,14 @@ public class LikeUndoHook {
         if (target == null) {
             try {
                 // 452 and older: the builder itself logs "source_of_like" + "fetchLikeCount".
-                List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings("source_of_like", "fetchLikeCount")
                         .returnType("void")));
                 target = firstTakingMedia(found);
                 if (target == null) {
                     // 457+: "source_of_like" moved into a params helper and "fetchLikeCount" into a
                     // GraphQL builder; the sender still formats "media/%s/%s/" with "like"/"unlike".
-                    List<MethodData> alt = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    List<MethodData> alt = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                             .usingStrings(LIKE_PATH_STRINGS)
                             .returnType("void")));
                     found = alt;

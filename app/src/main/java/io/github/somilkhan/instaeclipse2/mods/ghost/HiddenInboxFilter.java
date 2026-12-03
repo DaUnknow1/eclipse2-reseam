@@ -24,6 +24,7 @@ import io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation;
 import io.github.somilkhan.instaeclipse2.utils.ghost.HiddenThreads;
 import io.github.somilkhan.instaeclipse2.utils.ghost.InboxListFilter;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /** Local inbox-result projection only. Header actions live in the shared discreet-menu hook. */
 public final class HiddenInboxFilter {
@@ -43,7 +44,7 @@ public final class HiddenInboxFilter {
         if (methods == null || methods.isEmpty() || methods.stream().anyMatch(m -> !validMethod(m))) {
             methods = new ArrayList<>();
             try {
-                for (MethodData data : bridge.findMethod(FindMethod.create()
+                for (MethodData data : Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings(ANCHOR)))) {
                     Method method = data.getMethodInstance(loader);
                     if (validMethod(method)) methods.add(method);
@@ -95,7 +96,7 @@ public final class HiddenInboxFilter {
     private static void installRefresh(DexKitBridge bridge, ClassLoader loader) {
         try {
             Set<Class<?>> classes = new LinkedHashSet<>();
-            for (MethodData data : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData data : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("DirectThreadStoreImpl.notifyFolderChange"))))
                 classes.add(data.getMethodInstance(loader).getDeclaringClass());
             if (classes.size() != 1) return;

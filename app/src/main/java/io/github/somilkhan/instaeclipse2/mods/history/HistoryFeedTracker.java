@@ -18,6 +18,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Posts (and reels shown in the feed): Instagram's viewpoint framework. Every visible list item has
@@ -52,7 +53,7 @@ final class HistoryFeedTracker {
             Method dispatch = DexKitCache.isCacheValid() ? DexKitCache.loadMethod(CACHE, cl) : null;
             if (dispatch == null) {
                 Class<?> vd = null;
-                List<MethodData> hits = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create().usingStrings(ANCHOR)));
+                List<MethodData> hits = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create().usingStrings(ANCHOR)));
                 for (MethodData md : hits) {
                     try { vd = Class.forName(md.getClassName(), false, cl); break; } catch (Throwable ignored) {}
                 }

@@ -16,6 +16,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * "Don't report Blend visits": skips the {@code UpdateBlendLastVisitedTime} GraphQL mutation
@@ -39,7 +40,7 @@ final class BlendVisitHook {
         Method m = null;
         if (DexKitCache.isCacheValid()) m = DexKitCache.loadMethod(CACHE, cl);
         if (m == null) {
-            List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .name("invokeSuspend").usingStrings("UpdateBlendLastVisitedTime", "xdt_update_blend_last_visit_time")));
             if (found.size() != 1) {
                 ModuleLog.line(TAG + "❌ " + found.size() + " visit coroutines");

@@ -17,6 +17,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class HideSuggestedFeedItemsHook {
 
@@ -159,7 +160,7 @@ public class HideSuggestedFeedItemsHook {
                     "com.instagram.feed.media.LiveTreeMediaDict"}) {
                 List<MethodData> found;
                 try {
-                    found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                             .declaredClass(owner)
                             .usingEqStrings(java.util.List.of("has_liked"))
                             .returnType("java.lang.Boolean")

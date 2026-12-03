@@ -21,6 +21,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Replays the current story when it ends instead of moving on (Piko's "Loop story").
@@ -55,14 +56,14 @@ public class LoopStoryHook {
             Class<?> fragment = Class.forName(FRAGMENT, false, cl);
             Class<?> reelItem = Class.forName("com.instagram.model.reels.ReelItem", false, cl);
 
-            List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(FRAGMENT).returnType("void").paramTypes("com.instagram.model.reels.ReelItem")
                     .usingStrings("end_scene", "comment")));
             if (found.isEmpty()) {
                 // 458.0.0.0.67 moved the "end_scene" branch into a helper, leaving the completion
                 // handler (A1V there) with "comment" and the photo timer. The replay-check
                 // validation below still has to find exactly one candidate.
-                found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(FRAGMENT).returnType("void").paramTypes("com.instagram.model.reels.ReelItem")
                         .usingStrings("comment")
                         .addUsingField(org.luckypray.dexkit.query.matchers.FieldMatcher.create()
@@ -153,13 +154,13 @@ public class LoopStoryHook {
             if (seeks.size() != 2 || resumeMethod == null) { resumeMethod = null; return; }
 
             // Tell relative from absolute seek on one implementation: relative reads the position.
-            List<ClassData> impls = bridge.findClass(FindClass.create().matcher(ClassMatcher.create().addInterface(api.getName())));
+            List<ClassData> impls = Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create().addInterface(api.getName())));
             String absolute = null;
             for (ClassData impl : impls) {
                 String abs = null;
                 int absCount = 0;
                 for (Method s : seeks) {
-                    List<MethodData> md = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    List<MethodData> md = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                             .declaredClass(impl.getName()).name(s.getName()).paramTypes("int").returnType("void")));
                     if (md.size() != 1) { absCount = -1; break; }
                     boolean readsPosition = false;

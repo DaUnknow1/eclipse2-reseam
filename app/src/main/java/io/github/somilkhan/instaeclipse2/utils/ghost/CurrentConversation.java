@@ -23,6 +23,7 @@ import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /** Shared foreground binding, independent of retention and never sourced from a last-thread ID. */
 public final class CurrentConversation {
@@ -82,7 +83,7 @@ public final class CurrentConversation {
         // igThreadIgid is also an ephemeral-removal path in this build. It is telemetry only:
         // neither a true boolean nor a background store callback proves a foreground conversation.
         try {
-            for (MethodData data : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData data : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("igThreadIgid").paramTypes(KEY, "boolean").returnType("void")))) {
                 XposedBridge.hookMethod(data.getMethodInstance(loader), new XC_MethodHook() {
                     private boolean logged;
@@ -124,7 +125,7 @@ public final class CurrentConversation {
         if (validFormatter(cached)) { keyFormatter = cached; return; }
         try {
             List<Method> found = new ArrayList<>();
-            for (MethodData data : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData data : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(KEY).usingStrings("thread:", "recipients:").returnType("java.lang.String")))) {
                 Method method = data.getMethodInstance(loader);
                 if (validFormatter(method)) found.add(method);

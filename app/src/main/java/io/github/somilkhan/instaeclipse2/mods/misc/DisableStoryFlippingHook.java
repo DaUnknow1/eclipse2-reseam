@@ -14,6 +14,7 @@ import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class DisableStoryFlippingHook {
 
@@ -48,7 +49,7 @@ public class DisableStoryFlippingHook {
             // interface method became a bare bridge to it, and the progress callback also calls
             // it at 100%, so hooking it covers both paths.
             String rvf = "instagram.features.stories.fragment.ReelViewerFragment";
-            List<MethodData> methods = bridge.findMethod(
+            List<MethodData> methods = Dex.kit().findMethod(
                     FindMethod.create().matcher(
                             MethodMatcher.create()
                                     .declaredClass(rvf)
@@ -59,7 +60,7 @@ public class DisableStoryFlippingHook {
             );
             // IG <=451: the (Object)V interface method itself held the body.
             if (methods.isEmpty()) {
-                methods = bridge.findMethod(
+                methods = Dex.kit().findMethod(
                         FindMethod.create().matcher(
                                 MethodMatcher.create()
                                         .declaredClass(rvf)
@@ -74,7 +75,7 @@ public class DisableStoryFlippingHook {
             // holds the literal. It is still the only (ReelItem)V on the fragment that opens the
             // "comment" scene and null-checks "userSession".
             if (methods.isEmpty()) {
-                methods = bridge.findMethod(
+                methods = Dex.kit().findMethod(
                         FindMethod.create().matcher(
                                 MethodMatcher.create()
                                         .declaredClass(rvf)

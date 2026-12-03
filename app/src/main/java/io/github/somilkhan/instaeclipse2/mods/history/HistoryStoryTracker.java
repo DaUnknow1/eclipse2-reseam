@@ -15,6 +15,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.core.MediaFields;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Stories and highlights: the story viewer's per-page bind (the method(s) logging
@@ -46,7 +47,7 @@ final class HistoryStoryTracker {
                     try { onBound(param.args); } catch (Throwable ignored) {}
                 }
             };
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create().usingStrings(ANCHOR)))) {
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create().usingStrings(ANCHOR)))) {
                 try {
                     java.lang.reflect.Method m = md.getMethodInstance(cl);
                     boolean takesItem = false;

@@ -15,6 +15,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Disable Repost (feed + reels/clips + profile grid).
@@ -89,7 +90,7 @@ public class DisableRepostHook {
         Set<String> hooked = new HashSet<>();
         for (String anchor : NEUTRALIZE_ANCHORS) {
             try {
-                for (MethodData md : bridge.findMethod(FindMethod.create()
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings(anchor)))) {
                     String key = md.getDescriptor();
                     if (!hooked.add(key)) continue; // avoid double-hooking a shared method

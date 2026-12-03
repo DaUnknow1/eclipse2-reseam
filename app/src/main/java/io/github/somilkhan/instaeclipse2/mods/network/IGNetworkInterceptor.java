@@ -12,6 +12,7 @@ import io.github.somilkhan.instaeclipse2.mods.misc.FollowStatusHook;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class IGNetworkInterceptor {
 
@@ -58,9 +59,9 @@ public class IGNetworkInterceptor {
     private static void hookChainEntry(ClassLoader classLoader, Class<?> p1, Class<?> p2, Class<?> p3,
                                        XC_MethodHook dropHook) {
         try {
-            if (io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge == null) return;
+            if (Dex.kit() == null) return;
             java.util.List<org.luckypray.dexkit.result.MethodData> found =
-                    io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge.findMethod(
+                    Dex.kit().findMethod(
                             org.luckypray.dexkit.query.FindMethod.create().matcher(
                                     org.luckypray.dexkit.query.matchers.MethodMatcher.create()
                                             .name("startRequest")

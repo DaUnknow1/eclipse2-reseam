@@ -13,6 +13,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.StringTables;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Force "Upload at highest quality" always on.
@@ -36,7 +37,7 @@ public class MaxUploadQualityHook {
 
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
         try {
-            List<MethodData> results = bridge.findMethod(FindMethod.create()
+            List<MethodData> results = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingEqStrings(List.of(PREF_KEY))
                             .returnType("boolean")

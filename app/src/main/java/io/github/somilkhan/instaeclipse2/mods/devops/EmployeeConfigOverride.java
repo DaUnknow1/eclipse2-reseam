@@ -18,6 +18,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Answers "true" for the employee MobileConfig flag wherever Instagram reads it.
@@ -82,7 +83,7 @@ public final class EmployeeConfigOverride {
             }
             List<Method> targets = new ArrayList<>();
             for (String name : names) {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .name(name).returnType("boolean").paramTypes("long")))) {
                     try {
                         Method m = md.getMethodInstance(Module.hostClassLoader);

@@ -20,6 +20,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Exact timestamps (#232): "3 hours ago" / "92 weeks ago" / "3w" → "20/09/2026 16:32".
@@ -44,7 +45,7 @@ public class ExactTimestampHook {
 
         if (target == null) {
             try {
-                List<ClassData> classes = bridge.findClass(FindClass.create()
+                List<ClassData> classes = Dex.kit().findClass(FindClass.create()
                         .matcher(ClassMatcher.create().usingStrings("%d:%02d:%02d", "MMMM d", "MMM d")));
                 for (ClassData cd : classes) {
                     target = findFormatter(cd.getInstance(Module.hostClassLoader));

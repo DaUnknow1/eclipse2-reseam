@@ -8,6 +8,7 @@ import java.lang.reflect.Method;
 
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * ViewPager2's user-input ("swipe enabled") flag, resolved without hardcoded obfuscated names.
@@ -58,9 +59,8 @@ public final class ViewPager2Input {
                     for (Field f : c.getDeclaredFields()) if (f.getType() == vp) { inner = c; break; }
                 }
             }
-            org.luckypray.dexkit.DexKitBridge bridge = io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge;
-            if (inner == null || bridge == null) return null;
-            for (org.luckypray.dexkit.result.MethodData md : bridge.findMethod(org.luckypray.dexkit.query.FindMethod.create()
+            if (inner == null || Dex.kit() == null) return null;
+            for (org.luckypray.dexkit.result.MethodData md : Dex.kit().findMethod(org.luckypray.dexkit.query.FindMethod.create()
                     .matcher(org.luckypray.dexkit.query.matchers.MethodMatcher.create()
                             .declaredClass(inner.getName()).name("onInterceptTouchEvent")))) {
                 for (org.luckypray.dexkit.result.UsingFieldData uf : md.getUsingFields()) {

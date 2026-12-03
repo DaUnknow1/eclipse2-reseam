@@ -15,6 +15,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Load the largest image Instagram already offers. The picker
@@ -38,7 +39,7 @@ public final class HighResolutionImageHook {
         if (pickers == null || pickers.isEmpty()) {
             pickers = new ArrayList<>();
             for (String rt : RESULT_TYPES) {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .returnType(rt).paramTypes("java.lang.Integer", "java.util.List", "int")))) {
                     try {
                         java.lang.reflect.Method m = md.getMethodInstance(cl);

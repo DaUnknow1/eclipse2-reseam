@@ -17,6 +17,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Stops a swipe up in a chat from turning disappearing (vanish) mode on (Piko's "Disable swipe
@@ -38,7 +39,7 @@ public class DisappearingSwipeHook {
     public void install(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> setups = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> setups = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(ClassMatcher.create().usingStrings("disappearing_messages"))
                     .returnType("void").paramCount(0)
                     .addInvoke(MethodMatcher.create()
@@ -48,7 +49,7 @@ public class DisappearingSwipeHook {
                 // Seen on a 458.0.0.0.67 device build: no match with the "disappearing_messages"
                 // class string. Fall back to the shape alone (the only ()V caller of
                 // setRefreshingDistance); the vanish-check pair below must still match exactly.
-                setups = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                setups = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .returnType("void").paramCount(0)
                         .addInvoke(MethodMatcher.create()
                                 .declaredClass("com.instagram.ui.widget.refresh.RefreshableNestedScrollingParent")

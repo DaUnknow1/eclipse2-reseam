@@ -17,6 +17,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Restores Instagram's NATIVE view-once / view-twice corner icon that the "Show View-Once/Twice
@@ -54,7 +55,7 @@ public class ViewOnceBadgeHook {
         try {
             // The render-props ctor inlines BOTH "once" and "replayable" to compute its
             // "isRaven" flag. RavenCornerIcon (0YKc.A00) also references both, so require <init>.
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .name("<init>")
                             .usingStrings("once", "replayable")));

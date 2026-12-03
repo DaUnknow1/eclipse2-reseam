@@ -13,6 +13,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * "Hide sharing posts to Notes": the post's {@code enable_media_notes_production} flag turns on
@@ -40,7 +41,7 @@ public class NoteReshareHook {
             }
         };
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass("com.instagram.feed.media.Media").paramCount(0)
                     .returnType("java.lang.Boolean").usingStrings(FIELD)))) {
                 if (!md.isMethod()) continue;

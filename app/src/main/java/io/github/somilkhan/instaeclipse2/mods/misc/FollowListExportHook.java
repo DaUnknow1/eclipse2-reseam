@@ -46,6 +46,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Export a followers / following list to CSV (#224).
@@ -77,7 +78,7 @@ public class FollowListExportHook {
         try {
             Class<?> frag = findFragment(bridge, cl);
             if (frag == null) { ModuleLog.line(TAG + "❌ FollowListFragment not found"); return; }
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(IgModels.userClassName()).paramCount(0).returnType("java.lang.String").usingNumbers(-1677176261)))) {
                 fullNameGetter = md.getMethodInstance(cl); // "full_name".hashCode()
                 break;
@@ -121,14 +122,14 @@ public class FollowListExportHook {
     static final String[] EXACT_ANCHORS = {"FollowListFragment", "FollowListFragment.LazyLoading"};
 
     private static Class<?> findFragment(DexKitBridge bridge, ClassLoader cl) throws Throwable {
-        for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                 .usingStrings(LEGACY_ANCHOR)))) {
             return cl.loadClass(md.getClassName());
         }
         Class<?> fragmentBase = cl.loadClass("androidx.fragment.app.Fragment");
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (String anchor : EXACT_ANCHORS) {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingEqStrings(List.of(anchor))))) {
                 if (!seen.add(md.getClassName())) continue;
                 Class<?> c;
@@ -223,7 +224,7 @@ public class FollowListExportHook {
             }
         if (pagerField != null) {
             // "load more if idle": the no-arg void method that checks the lifecycle first
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(pagerField.getType().getName()).paramCount(0).returnType("void")
                     .addInvoke(MethodMatcher.create().name("getLifecycle"))))) {
                 pagerLoadMore = md.getMethodInstance(cl);

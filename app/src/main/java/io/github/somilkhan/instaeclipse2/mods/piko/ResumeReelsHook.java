@@ -17,6 +17,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Resumes a reel where you left it when you scroll back to it (Piko's "Resume Reels").
@@ -40,7 +41,7 @@ public class ResumeReelsHook {
     public void install(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> prepares = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> prepares = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("boolean").usingStrings("ClipsVideoPlayer.prepareVideo autoPlayEnabled=")));
             if (prepares.size() != 1) {
                 ModuleLog.line(TAG + "❌ expected 1 prepareVideo, found " + prepares.size());

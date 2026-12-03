@@ -19,6 +19,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Hides the story highlights row on profiles (port of Piko's "Disable highlights").
@@ -42,7 +43,7 @@ public class ProfileHighlightsHook {
     public void install(DexKitBridge bridge) {
         try {
             int n = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .name("bindView").returnType("void").paramCount(4)
                     .usingStrings("ProfileHeaderBinderGroup.bindView")))) {
                 Method m = md.getMethodInstance(io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader);

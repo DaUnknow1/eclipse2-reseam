@@ -33,6 +33,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Playback speed for feed videos and a forced reel seek bar (#247).
@@ -167,7 +168,7 @@ public class PlaybackSpeedHook {
     private static Method findStatic(DexKitBridge bridge, ClassLoader cl, String key, String str, int params) throws Throwable {
         Method m = DexKitCache.isCacheValid() ? DexKitCache.loadMethod(key, cl) : null;
         if (m != null) return m;
-        for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                 .usingStrings(str).returnType("void")))) {
             Method c = md.getMethodInstance(cl);
             if (Modifier.isStatic(c.getModifiers()) && c.getParameterTypes().length == params) {
@@ -196,7 +197,7 @@ public class PlaybackSpeedHook {
                         if (pass == 0) {
                             cands = java.util.Collections.singletonList(md);
                         } else {
-                            cands = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                            cands = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                                     .declaredClass(md.getClassName()).returnType("void")
                                     .paramCount(params).addInvoke(md.getDescriptor())));
                         }
@@ -401,7 +402,7 @@ public class PlaybackSpeedHook {
             List<Method> cached = DexKitCache.isCacheValid() ? DexKitCache.loadMethods("PlaybackSpeed_setters", cl) : null;
             Method start = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("PlaybackSpeed_start", cl) : null;
             if (cached == null || cached.isEmpty() || start == null) {
-                List<ClassData> players = bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+                List<ClassData> players = Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
                         .usingStrings("IgFeedVideoPlayer: Persistent Visible Cover Image")));
                 start = null;
                 // 452.0.0.22+ moved the (Media, …)boolean start method into a subclass of the class
@@ -409,7 +410,7 @@ public class PlaybackSpeedHook {
                 List<ClassData> scan = new ArrayList<>(players);
                 for (ClassData cd : players) {
                     try {
-                        scan.addAll(bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+                        scan.addAll(Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
                                 .superClass(cd.getName()))));
                     } catch (Throwable ignored) {}
                 }
@@ -425,7 +426,7 @@ public class PlaybackSpeedHook {
                     if (start != null) break;
                 }
                 cached = new ArrayList<>();
-                for (MethodData sp : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData sp : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings("setPlaybackSpeed")))) {
                     for (MethodData caller : sp.getCallers()) {
                         try {
@@ -457,7 +458,7 @@ public class PlaybackSpeedHook {
             // impl's "Playback started " callback fires for whichever video actually starts.
             Method started = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("PlaybackSpeed_started", cl) : null;
             if (started == null) {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings("Playback started ")))) {
                     Method m = md.getMethodInstance(cl);
                     if (!Modifier.isStatic(m.getModifiers())) { started = m; break; }
@@ -478,7 +479,7 @@ public class PlaybackSpeedHook {
             // speed is chosen, apply it there too (and override IG's own 1x calls).
             int storyHooks = 0;
             for (Method setter : SETTERS) {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .paramTypes("float").returnType("void").addInvoke(MethodMatcher.create(setter))))) {
                     Method m;
                     try { m = md.getMethodInstance(cl); } catch (Throwable t) { continue; }
@@ -533,7 +534,7 @@ public class PlaybackSpeedHook {
             // Inline literal first (457). The shared string table itself also "uses" the literal,
             // so drop it: its invokes would never lead to the controller.
             addControllers(controllers, io.github.somilkhan.instaeclipse2.utils.core.StringTables.withoutTables(
-                    bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                             .usingStrings(SCRUBBER_MARKER)))));
             // Extra path in case a later build moves the literal into the shared X.0000 string
             // table (as with HideSuggested/MaxUploadQuality). 458.0.0.0.57 still has it inline.
@@ -621,7 +622,7 @@ public class PlaybackSpeedHook {
         try {
             java.util.Set<String> controllers = new java.util.LinkedHashSet<>();
             addControllers(controllers, io.github.somilkhan.instaeclipse2.utils.core.StringTables.withoutTables(
-                    bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                             .usingStrings(SCRUBBER_MARKER)))));
             for (String ctrl : controllers) {
                 var cd = bridge.getClassData(ctrl);
@@ -747,7 +748,7 @@ public class PlaybackSpeedHook {
         try {
             Method gate = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("PlaybackSpeed_scrubberGate", cl) : null;
             if (gate == null) {
-                gate = legacyScrubberGate(bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                gate = legacyScrubberGate(Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings(SCRUBBER_MARKER_LEGACY)
                         .returnType("boolean"))), cl);
                 // Same marker through the shared string table, in case a build moves it there.

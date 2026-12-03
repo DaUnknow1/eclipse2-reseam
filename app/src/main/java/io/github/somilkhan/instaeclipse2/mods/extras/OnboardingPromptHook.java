@@ -17,6 +17,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Skips Instagram's optional "sync contacts" and "share location" onboarding pages. Bloks screens
@@ -35,7 +36,7 @@ public final class OnboardingPromptHook {
         List<Method> launchers = DexKitCache.isCacheValid() ? DexKitCache.loadMethods(CACHE, cl) : null;
         if (launchers == null || launchers.isEmpty()) {
             launchers = new ArrayList<>();
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("BKDataFetcher.fetch")
                     .paramTypes("android.content.Context", "com.instagram.bloks.hosting.IgBloksScreenConfig")
                     .returnType("void")))) {

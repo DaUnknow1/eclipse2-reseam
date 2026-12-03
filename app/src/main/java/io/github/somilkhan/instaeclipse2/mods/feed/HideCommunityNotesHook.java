@@ -14,6 +14,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Hide community notes on posts and reels (#259).
@@ -39,7 +40,7 @@ public class HideCommunityNotesHook {
         String name = DexKitCache.isCacheValid() ? DexKitCache.loadString(CACHE_KEY) : null;
         if (name == null) {
             try {
-                List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(PANDO).paramCount(0).usingNumbers(NOTES_BLOKS_DATA)));
                 if (found.size() != 1) {
                     ModuleLog.line(TAG + "❌ notes getter not found (" + found.size() + ")");

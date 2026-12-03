@@ -15,6 +15,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * "Listen to voice notes secretly": drops the voice "played" receipt.
@@ -36,7 +37,7 @@ final class SecretVoiceHook {
             Method cached = DexKitCache.loadMethod(CACHE, cl);
             if (cached != null) { hook(cached, "cached"); return; }
         }
-        List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        List<MethodData> found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                 .usingStrings("direct_v2/visual_threads/%s/item_seen/", "voice_media")));
         for (MethodData md : found) {
             if (!isReporterShape(md.getParamCount(), md.getReturnTypeName())) continue;

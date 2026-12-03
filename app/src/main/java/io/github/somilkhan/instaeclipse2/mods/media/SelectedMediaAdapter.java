@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Set;
 
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /** Resolved against the loaded APK. The DexKit result is cached per Instagram version + module build (DexKitCache). */
 final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
@@ -377,7 +378,7 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
         try {
             String type = "com.instagram.model.reels.ReelItem";
             Set<Method> matches = new LinkedHashSet<>();
-            for (MethodData data : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData data : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(type).paramCount(0).returnType(MEDIA)
                     .usingEqStrings(List.of("Required value was null."))))) {
                 Method method = data.getMethodInstance(loader);
@@ -470,7 +471,7 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
             MethodMatcher matcher = MethodMatcher.create().declaredClass(type).paramCount(0);
             if (numeric) matcher.usingNumbers(key.hashCode());
             else matcher.usingEqStrings(List.of(key));
-            List<MethodData> candidates = bridge.findMethod(FindMethod.create().matcher(matcher));
+            List<MethodData> candidates = Dex.kit().findMethod(FindMethod.create().matcher(matcher));
             for (MethodData data : candidates) {
                 try {
                     Method method = getterCandidate(key, data.getName(), data.getReturnTypeName(),

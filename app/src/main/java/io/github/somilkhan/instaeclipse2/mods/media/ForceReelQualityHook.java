@@ -16,6 +16,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Forces reel/video playback to a specific quality by hooking LiveTreeMediaDict's
@@ -218,7 +219,7 @@ public class ForceReelQualityHook {
     private static Method resolveVideoVersionsGetter(DexKitBridge bridge, ClassLoader classLoader) {
         for (String dictClass : DICT_CLASS_CANDIDATES) {
             try {
-                List<MethodData> results = bridge.findMethod(FindMethod.create()
+                List<MethodData> results = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass(dictClass)
                                 .paramCount(0)
@@ -241,7 +242,7 @@ public class ForceReelQualityHook {
     private static String resolveHeightGetterName(DexKitBridge bridge, ClassLoader classLoader) {
         for (String versionClass : VIDEO_VERSION_CLASS_CANDIDATES) {
             try {
-                List<MethodData> results = bridge.findMethod(FindMethod.create()
+                List<MethodData> results = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass(versionClass)
                                 .paramCount(0)

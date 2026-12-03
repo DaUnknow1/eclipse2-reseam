@@ -15,6 +15,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Removes the empty strip Instagram reserves under its bottom tab bar for the system navigation
@@ -35,7 +36,7 @@ public class BottomSpaceHook {
         try {
             Method target = null;
             int n = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("int").usingStrings("config_showNavigationBar", "_hasNavigationBar_notFound")))) {
                 Method m = md.getMethodInstance(io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader);
                 Class<?>[] p = m.getParameterTypes();

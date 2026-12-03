@@ -20,6 +20,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class DevOptionsUnlockHook {
 
@@ -125,7 +126,7 @@ public class DevOptionsUnlockHook {
             if (!found) {
                 ModuleLog.line("(InstaEclipse | DevOptionsEnable): ⚠️ Tier 2 failed. Discovery Tier 3 (Config ID)...");
                 for (long configId : IS_EMPLOYEE_CONFIG_IDS) {
-                    List<MethodData> idMethods = bridge.findMethod(FindMethod.create()
+                    List<MethodData> idMethods = Dex.kit().findMethod(FindMethod.create()
                             .matcher(MethodMatcher.create()
                                     .usingNumbers(configId)
                                     .returnType("boolean")
@@ -146,7 +147,7 @@ public class DevOptionsUnlockHook {
             // Final Debug Trace: If all tiers fail, log where the string is used ANYWHERE
             if (!found) {
                 ModuleLog.line("(InstaEclipse | DevOptionsEnable): ❌ Tier 3 failed. Debugging global references...");
-                List<MethodData> debugMethods = bridge.findMethod(FindMethod.create()
+                List<MethodData> debugMethods = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings("is_employee")));
                 for (MethodData m : debugMethods) {
                     ModuleLog.line("(InstaEclipse | DevOptionsDebug): String 'is_employee' found in: " + m.getClassName() + "." + m.getName());
@@ -176,7 +177,7 @@ public class DevOptionsUnlockHook {
      */
     private MethodData resolveEmployeeGateStructurally(DexKitBridge bridge) {
         try {
-            List<MethodData> getters = bridge.findMethod(FindMethod.create()
+            List<MethodData> getters = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .declaredClass(MOBILECONFIG_GETTER_CLASS)
                             .returnType("boolean")
@@ -188,7 +189,7 @@ public class DevOptionsUnlockHook {
                 getterInvoke.add(MethodMatcher.create(getter.getDescriptor()));
             }
 
-            List<MethodData> candidates = bridge.findMethod(FindMethod.create()
+            List<MethodData> candidates = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .returnType("boolean")
                             .paramTypes(USER_SESSION_CLASS)
@@ -304,7 +305,7 @@ public class DevOptionsUnlockHook {
 
     private void hookAllBooleanMethodsInClass(DexKitBridge bridge, String className) {
         try {
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create().declaredClass(className))
             );
 

@@ -15,6 +15,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class BottomSheetHookUtil {
 
@@ -31,7 +32,7 @@ public class BottomSheetHookUtil {
         }
 
         try {
-            List<MethodData> methods = bridge.findMethod(
+            List<MethodData> methods = Dex.kit().findMethod(
                     FindMethod.create()
                             .matcher(MethodMatcher.create().usingStrings("BottomSheetConstants"))
             );

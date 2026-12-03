@@ -16,6 +16,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class GhostViewOnceHook {
 
@@ -60,7 +61,7 @@ public class GhostViewOnceHook {
      */
     private boolean tryHookViewOnce(DexKitBridge bridge, FindMethod query, String tag) {
         try {
-            List<MethodData> methods = bridge.findMethod(query);
+            List<MethodData> methods = Dex.kit().findMethod(query);
             for (MethodData method : methods) {
                 if (method.getParamTypes().size() != 3) continue;
                 if (!String.valueOf(method.getReturnType()).contains("void")) continue;

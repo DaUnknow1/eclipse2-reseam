@@ -15,6 +15,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Save a received Instant (#184). "Instants" is internally `quicksnap`, and its viewer is Jetpack
@@ -88,8 +89,8 @@ public class InstantSaveHook {
             } catch (Throwable ignored) {}
         }
         try {
-            if (io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge == null) return null;
-            for (org.luckypray.dexkit.result.ClassData cd : io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge.findClass(
+            if (Dex.kit() == null) return null;
+            for (org.luckypray.dexkit.result.ClassData cd : Dex.kit().findClass(
                     org.luckypray.dexkit.query.FindClass.create().matcher(
                             org.luckypray.dexkit.query.matchers.ClassMatcher.create().className(
                                     VIEWER_PREFIX, org.luckypray.dexkit.query.enums.StringMatchType.StartsWith)))) {

@@ -25,6 +25,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.utils.ui.ResIds;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Hides the Follow button on stories and next to the author on Reels (Piko's "Hide follow
@@ -61,14 +62,14 @@ public class FollowButtonsHook {
         try {
             Method bind = null, name = null;
             int nb = 0, nn = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void").paramCount(1).usingStrings("StoryLegacyViewComponent.")))) {
                 Method m = md.getMethodInstance(Module.hostClassLoader);
                 if (Modifier.isStatic(m.getModifiers()) || m.getParameterTypes()[0] != Object.class) continue;
                 bind = m;
                 nb++;
             }
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("java.lang.String").paramCount(0).usingStrings(STORY_COMPONENT)))) {
                 Method m = md.getMethodInstance(Module.hostClassLoader);
                 if (Modifier.isStatic(m.getModifiers())) continue;

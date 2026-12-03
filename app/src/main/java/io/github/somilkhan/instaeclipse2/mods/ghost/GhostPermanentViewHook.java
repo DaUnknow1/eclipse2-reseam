@@ -15,6 +15,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Makes view-once and view-twice (replayable) media behave like permanent media.
@@ -63,7 +64,7 @@ public class GhostPermanentViewHook {
         }
 
         try {
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("archived_media_timestamp", "view_mode")
                             .paramCount(1)));

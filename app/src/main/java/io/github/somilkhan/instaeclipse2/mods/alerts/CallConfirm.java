@@ -20,6 +20,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * confirm_calls: asks "Start a call?" before an audio or video call starts. Hooks the DM call
@@ -81,14 +82,14 @@ final class CallConfirm {
 
     private static Method find(DexKitBridge bridge, ClassLoader loader) {
         try {
-            for (MethodData data : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData data : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("itas-android").returnType("void").paramCount(4)))) {
                 Method m = data.getMethodInstance(loader);
                 if (valid(m)) return m;
             }
         } catch (Throwable ignored) {}
         try { // Fallback: signature only.
-            for (MethodData data : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData data : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void").paramTypes(null, null, ARGS, "boolean")))) {
                 Method m = data.getMethodInstance(loader);
                 if (valid(m)) return m;

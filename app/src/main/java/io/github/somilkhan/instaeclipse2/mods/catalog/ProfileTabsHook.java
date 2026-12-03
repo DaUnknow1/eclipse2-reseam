@@ -16,6 +16,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Hides profile tabs (Reels, Reposts, Tagged).
@@ -31,7 +32,7 @@ public class ProfileTabsHook {
     public void install(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("profile_clips", "profile_reposts", "profile_tagged_media_photos_of_you")
                     .returnType("java.util.List").paramTypes("com.instagram.user.model.User")));
             if (found.size() != 1) {

@@ -73,6 +73,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
             new java.util.concurrent.atomic.AtomicBoolean();
     /** Process-local: a new Instagram process creates a fresh coordinator and reinstalls hooks. */
     private static final HookInstallCoordinator INSTALL_COORDINATOR = new HookInstallCoordinator();
+    /** The process DexKit bridge, or null until a lookup opens it. Owned by {@link io.github.somilkhan.instaeclipse2.utils.core.Dex}; read it through {@code Dex.kit()}. */
     public static DexKitBridge dexKitBridge;
     public static ClassLoader hostClassLoader;
     public static String moduleSourceDir;
@@ -138,17 +139,11 @@ public class Module extends io.github.libxposed.api.XposedModule {
             // Earliest point: catches crashes during our own hook setup too.
             io.github.somilkhan.instaeclipse2.utils.crash.CrashReporter.install(lpparam.packageName);
             try {
-                if (dexKitBridge == null) {
-                    // Load the .so file from your module (if not already loaded)
-                    System.load(moduleLibDir + "/libdexkit.so");
-                    // ModuleLog.line("libdexkit.so loaded successfully.");
-
-                    // Initialize DexKitBridge with the target app's APK
-                    dexKitBridge = DexKitBridge.create(lpparam.appInfo.sourceDir);
-                    // 457+: strings moved into shared switch tables; StringTables reads them from the APK.
-                    io.github.somilkhan.instaeclipse2.utils.core.StringTables.init(lpparam.appInfo.sourceDir);
-                    // ModuleLog.line("DexKitBridge initialized with target APK: " + lpparam.appInfo.sourceDir);
-                }
+                // DexKit is opened by the first hook that actually misses its cache entry
+                // (utils/core/Dex). Opening it here cost a full dex parse of the Instagram APK on
+                // every launch, including launches where every lookup was already cached.
+                io.github.somilkhan.instaeclipse2.utils.core.Dex.configure(
+                        lpparam.appInfo.sourceDir, moduleLibDir);
 
                 if (!INSTALL_COORDINATOR.tryClaimEntry()) {
                     android.util.Log.i("InstaEclipse", "entry hooks already installed in this process; ignoring "
@@ -161,13 +156,8 @@ public class Module extends io.github.libxposed.api.XposedModule {
                 // Call the method to hook the target app
                 hookInstagram(lpparam);
 
-            } catch (UnsatisfiedLinkError e) {
-                // An Error, not an Exception: e.g. a native lib the kernel's page size can't map
-                // (16 KB-page devices need 16 KB-aligned segments). Log it instead of failing silently.
-                ModuleLog.line("(InstaEclipse): ❌ libdexkit.so failed to load for " + lpparam.packageName
-                        + " (no features will work): " + e);
             } catch (Throwable e) {
-                ModuleLog.line("(InstaEclipse): ❌ Failed to initialize DexKitBridge for " + lpparam.packageName + ": " + e);
+                ModuleLog.line("(InstaEclipse): ❌ Failed to install hooks for " + lpparam.packageName + ": " + e);
             }
         }
     }
@@ -932,6 +922,8 @@ public class Module extends io.github.libxposed.api.XposedModule {
                                 + " duration=" + took + " ms (prefetch " + prefetchMs[0] + " ms, steps "
                                 + io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.totalInstallMs()
                                 + " ms) slowest: " + io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.slowest(5));
+                        ModuleLog.line("(InstaEclipse): DexKit "
+                                + io.github.somilkhan.instaeclipse2.utils.core.Dex.report());
                     };
                     int cores = Runtime.getRuntime().availableProcessors();
                     // Device evidence (Xiaomi 2602BPC18I, IG 457): even a warm sweep spends 30-50 s in class loading and
@@ -941,7 +933,6 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     boolean forceSync = warm ? "1".equals(debugProp("debug.instaeclipse.warmsync"))
                             : "1".equals(debugProp("debug.instaeclipse.coldsync"));
                     if ("1".equals(debugProp("debug.instaeclipse.bgsweep")) || !forceSync) {
-                        try { dexKitBridge.setThreadNum(Math.max(1, cores / 2)); } catch (Throwable ignored) { }
                         Thread t = new Thread(sweep, "InstaEclipse-Init");
                         t.setPriority(warm ? Thread.NORM_PRIORITY - 1 : Thread.MIN_PRIORITY);
                         t.start();
@@ -954,9 +945,9 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         long p0 = android.os.SystemClock.elapsedRealtime();
                         try {
                             skip(""); // build the debug-skip set once, before the workers share it
-                            io.github.somilkhan.instaeclipse2.utils.core.IgModels.ensure(dexKitBridge, hostClassLoader);
+                            io.github.somilkhan.instaeclipse2.utils.core.IgModels.ensure(
+                                    io.github.somilkhan.instaeclipse2.utils.core.Dex.kit(), hostClassLoader);
                             int workers = Math.min(4, cores);
-                            dexKitBridge.setThreadNum(Math.max(1, cores / workers));
                             boolean done = io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.runParallel(
                                     io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.partition(PREFETCH_STEPS, workers),
                                     chunk -> io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.asResolveOnly(chunk, installFeatureHooks),
@@ -967,7 +958,6 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         }
                         prefetchMs[0] = android.os.SystemClock.elapsedRealtime() - p0;
                     }
-                    try { dexKitBridge.setThreadNum(Math.max(1, cores / 2)); } catch (Throwable ignored) { }
                     sweep.run();
                 }
 

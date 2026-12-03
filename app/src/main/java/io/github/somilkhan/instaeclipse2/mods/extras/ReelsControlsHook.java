@@ -15,6 +15,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import io.github.somilkhan.instaeclipse2.utils.ui.ViewPager2Input;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Reels viewer controls, keyed on IG's own "android_purge_…" markers:
@@ -45,7 +46,7 @@ public class ReelsControlsHook {
             }
             // 457+: the purge marker is gone; the opt-in gate is a static
             // boolean (UserSession, boolean) that compares a MobileConfig string with "auto_scroll".
-            for (MethodData md : bridge.findMethod(org.luckypray.dexkit.query.FindMethod.create()
+            for (MethodData md : Dex.kit().findMethod(org.luckypray.dexkit.query.FindMethod.create()
                     .matcher(org.luckypray.dexkit.query.matchers.MethodMatcher.create()
                             .usingStrings("auto_scroll")
                             .modifiers(java.lang.reflect.Modifier.STATIC)

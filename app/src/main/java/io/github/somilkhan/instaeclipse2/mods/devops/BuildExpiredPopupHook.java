@@ -14,6 +14,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class BuildExpiredPopupHook {
 
@@ -67,7 +68,7 @@ public class BuildExpiredPopupHook {
         // ── DexKit path ───────────────────────────────────────────────────────
         try {
             // Primary: find the show-popup method via "lockout_active" string.
-            List<MethodData> showMethods = bridge.findMethod(FindMethod.create()
+            List<MethodData> showMethods = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("lockout_active")
                             .returnType("void")));
@@ -95,7 +96,7 @@ public class BuildExpiredPopupHook {
             }
 
             // Secondary: hook the snooze-expired boolean check
-            List<MethodData> checkMethods = bridge.findMethod(FindMethod.create()
+            List<MethodData> checkMethods = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("snooze_expiration_lockout_manager")
                             .returnType("boolean")));

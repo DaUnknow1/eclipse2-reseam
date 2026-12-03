@@ -76,6 +76,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class FeedVideoDownloadHook {
 
@@ -1227,7 +1228,7 @@ public class FeedVideoDownloadHook {
         try {
             List<ClassData> classes = new ArrayList<>();
             for (String intf : MediaClassNames.VIDEO_VERSION_INTF) {
-                classes.addAll(bridge.findClass(FindClass.create()
+                classes.addAll(Dex.kit().findClass(FindClass.create()
                         .matcher(ClassMatcher.create()
                                 .addInterface(intf, StringMatchType.Equals, false))));
                 if (!classes.isEmpty()) break; // newest name that exists wins
@@ -1238,7 +1239,7 @@ public class FeedVideoDownloadHook {
             List<Method> hooked = new ArrayList<>();
             for (ClassData classData : classes) {
                 try {
-                    List<MethodData> methods = bridge.findMethod(FindMethod.create()
+                    List<MethodData> methods = Dex.kit().findMethod(FindMethod.create()
                             .matcher(MethodMatcher.create()
                                     .declaredClass(classData.getName())
                                     .name("getUrl")
@@ -1280,7 +1281,7 @@ public class FeedVideoDownloadHook {
                 }
             }
             if (discovered == null && liveTreeMediaDictClass == null) {
-                List<ClassData> classes = bridge.findClass(FindClass.create()
+                List<ClassData> classes = Dex.kit().findClass(FindClass.create()
                         .matcher(ClassMatcher.create()
                                 .usingStrings("video_to_carousel_cut_info")));
                 for (ClassData data : classes) {
@@ -1329,7 +1330,7 @@ public class FeedVideoDownloadHook {
             }
 
             if (resolvedVideoVersionsGetters.isEmpty()) {
-                List<MethodData> results = bridge.findMethod(FindMethod.create()
+                List<MethodData> results = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .paramCount(0)
                                 .usingEqStrings(List.of("video_versions"))));
@@ -1389,7 +1390,7 @@ public class FeedVideoDownloadHook {
                 }
             }
             if (carouselMediaGetter == null) {
-                List<MethodData> results = bridge.findMethod(FindMethod.create()
+                List<MethodData> results = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .paramCount(0)
                                 .returnType("java.util.List")
@@ -1424,7 +1425,7 @@ public class FeedVideoDownloadHook {
                 Method cached = DexKitCache.loadMethod("MediaDownload_HasAudio", classLoader);
                 if (cached != null) { cached.setAccessible(true); hasAudioGetter = cached; return; }
             }
-            List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass("com.instagram.feed.media.Media")
                     .paramCount(0)
                     .returnType("java.lang.Boolean")
@@ -1468,7 +1469,7 @@ public class FeedVideoDownloadHook {
                     "com.instagram.feed.media.LiveTreeMediaDict"}) {
                 List<MethodData> found;
                 try {
-                    found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                             .declaredClass(owner)
                             .paramCount(0)
                             .returnType("java.lang.String")
@@ -1711,7 +1712,7 @@ public class FeedVideoDownloadHook {
 
     private static Method resolveMediaGetterUncached(DexKitBridge bridge, ClassLoader classLoader, String field) {
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass("com.instagram.feed.media.Media")
                     .paramCount(0)
                     .usingEqStrings(List.of(field))))) {
@@ -1842,7 +1843,7 @@ public class FeedVideoDownloadHook {
             boolean knownNone = resolvedIsVideoMethod == null && DexKitCache.isCacheValid()
                     && "none".equals(DexKitCache.loadString("MediaDownload_IsVideo_state"));
             if (resolvedIsVideoMethod == null && !knownNone) {
-                List<MethodData> wrappers = bridge.findMethod(FindMethod.create()
+                List<MethodData> wrappers = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .returnType("void")
                                 .usingStrings("asl_session_id", "is_video", "is_carousel")));
@@ -1906,7 +1907,7 @@ public class FeedVideoDownloadHook {
 
         try {
             // Step 1: find the user class via the stable validation string
-            List<MethodData> userMethods = bridge.findMethod(FindMethod.create()
+            List<MethodData> userMethods = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("username_missing_during_update")));
 
@@ -1930,7 +1931,7 @@ public class FeedVideoDownloadHook {
             // dropping any candidate that ALSO references the `full_name` field id — the pure
             // username getter never reads full_name. (Fix ported from PR #200 by izadiegizabal.)
             try {
-                List<MethodData> ugMethods = bridge.findMethod(FindMethod.create()
+                List<MethodData> ugMethods = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass(userClass.getName())
                                 .returnType("java.lang.String")
@@ -1940,7 +1941,7 @@ public class FeedVideoDownloadHook {
                     // Candidates that ALSO read full_name = the display-name getter → exclude.
                     java.util.Set<String> readsFullName = new java.util.HashSet<>();
                     try {
-                        for (MethodData md : bridge.findMethod(FindMethod.create()
+                        for (MethodData md : Dex.kit().findMethod(FindMethod.create()
                                 .matcher(MethodMatcher.create()
                                         .declaredClass(userClass.getName())
                                         .returnType("java.lang.String")
@@ -1995,7 +1996,7 @@ public class FeedVideoDownloadHook {
         }
 
         try {
-            List<MethodData> res = bridge.findMethod(FindMethod.create()
+            List<MethodData> res = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .declaredClass("com.instagram.feed.media.Media")
                             .paramCount(0)
@@ -2065,7 +2066,7 @@ public class FeedVideoDownloadHook {
         // authorship, e.g. QpF's own-post check) rather than "owner"/"group"/etc.
         if (liveTreeMediaDictClass != null) {
             try {
-                List<MethodData> results = bridge.findMethod(FindMethod.create()
+                List<MethodData> results = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass(liveTreeMediaDictClass.getName())
                                 .paramCount(0)

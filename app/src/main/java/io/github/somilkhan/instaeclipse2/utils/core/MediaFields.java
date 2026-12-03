@@ -36,7 +36,7 @@ public final class MediaFields {
         for (String key : keys) {
             if (TYPED.containsKey(key)) continue;
             try {
-                List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(IgModels.MEDIA).paramCount(0).usingEqStrings(java.util.List.of(key))));
                 for (MethodData md : found) {
                     if ("void".equals(md.getReturnTypeName())) continue;

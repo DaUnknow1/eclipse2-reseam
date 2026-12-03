@@ -15,6 +15,7 @@ import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * "Mark as read after reply" (Piko port). With Ghost seen on, GhostDMSeenHook drops each read
@@ -50,7 +51,7 @@ public final class MarkReadAfterReplyHook {
     public void install(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> text = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> text = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("send_text_message").paramCount(0).returnType(String.class.getName())));
             Class<?> base = null;
             for (MethodData m : text) {
@@ -60,7 +61,7 @@ public final class MarkReadAfterReplyHook {
             }
             if (base == null) { ModuleLog.line(TAG + "❌ message send class not found, skipping"); return; }
 
-            List<MethodData> ok = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> ok = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("Mutation Successfully Sent").paramCount(2).returnType("void")));
             if (ok.size() != 1) { ModuleLog.line(TAG + "❌ " + ok.size() + " send callbacks, skipping"); return; }
             Method callback = ok.get(0).getMethodInstance(cl);

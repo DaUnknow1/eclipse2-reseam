@@ -18,6 +18,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.ghost.ReadReceiptWhitelist;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Handles Ghost Mode for Direct Messages (DM) in Instagram.
@@ -55,7 +56,7 @@ public class GhostDMSeenHook {
 
         try {
             // Step 1: Find all methods containing "mark_thread_seen-"
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings("mark_thread_seen-")));
 
             if (methods.isEmpty()) {

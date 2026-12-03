@@ -17,6 +17,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class GhostTypingIndicatorHook {
 
@@ -40,7 +41,7 @@ public class GhostTypingIndicatorHook {
 
         try {
             // Step 1: Find methods containing the string "is_typing_indicator_enabled"
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings("is_typing_indicator_enabled")));
 
             if (methods.isEmpty()) {

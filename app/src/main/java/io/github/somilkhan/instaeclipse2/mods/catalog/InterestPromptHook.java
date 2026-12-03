@@ -20,6 +20,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * "Hide interest prompts": the "Interested? / Not interested" content-control card Instagram adds
@@ -47,7 +48,7 @@ public class InterestPromptHook {
         int hooks = 0;
         ClassLoader cl = Module.hostClassLoader;
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass("com.instagram.feed.media.Media").paramCount(0)
                     .usingStrings("feed_on_impression_control")))) {
                 if (!md.isMethod() || "void".equals(md.getReturnTypeName())) continue; // skip <clinit>
@@ -72,7 +73,7 @@ public class InterestPromptHook {
     }
 
     private int installRowSkip(DexKitBridge bridge, ClassLoader cl) throws Throwable {
-        List<ClassData> enums = bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+        List<ClassData> enums = Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
                 .superClass("java.lang.Enum").usingStrings(ROW, "content_control_unified")));
         if (enums.size() != 1) {
             ModuleLog.line(TAG + "⚠️ row type enum: " + enums.size() + " matches");
@@ -83,7 +84,7 @@ public class InterestPromptHook {
             if (ROW.equals(((Enum<?>) c).name())) rowOrdinal = ((Enum<?>) c).ordinal();
         }
         if (rowOrdinal < 0) return 0;
-        List<MethodData> binders = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        List<MethodData> binders = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                 .name("buildRowViewTypes").addUsingField(org.luckypray.dexkit.query.matchers.FieldMatcher.create()
                         .declaredClass(rowEnum.getName()))));
         Set<Method> adders = new LinkedHashSet<>();

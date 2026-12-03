@@ -13,6 +13,7 @@ import java.util.function.Predicate;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.core.StringTables;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * DexKit lookups shared by the "Extras" hooks: resolve once, cache the result per IG version,
@@ -54,7 +55,7 @@ final class ExtrasLookup {
      */
     static List<MethodData> byStrings(DexKitBridge bridge, String... strings) {
         List<MethodData> direct = StringTables.withoutTables(
-                bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create().usingStrings(strings))));
+                Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create().usingStrings(strings))));
         if (direct.isEmpty()) return StringTables.findMethodUsingStrings(bridge, null, strings);
         if (strings.length != 1) return direct;
         // 457 keeps some inline copies of a string and routes others through the shared table

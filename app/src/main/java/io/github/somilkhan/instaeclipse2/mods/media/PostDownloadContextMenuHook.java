@@ -30,6 +30,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Injects a "Download" entry into the feed-post three-dots (⋮) menu.
@@ -200,7 +201,7 @@ public class PostDownloadContextMenuHook {
         }
 
         try {
-            List<ClassData> pass1 = bridge.findClass(FindClass.create()
+            List<ClassData> pass1 = Dex.kit().findClass(FindClass.create()
                     .matcher(ClassMatcher.create()
                             .usingStrings("MediaOptionsOverflowMenuCreator")));
 
@@ -212,7 +213,7 @@ public class PostDownloadContextMenuHook {
             String creatorClassName = pass1.get(0).getName();
             menuCreatorClass = classLoader.loadClass(creatorClassName);
 
-            List<MethodData> pass2 = bridge.findMethod(FindMethod.create()
+            List<MethodData> pass2 = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .declaredClass(creatorClassName)
                             .returnType("void")));
@@ -404,7 +405,7 @@ public class PostDownloadContextMenuHook {
     private static void resolveReelClickDispatcher(DexKitBridge bridge, ClassLoader loader) {
         reelClickDispatcher = null;
         try {
-            List<MethodData> matches = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> matches = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void")
                     .paramTypes("com.instagram.feed.media.mediaoption.MediaOption$Option")
                     .usingStrings(List.of("ClipsOrganicMoreOptionsHelper_handleOptionSelected"),
@@ -443,7 +444,7 @@ public class PostDownloadContextMenuHook {
         try {
             String optionClassName = "com.instagram.feed.media.mediaoption.MediaOption$Option";
 
-            List<MethodData> results = bridge.findMethod(FindMethod.create()
+            List<MethodData> results = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .returnType("void")
                             .paramTypes(optionClassName)));
@@ -558,7 +559,7 @@ public class PostDownloadContextMenuHook {
             String typeDesc = "L" + optionClassName.replace('.', '/') + ";";
             String prefix = typeDesc + "->";
 
-            List<MethodData> results = bridge.findMethod(FindMethod.create()
+            List<MethodData> results = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .paramTypes("boolean")
                             .returnType("java.util.List")

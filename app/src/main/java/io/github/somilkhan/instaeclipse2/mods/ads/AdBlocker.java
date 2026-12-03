@@ -14,6 +14,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class AdBlocker {
 
@@ -45,7 +46,7 @@ public class AdBlocker {
 
         try {
             for (String marker : INSERT_ITEM_MARKERS) {
-                List<MethodData> methods = bridge.findMethod(
+                List<MethodData> methods = Dex.kit().findMethod(
                         FindMethod.create().matcher(
                                 MethodMatcher.create().usingStrings(marker)
                         )

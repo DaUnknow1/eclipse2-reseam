@@ -25,6 +25,7 @@ import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class DisableVideoAutoPlayHook {
     private static final String PLAY_DRAWABLE_FIELD = "InstaEclipseManualVideoPlayDrawable";
@@ -58,7 +59,7 @@ public class DisableVideoAutoPlayHook {
     private void findAndHookDynamicMethod(DexKitBridge bridge) {
         try {
             // Step 1: Find methods referencing "ig_disable_video_autoplay"
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("ig_disable_video_autoplay")
                     )

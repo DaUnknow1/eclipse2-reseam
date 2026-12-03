@@ -27,6 +27,7 @@ import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * "Media info" (#231): resolution, duration, codec, audio, the available video qualities (from the
@@ -218,8 +219,7 @@ final class MediaInfo {
             if (m == null) {
                 m = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("MediaInfo_" + key, Module.hostClassLoader) : null;
                 if (m == null) {
-                    DexKitBridge bridge = Module.dexKitBridge;
-                    List<MethodData> found = bridge == null ? List.of() : bridge.findMethod(FindMethod.create()
+                    List<MethodData> found = Dex.kit() == null ? List.of() : Dex.kit().findMethod(FindMethod.create()
                             .matcher(MethodMatcher.create().declaredClass(MEDIA).paramCount(0)
                                     .usingEqStrings(List.of(key)).returnType(rt.getName())));
                     if (found.size() != 1) {

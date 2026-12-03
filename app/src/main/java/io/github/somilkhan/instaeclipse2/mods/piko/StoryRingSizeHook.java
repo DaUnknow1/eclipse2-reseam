@@ -19,6 +19,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Custom story tray avatar size (Piko's "Story ring size").
@@ -43,7 +44,7 @@ public class StoryRingSizeHook {
         if (!FeatureFlags.customStoryRingSize) return;
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> ctors = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> ctors = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .name("<init>").paramCount(9).usingNumbers(66.0f, 100.0f)));
             MethodData ctorData = null;
             int n = 0;

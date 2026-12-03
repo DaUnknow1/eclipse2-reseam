@@ -16,6 +16,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Hide the Notes tray at the top of the DM inbox (#241).
@@ -35,7 +36,7 @@ public class HideNotesTrayHook {
         // Skipping its body renders an empty item; takes effect after an Instagram restart.
         try {
             int n = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("NotesTrayComposeItem.<init>.<anonymous> (NotesTrayComposeItem.kt")))) {
                 if (md.isConstructor() || md.isStaticInitializer()) continue;
                 java.lang.reflect.Method m = md.getMethodInstance(io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader);
@@ -58,7 +59,7 @@ public class HideNotesTrayHook {
         if (installTaggedTray(bridge)) return;
         try {
             Member ctor = null;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("NotesTrayAdapter")))) {
                 if (!md.isConstructor()) continue;
                 Constructor<?> c = md.getConstructorInstance(io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader);
@@ -97,7 +98,7 @@ public class HideNotesTrayHook {
             ClassLoader cl = io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader;
             Object unit = Class.forName("kotlin.Unit", false, cl).getField("INSTANCE").get(null);
             int n = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingEqStrings(java.util.List.of(TRAY_TAG)).name("invoke")
                     .returnType("java.lang.Object")))) {
                 java.lang.reflect.Method m = md.getMethodInstance(cl);

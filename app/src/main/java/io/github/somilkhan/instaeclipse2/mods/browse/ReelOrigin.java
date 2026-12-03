@@ -30,6 +30,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Find the reel you came from. The Reels player's pause method — the (String reason)int method of the
@@ -49,7 +50,7 @@ final class ReelOrigin {
 
     static void install(DexKitBridge bridge) throws Throwable {
         ClassLoader cl = Module.hostClassLoader;
-        List<MethodData> prepares = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        List<MethodData> prepares = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                 .returnType("boolean").usingStrings("ClipsVideoPlayer.prepareVideo autoPlayEnabled=")));
         if (prepares.size() != 1) {
             ModuleLog.line(TAG + "❌ expected 1 prepareVideo, found " + prepares.size());

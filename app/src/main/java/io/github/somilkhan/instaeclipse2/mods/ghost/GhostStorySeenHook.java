@@ -17,6 +17,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Hide Story / Reel Views.
@@ -73,7 +74,7 @@ public class GhostStorySeenHook {
     /** IG 442+/447: block the reel-seen store's inserts + immediate sender. */
     private boolean tryModernBatchBlock(DexKitBridge bridge) {
         try {
-            List<MethodData> seenMethods = bridge.findMethod(FindMethod.create()
+            List<MethodData> seenMethods = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings("media/seen/")));
             if (seenMethods.isEmpty()) return false;
 
@@ -183,7 +184,7 @@ public class GhostStorySeenHook {
     /** IG <=441 (436): the sender is a single {@code final void ()} method referencing "media/seen/". */
     private boolean tryLegacyBlock(DexKitBridge bridge) {
         try {
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings("media/seen/")));
             for (MethodData method : methods) {
                 Method m;

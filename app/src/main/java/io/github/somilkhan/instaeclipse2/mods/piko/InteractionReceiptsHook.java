@@ -21,6 +21,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * "Seen after reacting" and "Story seen after interaction".
@@ -66,7 +67,7 @@ public final class InteractionReceiptsHook {
     // ---- DM reactions ----
 
     private boolean hookReactions(DexKitBridge bridge, ClassLoader cl) throws Throwable {
-        List<MethodData> handlers = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        List<MethodData> handlers = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                 .usingStrings("reaction_status", "super_react_type", "reaction_action_source")
                 .returnType("void")));
         for (MethodData h : handlers) {
@@ -108,7 +109,7 @@ public final class InteractionReceiptsHook {
     }
 
     private static Method successCallback(DexKitBridge bridge, ClassLoader cl) throws Throwable {
-        List<MethodData> ok = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        List<MethodData> ok = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                 .usingStrings("Mutation Successfully Sent").paramCount(2).returnType("void")));
         if (ok.size() != 1) { ModuleLog.line(TAG + "❌ " + ok.size() + " send callbacks"); return null; }
         return (Method) ok.get(0).getMethodInstance(cl);
@@ -117,7 +118,7 @@ public final class InteractionReceiptsHook {
     // ---- stories ----
 
     private boolean hookStoryLike(DexKitBridge bridge, ClassLoader cl) throws Throwable {
-        List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        List<MethodData> found = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                 .usingStrings("send_story_like")));
         int hooked = 0;
         for (MethodData md : found) {
@@ -138,7 +139,7 @@ public final class InteractionReceiptsHook {
     }
 
     private boolean hookStoryReply(DexKitBridge bridge, ClassLoader cl) throws Throwable {
-        List<MethodData> type = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        List<MethodData> type = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                 .usingStrings("send_story_interaction_reply_text").paramCount(0).returnType(String.class.getName())));
         if (type.isEmpty()) { ModuleLog.line(TAG + "❌ story reply mutation not found"); return false; }
         final Class<?> replyClass = type.get(0).getMethodInstance(cl).getDeclaringClass();

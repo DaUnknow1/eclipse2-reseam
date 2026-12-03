@@ -17,6 +17,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Hides the share, save and repost buttons and the like count under feed posts.
@@ -57,7 +58,7 @@ public class FeedUfiButtonsHook {
     public void install(DexKitBridge bridge) {
         try {
             Class<?> state = null;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .name("toString").returnType("java.lang.String").paramCount(0)
                     .usingStrings(MARKER)))) {
                 state = md.getMethodInstance(io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader)

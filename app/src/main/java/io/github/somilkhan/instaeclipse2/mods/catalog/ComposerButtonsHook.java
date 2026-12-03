@@ -18,6 +18,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Hides individual buttons in the DM message bar (camera, gallery, voice, sticker).
@@ -35,7 +36,7 @@ public class ComposerButtonsHook {
     public void install(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<ClassData> enums = bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+            List<ClassData> enums = Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
                     .superClass("java.lang.Enum").usingStrings("VOICE_MESSAGE", "STICKER_SEARCH", "GALLERY", "CAMERA")));
             if (enums.size() != 1) {
                 ModuleLog.line(TAG + "❌ expected 1 composer button enum, found " + enums.size());
@@ -45,7 +46,7 @@ public class ComposerButtonsHook {
 
             Method target = null;
             int n = 0;
-            for (ClassData cd : bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+            for (ClassData cd : Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
                     .addField(FieldMatcher.create().type(kind.getName()))))) {
                 Class<?> c = cd.getInstance(cl);
                 if (!Modifier.isAbstract(c.getModifiers()) || c.isInterface()) continue;

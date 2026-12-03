@@ -26,6 +26,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Hides the audio/video call buttons in the DM thread header (Piko's "Hide chat call buttons").
@@ -45,7 +46,7 @@ public class ChatCallButtonsHook {
     public void install(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<ClassData> enums = bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+            List<ClassData> enums = Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
                     .superClass("java.lang.Enum").usingStrings("ONGOING_AUDIO_CALL", "COMBINED_CALL_V2", "VIDEO_CALL")));
             if (enums.size() != 1) {
                 ModuleLog.line(TAG + "❌ expected 1 header button kind enum, found " + enums.size());
@@ -55,7 +56,7 @@ public class ChatCallButtonsHook {
 
             Method target = null;
             int n = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("java.util.ArrayList").paramCount(3)
                     .addUsingField(org.luckypray.dexkit.query.matchers.FieldMatcher.create().declaredClass(kindEnum.getName()))))) {
                 Method m = md.getMethodInstance(cl);

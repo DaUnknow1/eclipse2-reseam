@@ -16,6 +16,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Limits the home feed to accounts the user follows by forcing the feed/timeline request's
@@ -139,7 +140,7 @@ public class FollowingOnlyFeedHook {
         };
         for (String[] strings : fingerprints) {
             try {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings(strings)))) {
                     if (md.isConstructor() || md.isStaticInitializer()) continue;
                     Method m = md.getMethodInstance(classLoader);

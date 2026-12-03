@@ -22,6 +22,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Removes Meta AI entry points (GitHub #179) by collapsing the Meta AI XML layouts as they inflate.
@@ -165,7 +166,7 @@ public class RemoveMetaAIHook {
         int n = 0;
         try {
             java.util.Set<String> controllers = new java.util.LinkedHashSet<>();
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("ClipsOrganicMediaItemViewMoreOptionsController")))) controllers.add(md.getClassName());
             java.util.Set<String> seen = new HashSet<>();
             for (String c : controllers) {
@@ -262,7 +263,7 @@ public class RemoveMetaAIHook {
         try {
             MethodMatcher mm = MethodMatcher.create().usingStrings(marker);
             if (returnTypeFilter != null) mm = mm.returnType(returnTypeFilter);
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(mm))) {
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(mm))) {
                 try { XposedBridge.hookMethod(md.getMethodInstance(cl), hook); n++; } catch (Throwable ignored) {}
             }
         } catch (Throwable t) {
@@ -294,7 +295,7 @@ public class RemoveMetaAIHook {
         };
         int n = 0;
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("android_purge_26_q2_ClipsTopSerpDataSource_createDefaultMetaAIHcmFetchResults")))) {
                 try { XposedBridge.hookMethod(md.getMethodInstance(cl), neuter); n++; } catch (Throwable ignored) {}
             }
@@ -326,7 +327,7 @@ public class RemoveMetaAIHook {
         java.util.Set<String> hooked = new HashSet<>();
         for (String a : anchors) {
             try {
-                for (MethodData md : bridge.findMethod(FindMethod.create()
+                for (MethodData md : Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings(a)))) {
                     String key = md.getDescriptor();
                     if (!hooked.add(key)) continue; // both markers live on the same method
@@ -364,7 +365,7 @@ public class RemoveMetaAIHook {
         };
         int n = 0;
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("android_purge_26_q3_MetaAIVideoAttributionSubtitleUseCase_getUiState")))) {
                 try { XposedBridge.hookMethod(md.getMethodInstance(cl), blank); n++; }
@@ -413,7 +414,7 @@ public class RemoveMetaAIHook {
                     .returnType("boolean")
                     .paramTypes("com.instagram.common.session.UserSession")
                     .usingNumbers(ids);
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(m))) {
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(m))) {
                 try { XposedBridge.hookMethod(md.getMethodInstance(cl), hook); n++; }
                 catch (Throwable ignored) {}
             }
@@ -483,7 +484,7 @@ public class RemoveMetaAIHook {
     private void hookBuilder(DexKitBridge bridge, ClassLoader cl, XC_MethodHook hook, FindMethod q, String label) {
         try {
             int n = 0;
-            for (MethodData md : bridge.findMethod(q)) {
+            for (MethodData md : Dex.kit().findMethod(q)) {
                 try { XposedBridge.hookMethod(md.getMethodInstance(cl), hook); n++; } catch (Throwable ignored) {}
             }
             ModuleLog.line("(IE|RemoveMetaAI) " + label + " filter: " + n + " method(s)");

@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Set;
 
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Media attached to a comment (#242): photo comments carry a com.instagram.feed.media.Media
@@ -136,7 +137,7 @@ public final class CommentMedia {
      *  452); after onViewCreated its Media is remembered so comment downloads know the post's author. */
     public static void trackCommentSheet(org.luckypray.dexkit.DexKitBridge bridge, ClassLoader cl) {
         try {
-            for (org.luckypray.dexkit.result.MethodData md : bridge.findMethod(org.luckypray.dexkit.query.FindMethod.create()
+            for (org.luckypray.dexkit.result.MethodData md : Dex.kit().findMethod(org.luckypray.dexkit.query.FindMethod.create()
                     .matcher(org.luckypray.dexkit.query.matchers.MethodMatcher.create().usingStrings("Failed to ingest comments close signal")))) {
                 Class<?> frag = cl.loadClass(md.getClassName());
                 Method ovc = frag.getDeclaredMethod("onViewCreated", android.view.View.class, android.os.Bundle.class);

@@ -17,6 +17,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.core.MediaFields;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Reels viewer: the Clips player (X.08v5 on 457.0.0.55.73) prepares a reel in the boolean method
@@ -38,7 +39,7 @@ final class HistoryReelsTracker {
 
     static boolean install(DexKitBridge bridge, ClassLoader cl) {
         try {
-            List<MethodData> prepares = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> prepares = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("boolean").usingStrings(ANCHOR)));
             if (prepares.size() != 1) { ModuleLog.line(HistoryRecorder.TAG + "❌ reels: " + prepares.size() + " prepareVideo"); return false; }
             Method prepare = prepares.get(0).getMethodInstance(cl);

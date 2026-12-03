@@ -29,6 +29,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 /**
  * Gesture switches. Each install is independent and reports its own status key.
@@ -153,7 +154,7 @@ public class GestureHooks {
         }
         try {
             Class<?> swipe = XposedHelpers.findClass("com.instagram.ui.widget.refresh.IgSwipeRefreshLayout", cl).getSuperclass();
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(swipe.getName()).paramTypes("float").returnType("void")
                     .addInvoke(MethodMatcher.create().declaredClass("android.view.animation.Animation").name("setDuration"))))) {
                 Method finish = md.getMethodInstance(cl);
@@ -231,7 +232,7 @@ public class GestureHooks {
     public void installHomeTab(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<ClassData> enums = bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+            List<ClassData> enums = Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
                     .superClass("java.lang.Enum").usingStrings("HOME_PRESS", "LOGO_PRESS", "BACK_BUTTON_PRESS_AT_TOP")));
             if (enums.size() != 1) {
                 ModuleLog.line(TAG + "❌ expected 1 home scroll reason enum, found " + enums.size());
@@ -240,7 +241,7 @@ public class GestureHooks {
             Class<?> reason = enums.get(0).getInstance(cl);
             Method retap = null;
             int n = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void").paramTypes(reason.getName())
                     .declaredClass(ClassMatcher.create().usingStrings("MAIN_FEED_FRAGMENT_CREATED"))))) {
                 Method m = md.getMethodInstance(cl);
@@ -312,7 +313,7 @@ public class GestureHooks {
     public void installPinchZoom(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<ClassData> found = bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+            List<ClassData> found = Dex.kit().findClass(FindClass.create().matcher(ClassMatcher.create()
                     .addInterface("android.view.ScaleGestureDetector$OnScaleGestureListener")
                     .addField(FieldMatcher.create().type("android.view.ScaleGestureDetector"))
                     .addField(FieldMatcher.create().type("java.util.Set"))));
@@ -363,7 +364,7 @@ public class GestureHooks {
                     param.setResult(consumeAfterLongPress(e.getActionMasked(), e.getEventTime()));
                 }
             };
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("boolean").paramCount(5)
                     .declaredClass(ClassMatcher.create().addInterface("android.view.View$OnTouchListener"))))) {
                 Method m = md.getMethodInstance(cl);
@@ -397,7 +398,7 @@ public class GestureHooks {
     public void installStorySwipeReply(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> flings = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> flings = Dex.kit().findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("boolean")
                     .paramTypes("android.view.MotionEvent", "android.view.MotionEvent", "java.lang.Object", "float", "float", "boolean")
                     .addUsingField(FieldMatcher.create()

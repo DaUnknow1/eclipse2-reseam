@@ -96,6 +96,15 @@ public final class HookLoader {
     }
 
     /** Install {@code install} as hook {@code name}. Never throws. */
+    /** The step installing on this thread, for diagnostics that need to name a culprit. */
+    private static final ThreadLocal<String> CURRENT = new ThreadLocal<>();
+
+    /** Name of the step installing on this thread, or {@code "-"} outside a step. */
+    public static String currentStep() {
+        String s = CURRENT.get();
+        return s == null ? "-" : s;
+    }
+
     public static void run(String name, Runnable install) {
         boolean core = CORE.contains(HookGuardPolicy.baseName(name));
         if (policy.shouldSkip(name, core)) {
@@ -106,6 +115,7 @@ public final class HookLoader {
         DiagnosticTracker.pending(name);
         markInFlight(name);
         long t0 = nowMs();
+        CURRENT.set(name);
         try {
             install.run();
             long took = nowMs() - t0;
@@ -115,6 +125,7 @@ public final class HookLoader {
             DiagnosticTracker.fail(name, t);
             ModuleLog.line("(InstaEclipse | Install): ❌ " + name + ": " + t);
         } finally {
+            CURRENT.remove();
             clearInFlight(name);
         }
     }

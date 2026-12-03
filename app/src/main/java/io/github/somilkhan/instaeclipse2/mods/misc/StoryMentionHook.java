@@ -36,6 +36,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
+import io.github.somilkhan.instaeclipse2.utils.core.Dex;
 
 public class StoryMentionHook {
 
@@ -91,7 +92,7 @@ public class StoryMentionHook {
             for (String cls : mediaClasses) {
                 List<MethodData> getters;
                 try {
-                    getters = bridge.findMethod(FindMethod.create()
+                    getters = Dex.kit().findMethod(FindMethod.create()
                             .matcher(MethodMatcher.create()
                                     .declaredClass(cls)
                                     .paramCount(0)
@@ -125,7 +126,7 @@ public class StoryMentionHook {
         }
 
         try {
-            List<MethodData> converters = bridge.findMethod(FindMethod.create()
+            List<MethodData> converters = Dex.kit().findMethod(FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .paramCount(1)
                             .usingEqStrings(List.of("MentionTappableObject.user is null; dropping mention sticker"))));
@@ -205,7 +206,7 @@ public class StoryMentionHook {
 
         if (builders == null || builders.isEmpty()) {
             try {
-                List<MethodData> methods = bridge.findMethod(FindMethod.create()
+                List<MethodData> methods = Dex.kit().findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .usingStrings("[INTERNAL] Pause Playback")));
                 builders = new java.util.ArrayList<>(
