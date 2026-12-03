@@ -315,8 +315,9 @@ public class ReelDownloadHook {
                         holderAdd.put(m, add);
                     } catch (Throwable ignored) { }
                 }
-                if (rowAdders.isEmpty()) {
-                    // 457: the row adder lives in a sibling class (X.0Ckv.A0d) and has the shape
+                {
+                    // 457: A0B adds most rows through X.0Ckv.A0c -> A0d (the controller's own
+                    // void(Option, Holder) adders only run for a few rows). Shape:
                     // void(Context, MediaOption$Option, RowHolder, ..., Integer, String); the holder
                     // exposes void(Context, OnClickListener, String, int) simple-row adders.
                     for (var md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
@@ -326,7 +327,7 @@ public class ReelDownloadHook {
                         try {
                             Method m = md.getMethodInstance(cl);
                             Method add = findContextRowAdder(m.getParameterTypes()[2]);
-                            if (add == null) continue;
+                            if (add == null || rowAdders.contains(m)) continue;
                             m.setAccessible(true);
                             add.setAccessible(true);
                             rowAdders.add(m);
@@ -345,7 +346,7 @@ public class ReelDownloadHook {
                             if (controller == null && ctrl.isInstance(a)) controller = a;
                             if (media == null) media = findMedia(a);
                         }
-                        SHEET.set(new Object[]{media, controller});
+                        SHEET.set(new Object[]{media, controller, Boolean.FALSE});
                         if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
                             ModuleLog.line("(IE|Reel|DEBUG) sheet builder fired method=" + param.method
                                     + " args=" + describeArgs(param.args)
@@ -385,6 +386,8 @@ public class ReelDownloadHook {
                                         + " holder=" + (holder == null ? "null" : holder.getClass().getName()));
                             }
                             if (holder == null || ROWS_ADDED.contains(holder)) return;
+                            // One Download row per sheet, even if rows go through several adders/holders.
+                            if (sheet != null && Boolean.TRUE.equals(sheet[2])) return;
                             // SHARE is normally present, but newer/eligible menus can omit it.
                             // Inject after the first row that reaches this shared row-adder instead
                             // of making SHARE an undocumented prerequisite.
@@ -413,6 +416,7 @@ public class ReelDownloadHook {
                                         resolveDownloadIcon(activityCopy),
                                         v -> startReelDownload(activityCopy, mediaCopy, controllerCopy));
                                 ROWS_ADDED.add(holder);
+                                if (sheet != null) sheet[2] = Boolean.TRUE;
                                 ModuleLog.line("(IE|Reel) ✅ Download row injected; holder="
                                         + holder.getClass().getName());
                             } catch (Throwable t) {
