@@ -75,6 +75,19 @@ jobs:
         if: always()
         run: python3 .github/scripts/test-summary.py app/build/test-results
 
+      # Regression report grouped by area, plus what still needs the owner's phone.
+      - name: Regression report
+        if: always()
+        run: python3 .github/scripts/test-report.py app/build/test-results app/build/reports/regression
+
+      - name: Upload regression report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-report
+          path: app/build/reports/regression.*
+          if-no-files-found: ignore
+
       # Step 6: Sign debug builds with the release key, so they update over release installs.
       # Secrets are not passed to pull requests from forks; those keep Gradle's debug key.
       - name: Decode release keystore
