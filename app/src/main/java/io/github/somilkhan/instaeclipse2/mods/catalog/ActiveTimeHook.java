@@ -72,12 +72,42 @@ public class ActiveTimeHook {
                     }
                 });
                 ModuleLog.line(TAG + "✅ Hooked " + md.getClassName() + "." + md.getName());
+                traceInboxGate(md.getMethodInstance(cl).getDeclaringClass());
                 FeatureStatusTracker.setHooked("ActiveTime");
                 return;
             }
             ModuleLog.line(TAG + "❌ presence label method not found");
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ " + t);
+        }
+    }
+
+    private static final java.util.concurrent.atomic.AtomicInteger TRACE = new java.util.concurrent.atomic.AtomicInteger();
+
+    /**
+     * Diagnostic only: the inbox shows presence instead of "Sent …" when {@code (int, List)Z} in the
+     * presence class says the person was active within IG's window. Logs the window and the age so
+     * the next device log shows why a row kept "Sent …". Changes nothing.
+     */
+    private static void traceInboxGate(Class<?> owner) {
+        for (java.lang.reflect.Method m : owner.getDeclaredMethods()) {
+            Class<?>[] p = m.getParameterTypes();
+            if (m.getReturnType() != boolean.class || p.length != 2 || p[0] != int.class || p[1] != List.class) continue;
+            XposedBridge.hookMethod(m, new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) { JitGuard.tick(param.method);
+                    if (!FeatureCatalog.on(EXACT) || TRACE.getAndIncrement() >= 15) return;
+                    try {
+                        List<?> l = (List<?>) param.args[1];
+                        Object p0 = l == null || l.isEmpty() ? null : l.get(0);
+                        long age = p0 == null ? -1 : (System.currentTimeMillis() - timeField.getLong(p0)) / 60_000L;
+                        ModuleLog.line(TAG + "inbox gate window=" + param.args[0] + "min ageMin=" + age
+                                + " online=" + (p0 != null && onlineField.getBoolean(p0)) + " show=" + param.getResult());
+                    } catch (Throwable ignored) { }
+                }
+            });
+            ModuleLog.line(TAG + "inbox gate traced: " + owner.getName() + "." + m.getName());
+            return;
         }
     }
 
