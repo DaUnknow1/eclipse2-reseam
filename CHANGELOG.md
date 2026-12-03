@@ -8,6 +8,9 @@ Beta. Checked offline against Instagram 457.0.0.55.73 and covered by 776 unit te
 verified on a device yet**: nothing below is claimed to work on a phone until a device report
 says so (see `docs/testing/DEVICE_TEST_SCRIPTS.md` and Known issues).
 
+### Fixed after first device log
+- Reel "Download" row in the reel ⋯ sheet did not appear on 457: the row is added by a different class and signature than the hook expected, so it never attached. The hook now also recognises the 457 row adder. Not verified on a device.
+
 ### Framework
 - Eclipse 2 now runs on the modern libxposed **API 102** instead of the legacy Xposed API. It
   needs an LSPosed build with API 102 support. The APK has no legacy Xposed code, `xposed_init` or

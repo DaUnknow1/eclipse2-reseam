@@ -315,6 +315,25 @@ public class ReelDownloadHook {
                         holderAdd.put(m, add);
                     } catch (Throwable ignored) { }
                 }
+                if (rowAdders.isEmpty()) {
+                    // 457: the row adder lives in a sibling class (X.0Ckv.A0d) and has the shape
+                    // void(Context, MediaOption$Option, RowHolder, ..., Integer, String); the holder
+                    // exposes void(Context, OnClickListener, String, int) simple-row adders.
+                    for (var md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                            .returnType("void")
+                            .paramTypes("android.content.Context", MEDIA_OPTION, null, null,
+                                    "java.lang.Integer", "java.lang.String")))) {
+                        try {
+                            Method m = md.getMethodInstance(cl);
+                            Method add = findContextRowAdder(m.getParameterTypes()[2]);
+                            if (add == null) continue;
+                            m.setAccessible(true);
+                            add.setAccessible(true);
+                            rowAdders.add(m);
+                            holderAdd.put(m, add);
+                        } catch (Throwable ignored) { }
+                    }
+                }
                 if (rowAdders.isEmpty()) continue;
 
                 XC_MethodHook ctx = new XC_MethodHook() {
@@ -344,21 +363,24 @@ public class ReelDownloadHook {
                 for (Method m : rowAdders) {
                     m.setAccessible(true);
                     final Method add = holderAdd.get(m);
+                    final boolean ctxStyle = isContextRowAdder(add);
+                    final int optIdx = ctxStyle ? 1 : 0, holderIdx = ctxStyle ? 2 : 1;
                     XposedBridge.hookMethod(m, new XC_MethodHook() {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                            if (!FeatureFlags.enableReelDownload || param.args[1] == null) return;
-                            if ("DOWNLOAD".equals(((Enum<?>) param.args[0]).name())
-                                    && ROWS_ADDED.contains(param.args[1])) param.setResult(null);
+                            if (!FeatureFlags.enableReelDownload || param.args[holderIdx] == null
+                                    || param.args[optIdx] == null) return;
+                            if ("DOWNLOAD".equals(((Enum<?>) param.args[optIdx]).name())
+                                    && ROWS_ADDED.contains(param.args[holderIdx])) param.setResult(null);
                         }
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
                             if (!FeatureFlags.enableReelDownload) return;
                             Object[] sheet = SHEET.get();
-                            Object holder = param.args[1];
+                            Object holder = param.args[holderIdx];
                             if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
                                 ModuleLog.line("(IE|Reel|DEBUG) row-adder fired method=" + param.method
-                                        + " enum=" + (param.args[0] == null ? "null" : ((Enum<?>) param.args[0]).name())
+                                        + " enum=" + (param.args[optIdx] == null ? "null" : ((Enum<?>) param.args[optIdx]).name())
                                         + " sheet=" + (sheet != null)
                                         + " holder=" + (holder == null ? "null" : holder.getClass().getName()));
                             }
@@ -376,7 +398,8 @@ public class ReelDownloadHook {
                                             + holder.getClass().getName());
                                     return;
                                 }
-                                Activity act = findActivity(param.thisObject);
+                                Activity act = ctxStyle ? unwrapActivity(param.args[0]) : null;
+                                if (act == null) act = findActivity(param.thisObject);
                                 if (act == null) act = findActivity(holder);
                                 if (act == null && controller != param.thisObject) act = findActivity(controller);
                                 if (act == null) {
@@ -386,8 +409,9 @@ public class ReelDownloadHook {
                                 }
                                 final Object mediaCopy = media, controllerCopy = controller;
                                 final Activity activityCopy = act;
-                                add.invoke(holder, I18n.t(activityCopy, R.string.ig_dl_title), resolveDownloadIcon(activityCopy),
-                                        (View.OnClickListener) v -> startReelDownload(activityCopy, mediaCopy, controllerCopy));
+                                invokeRowAdder(add, holder, activityCopy, I18n.t(activityCopy, R.string.ig_dl_title),
+                                        resolveDownloadIcon(activityCopy),
+                                        v -> startReelDownload(activityCopy, mediaCopy, controllerCopy));
                                 ROWS_ADDED.add(holder);
                                 ModuleLog.line("(IE|Reel) ✅ Download row injected; holder="
                                         + holder.getClass().getName());
@@ -407,6 +431,37 @@ public class ReelDownloadHook {
             ModuleLog.line("(IE|Reel) ❌ installSheetRowInjection: " + t);
         }
         return false;
+    }
+
+    /** 457 holder: first (by name) instance void(Context, OnClickListener, String, int) method. */
+    static Method findContextRowAdder(Class<?> holder) {
+        Method best = null;
+        for (Method h : holder.getDeclaredMethods()) {
+            if (!isContextRowAdder(h) || java.lang.reflect.Modifier.isStatic(h.getModifiers())) continue;
+            if (best == null || h.getName().compareTo(best.getName()) < 0) best = h;
+        }
+        return best;
+    }
+
+    static boolean isContextRowAdder(Method m) {
+        if (m == null || m.getReturnType() != void.class) return false;
+        Class<?>[] p = m.getParameterTypes();
+        return p.length == 4 && p[0] == android.content.Context.class
+                && p[1] == View.OnClickListener.class && p[2] == String.class && p[3] == int.class;
+    }
+
+    private static void invokeRowAdder(Method add, Object holder, Activity act, String title, int icon,
+                                       View.OnClickListener click) throws Exception {
+        if (isContextRowAdder(add)) add.invoke(holder, act, click, title, icon);
+        else add.invoke(holder, title, icon, click);
+    }
+
+    private static Activity unwrapActivity(Object ctx) {
+        while (ctx instanceof android.content.ContextWrapper) {
+            if (ctx instanceof Activity) return (Activity) ctx;
+            ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
+        }
+        return null;
     }
 
     private static String describeArgs(Object[] args) {
