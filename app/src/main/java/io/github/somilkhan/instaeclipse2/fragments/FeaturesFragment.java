@@ -855,6 +855,14 @@ public class FeaturesFragment extends Fragment {
             TransitionManager.beginDelayedTransition(topBar, new AutoTransition().setDuration(200));
         }
 
+        // Remember where the main list was, so Back from a section returns to the same spot.
+        if (!isMain && "main".equals(currentMenu) && !isSearching()
+                && recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm) {
+            int first = lm.findFirstVisibleItemPosition();
+            View v = first >= 0 ? lm.findViewByPosition(first) : null;
+            if (first >= 0) mainListState = new int[]{first, v == null ? 0 : v.getTop() - recyclerFeatures.getPaddingTop()};
+        }
+
         tvHeaderTitle.setText(title);
         btnBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
         // Search (and the List / Grid toggles) live on the main menu only; leaving it resets the search
@@ -1179,9 +1187,18 @@ public class FeaturesFragment extends Fragment {
         return c;
     }
 
+    /** Scroll state of the main list, saved when a section opens and restored on Back. */
+    private int[] mainListState;
+
     private void loadMainMenu() {
+        final boolean fromSection = !"main".equals(currentMenu);
+        final int[] saved = mainListState;
         showMenu(getString(R.string.features), buildMainDefs());
         currentMenu = "main";
+        if (fromSection && saved != null && recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm) {
+            lm.scrollToPositionWithOffset(Math.min(saved[0], Math.max(0, adapter.getItemCount() - 1)), saved[1]);
+        }
+        if (!fromSection) mainListState = null;
     }
 
     private List<Object> buildMainDefs() {
@@ -1190,9 +1207,12 @@ public class FeaturesFragment extends Fragment {
                 R.string.feat_group_appearance, R.string.feat_group_privacy,
                 R.string.feat_group_media, R.string.feat_group_social, R.string.feat_group_tools
         };
-        List<Category> categories = getCategories();
+        // What people open most comes first: downloads, then privacy, social, looks, tools.
+        final int[] groupOrder = {GROUP_MEDIA, GROUP_PRIVACY, GROUP_SOCIAL, GROUP_APPEARANCE, GROUP_TOOLS};
+        List<Category> categories = new ArrayList<>(getCategories());
+        java.util.Collections.sort(categories, (a, b) -> Integer.compare(rank(a.key), rank(b.key))); // stable
 
-        for (int g = 0; g < groupTitles.length; g++) {
+        for (int g : groupOrder) {
             List<FeatureItem> rows = new ArrayList<>();
             for (Category cat : categories) {
                 if (cat.group != g) continue;
@@ -1214,6 +1234,19 @@ public class FeaturesFragment extends Fragment {
             defs.add(rows);
         }
         return defs;
+    }
+
+    /** Main-menu order of the sub-menus (lower first); sections not listed keep their place after these. */
+    private static final String[] MENU_ORDER = {
+            "downloader", "cat_media_center", "postmenu", "cat_history",
+            "ghost", "messages", "ads", "lock", "cat_unsent", "cat_like_protect", "cat_alerts", "hidechats", "location", "distract", "cat_security",
+            "interactions", "profiles", "cat_analyzer", "gestures", "cat_foldable",
+            "feed", "reels", "stories", "navigation", "theme", "cat_filter", "cat_discover", "cat_story_organizer", "cat_instants",
+            "app", "dev"};
+
+    private static int rank(String key) {
+        for (int i = 0; i < MENU_ORDER.length; i++) if (MENU_ORDER[i].equals(key)) return i;
+        return MENU_ORDER.length;
     }
 
     /** Flattens a builder's definitions into its FeatureItems (section headers dropped). */
@@ -1327,19 +1360,21 @@ public class FeaturesFragment extends Fragment {
      * cascade-off and locked-by-extreme logic. A query matching a category name lists all its rows.
      */
     private void runSearch(String raw) {
-        String q = raw == null ? "" : raw.trim().toLowerCase(Locale.getDefault());
+        String q = raw == null ? "" : raw.trim();
         if (q.isEmpty()) {
             loadMainMenu();
             return;
         }
         List<Object> defs = new ArrayList<>();
         for (Category cat : getCategories()) {
-            boolean categoryMatch = cat.title.toLowerCase(Locale.getDefault()).contains(q);
+            boolean categoryMatch = io.github.somilkhan.instaeclipse2.utils.dialog.MenuSearch.matches(q, cat.title, "");
             List<FeatureItem> hits = new ArrayList<>();
-            for (FeatureItem fi : flattenItems(cat.builder.build())) {
+            List<FeatureItem> items;
+            try { items = flattenItems(cat.builder.build()); } catch (Throwable t) { continue; } // one broken section must not kill the search
+            for (FeatureItem fi : items) {
                 if (fi.type != FeatureItem.TYPE_SWITCH && fi.type != FeatureItem.TYPE_CLICKABLE) continue;
                 if (fi.title == null) continue;
-                if (categoryMatch || fi.title.toLowerCase(Locale.getDefault()).contains(q)) hits.add(fi);
+                if (categoryMatch || io.github.somilkhan.instaeclipse2.utils.dialog.MenuSearch.matches(q, fi.title, cat.title)) hits.add(fi);
             }
             if (!hits.isEmpty()) {
                 defs.add(cat.title);

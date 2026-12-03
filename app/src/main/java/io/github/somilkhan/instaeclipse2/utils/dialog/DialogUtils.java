@@ -161,13 +161,33 @@ public class DialogUtils {
         searchRow.setOrientation(LinearLayout.HORIZONTAL);
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
         searchRow.setPadding(0, 0, dp(context, 12), 0);
-        View search = buildSearchField(context, scrollView, mainLayout);
+        final LinearLayout[] mainRef = {mainLayout};
+        View search = buildSearchField(context, scrollView, () -> mainRef[0]);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         slp.setMargins(dp(context, 16), dp(context, 4), dp(context, 8), dp(context, 10));
         search.setLayoutParams(slp);
         searchRow.addView(search);
-        searchRow.addView(viewToggle(context, R.drawable.ic_ui_view_list, R.string.menu_view_list, !grid, false));
-        searchRow.addView(viewToggle(context, R.drawable.ic_ui_view_grid, R.string.menu_view_grid, grid, true));
+        // List / Grid redraw the list in place: reopening the whole dialog made the screen flash.
+        final java.util.function.Consumer<Boolean>[] choose = new java.util.function.Consumer[1];
+        final Runnable[] toggles = new Runnable[1];
+        toggles[0] = () -> {
+            boolean g = menuGrid(context);
+            while (searchRow.getChildCount() > 1) searchRow.removeViewAt(1);
+            searchRow.addView(viewToggle(context, R.drawable.ic_ui_view_list, R.string.menu_view_list, !g, false, choose[0]));
+            searchRow.addView(viewToggle(context, R.drawable.ic_ui_view_grid, R.string.menu_view_grid, g, true, choose[0]));
+        };
+        choose[0] = g -> {
+            try {
+                context.getSharedPreferences(MENU_UI_PREFS, Context.MODE_PRIVATE).edit().putBoolean(MENU_GRID, g).apply();
+            } catch (Throwable ignored) {}
+            mainRef[0] = buildMainMenuLayout(context, g);
+            if (search instanceof android.widget.EditText et && et.getText().length() > 0) et.setText("");
+            scrollView.removeAllViews();
+            scrollView.addView(mainRef[0]);
+            scrollView.scrollTo(0, 0);
+            toggles[0].run();
+        };
+        toggles[0].run();
         outer.addView(searchRow);
         outer.addView(scrollView);
 
@@ -202,7 +222,8 @@ public class DialogUtils {
     }
 
     /** List / Grid switch next to the search field; the choice is kept and the menu redrawn. */
-    private static View viewToggle(Context context, int iconRes, int labelRes, boolean active, boolean grid) {
+    private static View viewToggle(Context context, int iconRes, int labelRes, boolean active, boolean grid,
+                                   java.util.function.Consumer<Boolean> onChoose) {
         int color = active ? accent() : C_TEXT2;
         LinearLayout box = new LinearLayout(context);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -223,13 +244,7 @@ public class DialogUtils {
         box.setContentDescription(I18n.t(context, labelRes));
         box.setSelected(active);
         box.setClickable(true);
-        box.setOnClickListener(v -> {
-            if (active) return;
-            try {
-                context.getSharedPreferences(MENU_UI_PREFS, Context.MODE_PRIVATE).edit().putBoolean(MENU_GRID, grid).apply();
-            } catch (Throwable ignored) {}
-            showEclipseOptionsDialog(context);
-        });
+        box.setOnClickListener(v -> { if (!active) onChoose.accept(grid); });
         return box;
     }
 
@@ -288,7 +303,7 @@ public class DialogUtils {
     }
 
     /** Search box above the category list; typing swaps the list for matching settings. */
-    private static View buildSearchField(Context context, ScrollView scroll, View mainList) {
+    private static View buildSearchField(Context context, ScrollView scroll, java.util.function.Supplier<? extends View> mainList) {
         android.widget.EditText field = new android.widget.EditText(context);
         field.setSingleLine(true);
         field.setHint(I18n.t(context, R.string.ig_menu_search_hint));
@@ -310,7 +325,7 @@ public class DialogUtils {
             @Override public void afterTextChanged(android.text.Editable e) {
                 String q = e.toString();
                 scroll.removeAllViews();
-                scroll.addView(q.trim().isEmpty() ? mainList : buildSearchResults(context, q));
+                scroll.addView(q.trim().isEmpty() ? mainList.get() : buildSearchResults(context, q));
                 scroll.scrollTo(0, 0);
             }
         });
@@ -4167,6 +4182,14 @@ public class DialogUtils {
             protected void onCreate(Bundle savedInstanceState) {
                 super.onCreate(savedInstanceState);
                 setContentView(contentView); // replaces the alert frame with our page
+                // AlertDialog marks its window "alt focusable IM", which keeps the keyboard from ever
+                // opening for the search field in our page. Clear it so typing works.
+                Window w = getWindow();
+                if (w != null) {
+                    w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
+                            | android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+                    w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+                }
             }
         };
         dialog.setCancelable(true);

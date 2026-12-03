@@ -276,4 +276,52 @@ public class CompanionFeaturesTest {
     private static void idle() {
         for (int i = 0; i < 6; i++) shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(400));
     }
+
+    @Test public void backFromASectionKeepsTheMainListPosition() {
+        FeaturesFragment f = features();
+        RecyclerView list = list(f);
+        androidx.recyclerview.widget.LinearLayoutManager lm = (androidx.recyclerview.widget.LinearLayoutManager) list.getLayoutManager();
+        // Opening a row scrolls it into view first, so the list is scrolled away from the top here.
+        openSection(f, R.string.menu_ads_tracking);
+        f.requireView().findViewById(R.id.btn_back).performClick();
+        idle();
+        int first = lm.findFirstVisibleItemPosition();
+        assertTrue("Back returns to the same place, not the top (first visible=" + first + ")", first > 0);
+        // And a second round trip lands in the same place.
+        openSection(f, R.string.menu_ads_tracking);
+        f.requireView().findViewById(R.id.btn_back).performClick();
+        idle();
+        // openSection itself nudges the row into view, so allow a row of drift; the point is it never snaps to the top.
+        assertTrue(Math.abs(first - lm.findFirstVisibleItemPosition()) <= 2);
+        assertTrue(lm.findFirstVisibleItemPosition() > 0);
+    }
+
+    @Test public void featuresSearchFindsRowsByWordsInAnyOrder() {
+        FeaturesFragment f = features();
+        TextView query = f.requireView().findViewById(R.id.et_search);
+        for (String q : new String[]{"download", "seen", "ghost seen", "ads", "story"}) {
+            query.setText(q);
+            idle();
+            int shown = 0;
+            for (int i = 0; i < items(f).size(); i++) {
+                String title = items(f).get(i).title;
+                if (title != null && items(f).get(i).type != FeaturesFragment.FeatureItem.TYPE_HEADER) shown++;
+            }
+            assertTrue("search \"" + q + "\" found nothing", shown > 0);
+        }
+    }
+
+    @Test public void mainMenuListsDownloadsBeforeAppearance() {
+        FeaturesFragment f = features();
+        String media = controller.get().getString(R.string.feat_group_media);
+        String looks = controller.get().getString(R.string.feat_group_appearance);
+        int m = -1, a = -1;
+        for (int i = 0; i < items(f).size(); i++) {
+            String t = items(f).get(i).title;
+            if (media.equals(t)) m = i;
+            if (looks.equals(t)) a = i;
+        }
+        assertTrue("both group headers exist", m >= 0 && a >= 0);
+        assertTrue("downloads group comes first", m < a);
+    }
 }
