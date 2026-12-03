@@ -76,3 +76,8 @@ Scripts: `docs/testing/DEVICE_TEST_SCRIPTS.md`.
 - Fixed order dependency: AnalyzerLists now resolves FollowListFragment itself (was PARTIAL in hook-verify).
 - Duplicate-feature audit: no duplicates; renamed profile "Hide Reels tab" to "Hide Reels tab on profiles".
 - Gates: menu-index OK, parity 358/0 problems, registry strict rc 0; 1011 tests, 0 failed, 2 skipped; assembleDebug OK. Nothing device-tested. docs/hook-verify report not regenerated since 7e378f9.
+
+### 2026-12-03 (device finding, hook loading)
+- Device (Xiaomi 2602BPC18I, Android 16, IG 457.0.0.55.73): cold sweep 80.8 s (steps 42.2 s; GestureHooks.home 22 s, videoUrlCapture 6 s). First warm launch ran the sweep on the attach thread and hit a startup ANR ("failed to complete startup", main thread inside MarkReadAfterReplyHook DexKit findMethod ~15 s in). Even the old cached background sweeps took 32-99 s here.
+- Decision: every launch installs hooks on the worker thread by default (warmsync/coldsync debug props force sync for testing). Early-startup hooks stay limited to the light ones already installed before the sweep. To get more hooks at startup safely, cache the slow steps (GestureHooks.home/peek, MarkReadAfterReply, videoUrlCapture, metaAi.reels) so a warm sweep makes no DexKit queries, then add a time-budgeted sync phase.
+- Companion List/Grid labels shortened (menu_view_list/grid).

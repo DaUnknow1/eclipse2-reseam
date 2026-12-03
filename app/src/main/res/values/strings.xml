@@ -828,8 +828,8 @@ Stay on this screen until it finishes.</string>
     <!-- In-Instagram menu redesign: full-page header, view toggle, bottom bar, section descriptions -->
     <string name="menu_support">Support</string>
     <string name="menu_close">Close menu</string>
-    <string name="menu_view_list">List view</string>
-    <string name="menu_view_grid">Grid view</string>
+    <string name="menu_view_list">List</string>
+    <string name="menu_view_grid">Grid</string>
     <string name="menu_advanced_options">Advanced options</string>
     <string name="menu_desc_ghost">Hide seen, typing, story views and more</string>
     <string name="menu_desc_hidechats">Keep chosen chats out of your inbox</string>

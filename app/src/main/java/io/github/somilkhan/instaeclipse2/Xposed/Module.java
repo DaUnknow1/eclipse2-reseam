@@ -906,7 +906,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         // Instagram was closed or crashed before the background pass got to the end.
                         ModuleLog.line("(InstaEclipse): first launch for this Instagram version ("
                                 + (DexKitCache.isCacheValid() ? "previous run unfinished" : "cache reset")
-                                + ") — installing hooks in background (one time; next launch applies them at startup)");
+                                + ") — installing hooks in background (one time; later launches reuse the lookups)");
                     }
                     final long[] prefetchMs = {0};
                     final Runnable sweep = () -> {
@@ -934,12 +934,13 @@ public class Module extends io.github.libxposed.api.XposedModule {
                                 + " ms) slowest: " + io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.slowest(5));
                     };
                     int cores = Runtime.getRuntime().availableProcessors();
-                    if ("1".equals(debugProp("debug.instaeclipse.bgsweep"))
-                            || (!warm && !"1".equals(debugProp("debug.instaeclipse.coldsync")))) {
-                        // Cold launch (new Instagram/module build, ~15-25 s of DexKit work) stays on the worker thread:
-                        // a sweep that long on the attach thread risks a startup watchdog kill. Warm launches replay
-                        // cached lookups and run synchronously below. debug.instaeclipse.coldsync=1 forces the
-                        // synchronous cold path; debug.instaeclipse.bgsweep=1 forces the worker for every launch.
+                    // Device evidence (Xiaomi 2602BPC18I, IG 457): even a warm sweep spends 30-50 s in class loading and
+                    // uncached DexKit queries (GestureHooks.home, MarkReadAfterReply, ...). On the attach thread that is
+                    // a startup ANR ("failed to complete startup", 06:14:59 trace). So every launch uses the worker thread
+                    // by default. debug.instaeclipse.warmsync=1 / coldsync=1 force the synchronous paths for testing.
+                    boolean forceSync = warm ? "1".equals(debugProp("debug.instaeclipse.warmsync"))
+                            : "1".equals(debugProp("debug.instaeclipse.coldsync"));
+                    if ("1".equals(debugProp("debug.instaeclipse.bgsweep")) || !forceSync) {
                         try { dexKitBridge.setThreadNum(Math.max(1, cores / 2)); } catch (Throwable ignored) { }
                         Thread t = new Thread(sweep, "InstaEclipse-Init");
                         t.setPriority(warm ? Thread.NORM_PRIORITY - 1 : Thread.MIN_PRIORITY);
