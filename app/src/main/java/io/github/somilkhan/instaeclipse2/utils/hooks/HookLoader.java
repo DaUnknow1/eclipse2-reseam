@@ -78,7 +78,15 @@ public final class HookLoader {
             dir = d;
             HookGuardPolicy p = HookGuardPolicy.parse(read(new File(d, STATE_FILE)));
             String inflight = read(new File(d, INFLIGHT_FILE)).trim();
-            if (!inflight.isEmpty()) p.beginInstall(inflight); // replayed into onProcessStart below
+            if (!inflight.isEmpty()) {
+                // A kill is not a crash: swiping Instagram away, "Restart Instagram" from the
+                // companion or the system freeing memory during a long cold install used to give
+                // that hook a strike, and two of those quarantined it (StoryDownloadHook on 457).
+                String exit = lastExitReason(context);
+                if (exit == null || HookGuardPolicy.isCrashExit(exit)) p.beginInstall(inflight); // replayed into onProcessStart below
+                else ModuleLog.line("(InstaEclipse | HookLoader): previous process ended (" + exit
+                        + ") while installing " + inflight + "; not counted as a crash");
+            }
             p.onProcessStart(buildKey);
             policy = p;
             write(new File(d, INFLIGHT_FILE), "");
@@ -92,6 +100,19 @@ public final class HookLoader {
             }, HookGuardPolicy.EARLY_WINDOW_MS);
         } catch (Throwable t) {
             ModuleLog.line("(InstaEclipse | HookLoader): init failed: " + t);
+        }
+    }
+
+    /** Why this package's previous process ended (API 30+), e.g. "crash-native" or "user"; null if unknown. */
+    private static String lastExitReason(Context context) {
+        if (android.os.Build.VERSION.SDK_INT < 30) return null;
+        try {
+            android.app.ActivityManager am = context.getSystemService(android.app.ActivityManager.class);
+            List<android.app.ApplicationExitInfo> list = am.getHistoricalProcessExitReasons(context.getPackageName(), 0, 1);
+            if (list == null || list.isEmpty()) return null;
+            return HookGuardPolicy.exitName(list.get(0).getReason());
+        } catch (Throwable t) {
+            return null;
         }
     }
 

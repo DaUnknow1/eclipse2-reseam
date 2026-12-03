@@ -120,4 +120,13 @@ public class HookGuardPolicyTest {
         assertTrue(p.quarantined().isEmpty());
         assertFalse(p.shouldSkip("GestureHooks", false));
     }
+
+    @Test public void killsAreNotCrashesButCrashesAndUnknownReasonsAre() {
+        org.junit.Assert.assertFalse(HookGuardPolicy.isCrashExit(HookGuardPolicy.exitName(10))); // user swipe / force stop
+        org.junit.Assert.assertFalse(HookGuardPolicy.isCrashExit(HookGuardPolicy.exitName(2)));  // kill -9 (root restart)
+        org.junit.Assert.assertFalse(HookGuardPolicy.isCrashExit(HookGuardPolicy.exitName(3)));  // low memory
+        org.junit.Assert.assertTrue(HookGuardPolicy.isCrashExit(HookGuardPolicy.exitName(5)));   // native crash
+        org.junit.Assert.assertTrue(HookGuardPolicy.isCrashExit(HookGuardPolicy.exitName(6)));   // ANR
+        org.junit.Assert.assertTrue(HookGuardPolicy.isCrashExit(HookGuardPolicy.exitName(99)));  // unknown: stay safe
+    }
 }

@@ -62,6 +62,29 @@ public final class HookGuardPolicy {
         return changed;
     }
 
+    /** ApplicationExitInfo reason codes (android.app.ApplicationExitInfo.REASON_*), as names. */
+    public static String exitName(int reason) {
+        switch (reason) {
+            case 4: return "crash";
+            case 5: return "crash-native";
+            case 6: return "anr";
+            case 7: return "init-failure";
+            case 2: return "signaled";
+            case 3: return "low-memory";
+            case 10: return "user";
+            case 11: return "user-stopped";
+            case 13: return "other";
+            case 1: return "exit-self";
+            default: return "reason-" + reason;
+        }
+    }
+
+    /** True for exits that a hook install can cause; kills by the user or the system are not. */
+    public static boolean isCrashExit(String name) {
+        return "crash".equals(name) || "crash-native".equals(name) || "anr".equals(name)
+                || "init-failure".equals(name) || (name != null && name.startsWith("reason-"));
+    }
+
     /** True if {@code name} must not install in this process (quarantined, or safe mode). */
     public synchronized boolean shouldSkip(String name, boolean core) {
         if (core) return false;
