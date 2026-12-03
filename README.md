@@ -67,6 +67,23 @@ upstream/                    original Eclipse-2 LSPosed source (reference only)
 docs/eclipse2-parity.md      feature-by-feature porting status
 ```
 
+## Signer
+
+Every release of this bundle is signed with the `eclipse2` key. Trust it once in Reseam
+Manager, or pass it to the CLI:
+
+```text
+e298c8b91ae1fb118b6459075109df5cd0d03d71df6366b8c0dc798ecb202582
+```
+
+## Known limitations on IG 457
+
+Five upstream Reseam patches still have fingerprints that drifted on 457 and are skipped by the
+engine: `feed.hideFeedUnits`, `feed.likedPostsFeed`, `metaai.hideMetaAi`,
+`stories.hideStorySuggestions` and `media.download.downloadMedia`. Everything else in
+[the parity matrix](docs/eclipse2-parity.md) applies. Use `--leave-out-failed` to build without
+them.
+
 ## Build
 
 Requirements: JDK 17, Android SDK (`ANDROID_HOME`), the `reseam` CLI matching the workspace plugin
