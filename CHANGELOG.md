@@ -4,8 +4,9 @@
 
 ## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
 
-Release candidate. Checked offline against Instagram 457.0.0.55.73 and covered by 748 unit tests;
-not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
+Beta. Checked offline against Instagram 457.0.0.55.73 and covered by 743 unit tests. **Not
+verified on a device yet**: nothing below is claimed to work on a phone until a device report
+says so (see `docs/testing/DEVICE_TEST_SCRIPTS.md` and Known issues).
 
 ### Framework
 - Eclipse 2 now runs on the modern libxposed **API 102** instead of the legacy Xposed API. It
@@ -19,9 +20,6 @@ not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
   which failed.
 
 ### New in Instagram
-- **Relationship label** on profiles: Mutual, Follows you, You follow, or nothing. It updates
-  after you follow or unfollow and never shows on the wrong profile. It replaces the old
-  "follows you" toast; your setting is migrated.
 - **Confirm before follow / unfollow / cancelling a request** (Profiles menu, off by default).
 - **Search in the Eclipse menu**: type part of a setting's name to jump to it.
 - Menu rows, switches and buttons are at least 48dp, and accent text meets 4.5:1 contrast.
@@ -39,15 +37,32 @@ not tested on a device yet (see `docs/testing/DEVICE_TEST_SCRIPTS.md`).
   TalkBack.
 
 ### Fixes
+- Startup: the media model lookups (13+ properties) are restored from the cache one by one, and
+  properties this Instagram build does not have are remembered, so a warm launch no longer repeats
+  their DexKit searches. The session log reports how many keys were searched, which are absent and
+  how long the install took. The session start line also carries the build's git SHA.
 - 30 feature-registry inconsistencies resolved (wrong or missing preference keys and hook
   reporting). Every feature now reports its hook state in the load toast.
 - Fixed blank labels in the injected media menu, the reel download option on Instagram 458 and
   downloader quality selection under API 102.
 
 ### Project
-- Every MyInsta 27.1.1 feature (358 items) has a documented Eclipse 2 decision
-  (`docs/parity/MYINSTA_PARITY.md`), checked in CI together with the feature registry and the
-  menu index.
+- This beta does not aim at MyInsta parity. `docs/parity/MYINSTA_PARITY.md` is kept as a
+  reference and checked in CI together with the feature registry and the menu index.
+
+### Not in this beta
+Relationship ("Follows you") label, Media Center, Analyzer 2, Like Protection additions and the
+other MyInsta batches. They stay on the `agent/*` branches and PRs as history.
+
+### Known issues (to confirm on a device)
+- No device test has been run for this build. API 102 hook attachment, the injected media-menu
+  rows, the download buttons, the Instagram-side diagnostics screen and the update manager's
+  install flow all need a physical-device pass.
+- Requires an LSPosed build with libxposed API 102 support and Instagram 457.0.0.55.73.
+- A cold launch (new Instagram or module build) still takes tens of seconds to finish installing
+  hooks in the background; features attach as they are ready. Warm launches should be much
+  shorter, but the exact figure has not been measured on this build.
+- The profile "follows you" toast is the pre-0.10 behaviour and has not been re-checked on 457.
 
 ## 0.9.1 - 2026-11-28
 

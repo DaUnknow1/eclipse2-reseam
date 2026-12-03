@@ -33,7 +33,6 @@ Eclipse 2 is an Xposed module for Instagram on Android 9 and newer, built on the
 ## What's new in 0.10.0
 
 - **Modern framework.** Eclipse 2 now runs on libxposed API 102, with no legacy Xposed code left in the APK. You need a current framework; see [Installation](#installation).
-- **Relationship label.** Every profile shows Mutual, Follows you or You follow, and it updates as soon as you follow or unfollow.
 - **Confirm before follow, unfollow or cancelling a request.** This is optional and off by default.
 - **Search in the Eclipse menu.** Type a few letters to jump to any setting.
 - **Built-in updates.** The companion app shows what's new, downloads the update and checks it, and Android asks you before anything is installed. See [Updates](#updates).
@@ -228,7 +227,6 @@ All chat tools live in one Eclipse 2 button in the chat header, next to the back
 | Copy comments and captions | Copy any comment, or a caption with or without hashtags |
 | Translate | Translate captions, comments and chat messages with your own translator app |
 | Save comment GIFs and images | Download the media in comments |
-| Relationship label | Mutual, Follows you or You follow, right on the profile header (replaces the old follower toast) |
 | Confirm follow and unfollow | Ask before following, unfollowing or cancelling a follow request, so a stray tap does nothing |
 | Export followers and following | Save the whole list as CSV |
 | Followers history | See who unfollowed you and who followed you since your last check |
