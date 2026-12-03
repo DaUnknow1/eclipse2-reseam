@@ -182,6 +182,7 @@ final class MediaButtons {
                 }
             }
             if (saveId != 0 && v.getId() == saveId && v.isShown() && v.getParent() instanceof ViewGroup parent
+                    && !isLithoHost(parent)
                     && v.getTag(TAG_DONE) == null && parent.findViewWithTag(BUTTON_TAG) == null) {
                 if (!scanLogged) { scanLogged = true; ModuleLog.line(TAG + "scan: feed row found without button, attaching"); }
                 final View saveView = v;
@@ -194,6 +195,18 @@ final class MediaButtons {
                 && FeatureCatalog.on(MediaCenterSink.KEY_STORY_BUTTON)) {
             try { attachStory(act, true); } catch (Throwable t) { ModuleLog.line(TAG + "scan story: " + t); }
         }
+    }
+
+    /**
+     * Litho hosts reject manual addView ("Adding Views manually within LithoViews is not supported"), so
+     * the feed scanner must not try them. Feed rows are Litho on 457: the feed button stays off there
+     * until it has a verified placement (Beta 1 ships without it).
+     */
+    static boolean isLithoHost(View v) {
+        for (Class<?> c = v.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            if (c.getName().startsWith("com.facebook.litho.")) return true;
+        }
+        return false;
     }
 
     private static int ufiButtonFields(Class<?> c) {

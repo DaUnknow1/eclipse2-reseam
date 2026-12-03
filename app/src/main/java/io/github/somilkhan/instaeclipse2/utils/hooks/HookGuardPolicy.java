@@ -55,7 +55,7 @@ public final class HookGuardPolicy {
         }
         if (!inFlight.isEmpty()) {
             // The previous process died while installing this hook.
-            strike(baseName(inFlight), "process died while installing " + inFlight);
+            strike(baseName(inFlight), PROCESS_DIED + " " + inFlight);
             inFlight = "";
             changed = true;
         }
@@ -102,7 +102,19 @@ public final class HookGuardPolicy {
     public synchronized void onSurvivedEarlyWindow() {
         earlyCrashes = 0;
         strikes.keySet().removeIf(k -> !quarantined.containsKey(k));
+        // A process that died while a hook was installing is not proof that the hook is broken: Android
+        // kills a slow startup, and a user force-stop lands in the same place. Those quarantines lift once a
+        // process has lived through the early window. A real crash (blamed on our code) stays quarantined.
+        for (java.util.Iterator<Map.Entry<String, String>> it = quarantined.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<String, String> e = it.next();
+            if (e.getValue() != null && e.getValue().startsWith(PROCESS_DIED)) {
+                it.remove();
+                strikes.remove(e.getKey());
+            }
+        }
     }
+
+    static final String PROCESS_DIED = "process died while installing";
 
     public synchronized void resetQuarantine() {
         strikes.clear();

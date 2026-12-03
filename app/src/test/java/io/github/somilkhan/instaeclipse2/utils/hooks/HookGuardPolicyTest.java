@@ -53,6 +53,32 @@ public class HookGuardPolicyTest {
         assertTrue(third.shouldSkip("ProfileTabsHook", false));
     }
 
+    @Test public void processDeathQuarantineLiftsAfterASurvivedLaunch() {
+        HookGuardPolicy p = new HookGuardPolicy();
+        p.onProcessStart("b");
+        p.beginInstall("ReelDownloadHook");
+        HookGuardPolicy next = HookGuardPolicy.parse(p.serialize());
+        next.onProcessStart("b");
+        next.beginInstall("ReelDownloadHook");
+        HookGuardPolicy third = HookGuardPolicy.parse(next.serialize());
+        third.onProcessStart("b");
+        assertTrue("two deaths during install quarantine it", third.shouldSkip("ReelDownloadHook", false));
+        // That launch lives through the early window: the quarantine lifts for the next launch.
+        third.onSurvivedEarlyWindow();
+        HookGuardPolicy later = HookGuardPolicy.parse(third.serialize());
+        later.onProcessStart("b");
+        assertFalse("a clean launch clears a process-death quarantine", later.shouldSkip("ReelDownloadHook", false));
+    }
+
+    @Test public void javaCrashQuarantineSurvivesAnEarlyWindow() {
+        HookGuardPolicy p = new HookGuardPolicy();
+        p.onProcessStart("b");
+        p.onCrash(stack(GESTURE), 120_000);
+        p.onCrash(stack(GESTURE), 120_000);
+        p.onSurvivedEarlyWindow();
+        assertTrue("a crash blamed on our code stays quarantined", p.shouldSkip("GestureHooks", false));
+    }
+
     @Test public void finishedInstallClearsMarker() {
         HookGuardPolicy p = new HookGuardPolicy();
         p.onProcessStart("b");
