@@ -283,7 +283,11 @@ final class MediaButtons {
 
     private static void attachReelsTo(View page, View ufi) {
         ViewGroup container = container(ufi, page);
-        if (container == null || container.findViewWithTag(BUTTON_TAG) != null) return;
+        if (container == null) return;
+        View share0 = findByDesc(ufi, "share", "send");
+        View holder = share0 != null ? share0 : ufi;
+        if (holder.getTag(TAG_DONE) != null) return;
+        holder.setTag(TAG_DONE, Boolean.TRUE);
         Context ctx = page.getContext();
         ImageView b = button(ctx, 0xFFFFFFFF, 28, true);
         b.setOnClickListener(v -> {
@@ -291,7 +295,7 @@ final class MediaButtons {
             if (media == null) media = mediaFromAncestors(page);
             download(v.getContext(), media, "reel");
         });
-        View share = findByDesc(ufi, "share", "send");
+        View share = share0;
         if (share != null && share.getHeight() > 0 && share.getParent() instanceof ViewGroup sp) {
             // MyInsta slot: right below Share, pushing the buttons underneath it down.
             int size = dp(ctx, 44);
@@ -308,6 +312,11 @@ final class MediaButtons {
         } else {
             ModuleLog.line(TAG + "reels share anchor not found, using fallback");
             overlay(container, ufi, b, dp(ctx, 44), Place.ABOVE);
+            final View tagHolder = holder;
+            ufi.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override public void onViewAttachedToWindow(View v) { }
+                @Override public void onViewDetachedFromWindow(View v) { tagHolder.setTag(TAG_DONE, null); v.removeOnAttachStateChangeListener(this); }
+            });
         }
     }
 
@@ -529,7 +538,33 @@ final class MediaButtons {
     }
 
     /** Adds {@code b} to {@code container} and keeps it next to {@code anchor} on every layout. */
-    private static void overlay(ViewGroup container, View anchor, ImageView b, int size, Place place) {
+    private static final String LAYER_TAG = "eclipse2_button_layer";
+
+    /**
+     * One transparent layer per activity, owned by Eclipse 2, on top of the content frame. Buttons live
+     * here instead of inside Instagram's own containers: Instagram removes and recycles its views by
+     * index, and an extra child of ours in those containers crashed it (NullPointerException in
+     * ViewGroup.dispatchDetachedFromWindow). Touches outside our buttons fall through to Instagram.
+     */
+    private static ViewGroup layerFor(View anchor) {
+        View content = anchor.getRootView().findViewById(android.R.id.content);
+        if (!(content instanceof ViewGroup cg)) return null;
+        for (int i = cg.getChildCount() - 1; i >= 0; i--) {
+            View c = cg.getChildAt(i);
+            if (LAYER_TAG.equals(c.getTag()) && c instanceof ViewGroup g) return g;
+        }
+        FrameLayout layer = new FrameLayout(cg.getContext());
+        layer.setTag(LAYER_TAG);
+        layer.setClipChildren(false);
+        layer.setClipToPadding(false);
+        layer.setFocusable(false);
+        cg.addView(layer, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        return layer;
+    }
+
+    private static void overlay(ViewGroup requested, View anchor, ImageView b, int size, Place place) {
+        ViewGroup own = layerFor(anchor);
+        final ViewGroup container = own != null ? own : requested;
         ViewGroup.LayoutParams lp = container instanceof FrameLayout
                 ? new FrameLayout.LayoutParams(size, size, android.view.Gravity.TOP | android.view.Gravity.START)
                 : container instanceof RelativeLayout ? new RelativeLayout.LayoutParams(size, size)
@@ -554,7 +589,7 @@ final class MediaButtons {
                     // Never touch the child list from inside a detach pass (that crashed Instagram's
                     // story viewer): a container that holds the anchor goes away with it, any other
                     // container gets the button removed after the pass.
-                    if (!isAncestor(container, anchor)) container.post(() -> { try { container.removeView(b); } catch (Throwable ignored) { } });
+                    container.post(() -> { try { container.removeView(b); } catch (Throwable ignored) { } });
                 } catch (Throwable ignored) { }
             }
         });
