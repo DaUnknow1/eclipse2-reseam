@@ -125,6 +125,7 @@ final class MediaButtons {
         else ModuleLog.line(TAG + "❌ feed UFI holder not found");
     }
 
+    private static final int TAG_DONE = 0x7f0e0002;
     private static volatile boolean scannerOn;
 
     /**
@@ -171,7 +172,7 @@ final class MediaButtons {
             View v = q.poll();
             if (v.getVisibility() != View.VISIBLE) continue;
             if (v.getId() == saveId && v.isShown() && v.getParent() instanceof ViewGroup parent
-                    && parent.findViewWithTag(BUTTON_TAG) == null) {
+                    && v.getTag(TAG_DONE) == null && parent.findViewWithTag(BUTTON_TAG) == null) {
                 if (!scanLogged) { scanLogged = true; ModuleLog.line(TAG + "scan: feed row found without button, attaching"); }
                 final View saveView = v;
                 attachFeed(() -> mediaFromViewTree(saveView), parent);
@@ -204,6 +205,16 @@ final class MediaButtons {
         int color = new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(ctx).text;
         ImageView b = button(ctx, color, 24, false);
         b.setOnClickListener(v -> download(v.getContext(), media.get(), "post"));
+        if (parent.getClass().getName().contains("litho")) {
+            // Litho hosts reject addView: float the button in the activity content frame instead.
+            if (save.getTag(TAG_DONE) != null) return;
+            View content = save.getRootView().findViewById(android.R.id.content);
+            if (!(content instanceof ViewGroup cg)) { ModuleLog.line(TAG + "feed attach: no content frame"); return; }
+            save.setTag(TAG_DONE, Boolean.TRUE);
+            overlay(cg, save, b, dp(ctx, 40), Place.LEFT_OF);
+            ModuleLog.line(TAG + "feed button floated over Litho row");
+            return;
+        }
         if (parent instanceof LinearLayout ll && ll.getOrientation() == LinearLayout.HORIZONTAL) {
             ViewGroup.LayoutParams slp = save.getLayoutParams();
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -359,12 +370,19 @@ final class MediaButtons {
     }
 
     private static void attachStory(Activity act) {
-        int headerId = ResIds.id(act, "reel_viewer_header");
-        if (headerId == 0) { ModuleLog.line(TAG + "story attach: header id missing"); return; }
-        View header = visibleWithId(act.getWindow().getDecorView(), headerId);
-        if (header == null) { ModuleLog.line(TAG + "story attach: header not visible"); return; }
+        View header = null;
+        for (String name : new String[]{"reel_viewer_header", "reel_viewer_title_row", "reel_viewer_title", "reel_viewer_media_container"}) {
+            int id = ResIds.id(act, name);
+            if (id == 0) continue;
+            header = visibleWithId(act.getWindow().getDecorView(), id);
+            if (header != null) break;
+        }
+        if (header == null) { ModuleLog.line(TAG + "story attach: no story anchor visible"); return; }
         ViewGroup container = container(header, null);
-        if (container == null || container.findViewWithTag(BUTTON_TAG) != null) return;
+        if (container == null && act.findViewById(android.R.id.content) instanceof ViewGroup cg) container = cg;
+        if (container == null || header.getTag(TAG_DONE) != null) return;
+        header.setTag(TAG_DONE, Boolean.TRUE);
+        ModuleLog.line(TAG + "story button added on " + header.getClass().getSimpleName());
         ImageView b = button(act, 0xFFFFFFFF, 26, true);
         b.setOnClickListener(v -> download(v.getContext(), currentStoryMedia, "story"));
         overlay(container, header, b, dp(act, 44), Place.BELOW_END);
@@ -500,7 +518,7 @@ final class MediaButtons {
         for (int i = 0; i < 10 && p instanceof ViewGroup g; i++) {
             String n = g.getClass().getName();
             boolean scroller = g instanceof android.widget.ScrollView || g instanceof android.widget.HorizontalScrollView
-                    || n.contains("RecyclerView") || n.contains("ViewPager") || n.contains("NestedScroll") || n.contains("Litho");
+                    || n.contains("RecyclerView") || n.contains("ViewPager") || n.contains("NestedScroll") || n.contains("litho") || n.contains("Litho") || n.contains("ComponentHost");
             if (!scroller && (g instanceof FrameLayout || g instanceof RelativeLayout || n.contains("ConstraintLayout")))
                 return g;
             if (g == stopAt) break;
@@ -520,6 +538,22 @@ final class MediaButtons {
         View.OnLayoutChangeListener l = (v, a, c, d, e, f, g, h, i) -> b.post(place0);
         anchor.addOnLayoutChangeListener(l);
         container.addOnLayoutChangeListener(l);
+        // Scrolling moves the anchor without a layout pass, so follow it every frame.
+        android.view.ViewTreeObserver.OnPreDrawListener pd = () -> { place0.run(); return true; };
+        container.getViewTreeObserver().addOnPreDrawListener(pd);
+        anchor.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) { }
+            @Override public void onViewDetachedFromWindow(View v) {
+                try {
+                    if (container.getViewTreeObserver().isAlive()) container.getViewTreeObserver().removeOnPreDrawListener(pd);
+                    container.removeView(b);
+                    anchor.removeOnLayoutChangeListener(l);
+                    container.removeOnLayoutChangeListener(l);
+                    anchor.setTag(TAG_DONE, null);
+                    v.removeOnAttachStateChangeListener(this);
+                } catch (Throwable ignored) { }
+            }
+        });
         b.post(place0);
     }
 
@@ -551,7 +585,7 @@ final class MediaButtons {
         }
         b.setTranslationX(x);
         b.setTranslationY(y);
-        int vis = anchor.isShown() && anchor.getWidth() > 0 ? View.VISIBLE : View.INVISIBLE;
+        int vis = anchor.isShown() && anchor.getWidth() > 0 && anchor.getGlobalVisibleRect(new Rect()) ? View.VISIBLE : View.INVISIBLE;
         if (b.getVisibility() != vis) b.setVisibility(vis); // INVISIBLE keeps the layout stable
     }
 
