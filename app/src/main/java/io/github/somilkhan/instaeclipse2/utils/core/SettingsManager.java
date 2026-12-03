@@ -456,21 +456,6 @@ public class SettingsManager {
         FeatureFlags.followListExport = prefs.getBoolean("followListExport", false);
         FeatureFlags.followersHistory = prefs.getBoolean("followersHistory", false);
         FeatureFlags.showFollowerToast = prefs.getBoolean("showFollowerToast", false);
-        // Phase 3: the follower toast is replaced by the inline profile relationship label (no
-        // two competing toggles). Once: users who had the toast get the label. The old key is
-        // still read and saved for at least one release; the toast only shows while the label
-        // is off, so turning the label off later is respected.
-        if (!prefs.getBoolean("followsLabelMigratedV1", false)) {
-            FeatureFlags.profileFollowsYouLabel = FollowsLabelMigration.labelAfterMigration(
-                    FeatureFlags.profileFollowsYouLabel, FeatureFlags.showFollowerToast);
-            FeatureFlags.showFollowerToast = false;
-            prefs.edit()
-                    .putBoolean("profileFollowsYouLabel", FeatureFlags.profileFollowsYouLabel)
-                    // its toggle is gone, so it must not stay on where nobody can turn it off
-                    .putBoolean("showFollowerToast", false)
-                    .putBoolean("followsLabelMigratedV1", true)
-                    .apply();
-        }
         FeatureFlags.showFeatureToasts = prefs.getBoolean("showFeatureToasts", false);
         FeatureFlags.enableStoryMentions = prefs.getBoolean("enableStoryMentions", false);
         FeatureFlags.disableDiscoverPeople = prefs.getBoolean("disableDiscoverPeople", false);
