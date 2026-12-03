@@ -59,6 +59,7 @@ object MetaAiSettings : SettingsGroup(InstagramStrings) {
 object LinkSettings : SettingsGroup(InstagramStrings) {
     val openExternally by toggle(default = false, icon = Vector.lucide("external-link"))
     val cleanShareLinks by toggle(default = true, icon = Vector.lucide("link-2-off"))
+    val disableTrackingLinks by toggle(default = false, icon = Vector.lucide("link-2"))
 
     val shareLinkProvider by
         choice(

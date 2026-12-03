@@ -66,4 +66,14 @@
     <string name="hide_story_tray_description">Hides the stories at the top of Home.</string>
     <string name="story_ring_size">Story ring size</string>
     <string name="story_ring_size_description">Changes the size of the story circles at the top of Home.</string>
+    <string name="eclipse2_extras">Eclipse-2 extras</string>
+    <string name="eclipse2_extras_description">Airplane mode: keeps the Instagram realtime connection down, so presence, typing and live events stop while browsing keeps working.</string>
+    <string name="eclipse2_build_expired">Remove build-expired popup</string>
+    <string name="eclipse2_build_expired_description">Stops Instagram\'s force-update and lockout popups.</string>
+    <string name="eclipse2_max_upload_quality">Upload at highest quality</string>
+    <string name="eclipse2_max_upload_quality_description">Always uses Instagram\'s highest-quality upload path, as if the setting were on.</string>
+    <string name="eclipse2_hide_notes_tray">Hide Notes tray</string>
+    <string name="eclipse2_hide_notes_tray_description">Hides the Notes row at the top of the inbox.</string>
+    <string name="eclipse2_feed">Eclipse-2 feed tweaks</string>
+    <string name="eclipse2_feed_description">Shows full feed captions and hides community notes on posts and Reels.</string>
 </resources>

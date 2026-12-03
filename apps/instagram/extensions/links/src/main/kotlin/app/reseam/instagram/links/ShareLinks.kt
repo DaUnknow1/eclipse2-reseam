@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Reseam contributors <https://reseam.app>
+// SPDX-FileCopyrightText: 2024-2026 Eclipse 2 contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 @file:JvmName("ShareLinks")
@@ -18,6 +19,10 @@ private val instagramLink = Regex("""https?://(?:www\.)?instagram\.com/\S*""")
 // Embed hosts mirror posts and Reels, not profiles or stories.
 private val postPath = Regex("""^/(?:p|reel|reels|tv)/""")
 
+// Only params that identify the sharer or session; they never change what the link opens.
+private val trackingKeys =
+    setOf("igshid", "igsh", "ig_rid", "ig_mid", "stkn", "story_media_id", "saved_by", "saved-by", "psln")
+
 @Export
 fun setPrimaryClip(clipboard: ClipboardManager, clip: ClipData) = clipboard.setPrimaryClip(rewrite(clip))
 
@@ -30,6 +35,23 @@ fun putString(bundle: BaseBundle, key: String?, value: String?) = bundle.putStri
 @Export
 fun putExtra(intent: Intent, key: String?, value: String?): Intent = intent.putExtra(key, rewrite(value))
 
+@Export
+fun putExtraText(intent: Intent, key: String?, value: CharSequence?): Intent =
+    intent.putExtra(key, rewrite(value?.toString()))
+
+@Export
+fun sanitizeChooser(target: Intent?): Intent? {
+    target ?: return null
+    val text = target.getCharSequenceExtra(Intent.EXTRA_TEXT)
+    if (text != null) {
+        val cleaned = rewrite(text.toString())
+        if (cleaned != text) target.putExtra(Intent.EXTRA_TEXT, cleaned)
+    }
+    val clip = target.clipData
+    if (clip != null) target.clipData = rewrite(clip)
+    return target
+}
+
 private fun rewrite(clip: ClipData): ClipData {
     val text = clip.takeIf { it.itemCount == 1 }?.getItemAt(0)?.text?.toString() ?: return clip
     val rewritten = rewrite(text)
@@ -41,13 +63,30 @@ private fun rewrite(text: String?): String? = text?.let { instagramLink.replace(
 private fun rewriteLink(link: String): String {
     val uri = Uri.parse(link)
     val host = providerHost()?.takeIf { postPath.containsMatchIn(uri.path.orEmpty()) }
-    val clean = LinkSettings.cleanShareLinks.value
-    if (host == null && !clean) return link
+    val stripAll = LinkSettings.cleanShareLinks.value
+    val stripTracking = LinkSettings.disableTrackingLinks.value
+    if (host == null && !stripAll && !stripTracking) return link
     return uri.buildUpon()
         .apply { if (host != null) authority(host) }
-        .apply { if (clean) clearQuery().fragment(null) }
+        .apply {
+            when {
+                stripAll -> clearQuery().fragment(null)
+                stripTracking -> stripTrackingParams(uri)
+            }
+        }
         .build()
         .toString()
+}
+
+private fun Uri.Builder.stripTrackingParams(uri: Uri) {
+    val kept = uri.queryParameterNames.filterNot(::isTrackingParam)
+    clearQuery()
+    kept.forEach { name -> uri.getQueryParameters(name).forEach { appendQueryParameter(name, it) } }
+}
+
+private fun isTrackingParam(key: String): Boolean {
+    val lower = key.lowercase()
+    return lower in trackingKeys || lower.startsWith("utm_") || (lower.length == 4 && lower.all { it in 'a'..'z' })
 }
 
 private fun providerHost(): String? =

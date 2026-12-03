@@ -25,7 +25,13 @@ val cleanShareLinks = patch(InstagramPatchStrings.cleanShareLinks) {
     dependsOn(signatureCheck)
     settings(
         instagramSettings,
-        section(InstagramStrings.sectionLinks, LinkSettings.cleanShareLinks, LinkSettings.shareLinkProvider, LinkSettings.customShareLinkHost),
+        section(
+            InstagramStrings.sectionLinks,
+            LinkSettings.cleanShareLinks,
+            LinkSettings.disableTrackingLinks,
+            LinkSettings.shareLinkProvider,
+            LinkSettings.customShareLinkHost,
+        ),
     )
 
     execute {
@@ -41,6 +47,10 @@ val cleanShareLinks = patch(InstagramPatchStrings.cleanShareLinks) {
             invokeVirtual { owner("android.content.Intent"); name("putExtra"); params(Type.String, Type.String) }
             argument(1) { string(EXTRA_TEXT) }
         }.forEach { redirectTo(ShareLinks.putExtra) }
+        shareTextWriters.points("intentShareTextChars") {
+            invokeVirtual { owner("android.content.Intent"); name("putExtra"); params(Type.String, Type.CharSequence) }
+            argument(1) { string(EXTRA_TEXT) }
+        }.forEach { redirectTo(ShareLinks.putExtraText) }
     }
 }
 
