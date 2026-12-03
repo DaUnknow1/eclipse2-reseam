@@ -4,6 +4,7 @@
 package app.reseam.patches.instagram.navigation
 
 import app.reseam.instagram.navigation.bindings.NavigationBar
+import app.reseam.instagram.settings.Eclipse2NavigationSettings
 import app.reseam.instagram.settings.InstagramStrings
 import app.reseam.instagram.settings.NavigationSettings
 import app.reseam.patch.Type
@@ -31,6 +32,12 @@ val customizeNavigationBar = patch(InstagramPatchStrings.customizeNavigationBar)
             NavigationSettings.thirdTab,
             NavigationSettings.fourthTab,
             NavigationSettings.fifthTab,
+            Eclipse2NavigationSettings.hideTabHome,
+            Eclipse2NavigationSettings.hideTabReels,
+            Eclipse2NavigationSettings.hideTabCreate,
+            Eclipse2NavigationSettings.hideTabMessages,
+            Eclipse2NavigationSettings.hideTabActivity,
+            Eclipse2NavigationSettings.hideTabProfile,
         ),
     )
 

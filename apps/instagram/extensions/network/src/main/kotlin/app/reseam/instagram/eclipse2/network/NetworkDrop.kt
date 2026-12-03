@@ -60,6 +60,46 @@ private fun shouldDrop(uri: URI): Boolean {
     if (Eclipse2MessagesSettings.keepEphemeralMessages.value && path.contains("/mark_ephemeral_item_ranges_viewed")) {
         return true
     }
+    if (Eclipse2DistractionSettings.disableStories.value &&
+        (path.contains("/feed/reels_tray/") ||
+            path.contains("feed/get_latest_reel_media/") ||
+            path.contains("direct_v2/pending_inbox/?visual_message") ||
+            path.contains("stories/hallpass/") ||
+            path.contains("/api/v1/feed/reels_media_stream/"))
+    ) {
+        return true
+    }
+    if (Eclipse2DistractionSettings.disableFeed.value && path.endsWith("/feed/timeline/")) {
+        return true
+    }
+    if (Eclipse2DistractionSettings.disableReels.value && !Eclipse2DistractionSettings.disableReelsExceptDM.value &&
+        (path.endsWith("/qp/batch_fetch/") ||
+            path.contains("api/v1/clips") ||
+            path.contains("clips") ||
+            path.contains("mixed_media") ||
+            path.contains("mixed_media/discover/stream/"))
+    ) {
+        return true
+    }
+    if (Eclipse2DistractionSettings.disableReelsExceptDM.value) {
+        if (path.startsWith("/api/v1/direct_v2/")) return false
+        if ((path.startsWith("/api/v1/clips/") && uri.query != null &&
+                (uri.query.contains("next_media_ids=") || uri.query.contains("max_id="))) ||
+            path.contains("/clips/discover/") ||
+            path.contains("/mixed_media/discover/stream/")
+        ) {
+            return true
+        }
+    }
+    if (Eclipse2AdsSettings.removeMetaAI.value &&
+        (path.contains("/ig_meta_ai_side_chat_send_contextual_query/") ||
+            path.contains("/ig_meta_ai_side_chat_new_session/") ||
+            path.contains("/create_ig_meta_ai_side_chat/") ||
+            path.contains("/genai/response") ||
+            host?.contains("aistudio.instagram.com") == true)
+    ) {
+        return true
+    }
     if (Eclipse2AdsSettings.isAnalyticsBlocked.value &&
         (host?.contains("graph.instagram.com") == true ||
             host?.contains("graph.facebook.com") == true ||

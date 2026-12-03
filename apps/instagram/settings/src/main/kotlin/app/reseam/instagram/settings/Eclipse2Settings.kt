@@ -134,7 +134,8 @@ object Eclipse2ReelsSettings : SettingsGroup(InstagramStrings) {
 }
 
 object Eclipse2StoriesSettings : SettingsGroup(InstagramStrings) {
-    val disableStoryFlipping by toggle(default = false)
+    // The same behaviour as the Reseam story auto-advance setting: one switch controls it.
+    val disableStoryFlipping by toggle(default = false, covers = listOf(StorySettings.disableAutoAdvance))
     val enableStoryMentions by toggle(default = false)
     val storyLinks by toggle(default = false)
     val storyInfo by toggle(default = false)

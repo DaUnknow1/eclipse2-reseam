@@ -12,6 +12,7 @@ import app.reseam.patch.settings.gate
 import app.reseam.patch.settings.section
 import app.reseam.patches.instagram.InstagramPatchStrings
 import app.reseam.patches.instagram.core.INSTAGRAM
+import app.reseam.instagram.settings.Eclipse2StoriesSettings
 import app.reseam.instagram.settings.StorySettings
 import app.reseam.patches.instagram.core.instagramSettings
 import app.reseam.patches.instagram.core.signatureCheck
@@ -20,7 +21,14 @@ val disableStoryAutoAdvance = patch(InstagramPatchStrings.disableStoryAutoAdvanc
     description(InstagramPatchStrings.disableStoryAutoAdvanceDescription)
     compatibleWith(INSTAGRAM)
     dependsOn(signatureCheck)
-    settings(instagramSettings, section(InstagramStrings.sectionStories, StorySettings.disableAutoAdvance))
+    settings(
+        instagramSettings,
+        section(
+            InstagramStrings.sectionStories,
+            StorySettings.disableAutoAdvance,
+            Eclipse2StoriesSettings.disableStoryFlipping,
+        ),
+    )
 
     execute {
         gate(StorySettings.disableAutoAdvance) {

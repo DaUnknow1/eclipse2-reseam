@@ -46,8 +46,13 @@ val eclipse2Network = patch(InstagramPatchStrings.eclipse2Network) {
             Eclipse2MessagesSettings.keepEphemeralMessages,
             Eclipse2AdsSettings.isAnalyticsBlocked,
             FeedSettings.hideAds,
+            Eclipse2DistractionSettings.disableStories,
+            Eclipse2DistractionSettings.disableFeed,
+            Eclipse2DistractionSettings.disableReels,
+            Eclipse2DistractionSettings.disableReelsExceptDM,
             Eclipse2DistractionSettings.disableExplore,
             Eclipse2DistractionSettings.disableComments,
+            Eclipse2AdsSettings.removeMetaAI,
             Eclipse2FeedSettings.disableDiscoverPeople,
         ),
     )

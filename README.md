@@ -103,12 +103,14 @@ reseam bundle list build/reseam/eclipse2.reseam
 
 See [docs/eclipse2-parity.md](docs/eclipse2-parity.md) for the live matrix. In short:
 
-- **Ported**: settings skeleton, ads/tracking, airplane mode, account limit, build-expired popup,
-  double-tap like, and the existing Reseam Instagram base (ghost receipts, downloads, feed filters,
-  navigation, stories) retargeted to 457.
-- **In progress**: ghost view-once/ephemeral, downloader quality engine, DM header buttons.
+- **Ported**: settings skeleton (38 of 115 toggles wired), ads/tracking/analytics, airplane mode,
+  build-expired popup, Notes tray, view-once handling, GPS spoof, header buttons, feed UFI buttons,
+  network distraction rules, downloads (feed/story/reel/voice/Instants), and the Reseam base
+  (ghost receipts, feed filters, navigation, stories) retargeted to 457.
+- **In progress**: DM locks/header buttons, theme engine, downloader quality options, reels player
+  controls, profile tools. See the matrix for every toggle and status.
 - **Not portable**: the companion app, XSharedPreferences IPC, runtime DexKit resilience,
-  module self-update. See the matrix for the full list.
+  module self-update.
 
 ## Contributing
 

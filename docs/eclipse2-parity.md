@@ -7,6 +7,9 @@ Legend: **Ported** = patch builds and applies on 457; **Partial** = some toggles
 
 > This file is the human-readable view. The machine-readable source of truth is
 > `apps/instagram/settings` — every setting declared there appears below.
+>
+> **Coverage:** 115 Eclipse-2 settings declared, **38 read by a patch** (the rest are declared but
+> not yet wired), 39 patches apply on IG 457, 4 are still drifted.
 
 ## Areas
 
@@ -57,13 +60,15 @@ Each of these was run with `--preset none --enable` and reported `applied`:
 | `links.cleanShareLinks` | `LinkSettings.disableTrackingLinks` | clipboard, `Intent.putExtra`, `Bundle.putString` |
 | `media.maxResolution` (fixed) | `MediaSettings.maxResolution` | IG 457 shared picker `(Integer, List, int)ImageUrl`; largest-area candidate |
 | `interaction.followsYou` (fixed) | `FollowSettings.followsYouIndicator` | `UserDetailViewModel` methods taking `User` |
-| `eclipse2Eclipse2FeedUfi` | `Eclipse2FeedSettings.hideFeedShareButton`, `.hideFeedSaveButton`, `.hideFeedRepostButton`, `.hideFeedLikeCount` | `MediaUfiUiState` constructors; toString labels resolve the obfuscated booleans |
+| `eclipse2.eclipse2FeedUfi` | `Eclipse2FeedSettings.hideFeedShareButton`, `.hideFeedSaveButton`, `.hideFeedRepostButton`, `.hideFeedLikeCount` | `MediaUfiUiState` constructors; toString labels resolve the obfuscated booleans |
 | `eclipse2.eclipse2ViewOnce` | `Eclipse2GhostSettings.isGhostViewOnce`, `.permanentViewMode` | `direct_v2/visual_threads/%s/item_seen/` + `raven_media`; `archived_media_timestamp` parser |
 | `eclipse2.eclipse2Location` | `Eclipse2LocationSettings.spoofLocation` (+ lat/lng) | redirected `Location.getLatitude/getLongitude/isFromMockProvider` call sites |
 | `eclipse2.eclipse2HeaderButtons` | `Eclipse2ProfileSettings.hideThreadsButton`, `Eclipse2MessagesSettings.hideDmBlend` | view-tree pass on `right_action_bar_buttons` / `header_right_buttons` |
-| `eclipse2.eclipse2Network` | ghost seen/story/live, spoof last seen, keep ephemeral, analytics, ads, Explore/comments, Discover people | `TigonServiceLayer.startRequest` + URL-field rewrite |
+| `eclipse2.eclipse2Network` | ghost seen/story/view-once/live, spoof last seen, keep ephemeral, analytics, ads, Explore/comments, Discover people, distraction-free feed/stories/reels, Meta AI requests | `TigonServiceLayer.startRequest` + URL-field rewrite |
 | `media.download.downloadMedia` (fixed) | `Eclipse2DownloadSettings.enablePostDownload`, `.enableReelDownload`, `.enableStoryDownload` | 457 feed menu signature; Reels helper still unresolved and skipped |
 | `media.download.downloadInstants` (fixed) | `.saveInstants` | 457 Compose screen disambiguated |
+| `navigation.customizeNavigationBar` (extended) | `Eclipse2NavigationSettings.hideTab*` | tab filter in the NavigationBar extension |
+| `stories.disableStoryAutoAdvance` (extended) | `Eclipse2StoriesSettings.disableStoryFlipping` | Eclipse-2 switch covers the Reseam setting |
 
 ## IG 457 string tables
 
