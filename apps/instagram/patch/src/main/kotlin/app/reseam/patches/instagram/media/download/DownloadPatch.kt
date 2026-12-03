@@ -75,10 +75,10 @@ private fun PatchRuntime.installFeedMenuItem() {
         ?: error("Could not add download label")
     graph.feedMenuAppendRow.after {
         val option = enumValue(MEDIA_OPTION, "DOWNLOAD")
-        whenFalse(MediaDownloader.hasDownloadOption(param(4), option)) {
-            call(graph.feedMenuAddItem, option, param(2), param(4), int(label))
+        whenFalse(MediaDownloader.hasDownloadOption(param(5), option)) {
+            call(graph.feedMenuAddItem, option, param(2), param(3), param(5), int(label))
         }
-        MediaDownloader.labelDownloadOption(param(4), option)
+        MediaDownloader.labelDownloadOption(param(5), option)
     }
 }
 

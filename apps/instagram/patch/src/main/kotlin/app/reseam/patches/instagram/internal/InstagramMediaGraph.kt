@@ -38,16 +38,23 @@ object InstagramMediaGraph {
         feedMenuRow.classDef.instanceFields.single { it.fieldType == "Ljava/lang/CharSequence;" }.ref
     }
 
+    // IG 457 inserted an extra X.0VWq argument before the list.
     val feedMenuAddItem = method("feedMenuAddItem") {
         inClass(feedMenuCreator)
         returns(Type.Void)
-        params(MEDIA_OPTION, feedMenuCreator.descriptor, Type.ArrayList, Type.Int)
+        paramCount(5)
+        hasParam(MEDIA_OPTION)
+        hasParam(feedMenuCreator.descriptor)
+        hasParam(Type.ArrayList)
+        hasParam(Type.Int)
     }
 
+    // IG 457 added two leading context parameters: (X.03bC, Option, creator, X.0VWq,
+    // CharSequence, ArrayList, boolean). The option, creator and list moved to 1, 2 and 5.
     val feedMenuAppendRow = method("feedMenuAppendRow") {
         inClass(feedMenuCreator)
         returns(Type.Void)
-        paramCount(6)
+        paramCount(7)
         hasParam(MEDIA_OPTION)
         hasParam(feedMenuCreator.descriptor)
         hasParam(Type.CharSequence)

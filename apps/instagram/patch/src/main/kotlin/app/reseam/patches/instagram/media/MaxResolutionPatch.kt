@@ -3,10 +3,12 @@
 
 package app.reseam.patches.instagram.media
 
+import app.reseam.instagram.media.highres.bindings.HighResImages
 import app.reseam.instagram.settings.InstagramStrings
 import app.reseam.patch.Type
 import app.reseam.patch.klass
 import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.settings.gate
@@ -24,10 +26,10 @@ val maxResolution = patch(InstagramPatchStrings.maxResolution) {
 
     execute {
         gate(MediaSettings.maxResolution) {
-            imageUrlSelector.before {
-                val candidates = paramOfType(Type.List)
-                whenFalse(candidates.callInterface(Type.List, "isEmpty", "()Z")) {
-                    returnValue(candidates[int(0)].cast(EXTENDED_IMAGE_URL))
+            imageUrlSelectors.forEach {
+                after {
+                    val best = HighResImages.largest(paramOfType(Type.List))
+                    whenNotNull(best) { returnValue(best) }
                 }
             }
         }
@@ -45,14 +47,11 @@ val maxResolution = patch(InstagramPatchStrings.maxResolution) {
     }
 }
 
-val imageUrlSelectorClass = klass("imageUrlSelectorClass") {
-    strings("_8.jpg", "_6.jpg")
-}
-
-val imageUrlSelector = method("imageUrlSelector") {
-    inClass(imageUrlSelectorClass)
-    returns(EXTENDED_IMAGE_URL)
-    hasParam(Type.List)
+// IG 457 has one shared picker: static ImageUrl (Integer, List, int). It replaced the per-size
+// ExtendedImageUrl helpers, and callers cast the result back to their concrete type.
+val imageUrlSelectors = methods("imageUrlSelectors") {
+    returns("com.instagram.common.typedurl.ImageUrl")
+    params("java.lang.Integer", Type.List, Type.Int)
 }
 
 private const val CONFIGURATION = "android.content.res.Configuration"

@@ -11,6 +11,7 @@ import app.reseam.patch.before
 import app.reseam.patch.descriptor
 import app.reseam.patch.klass
 import app.reseam.patch.method
+import app.reseam.patch.methods
 import app.reseam.patch.patch
 import app.reseam.patch.point
 import app.reseam.patch.settings.section
@@ -39,7 +40,9 @@ val followsYou = patch(InstagramPatchStrings.followsYou) {
             returnNull()
         }
 
-        profileUserChanged.before { FollowsYouIndicator.rememberProfileUser(param(0), param(1)) }
+        profileUserChanged.forEach {
+            before { FollowsYouIndicator.rememberProfileUser(thisObject, paramOfType(USER)) }
+        }
         // The header binder gets the profile's view model through one of its parameters.
         val headerContext = profileHeaderBinder.parameterTypes.single { type ->
             bytecode.findClass(type)?.instanceFields?.any { it.fieldType == descriptor(USER_DETAIL_VIEW_MODEL) } == true
@@ -52,9 +55,9 @@ val followsYou = patch(InstagramPatchStrings.followsYou) {
 }
 
 // The profile view model receives each new copy of the user it shows.
-private val profileUserChanged = method("profileUserChanged") {
+private val profileUserChanged = methods("profileUserChanged") {
     inClass(klass(USER_DETAIL_VIEW_MODEL))
-    params(USER_DETAIL_VIEW_MODEL, USER)
+    hasParam(USER)
     returns(Type.Void)
 }
 

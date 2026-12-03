@@ -37,8 +37,8 @@ Retargeted from IG 453 to 457. Verified by a full patch run:
 
 | Result | Patches |
 |---|---|
-| Applied (26) | ads.hideAds, comments.copyComment, core.pushRegistration, core.signatureCheck, customization.cloneInstagram, customization.customFont, direct.hideInstants, explore.hideExploreGrid, feed.followingFeed, interaction.disableDoubleTapLike, interaction.hideEngagementCounts, interaction.hideRepostButtons, links.cleanShareLinks, links.openLinksExternally, media.disableAutoplay, navigation.customizeNavigationBar, privacy.allowScreenshots, privacy.ghostMode, profile.hideProfileSuggestions, profile.hideThreadsBadge, reels.disableReelsSwiping, stories.disableStoryAutoAdvance, stories.hideStoryTray, stories.storyRingSize |
-| Failed on 457 (7) | feed.hideFeedUnits, feed.likedPostsFeed, interaction.followsYou, media.maxResolution, metaai.hideMetaAi, stories.hideStorySuggestions, media.download.downloadMedia |
+| Applied (31) | ads.hideAds, comments.copyComment, core.pushRegistration, core.signatureCheck, customization.cloneInstagram, customization.customFont, direct.hideInstants, explore.hideExploreGrid, feed.followingFeed, interaction.disableDoubleTapLike, interaction.followsYou, interaction.hideEngagementCounts, interaction.hideRepostButtons, links.cleanShareLinks, links.openLinksExternally, media.disableAutoplay, media.maxResolution, navigation.customizeNavigationBar, privacy.allowScreenshots, privacy.ghostMode, profile.hideProfileSuggestions, profile.hideThreadsBadge, reels.disableReelsSwiping, stories.disableStoryAutoAdvance, stories.hideStoryTray, stories.storyRingSize, plus the six Eclipse-2 ports below |
+| Failed on 457 (5) | feed.hideFeedUnits, feed.likedPostsFeed, metaai.hideMetaAi, stories.hideStorySuggestions, media.download.downloadMedia |
 
 The seven failures are upstream fingerprint drift, not port regressions. They are tracked here and
 fixed by re-anchoring the queries against 457; a patch is not marked Ported until the run is clean.
@@ -55,6 +55,8 @@ Each of these was run with `--preset none --enable` and reported `applied`:
 | `eclipse2.eclipse2MaxUploadQuality` | `Eclipse2PostMenuSettings.maxUploadQuality` | string-table index `0x322`, table `LX/0000;->A00(I)String` |
 | `eclipse2.eclipse2Feed` | `Eclipse2FeedSettings.expandCaptions`, `.hideCommunityNotes` | `strings(" [...]")` builder; `0xc2d475a` getter |
 | `links.cleanShareLinks` | `LinkSettings.disableTrackingLinks` | clipboard, `Intent.putExtra`, `Bundle.putString` |
+| `media.maxResolution` (fixed) | `MediaSettings.maxResolution` | IG 457 shared picker `(Integer, List, int)ImageUrl`; largest-area candidate |
+| `interaction.followsYou` (fixed) | `FollowSettings.followsYouIndicator` | `UserDetailViewModel` methods taking `User` |
 
 ## IG 457 string tables
 

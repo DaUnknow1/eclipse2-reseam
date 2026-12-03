@@ -31,6 +31,27 @@ Rules:
 - If no literal exists, use a class name Eclipse-2 already relies on (they are stable where the
   upstream module relies on them) plus a distinctive call, field, parameter list, or return type.
 
+### Strings that live in a table (IG 457+)
+
+On 457 many literals are no longer `const-string` in their user. They sit in one static
+`(int) -> String` table with a huge `packed-switch`, and users load a number then call the table.
+`strings("literal")` matches the table, not the feature. Resolve the number first:
+
+```bash
+python tools/string_table_index.py <dex_dir> <dump_dir> "the literal"
+# the literal  classes.dex  LX/0000;->A00(I)Ljava/lang/String;  0x322 (802)
+```
+
+Then query the users by number and call:
+
+```kotlin
+val table = method("table") { strings("the literal"); params(Type.Int); returns(Type.String) }
+val users = methods("users") { literals(0x322L); calls(table); returns(Type.Boolean) }
+```
+
+`<dex_dir>` holds the `classes*.dex` from the target APK; the tool writes `dexdump -d` output next
+to it (set `DEXDUMP` to the build-tools binary).
+
 ## 2. Port the body
 
 Use the shim in `apps/instagram/extensions/shim` for reflection. It mirrors the Xposed helpers at
