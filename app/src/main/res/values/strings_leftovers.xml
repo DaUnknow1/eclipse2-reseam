@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Parity leftovers: secret voice notes, Blend visits, download file name template. -->
+<resources>
+    <string name="cat_secret_voice_notes">Listen to voice notes secretly</string>
+    <string name="cat_secret_voice_notes_s">Playing a voice message does not tell the sender it was played</string>
+    <string name="cat_hide_blend_visits">Don\'t report Blend visits</string>
+    <string name="cat_hide_blend_visits_s">Opening a Blend does not update your last-visited time for the other members</string>
+    <string name="cat_download_name_template">Download file name</string>
+    <string name="cat_download_name_template_s">Template with {user}, {type}, {id}, {date} and {time}, for example {user}_{date}_{id}. Empty keeps the default name</string>
+</resources>

@@ -27,6 +27,8 @@ public final class XposedBridge {
     public static XC_MethodHook.Unhook hookMethod(Member member, XC_MethodHook callback) {
         if (!(member instanceof Executable)) throw new IllegalArgumentException("Not executable: " + member);
         if (callback == null) throw new IllegalArgumentException("callback was null");
+        // Startup prefetch worker: resolve lookups only, never hook (see StartupScheduler).
+        if (io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.resolveOnly()) return callback.new Unhook(member, null);
         // PASSTHROUGH is deliberate: invoke() already isolates callback exceptions with legacy
         // semantics. Under PROTECTIVE the framework would treat a deliberate param.setThrowable()
         // (or an XC_MethodReplacement that throws) as a hooker failure and run the original instead.
@@ -141,7 +143,7 @@ public final class XposedBridge {
      * the framework declines or the member is not an executable.
      */
     public static boolean deoptimizeMethod(Member member) {
-        if (!(member instanceof Executable)) return false;
+        if (!(member instanceof Executable) || io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.resolveOnly()) return false;
         try { return framework().deoptimize((Executable) member); }
         catch (Throwable t) { return false; }
     }

@@ -53,6 +53,7 @@ public class FeatureStatusTracker {
     }
 
     public static void setBroken(String name, String reason) {
+        if (io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.resolveOnly()) return; // prefetch worker reports nothing
         broken.add(name);
         failureReasons.put(name, reason == null || reason.trim().isEmpty()
                 ? DEFAULT_FAILURE_REASON : reason.trim());
@@ -70,6 +71,7 @@ public class FeatureStatusTracker {
 
     /** Records that the hook was installed; this alone does not claim the feature ran successfully. */
     public static void setHooked(String name) {
+        if (io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.resolveOnly()) return; // prefetch worker reports nothing
         hooked.add(name);
         broken.remove(name);
         failureReasons.remove(name);
@@ -80,6 +82,7 @@ public class FeatureStatusTracker {
 
     /** Records a successful runtime path (for example, a gate was intercepted or an action completed). */
     public static void setRuntimeObserved(String name) {
+        if (io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.resolveOnly()) return; // prefetch worker reports nothing
         setHooked(name);
         runtimeObserved.add(name);
     }

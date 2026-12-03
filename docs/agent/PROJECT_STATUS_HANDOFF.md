@@ -8,7 +8,7 @@ Incremental log. Append new entries at the top of "Log"; do not rewrite older on
 
 ## Open items
 1. ~~**Restore `docs/parity/MYINSTA_PARITY.md`.**~~ Done 2026-12-03 (`cf70364`). It was dropped on `agent/integration` (commits `9b08d71c`, `52359ed2`, `1f5af2c0`) to avoid merge conflicts and never regenerated. `build_matrix.py --check` passes without it, so CI is green, but folding up the stack would delete the tracked file. Fix: `python3 tools/parity/build_matrix.py` (writes the file, 358 rows, 0 problems) and commit it. About 100 KB, so do it from a local checkout, not through the API.
-2. ~~**Hook-verify on the gate build.**~~ Done 2026-12-03. Owner confirmed the APKMirror build 386314284 is the gate reference (OWNER_DECISIONS #13). Report: `docs/hook-verify/report-457.0.0.55.73-386314284-api102.md` (114 steps, OK=107, PARTIAL=1 and FAIL=1 harness-only, NO-HOOK=5, ERROR=0). Offline result, not a device result.
+2. ~~**Hook-verify on the gate build.**~~ Done 2026-12-03. Owner confirmed the APKMirror build 386314284 is the gate reference (OWNER_DECISIONS #13). Report (step and feature tables only; per-step logs regenerate with `tools/hook-verify/run.sh`): `docs/hook-verify/report-457.0.0.55.73-386314284-api102.md` (114 steps, OK=107, PARTIAL=1 and FAIL=1 harness-only, NO-HOOK=5, ERROR=0). Offline result, not a device result.
 3. **Deferred Like Protection areas:** stories, notes, DM reactions. Blocked on a device trace (script LP6 in `docs/agent/batches/likeprotect.md`).
 4. **Build environment:** the cloud container has no JDK or Android SDK, so Gradle tests only run in CI.
 5. **Fold-up:** after #49 is green and reviewed: #49 into #39, #39 into #34, #34 into `main` (owner decision, then device testing, then tag `v0.10.0` per `RELEASING.md`).
@@ -40,6 +40,15 @@ Scripts: `docs/testing/DEVICE_TEST_SCRIPTS.md`.
 9. Regression pass on 0.9.1 features (ghost mode, ad blocking, content filters).
 
 ## Log
+### 2026-12-03 (later)
+- Remote head `7e378f9`; CI on PR #49 for that head: `build_debug_apk` success (run 46992564148). The branches `agent/batch-browse`, `agent/batch-likeprotect`, `maintainer/integration-ci`, `agent/parity-complete` and `agent/phase6-rc` all have their head commits inside `agent/integration` history, so nothing on them is unmerged. Deleting them is left to the owner (the agent's connector has no delete-branch tool).
+- OWNER_DECISIONS #14: MyInsta code may be reused, branding and assets may not (`CLAUDE.md` rule updated).
+- In-Instagram menu icons were blank because `Module.java` stored the Application from the `Application.attach` argument (the base context, whose `getApplicationContext()` is still null), so every module drawable load threw and `loadModuleIcon` hid it. Fixed: the hook now uses `param.thisObject`, `AndroidAppHelper` falls back to `ActivityThread.currentApplication()`, and `loadModuleIcon` logs `module icons unavailable` once if both routes fail.
+- Menu redesign (local, see `docs/agent/batches/menu-redesign.md`): full-screen page (back arrow, version chip, Support button), List/Grid toggle (UI-only pref), per-row descriptions (`MenuDescriptions`), bottom bar Backup / About / Advanced options. MyInsta drawings were NOT copied (the session blocked it); our own icons are used. Companion Grid view not done.
+- Hook loading (local, see `docs/agent/batches/hook-loading.md`): warm launches (valid, complete DexKit cache) apply every hook on the attach thread; the first launch per Instagram or module build stays on the worker thread. New `CacheKey` (versionCode + base.apk path/size/mtime + module build) and `StartupScheduler` (parallel resolve-only prefetch, used with `debug.instaeclipse.coldsync=1`). Timing log line `cached|cold hook sweep ...`.
+- Data saver on mobile data (`data_saver_mobile`, cap `data_saver_max_height`, default 480) lowers the existing `ForceReelQuality` height on metered networks; `DataSaverTest`.
+- Local verification of all of the above: `testDebugUnitTest` 998 tests, 2 skipped, 0 failed; `assembleDebug` OK; parity, menu-index and registry `--strict` gates pass. NOT pushed: the session's connector can only push whole files inline and `DialogUtils.java` is about 190 KB, and `git push` is refused. Owner applies the patch (`eclipse2-local-changes.patch`) from a checkout of `agent/integration`. Nothing here is device-tested.
+
 ### 2026-12-03
 - Local verification (before push) (JDK 21, Android SDK 34/36 installed in a fresh container; Maven Central and Robolectric artifact 429s worked around with a Gradle init script that puts `maven-central.storage-download.googleapis.com/maven2` first and sets `robolectric.dependency.repo.url`): `testDebugUnitTest` 985 tests, 2 skipped, 0 failed; `assembleDebug` OK; parity, menu and registry `--strict` gates pass.
 - `cf70364`: restored `docs/parity/MYINSTA_PARITY.md` from the generator (358 rows, 0 problems).
@@ -60,3 +69,10 @@ Scripts: `docs/testing/DEVICE_TEST_SCRIPTS.md`.
 - PR #39's earlier failure (Analyzer risk-label test contradiction) is fixed by `d8abc31f`, already in `agent/integration`.
 - Open issues: none. GitHub's "6 open issues" count is the 6 open draft PRs.
 - Added `CLAUDE.md` with project rules and the ponytail coding-style rules.
+
+### 2026-12-03 (final of this session, local, not pushed)
+- Companion Features tab: List/Grid toggle (shares eclipse2_menu_ui/grid pref name, own copy), two Back-handler bugs fixed, CompanionFeaturesTest (4) and grid a11y audits.
+- Parity leftovers: secret_voice_notes (X.05ti.HCv), hide_blend_visits (X.0561.invokeSuspend, $t==1 build-specific), download_name_template implemented; privacy_cachebatch and clear_media_cache stay DEFERRED (cache-off semantics unknown offline; needs action-row type).
+- Fixed order dependency: AnalyzerLists now resolves FollowListFragment itself (was PARTIAL in hook-verify).
+- Duplicate-feature audit: no duplicates; renamed profile "Hide Reels tab" to "Hide Reels tab on profiles".
+- Gates: menu-index OK, parity 358/0 problems, registry strict rc 0; 1011 tests, 0 failed, 2 skipped; assembleDebug OK. Nothing device-tested. docs/hook-verify report not regenerated since 7e378f9.

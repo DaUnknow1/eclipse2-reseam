@@ -21,18 +21,18 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 1 |
 | container | 32 |
-| existing | 255 |
+| existing | 259 |
 | incompatible | 3 |
-| missing | 19 |
-| partial | 48 |
+| missing | 17 |
+| partial | 46 |
 
 | Decision | Rows |
 |---|---|
-| defer | 13 |
+| defer | 10 |
 | improve | 4 |
-| keep | 128 |
+| keep | 127 |
 | n/a | 33 |
-| port | 163 |
+| port | 167 |
 | reject | 3 |
 | replace | 14 |
 
@@ -107,7 +107,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Features and inspiration | `settings.credits_features` | existing | About > Credits > Maintainers, contributors and translators | sub-option, no registry entry (verify on device) | replace: rebranded to Eclipse 2 | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Team and design | `settings.credits_team` | existing | About > Credits (MAINTAINERS.md) | sub-option, no registry entry (verify on device) | replace: rebranded to Eclipse 2 | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Original translators | `settings.credits_translators` | existing | About > Credits > Maintainers, contributors and translators | sub-option, no registry entry (verify on device) | replace: rebranded to Eclipse 2 | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Data saver on mobile data | `settings.data_saver_mobile` | missing | ForceReelQuality | ForceReelQuality: NOT IN REPORT | defer: needs metered-network check + rendition cap on 457 player | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ForceReelQualitySingletonTest.java'] | DEFERRED, blocker: needs metered-network check + rendition cap on 457 player |
+| Data saver on mobile data | `settings.data_saver_mobile` | existing | ForceReelQuality (data_saver_mobile) | ForceReelQuality: NOT IN REPORT | port: ported: metered-network check (ConnectivityManager) lowers the existing ForceReelQuality cap; same 457 hook | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ForceReelQualitySingletonTest.java'] | SOURCE (not in 457 offline report); DEVICE: NOT RUN (no device) |
 | Instagram developer settings | `settings.dev_settings` | container | Eclipse > Developer options | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |
 | Enable Developer Options | `settings.developer_options` | existing | DevOptions | DevOptions: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Save diagnostic report | `settings.diagnostic_report` | existing | CrashReporter + LogExport | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
@@ -139,7 +139,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Highlight downloads | `settings.download_highlights` | partial | StoryDownload (HighlightTally) | StoryDownload: HOOKED | keep: select-highlights deferred | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Keep original post date | `settings.download_keep_post_date` | existing | KeepPostDate (download_keep_post_date) | sub-option, no registry entry (verify on device) | port: mods/mediacenter PostDate: EXIF DateTime*/OffsetTime*, MP4 mvhd/tkhd/mdhd creation time and file mtime set to the post's taken_at (fallback: media id timestamp) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Download folder | `settings.download_location` | existing | companion download folder (SafGrants) | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| File name format | `settings.download_name_format` | partial | downloaderUsernameFolder + downloaderAddTimestamp | sub-option, no registry entry (verify on device) | keep: template editor deferred | NONE | SOURCE; DEVICE: NOT RUN (no device) |
+| File name format | `settings.download_name_format` | existing | download_name_template (NameTemplate) | sub-option, no registry entry (verify on device) | port: template with {user} {type} {id} {date} {time}; blank keeps the default name; NameTemplateTest | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Show Open in another app | `settings.download_open_external` | existing | ExternalDownloader | ExternalDownloader: HOOKED | keep | ['app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java', 'app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java'] | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Prefer compatible format | `settings.download_prefer_compatible` | existing | downloaderCompatibility | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Download button on Reels | `settings.download_reels_button` | existing | ReelsDownloadButton (download_reels_button) | sub-option, no registry entry (verify on device) | port: mods/mediacenter MediaButtons.installReels: button above clips_ufi_component on pages from ClipsViewPagerImpl_getViewAtIndex, opens SelectedMediaDownloads | NONE | SOURCE; DEVICE: NOT RUN (no device) |
@@ -188,7 +188,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Enable hidden chats | `settings.hidden_chats_enabled` | existing | HideSpecificChats | HideSpecificChats: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Hide your active status | `settings.hide_active_status` | partial | SpoofLastSeen | SpoofLastSeen: SILENT | keep: Eclipse freezes last seen; SILENT in 457 offline verify, device check required | NONE FOUND | SOURCE (457 offline: SILENT, no hook fired); DEVICE: NOT RUN (no device) |
 | Hide AI-labeled posts | `settings.hide_ai_labeled` | existing | ContentFilter (hide_ai_labeled) | sub-option, no registry entry (verify on device) | port: ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Don't report Blend visits | `settings.hide_blend_visits` | partial | HideDmBlend | HideDmBlend: HOOKED | defer: Eclipse hides Blend; suppressing the visit receipt needs the Blend visit request on 457 | NONE FOUND | DEFERRED, blocker: Eclipse hides Blend; suppressing the visit receipt needs the Blend visit request on 457 |
+| Don't report Blend visits | `settings.hide_blend_visits` | existing | BlendVisits (hide_blend_visits) | sub-option, no registry entry (verify on device) | port: skips the UpdateBlendLastVisitedTime mutation (xdt_update_blend_last_visit_time, coroutine X.0561 case 1 on 457); 457 offline lookup resolved | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Hide by caption words | `settings.hide_caption_words` | existing | ContentFilter (hide_caption_words) | sub-option, no registry entry (verify on device) | port: ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Hide chosen accounts | `settings.hide_chosen_accounts` | existing | ContentFilter (hide_chosen_accounts) | sub-option, no registry entry (verify on device) | port: ported in parity-complete batch C (feed filter on HideSuggestedFeedItems path) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Hide camera button | `settings.hide_composer_camera` | existing | HideComposerButtons (hide_composer_camera) | HideComposerButtons: HOOKED | port: ported in 0.10.0 batch 1 (catalog switch) | FeatureCatalogTest, CatalogHooksTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
@@ -316,7 +316,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Date format | `settings.post_date_format` | partial | ExactTimestamps (TimestampFormat) | ExactTimestamps: HOOKED | keep: fixed format | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Category presentation | `settings.presentation` | container | Eclipse main menu (grouped like Settings) | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |
 | Disable analytics | `settings.privacy_analytics` | existing | isAnalyticsBlocked (IGNetworkInterceptor) | sub-option, no registry entry (verify on device) | keep: registry gap: not a separate registry feature yet | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Disable video cache | `settings.privacy_cachebatch` | missing | - | not resolved | defer: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 | NONE | DEFERRED, blocker: low impact; needs a new 457 lookup and device test; queued for a release after 0.10.0 |
+| Disable video cache | `settings.privacy_cachebatch` | missing | - | not resolved | defer: 457 video cache is the Hero player CacheSetting (X.06tn, cache_size_in_bytes int A07, no on/off flag); whether 0 means off or unlimited is not knowable offline, so no hook yet. Needs a device trace | NONE | DEFERRED, blocker: 457 video cache is the Hero player CacheSetting (X.06tn, cache_size_in_bytes int A07, no on/off flag); whether 0 means off or unlimited is not knowable offline, so no hook yet. Needs a device trace |
 | Disable ads | `settings.privacy_disableads` | existing | AdBlocker | AdBlocker: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Don't save recent searches | `settings.privacy_recent_searches` | existing | SkipRecentSearches (privacy_recent_searches) | SkipRecentSearches: HOOKED | port: ported in 0.10.0 batch 3 (catalog switch) | FeatureCatalogTest | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Privacy | `settings.privacy_settings` | container | Privacy | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |
@@ -352,7 +352,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Merge With Overwrite | `settings.restore_mergeoverwrite_experiments` | existing | ExperimentRestore (restore_experiments_mode) | sub-option, no registry entry (verify on device) | port: mods/security ExperimentMerge MERGE_OVERWRITE mode applied by ConfigManager import | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Use at your own risk | `settings.risk` | container | Risk pill + warning on risky entries (FeatureCatalog.risky) | ShareLinkDownload: NOT IN REPORT | n/a: menu group in Eclipse 2 | NONE FOUND | ACCOUNTED (not a feature) |
 | Scroll break | `settings.scroll_break` | existing | ScrollBreak (scroll_break) | sub-option, no registry entry (verify on device) | port: mods/browse ScrollBreak: Reels watch time (ScrollBreakTimer) prompts a break after scroll_break_minutes | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Listen to voice notes secretly | `settings.secret_voice_notes` | missing | - | not resolved | defer: needs the voice 'played' receipt sender on 457; not resolved yet | NONE | DEFERRED, blocker: needs the voice 'played' receipt sender on 457; not resolved yet |
+| Listen to voice notes secretly | `settings.secret_voice_notes` | existing | SecretVoiceNotes (secret_voice_notes) | sub-option, no registry entry (verify on device) | port: drops the voice item_seen report (direct_v2/visual_threads/%s/item_seen/ with voice_media, X.05ti.HCv on 457); 457 offline lookup resolved | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Protect Analyzer | `settings.security_analyzer` | existing | AnalyzerLock (biometric_analyzer) | sub-option, no registry entry (verify on device) | port: same switch as biometric_analyzer (MyInsta lists it in both menus) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Protect History | `settings.security_history` | existing | HistoryLock (security_history) | sub-option, no registry entry (verify on device) | port: viewer gated by Security LockGate (reflective) or the Eclipse passcode (LockDirectMessagesHook.checkPass) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Area protection | `settings.security_settings` | container | Privacy > Security | n/a | n/a: menu group in Eclipse 2 | NONE | ACCOUNTED (not a feature) |

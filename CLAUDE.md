@@ -9,7 +9,7 @@ Read `docs/agent/PROJECT_STATUS_HANDOFF.md` first for current state. Reuse findi
 - Device testing belongs to the owner, at the very end. Never claim a device result. Device steps live in `docs/testing/DEVICE_TEST_SCRIPTS.md`.
 - Preserve existing work: no history rewrites, no branch deletion without approval.
 - Release gate is Instagram **457.0.0.55.73** only (`docs/agent/OWNER_DECISIONS.md`).
-- Never commit APKs or copy MyInsta assets or branding. MyInsta code may be reused only per OWNER_DECISIONS #14.
+- Never commit APKs or copy MyInsta branding (name, logo, wordmark, app icon). MyInsta code and menu drawings may be reused only per OWNER_DECISIONS #14 and #15.
 
 ## Workflow
 - Default model: Sonnet 5.5 Medium. Use Opus only for hard architecture or security-critical problems.

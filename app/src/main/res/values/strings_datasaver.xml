@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cat_data_saver_mobile">Data saver on mobile data</string>
+    <string name="cat_data_saver_mobile_s">On mobile or metered networks, reels and videos play at a lower quality to save data. On Wi-Fi nothing changes.</string>
+    <string name="cat_data_saver_height">Mobile data quality cap</string>
+    <string name="cat_data_saver_height_s">Highest video height (in pixels) allowed on mobile data.</string>
+</resources>

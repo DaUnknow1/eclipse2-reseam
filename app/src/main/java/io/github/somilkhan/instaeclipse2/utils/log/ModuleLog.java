@@ -44,6 +44,7 @@ public final class ModuleLog {
     }
 
     public static void line(String msg) {
+        if (io.github.somilkhan.instaeclipse2.utils.hooks.StartupScheduler.resolveOnly()) return; // prefetch worker: the real pass logs
         String formatted = LogRedact.text(getCallerInfo() + msg);
         Logging.append(formatted);
         Log.i(TAG, formatted);

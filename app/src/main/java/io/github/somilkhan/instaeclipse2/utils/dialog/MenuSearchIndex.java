@@ -14,7 +14,7 @@ final class MenuSearchIndex {
         {"showAutoClearCacheSection", R.drawable.ic_timer, R.string.ig_dialog_section_auto_clear_cache},
         {"showBackupRestoreOptions", R.drawable.ic_save, R.string.ig_dialog_menu_backup_restore},
         {"showClearCacheSection", R.drawable.ic_delete, R.string.ig_dialog_clear_cache},
-        {"showDevOptions", R.drawable.ic_terminal, R.string.ig_dialog_menu_dev_options},
+        {"showDevOptions", R.drawable.ic_terminal, R.string.menu_advanced_options},
         {"showDistractionOptions", R.drawable.ic_ui_moon, R.string.ig_dialog_menu_distraction_free},
         {"showDownloaderOptions", R.drawable.ic_download, R.string.ig_dialog_menu_downloader},
         {"showFeedOptions", R.drawable.ic_sparkle, R.string.menu_feed},

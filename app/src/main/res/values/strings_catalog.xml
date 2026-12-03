@@ -24,7 +24,7 @@
     <string name="cat_hide_composer_sticker">Hide sticker button</string>
     <string name="cat_hide_composer_sticker_s">Removes the sticker and GIF search shortcut from the message bar.</string>
 
-    <string name="cat_hide_profile_reels_tab">Hide Reels tab</string>
+    <string name="cat_hide_profile_reels_tab">Hide Reels tab on profiles</string>
     <string name="cat_hide_profile_reels_tab_s">Profiles open with only the tabs you keep.</string>
     <string name="cat_hide_profile_reposts_tab">Hide Reposts tab</string>
     <string name="cat_hide_profile_reposts_tab_s">Drops the reposts grid from profiles.</string>

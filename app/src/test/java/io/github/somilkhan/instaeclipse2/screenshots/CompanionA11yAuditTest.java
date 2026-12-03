@@ -52,6 +52,15 @@ public class CompanionA11yAuditTest {
     @Test @Config(qualifiers = "+night") public void dark() { audit("dark"); }
     @Test public void largeFontLight() { RuntimeEnvironment.setFontScale(1.3f); audit("large-light"); }
     @Test @Config(qualifiers = "+night") public void largeFontDark() { RuntimeEnvironment.setFontScale(1.3f); audit("large-dark"); }
+    /** Features main menu as Grid tiles (List / Grid toggle). */
+    @Test public void gridLight() { grid(); audit("grid-light"); }
+    @Test @Config(qualifiers = "+night") public void gridLargeFontDark() { grid(); RuntimeEnvironment.setFontScale(1.3f); audit("grid-large-dark"); }
+
+    private static void grid() {
+        RuntimeEnvironment.getApplication().getSharedPreferences(
+                io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS, android.content.Context.MODE_PRIVATE)
+                .edit().putBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, true).commit();
+    }
 
     private void audit(String mode) {
         ScreenshotSupport.installFakeInstagram();
@@ -118,7 +127,8 @@ public class CompanionA11yAuditTest {
             TextView t = (TextView) v;
             CharSequence s = t.getText();
             if (s != null && s.toString().trim().length() > 0 && Color.alpha(t.getCurrentTextColor()) > 0) {
-                Integer bg = sampledBackground(v, shot);
+                // Text scrolled behind the floating nav pill samples the pill, not its own card.
+                Integer bg = underNavPill(v) ? null : sampledBackground(v, shot);
                 if (bg != null) {
                     int fg = blend(t.getCurrentTextColor(), bg);
                     double r = Contrast.ratio(fg, bg);
@@ -135,6 +145,12 @@ public class CompanionA11yAuditTest {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) walk(g.getChildAt(i), screen, d, out);
         }
+    }
+
+    private static boolean underNavPill(View v) {
+        View pill = v.getRootView().findViewById(R.id.bottom_navigation);
+        android.graphics.Rect p = new android.graphics.Rect(), r = new android.graphics.Rect();
+        return pill != null && pill != v && pill.getGlobalVisibleRect(p) && v.getGlobalVisibleRect(r) && p.contains(r);
     }
 
     private static boolean isRoot(View v) { return v.getParent() == null || v.getId() == android.R.id.content; }

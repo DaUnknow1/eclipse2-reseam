@@ -113,14 +113,15 @@ public class ForceReelQualityHook {
             XposedBridge.hookMethod(videoVersionsGetter, new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if (FeatureFlags.forceReelQuality <= 0 || RAW.get() != null) return;
+                    final int want = DataSaver.height();
+                    if (want <= 0 || RAW.get() != null) return;
                     try {
                         Object result = param.getResult();
                         if (!(result instanceof List)) return;
                         List<?> versions = (List<?>) result;
                         if (versions.size() <= 1) return;
 
-                        Object chosen = pickBestQuality(versions, FeatureFlags.forceReelQuality, finalHeightGetterName);
+                        Object chosen = pickBestQuality(versions, want, finalHeightGetterName);
                         Object one = chosen == null ? null
                                 : singleton(chosen, ((Method) param.method).getReturnType());
                         if (one != null) param.setResult(one);
@@ -171,11 +172,12 @@ public class ForceReelQualityHook {
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) {
                         if ((Integer) param.args[0] != VIDEO_VERSIONS_HASH) return;
-                        if (FeatureFlags.forceReelQuality <= 0 || RAW.get() != null) return;
+                        final int want = DataSaver.height();
+                        if (want <= 0 || RAW.get() != null) return;
                         try {
                             Object result = param.getResult();
                             if (!(result instanceof List<?> versions) || versions.size() <= 1) return;
-                            Object chosen = pickBestQuality(versions, FeatureFlags.forceReelQuality, heightGetterName);
+                            Object chosen = pickBestQuality(versions, want, heightGetterName);
                             Object one = chosen == null ? null
                                     : singleton(chosen, ((Method) param.method).getReturnType());
                             if (one != null) param.setResult(one);

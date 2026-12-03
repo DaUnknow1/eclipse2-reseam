@@ -43,8 +43,8 @@ final class AnalyzerLists {
     /** Own-list fragments on screen -> their root view. */
     private static final Map<Object, View> LIVE = Collections.synchronizedMap(new WeakHashMap<>());
 
-    static boolean install(ClassLoader cl) throws Throwable {
-        Class<?> frag = FollowListExportHook.fragmentClass();
+    static boolean install(org.luckypray.dexkit.DexKitBridge bridge, ClassLoader cl) throws Throwable {
+        Class<?> frag = FollowListExportHook.fragmentClass(bridge, cl);
         if (frag == null) { ModuleLog.line(AnalyzerRecorder.TAG + "❌ FollowListFragment not resolved"); return false; }
         Method ovc = null;
         for (Class<?> c = frag; c != null && ovc == null; c = c.getSuperclass()) {

@@ -30,6 +30,9 @@ infrastructure:
   - class: FoldableHooks
     reason: Batch entry point that installs the Foldable features; each feature reports its own status id
     evidence: called from mods/BatchHooks.java
+  - class: LeftoverHooks
+    reason: Batch entry point that installs SecretVoiceHook and BlendVisitHook; each reports its own status id
+    evidence: called from mods/BatchHooks.java
   - class: UIHookManager
     reason: Shared Activity/View hook dispatcher used by many features
     evidence: referenced from 20+ mods classes (rg UIHookManager)

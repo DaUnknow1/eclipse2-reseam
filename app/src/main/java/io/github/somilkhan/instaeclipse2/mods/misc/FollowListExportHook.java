@@ -512,6 +512,12 @@ public class FollowListExportHook {
 
     // ---- Analyzer batch (mods/analyzer) reuses the resolved fragment, IG's pager and the adapter reader ----
     public static Class<?> fragmentClass() { return fragClass; }
+
+    /** Order-independent: resolves the fragment itself when FollowListExportHook has not run yet. */
+    public static Class<?> fragmentClass(DexKitBridge bridge, ClassLoader cl) {
+        if (fragClass != null) return fragClass;
+        try { return findFragment(bridge, cl); } catch (Throwable t) { return null; }
+    }
     public static Map<String, String[]> loadedUsers(View root) { return listUsers(root); }
     /** True/false: IG's pager has / has no next page; null: no pager resolved. */
     public static Boolean hasMorePages(Object frag) {

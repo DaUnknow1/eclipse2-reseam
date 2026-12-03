@@ -25,9 +25,9 @@ def build():
                 name = n
         return name
 
-    # main-menu rows: createMenuRow(context, R.drawable.ICON, I18n.t(context, R.string.TITLE), A_X, () -> showY(context)
+    # main-menu rows and bottom-bar buttons: createMenuRow/barButton(context, R.drawable.ICON, I18n.t(context, R.string.TITLE), A_X, () -> showY(context)
     sections = {}
-    for m in re.finditer(r"createMenuRow\(context, R\.drawable\.(\w+), I18n\.t\(context, R\.string\.(\w+)\), \w+, \(\) -> (show\w+)\(context\)", s):
+    for m in re.finditer(r"(?:createMenuRow|barButton)\(context, R\.drawable\.(\w+), I18n\.t\(context, R\.string\.(\w+)\), \w+, \(\) -> (show\w+)\(context\)", s):
         sections.setdefault(m.group(3), (m.group(1), m.group(2)))
     entries, seen = [], set()
     for m in re.finditer(r"\b(flagSwitch|extraSwitch)\(context,", s):

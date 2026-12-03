@@ -18,7 +18,7 @@ public final class AnalyzerHooks {
     private AnalyzerHooks() {}
 
     public static void install(DexKitBridge bridge, ClassLoader cl) {
-        boolean lists = safe(() -> AnalyzerLists.install(cl));
+        boolean lists = safe(() -> AnalyzerLists.install(bridge, cl));
         if (lists) {
             AnalyzerLists.markHooked();
             FeatureStatusTracker.setHooked("AnalyzerFullUpdate"); // re-checked (pager) when a Full update starts

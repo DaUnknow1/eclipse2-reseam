@@ -2214,6 +2214,9 @@ public class FeedVideoDownloadHook {
         String u  = (username != null && !username.isEmpty()) ? username : "unknown";
         String id = (mediaId  != null && !mediaId.isEmpty())  ? mediaId  : String.valueOf(System.currentTimeMillis());
         String ext = isVideo ? ".mp4" : ".jpg";
+        String custom = NameTemplate.render(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.text("download_name_template"),
+                u, type, id, new Date());
+        if (custom != null) return custom + ext;
         StringBuilder sb = new StringBuilder(u).append('_').append(type).append('_').append(id);
         if (FeatureFlags.downloaderAddTimestamp) {
             sb.append('_').append(new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()));

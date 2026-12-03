@@ -21,6 +21,7 @@ public final class BatchHooks {
         try { io.github.somilkhan.instaeclipse2.mods.browse.BrowseHooks.install(bridge, cl); } catch (Throwable t) { ModuleLog.line("(InstaEclipse | Browse): failed " + t); }
         try { io.github.somilkhan.instaeclipse2.mods.security.SecurityHooks.install(bridge, cl); } catch (Throwable t) { ModuleLog.line("(InstaEclipse | Security): failed " + t); }
         try { io.github.somilkhan.instaeclipse2.mods.foldable.FoldableHooks.install(bridge, cl); } catch (Throwable t) { ModuleLog.line("(InstaEclipse | Foldable): failed " + t); }
+        try { io.github.somilkhan.instaeclipse2.mods.leftovers.LeftoverHooks.install(bridge, cl); } catch (Throwable t) { ModuleLog.line("(InstaEclipse | Leftovers): failed " + t); }
         try { new io.github.somilkhan.instaeclipse2.mods.piko.InteractionReceiptsHook().install(bridge); } catch (Throwable t) { ModuleLog.line("(InstaEclipse | InteractionReceipts): failed " + t); }
     }
 }
