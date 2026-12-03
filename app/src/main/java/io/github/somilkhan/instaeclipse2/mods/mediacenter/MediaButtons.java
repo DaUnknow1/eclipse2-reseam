@@ -110,7 +110,7 @@ final class MediaButtons {
                 @Override
                 protected void afterHookedMethod(MethodHookParam p) {
                     JitGuard.tick(p.method);
-                    if (!FeatureCatalog.on(MediaCenterSink.KEY_FEED_BUTTON)) return;
+                    if (!FeatureCatalog.on(MediaCenterSink.KEY_FEED_BUTTON)) { ModuleLog.line(TAG + "feed button switch is off"); return; }
                     if (p.args[0] instanceof View root) {
                         try { attachFeed(p.thisObject, root); } catch (Throwable t) { ModuleLog.line(TAG + "feed attach: " + t); }
                     }
@@ -142,8 +142,9 @@ final class MediaButtons {
         Context ctx = root.getContext();
         int saveId = ResIds.id(ctx, "row_feed_button_save");
         View save = saveId == 0 ? null : root.findViewById(saveId);
-        if (save == null || !(save.getParent() instanceof ViewGroup parent)) return;
+        if (save == null || !(save.getParent() instanceof ViewGroup parent)) { ModuleLog.line(TAG + "feed attach: save view missing"); return; }
         if (parent.findViewWithTag(BUTTON_TAG) != null) return;
+        ModuleLog.line(TAG + "feed attach: parent=" + parent.getClass().getName());
         int color = new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(ctx).text;
         ImageView b = button(ctx, color, 24, false);
         b.setOnClickListener(v -> download(v.getContext(), findMedia(holder, 3), "post"));
@@ -223,7 +224,40 @@ final class MediaButtons {
             if (media == null) media = mediaFromAncestors(page);
             download(v.getContext(), media, "reel");
         });
-        overlay(container, ufi, b, dp(ctx, 44), Place.ABOVE);
+        View share = findByDesc(ufi, "share", "send");
+        if (share != null && share.getHeight() > 0 && share.getParent() instanceof ViewGroup sp) {
+            // MyInsta slot: right below Share, pushing the buttons underneath it down.
+            int size = dp(ctx, 44);
+            overlay(container, share, b, size, Place.BELOW_CENTER);
+            float shareBottom = share.getTop() + share.getHeight();
+            for (int i = 0; i < sp.getChildCount(); i++) {
+                View sib = sp.getChildAt(i);
+                if (sib != share && sib.getTop() >= shareBottom - 2 && sib.getTag(0x7f0e0001) == null) {
+                    sib.setTranslationY(sib.getTranslationY() + size);
+                    sib.setTag(0x7f0e0001, Boolean.TRUE);
+                }
+            }
+            ModuleLog.line(TAG + "reels button placed under share");
+        } else {
+            ModuleLog.line(TAG + "reels share anchor not found, using fallback");
+            overlay(container, ufi, b, dp(ctx, 44), Place.ABOVE);
+        }
+    }
+
+    private static View findByDesc(View root, String... needles) {
+        java.util.ArrayDeque<View> q = new java.util.ArrayDeque<>();
+        q.add(root);
+        int n = 0;
+        while (!q.isEmpty() && n++ < 400) {
+            View v = q.poll();
+            CharSequence d = v.getContentDescription();
+            if (d != null && v.isClickable()) {
+                String s = d.toString().toLowerCase(java.util.Locale.ROOT);
+                for (String k : needles) if (s.contains(k)) return v;
+            }
+            if (v instanceof ViewGroup g) for (int i = 0; i < g.getChildCount(); i++) q.add(g.getChildAt(i));
+        }
+        return null;
     }
 
     // ── Stories ──────────────────────────────────────────────────────────────
@@ -248,7 +282,7 @@ final class MediaButtons {
             @Override
             protected void afterHookedMethod(MethodHookParam p) {
                 JitGuard.tick(p.method);
-                if (!FeatureCatalog.on(MediaCenterSink.KEY_STORY_BUTTON)) return;
+                if (!FeatureCatalog.on(MediaCenterSink.KEY_STORY_BUTTON)) { ModuleLog.line(TAG + "story button switch is off"); return; }
                 Object media = null;
                 for (Object a : p.args) {
                     if (a == null) continue;
@@ -270,9 +304,9 @@ final class MediaButtons {
 
     private static void attachStory(Activity act) {
         int headerId = ResIds.id(act, "reel_viewer_header");
-        if (headerId == 0) return;
+        if (headerId == 0) { ModuleLog.line(TAG + "story attach: header id missing"); return; }
         View header = visibleWithId(act.getWindow().getDecorView(), headerId);
-        if (header == null) return;
+        if (header == null) { ModuleLog.line(TAG + "story attach: header not visible"); return; }
         ViewGroup container = container(header, null);
         if (container == null || container.findViewWithTag(BUTTON_TAG) != null) return;
         ImageView b = button(act, 0xFFFFFFFF, 26, true);
@@ -385,7 +419,7 @@ final class MediaButtons {
 
     // ── Views ────────────────────────────────────────────────────────────────
 
-    enum Place { LEFT_OF, ABOVE, BELOW_END }
+    enum Place { LEFT_OF, ABOVE, BELOW_END, BELOW_CENTER }
 
     /** Nearest ancestor that can host a freely positioned child (not a list, pager or scroller). */
     private static ViewGroup container(View anchor, View stopAt) {
@@ -428,6 +462,10 @@ final class MediaButtons {
             case LEFT_OF:
                 x = ax - size - gap;
                 y = ay + (anchor.getHeight() - size) / 2f;
+                break;
+            case BELOW_CENTER:
+                x = ax + (anchor.getWidth() - size) / 2f;
+                y = ay + anchor.getHeight();
                 break;
             case ABOVE:
                 x = ax + (anchor.getWidth() - size) / 2f;
