@@ -4,7 +4,7 @@
 
 ## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
 
-Beta. Checked offline against Instagram 457.0.0.55.73 and covered by 743 unit tests. **Not
+Beta. Checked offline against Instagram 457.0.0.55.73 and covered by 776 unit tests. **Not
 verified on a device yet**: nothing below is claimed to work on a phone until a device report
 says so (see `docs/testing/DEVICE_TEST_SCRIPTS.md` and Known issues).
 
@@ -36,6 +36,17 @@ says so (see `docs/testing/DEVICE_TEST_SCRIPTS.md` and Known issues).
   dark themes, and nothing clips at large font sizes. Quick-shortcut rows read as one switch in
   TalkBack.
 
+### New switches (all off by default, not verified on a device)
+Each is one catalog switch with its own hook, so a switch that misbehaves can be left off.
+- **Messages:** hide the composer camera button, exact active time, hide "share to Notes".
+- **Feed and Reels:** full screen Home, hide interest prompts, turn off HDR brightness boost.
+- **Gestures:** turn off pull to refresh, swiping between tabs, pinch to zoom, long-press previews
+  and story swipe-up reply; keep Home in place on re-tap; Back on Home closes Instagram; confirm
+  before pull to refresh.
+- **Profiles:** hide the Reels tab, hide the note bubble.
+- **Other:** open comments without the keyboard, don't save recent searches, sort downloads by
+  type, "Open Instagram links here" action.
+
 ### Fixes
 - Startup: the media model lookups (13+ properties) are restored from the cache one by one, and
   properties this Instagram build does not have are remembered, so a warm launch no longer repeats
@@ -59,8 +70,9 @@ says so (see `docs/testing/DEVICE_TEST_SCRIPTS.md` and Known issues).
   reference and checked in CI together with the feature registry and the menu index.
 
 ### Not in this beta
-Relationship ("Follows you") label, Media Center, Analyzer 2, Like Protection additions and the
-other MyInsta batches. They stay on the `agent/*` branches and PRs as history.
+Relationship ("Follows you") label, Media Center, Analyzer 2, Like Protection, History, Security
+locks, Alerts, Foldable, Browse, the in-Instagram download buttons and the remaining MyInsta
+items (Secret voice notes, Blend visits, content filters). They stay on the `agent/*` branches and PRs as history.
 
 ### Known issues (to confirm on a device)
 - No device test has been run for this build. API 102 hook attachment, the injected media-menu
