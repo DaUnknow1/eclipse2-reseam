@@ -257,4 +257,6 @@
     <string name="spoof_longitude_summary">Decimal degrees, for example 2.2945.</string>
     <string name="spoof_location">Spoof GPS location</string>
     <string name="spoof_location_summary">Reports the coordinates below instead of the device location.</string>
+    <string name="auto_clear_cache_size_mb">Clear above this size</string>
+    <string name="auto_clear_cache_size_mb_summary">Instagram cache is cleared on start when it grows past this size.</string>
 </resources>

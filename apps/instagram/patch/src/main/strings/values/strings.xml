@@ -86,4 +86,8 @@
     <string name="eclipse2_header_buttons_description">Hides the Threads button on profiles and the Blend button in DM threads.</string>
     <string name="eclipse2_network">Eclipse-2 network rules</string>
     <string name="eclipse2_network_description">Blocks ghost-mode seen reports, analytics, ads, Explore and comments requests, and last-seen updates at the network layer.</string>
+    <string name="eclipse2_maintenance">Eclipse-2 maintenance</string>
+    <string name="eclipse2_maintenance_description">Clears the app cache when it grows past the chosen size, and saves crash reports.</string>
+    <string name="eclipse2_onboarding">Eclipse-2 onboarding and swipe</string>
+    <string name="eclipse2_onboarding_description">Skips the contacts and location onboarding pages, and stops a feed swipe from opening the camera.</string>
 </resources>

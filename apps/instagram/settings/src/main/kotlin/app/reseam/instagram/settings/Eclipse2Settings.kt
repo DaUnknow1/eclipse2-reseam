@@ -5,6 +5,8 @@
 package app.reseam.instagram.settings
 
 import app.reseam.patch.settings.SettingsGroup
+import app.reseam.patch.settings.Slider
+import app.reseam.patch.settings.number
 import app.reseam.patch.settings.toggle
 
 // Eclipse-2 toggles that do not already exist in InstagramSettings.
@@ -97,6 +99,7 @@ object Eclipse2ProfileSettings : SettingsGroup(InstagramStrings) {
 }
 
 object Eclipse2AppSettings : SettingsGroup(InstagramStrings) {
+    val autoClearCacheSizeMb by number(default = 100.0, slider = Slider(50.0, 5000.0, 50.0, " MB"))
     val unlimitedAccounts by toggle(default = false)
     val fixNotificationRegistration by toggle(default = false)
     val showFeatureToasts by toggle(default = false)

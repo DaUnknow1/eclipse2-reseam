@@ -103,7 +103,7 @@ reseam bundle list build/reseam/eclipse2.reseam
 
 See [docs/eclipse2-parity.md](docs/eclipse2-parity.md) for the live matrix. In short:
 
-- **Ported**: settings skeleton (40 of 115 toggles wired), ads/tracking/analytics, airplane mode,
+- **Ported**: settings skeleton (45 of 115 toggles wired), ads/tracking/analytics, airplane mode,
   build-expired popup, Notes tray, view-once handling, GPS spoof, header buttons, feed UFI buttons,
   network distraction rules, downloads (feed/story/reel/voice/Instants), and the Reseam base
   (ghost receipts, feed filters, navigation, stories) retargeted to 457.
