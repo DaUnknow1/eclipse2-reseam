@@ -90,4 +90,24 @@
     <string name="hook_health_retry">Try paused features again and restart Instagram</string>
     <string name="hook_health_slowest">Slowest to load (total %1$d ms)</string>
     <string name="hook_health_hint">A feature that crashes Instagram twice is paused so the app stays usable. A new Instagram or Eclipse version clears this list.</string>
+    <string name="cat_hide_feed_follow_button">Hide Follow buttons in the feed</string>
+    <string name="cat_hide_feed_follow_button_s">Removes the Follow and Subscribe buttons from post headers.</string>
+    <string name="cat_hide_feed_like_button">Hide the Like button in the feed</string>
+    <string name="cat_hide_feed_like_button_s">Removes the heart under posts. Double-tap still works unless disabled.</string>
+    <string name="cat_hide_feed_activity_bubbles">Hide activity bubbles</string>
+    <string name="cat_hide_feed_activity_bubbles_s">Removes the faces shown for collaborators and friends who liked a post.</string>
+    <string name="cat_hide_feed_audio_icon">Hide the audio icon on posts</string>
+    <string name="cat_hide_feed_audio_icon_s">Removes the sound icon in post headers.</string>
+    <string name="cat_hide_feed_made_with_edits">Hide Made with Edits labels</string>
+    <string name="cat_hide_feed_made_with_edits_s">Removes the Edits attribution under reels in the feed.</string>
+    <string name="cat_hide_feed_captions">Hide captions in the feed</string>
+    <string name="cat_hide_feed_captions_s">Removes the caption text under posts and reels.</string>
+    <string name="cat_hide_profile_song">Hide profile song</string>
+    <string name="cat_hide_profile_song_s">Removes the music chip from profile headers.</string>
+    <string name="cat_hide_profile_bio_links">Hide bio links</string>
+    <string name="cat_hide_profile_bio_links_s">Removes the link row from profile headers.</string>
+    <string name="cat_hide_profile_interests">Hide interests and category</string>
+    <string name="cat_hide_profile_interests_s">Removes the interests row and the business category.</string>
+    <string name="cat_hide_profile_banners">Hide profile banners</string>
+    <string name="cat_hide_profile_banners_s">Removes the banner chips shown in profile headers.</string>
 </resources>

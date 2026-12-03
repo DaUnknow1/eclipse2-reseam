@@ -8,6 +8,10 @@ Beta. Checked offline against Instagram 457.0.0.55.73 and covered by 776 unit te
 verified on a device yet**: nothing below is claimed to work on a phone until a device report
 says so (see `docs/testing/DEVICE_TEST_SCRIPTS.md` and Known issues).
 
+### Added after first device log (from InstaEclipse 0.8.3 and MyInsta)
+- Theme library: Porcelain, Ocean, Midnight, Pastel, Forest, Earth, Amber and Slate, each with its own light and dark palette, taken from MyInsta 27.1.1 (colors read from its theme code, not guessed). They appear first in the theme picker, beside the existing presets and Customize. Not verified on a device.
+- Feed declutter (InstaEclipse 0.8.3): hide Follow buttons, the Like button, activity bubbles, the audio icon, "Made with Edits" labels and captions. Profile declutter: hide the song, bio links, interests/category and banners. Highlights, Save and like count are not repeated here because those switches already exist. Every view id used was found in Instagram 457; not verified on a device.
+
 ### Fixed after first device log
 - Reels tab ⋯ sheet now also gets Copy caption, Media info and Copy media link (it never goes through the feed post menu, so these rows were missing there). Not verified on a device.
 - Ghost Mode, appear-offline and the theme now install before Instagram opens its first screen on a warm launch (same order as InstaEclipse 0.8.x); on the first launch after an update they lead the background sweep. Not verified on a device.

@@ -3908,6 +3908,84 @@ features:
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
+- id: HideFeedClutter
+  preference_keys:
+  - hide_feed_follow_button
+  - hide_feed_like_button
+  - hide_feed_activity_bubbles
+  - hide_feed_audio_icon
+  - hide_feed_made_with_edits
+  - hide_feed_captions
+  name: Hide Follow buttons in the feed
+  description: UNKNOWN
+  category: catalog
+  source: UNKNOWN
+  flags:
+  - hide_feed_follow_button
+  - hide_feed_like_button
+  - hide_feed_activity_bubbles
+  - hide_feed_audio_icon
+  - hide_feed_made_with_edits
+  - hide_feed_captions
+  hooks:
+  - class: DeclutterHooks
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/DeclutterHooks.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify: NOT IN REPORT
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: NOT RUN
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: HideProfileClutter
+  preference_keys:
+  - hide_profile_song
+  - hide_profile_bio_links
+  - hide_profile_interests
+  - hide_profile_banners
+  name: Hide profile song
+  description: UNKNOWN
+  category: catalog
+  source: UNKNOWN
+  flags:
+  - hide_profile_song
+  - hide_profile_bio_links
+  - hide_profile_interests
+  - hide_profile_banners
+  hooks:
+  - class: DeclutterHooks
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/DeclutterHooks.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify: NOT IN REPORT
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: NOT RUN
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
 - id: DisablePullToRefresh
   preference_keys:
   - disable_pull_to_refresh

@@ -43,6 +43,20 @@ final class CatalogEntries {
                 bool("hide_profile_tagged_tab", S_PROFILES, R.string.cat_hide_profile_tagged_tab, R.string.cat_hide_profile_tagged_tab_s, R.drawable.ic_ui_at)),
                 hook("HideProfileNoteBubble", bool("hide_profile_note_bubble", S_PROFILES, R.string.cat_hide_profile_note_bubble, R.string.cat_hide_profile_note_bubble_s, R.drawable.ic_ui_chat)),
 
+                // ---- Declutter (InstaEclipse 0.8.3) ----
+                hook("HideFeedClutter",
+                bool("hide_feed_follow_button", S_FEED, R.string.cat_hide_feed_follow_button, R.string.cat_hide_feed_follow_button_s, R.drawable.ic_ui_plus),
+                bool("hide_feed_like_button", S_FEED, R.string.cat_hide_feed_like_button, R.string.cat_hide_feed_like_button_s, R.drawable.ic_ui_heart),
+                bool("hide_feed_activity_bubbles", S_FEED, R.string.cat_hide_feed_activity_bubbles, R.string.cat_hide_feed_activity_bubbles_s, R.drawable.ic_ui_chat),
+                bool("hide_feed_audio_icon", S_FEED, R.string.cat_hide_feed_audio_icon, R.string.cat_hide_feed_audio_icon_s, R.drawable.ic_ui_live),
+                bool("hide_feed_made_with_edits", S_FEED, R.string.cat_hide_feed_made_with_edits, R.string.cat_hide_feed_made_with_edits_s, R.drawable.ic_ui_edit),
+                bool("hide_feed_captions", S_FEED, R.string.cat_hide_feed_captions, R.string.cat_hide_feed_captions_s, R.drawable.ic_ui_text_aa)),
+                hook("HideProfileClutter",
+                bool("hide_profile_song", S_PROFILES, R.string.cat_hide_profile_song, R.string.cat_hide_profile_song_s, R.drawable.ic_ui_live),
+                bool("hide_profile_bio_links", S_PROFILES, R.string.cat_hide_profile_bio_links, R.string.cat_hide_profile_bio_links_s, R.drawable.ic_ui_link),
+                bool("hide_profile_interests", S_PROFILES, R.string.cat_hide_profile_interests, R.string.cat_hide_profile_interests_s, R.drawable.ic_ui_star),
+                bool("hide_profile_banners", S_PROFILES, R.string.cat_hide_profile_banners, R.string.cat_hide_profile_banners_s, R.drawable.ic_ui_info)),
+
                 // ---- Gestures ----
                 hook("DisablePullToRefresh", bool("disable_pull_to_refresh", S_GESTURES, R.string.cat_disable_pull_to_refresh, R.string.cat_disable_pull_to_refresh_s, R.drawable.ic_ui_refresh)),
                 hook("DisableSwipeNavigation", bool("disable_swipe_to_navigate", S_GESTURES, R.string.cat_disable_swipe_to_navigate, R.string.cat_disable_swipe_to_navigate_s, R.drawable.ic_ui_arrow_back)),
