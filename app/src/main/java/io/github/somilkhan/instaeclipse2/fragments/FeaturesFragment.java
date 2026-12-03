@@ -35,7 +35,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.card.MaterialCardView;
@@ -77,6 +77,9 @@ public class FeaturesFragment extends Fragment {
     private ImageButton btnBack;
     private ExtendedFloatingActionButton fabSave;
     private TextInputLayout tilSearch;
+    /** Main menu as two-per-row tiles (UI-only pref shared in name with the in-Instagram menu). */
+    private boolean gridView;
+    private ImageButton btnViewList, btnViewGrid;
     private TextInputEditText etSearch;
     /** True while the search text is being changed programmatically (skip re-filtering). */
     private boolean suppressSearchWatcher = false;
@@ -89,6 +92,8 @@ public class FeaturesFragment extends Fragment {
     private ActivityResultLauncher<Intent> themeCustomizerLauncher;
 
     private String currentMenu = "main";
+    /** Adapter view type of a Grid-view tile (main menu, grid on). */
+    private static final int VIEW_TILE = 4;
 
     // STAGING SYSTEM: Holds changes before applying
     private final Map<String, Boolean> stagedChanges = new HashMap<>();
@@ -322,7 +327,17 @@ public class FeaturesFragment extends Fragment {
         localCache = io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(requireContext());
 
         recyclerFeatures = fragmentView.findViewById(R.id.recycler_features);
-        recyclerFeatures.setLayoutManager(new LinearLayoutManager(requireContext()));
+        gridView = requireContext().getSharedPreferences(
+                io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS, Context.MODE_PRIVATE)
+                .getBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, false);
+        // Two columns; only Grid-view tiles take one, every other row spans both (same as a list).
+        GridLayoutManager grid = new GridLayoutManager(requireContext(), 2);
+        grid.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override public int getSpanSize(int position) {
+                return adapter.getItemViewType(position) == VIEW_TILE ? 1 : 2;
+            }
+        });
+        recyclerFeatures.setLayoutManager(grid);
         // Disable change animations so conditional enabled/alpha updates are instant, not crossfaded
         recyclerFeatures.setItemAnimator(null);
         adapter = new FeatureAdapter();
@@ -334,6 +349,11 @@ public class FeaturesFragment extends Fragment {
         fabSave = fragmentView.findViewById(R.id.fab_save);
 
         tilSearch = fragmentView.findViewById(R.id.til_search);
+        btnViewList = fragmentView.findViewById(R.id.btn_view_list);
+        btnViewGrid = fragmentView.findViewById(R.id.btn_view_grid);
+        btnViewList.setOnClickListener(v -> setGridView(false));
+        btnViewGrid.setOnClickListener(v -> setGridView(true));
+        tintViewToggles();
         etSearch = fragmentView.findViewById(R.id.et_search);
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -368,7 +388,10 @@ public class FeaturesFragment extends Fragment {
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (!"main".equals(currentMenu)) {
+                // Tabs stay STARTED while hidden, so this callback also sees Back on other tabs.
+                if (isHidden()) {
+                    passThrough();
+                } else if (!"main".equals(currentMenu)) {
                     loadMainMenu();
                 } else if (isSearching()) {
                     // Back while searching clears the query (the watcher restores the main menu)
@@ -376,9 +399,16 @@ public class FeaturesFragment extends Fragment {
                     etSearch.clearFocus();
                     hideKeyboard();
                 } else {
-                    setEnabled(false);
-                    requireActivity().getOnBackPressedDispatcher().onBackPressed();
+                    passThrough();
                 }
+            }
+
+            /** Lets the activity handle Back, then re-arms: on API 31+ a root activity is only moved
+             *  to the back, so leaving this disabled would break Back in sub-menus afterwards. */
+            private void passThrough() {
+                setEnabled(false);
+                requireActivity().getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
             }
         });
 
@@ -425,6 +455,8 @@ public class FeaturesFragment extends Fragment {
 
         /** Secondary line under the title (e.g. "3 on" on main-menu category rows). */
         public String subtitle;
+        /** Main-menu section description (MenuDescriptions); shown before the subtitle, or alone on a tile. */
+        public String description;
         /** Added in this release: the title gets the "New" pill. */
         public boolean isNew;
         /** Subtitle drawn in the accent (primary) colour instead of the muted variant colour. */
@@ -454,6 +486,8 @@ public class FeaturesFragment extends Fragment {
     static class ItemViewHolder extends RecyclerView.ViewHolder {
         TextView tvTitle;
         TextView tvSubtitle;
+        /** Grid tile only: the count line (null on list rows). */
+        TextView tvCount;
         ImageView ivIcon;
         ImageView ivChevron;
         MaterialSwitch swToggle;
@@ -462,6 +496,7 @@ public class FeaturesFragment extends Fragment {
             super(v);
             tvTitle = v.findViewById(R.id.tv_title);
             tvSubtitle = v.findViewById(R.id.tv_subtitle);
+            tvCount = v.findViewById(R.id.tv_count);
             ivChevron = v.findViewById(R.id.iv_chevron);
             ivIcon = v.findViewById(R.id.iv_icon);
             swToggle = v.findViewById(R.id.sw_toggle);
@@ -493,6 +528,7 @@ public class FeaturesFragment extends Fragment {
             if (type == FeatureItem.TYPE_HEADER) return 0;
             if (type == FeatureItem.TYPE_SPACER)  return 2;
             if (type == FeatureItem.TYPE_EMPTY) return 3;
+            if (gridView && items.get(position).isCategory) return VIEW_TILE;
             return 1;
         }
 
@@ -514,7 +550,8 @@ public class FeaturesFragment extends Fragment {
                 View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_feature_empty, parent, false);
                 return new EmptyViewHolder(v);
             } else {
-                View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_feature, parent, false);
+                View v = LayoutInflater.from(parent.getContext()).inflate(
+                        viewType == VIEW_TILE ? R.layout.item_feature_tile : R.layout.item_feature, parent, false);
                 return new ItemViewHolder(v);
             }
         }
@@ -552,11 +589,25 @@ public class FeaturesFragment extends Fragment {
                 } else {
                     int defaultTextColor = MaterialColors.getColor(itemHolder.itemView, com.google.android.material.R.attr.colorOnSurface);
                     itemHolder.tvTitle.setTextColor(item.textColor != 0 ? item.textColor : defaultTextColor);
-                    itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(), 400));
+                    itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(),
+                            itemHolder.tvCount != null ? 600 : 400)); // tile titles are bold, as in Instagram's Grid view
                 }
 
                 // Subtitle (category counts) + trailing chevron for rows that open a sub-menu
                 String rowSubtitle = item.subtitle;
+                if (itemHolder.tvCount != null) {
+                    // Grid tile: description (or a tool row's own line) above, the count below.
+                    String desc = item.description != null ? item.description : item.category == null ? item.subtitle : null;
+                    String count = item.category != null ? item.subtitle : null;
+                    itemHolder.tvCount.setVisibility(count != null ? View.VISIBLE : View.GONE);
+                    itemHolder.tvCount.setText(count);
+                    itemHolder.tvCount.setTextColor(MaterialColors.getColor(itemHolder.itemView, item.subtitleActive
+                            ? androidx.appcompat.R.attr.colorPrimary
+                            : com.google.android.material.R.attr.colorOnSurfaceVariant));
+                    rowSubtitle = desc;
+                } else if (item.description != null) {
+                    rowSubtitle = rowSubtitle == null ? item.description : item.description + " · " + rowSubtitle;
+                }
                 if (item.prefKey != null && stagedChanges.containsKey(item.prefKey)) {
                     String pending = getString(R.string.feat_status_pending,
                             getString(stagedChanges.get(item.prefKey) ? R.string.feat_status_on : R.string.feat_status_off));
@@ -565,7 +616,7 @@ public class FeaturesFragment extends Fragment {
                 if (rowSubtitle != null) {
                     itemHolder.tvSubtitle.setVisibility(View.VISIBLE);
                     itemHolder.tvSubtitle.setText(rowSubtitle);
-                    itemHolder.tvSubtitle.setTextColor(MaterialColors.getColor(itemHolder.itemView, item.subtitleActive
+                    itemHolder.tvSubtitle.setTextColor(MaterialColors.getColor(itemHolder.itemView, item.subtitleActive && itemHolder.tvCount == null
                             ? androidx.appcompat.R.attr.colorPrimary
                             : com.google.android.material.R.attr.colorOnSurfaceVariant));
                 } else {
@@ -577,7 +628,8 @@ public class FeaturesFragment extends Fragment {
                 // separators (aligned with the title when the row has an icon).
                 float dp = getResources().getDisplayMetrics().density;
                 itemHolder.cardView.setSeparatorInset((item.iconRes != 0 ? 60 : 16) * dp);
-                itemHolder.cardView.setSegment(item.segmentPosition, Math.max(1, item.segmentSize));
+                if (itemHolder.tvCount != null) itemHolder.cardView.setSegment(0, 1); // tiles are standalone cards
+                else itemHolder.cardView.setSegment(item.segmentPosition, Math.max(1, item.segmentSize));
 
                 // Compute enabled state from conditions
                 boolean switchEnabled = true;
@@ -799,10 +851,18 @@ public class FeaturesFragment extends Fragment {
             TransitionManager.beginDelayedTransition(topBar, new AutoTransition().setDuration(200));
         }
 
+        // Remember where the main list was, so Back from a section returns to the same spot.
+        if (!isMain && "main".equals(currentMenu) && !isSearching()
+                && recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm) {
+            int first = lm.findFirstVisibleItemPosition();
+            View v = first >= 0 ? lm.findViewByPosition(first) : null;
+            if (first >= 0) mainListState = new int[]{first, v == null ? 0 : v.getTop() - recyclerFeatures.getPaddingTop()};
+        }
+
         tvHeaderTitle.setText(title);
         btnBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
-        // Search lives on the main menu only; leaving it (e.g. via a nav row in the results) resets it
-        tilSearch.setVisibility(isMain ? View.VISIBLE : View.GONE);
+        // Search (and the List / Grid toggles) live on the main menu only; leaving it resets the search
+        ((View) tilSearch.getParent()).setVisibility(isMain ? View.VISIBLE : View.GONE);
         if (!isMain) clearSearchSilently();
 
         List<FeatureItem> displayList = new ArrayList<>();
@@ -1110,9 +1170,18 @@ public class FeaturesFragment extends Fragment {
         return c;
     }
 
+    /** Scroll state of the main list, saved when a section opens and restored on Back. */
+    private int[] mainListState;
+
     private void loadMainMenu() {
+        final boolean fromSection = !"main".equals(currentMenu);
+        final int[] saved = mainListState;
         showMenu(getString(R.string.features), buildMainDefs());
         currentMenu = "main";
+        if (fromSection && saved != null && recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm) {
+            lm.scrollToPositionWithOffset(Math.min(saved[0], Math.max(0, adapter.getItemCount() - 1)), saved[1]);
+        }
+        if (!fromSection) mainListState = null;
     }
 
     private List<Object> buildMainDefs() {
@@ -1121,9 +1190,12 @@ public class FeaturesFragment extends Fragment {
                 R.string.feat_group_appearance, R.string.feat_group_privacy,
                 R.string.feat_group_media, R.string.feat_group_social, R.string.feat_group_tools
         };
-        List<Category> categories = getCategories();
+        // What people open most comes first: downloads, then privacy, social, looks, tools.
+        final int[] groupOrder = {GROUP_MEDIA, GROUP_PRIVACY, GROUP_SOCIAL, GROUP_APPEARANCE, GROUP_TOOLS};
+        List<Category> categories = new ArrayList<>(getCategories());
+        java.util.Collections.sort(categories, (a, b) -> Integer.compare(rank(a.key), rank(b.key))); // stable
 
-        for (int g = 0; g < groupTitles.length; g++) {
+        for (int g : groupOrder) {
             List<FeatureItem> rows = new ArrayList<>();
             for (Category cat : categories) {
                 if (cat.group != g) continue;
@@ -1145,6 +1217,19 @@ public class FeaturesFragment extends Fragment {
             defs.add(rows);
         }
         return defs;
+    }
+
+    /** Main-menu order of the sub-menus (lower first); sections not listed keep their place after these. */
+    private static final String[] MENU_ORDER = {
+            "downloader", "cat_media_center", "postmenu", "cat_history",
+            "ghost", "messages", "ads", "lock", "cat_unsent", "cat_like_protect", "cat_alerts", "hidechats", "location", "distract", "cat_security",
+            "interactions", "profiles", "cat_analyzer", "gestures", "cat_foldable",
+            "feed", "reels", "stories", "navigation", "theme", "cat_filter", "cat_discover", "cat_story_organizer", "cat_instants",
+            "app", "dev"};
+
+    private static int rank(String key) {
+        for (int i = 0; i < MENU_ORDER.length; i++) if (MENU_ORDER[i].equals(key)) return i;
+        return MENU_ORDER.length;
     }
 
     /** Flattens a builder's definitions into its FeatureItems (section headers dropped). */
@@ -1188,6 +1273,29 @@ public class FeaturesFragment extends Fragment {
             nav.subtitle = nav.subtitle + " · " + getString(R.string.nav_tab_order_changed);
             nav.subtitleActive = true;
         }
+        // Same one-line section description as the in-Instagram menu, shown ahead of the count.
+        int desc = io.github.somilkhan.instaeclipse2.utils.dialog.MenuDescriptions.of(
+                cat.key.startsWith("cat_") ? cat.key.substring(4) : cat.key);
+        nav.description = desc != 0 ? getString(desc) : null;
+    }
+
+    /** List / Grid toggle: keeps the choice (UI only, never backed up or sent to Instagram) and redraws. */
+    private void setGridView(boolean grid) {
+        if (grid == gridView) return;
+        gridView = grid;
+        requireContext().getSharedPreferences(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS,
+                Context.MODE_PRIVATE).edit().putBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, grid).apply();
+        tintViewToggles();
+        adapter.notifyDataSetChanged();
+    }
+
+    private void tintViewToggles() {
+        int on = MaterialColors.getColor(btnViewGrid, androidx.appcompat.R.attr.colorPrimary);
+        int off = MaterialColors.getColor(btnViewGrid, com.google.android.material.R.attr.colorOnSurfaceVariant);
+        btnViewList.setColorFilter(gridView ? off : on);
+        btnViewGrid.setColorFilter(gridView ? on : off);
+        btnViewList.setSelected(!gridView);
+        btnViewGrid.setSelected(gridView);
     }
 
     /** Recomputes the category counts when the main menu is showing, then rebinds the visible rows. */
@@ -1235,19 +1343,21 @@ public class FeaturesFragment extends Fragment {
      * cascade-off and locked-by-extreme logic. A query matching a category name lists all its rows.
      */
     private void runSearch(String raw) {
-        String q = raw == null ? "" : raw.trim().toLowerCase(Locale.getDefault());
+        String q = raw == null ? "" : raw.trim();
         if (q.isEmpty()) {
             loadMainMenu();
             return;
         }
         List<Object> defs = new ArrayList<>();
         for (Category cat : getCategories()) {
-            boolean categoryMatch = cat.title.toLowerCase(Locale.getDefault()).contains(q);
+            boolean categoryMatch = io.github.somilkhan.instaeclipse2.utils.dialog.MenuSearch.matches(q, cat.title, "");
             List<FeatureItem> hits = new ArrayList<>();
-            for (FeatureItem fi : flattenItems(cat.builder.build())) {
+            List<FeatureItem> items;
+            try { items = flattenItems(cat.builder.build()); } catch (Throwable t) { continue; } // one broken section must not kill the search
+            for (FeatureItem fi : items) {
                 if (fi.type != FeatureItem.TYPE_SWITCH && fi.type != FeatureItem.TYPE_CLICKABLE) continue;
                 if (fi.title == null) continue;
-                if (categoryMatch || fi.title.toLowerCase(Locale.getDefault()).contains(q)) hits.add(fi);
+                if (categoryMatch || io.github.somilkhan.instaeclipse2.utils.dialog.MenuSearch.matches(q, fi.title, cat.title)) hits.add(fi);
             }
             if (!hits.isEmpty()) {
                 defs.add(cat.title);

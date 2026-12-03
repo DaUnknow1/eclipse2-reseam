@@ -9,6 +9,8 @@ verified on a device yet**: nothing below is claimed to work on a phone until a 
 says so (see `docs/testing/DEVICE_TEST_SCRIPTS.md` and Known issues).
 
 ### Fixed after first device log
+- Module icons and the icons on our post/reel menu rows were missing: the host Application was never captured, so every module drawable and the menu-row icon fixer silently did nothing. It is now taken from the attached Application and falls back to ActivityThread. Not verified on a device.
+- In-Instagram menu redesigned: full-page menu with search, List/Grid switch, descriptions and counts per section, pinned Backup / About / Advanced bar; the companion Features list keeps its scroll position on Back and has a grid view. Not verified on a device.
 - Reel "Download" row in the reel ⋯ sheet did not appear on 457: the row is added by a different class and signature than the hook expected, so it never attached. The hook now also recognises the 457 row adder. Not verified on a device.
 
 ### Framework

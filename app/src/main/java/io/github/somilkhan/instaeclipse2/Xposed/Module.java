@@ -250,7 +250,9 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     // Install CommentCopyButtonHook BEFORE Instagram's Application.attach() runs
                     // so we catch any ViewBinding pre-inflation that happens during attach()
                     Context context = (Context) param.args[0];
-                    application = context instanceof android.app.Application ? (android.app.Application) context : context.getApplicationContext() instanceof android.app.Application ? (android.app.Application) context.getApplicationContext() : application;
+                    // The Application being attached is the hooked method's receiver; the argument is the
+                    // base ContextImpl, whose getApplicationContext() is still null during attach.
+                    application = param.thisObject instanceof android.app.Application ? (android.app.Application) param.thisObject : application;
                     SettingsManager.init(context);
                     SettingsManager.loadAllFlags(context);
 

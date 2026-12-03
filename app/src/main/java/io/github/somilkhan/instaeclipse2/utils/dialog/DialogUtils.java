@@ -59,7 +59,6 @@ public class DialogUtils {
     private static final int C_HAIRLINE = 0xFF2C2C34; // dividers, borders
     private static final int C_TEXT     = 0xFFFFFFFF; // primary text
     private static final int C_TEXT2    = 0xFF9A9AA3; // secondary/muted text
-    private static final int C_HANDLE   = 0xFF48484A; // drag handle
     private static final int C_DANGER   = 0xFFFF453A; // destructive accent (close, delete)
     // Primary/interactive accent (back, links, toggles): the custom theme's accent when one is on.
     private static int accent() { return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(0xFF0A84FF); }
@@ -74,65 +73,137 @@ public class DialogUtils {
     /** Card corner radius (px) — the rounded "grouped list" idiom. */
     private static final int R_CARD = 26;
 
+    /** Remembers List vs Grid for the main menu (a UI choice only, not a feature flag). Also read by the companion's FeaturesFragment. */
+    public static final String MENU_UI_PREFS = "eclipse2_menu_ui", MENU_GRID = "grid";
+
+    private static boolean menuGrid(Context context) {
+        try { return context.getSharedPreferences(MENU_UI_PREFS, Context.MODE_PRIVATE).getBoolean(MENU_GRID, false); }
+        catch (Throwable t) { return false; }
+    }
+
     @SuppressLint("UseCompatLoadingForDrawables")
     public static void showEclipseOptionsDialog(Context context) {
         SettingsManager.init(context);
         clearSectionStack();
+        boolean grid = menuGrid(context);
 
         LinearLayout outer = new LinearLayout(context);
         outer.setOrientation(LinearLayout.VERTICAL);
+        outer.setBackgroundColor(C_SHEET);
+        outer.setFitsSystemWindows(true);
 
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(C_SHEET);
-        background.setCornerRadii(new float[]{48, 48, 48, 48, 0, 0, 0, 0});
-        outer.setBackground(background);
-
-        // Pinned header: drag handle + title + subtitle (stays visible while the list scrolls)
-        outer.addView(createDragHandle(context));
-        TextView title = new TextView(context);
-        title.setText(I18n.t(context, R.string.ig_dialog_title));
-        title.setTextColor(C_TEXT);
-        title.setTextSize(24);
-        title.setTypeface(null, Typeface.BOLD);
-        title.setLetterSpacing(0.01f);
-        title.setGravity(Gravity.CENTER);
-        title.setPadding(40, 10, 40, 2);
-        outer.addView(title);
-
-        TextView subtitle = new TextView(context);
-        subtitle.setText(I18n.t(context, R.string.ig_dialog_subtitle));
-        subtitle.setTextColor(C_TEXT2);
-        subtitle.setTextSize(13);
-        subtitle.setGravity(Gravity.CENTER);
-        subtitle.setPadding(40, 0, 40, 12);
-        outer.addView(subtitle);
-        outer.addView(buildStatusChips(context));
-
-        // Scrollable middle: the feature category list + footer credit
-        LinearLayout mainLayout = buildMainMenuLayout(context);
-        ScrollView scrollView = createScrollableContainer(context, mainLayout, 0.62f);
-        // Search across every switch in every section (Phase 3 menu redesign).
-        outer.addView(buildSearchField(context, scrollView, mainLayout));
-        outer.addView(createDivider(context));
-        outer.addView(scrollView);
-
-        // Pinned footer: Close button (always reachable without scrolling)
-        TextView closeButton = new TextView(context);
-        closeButton.setText(I18n.t(context, R.string.ig_dialog_close));
-        closeButton.setTextColor(C_DANGER);
-        closeButton.setTextSize(16);
-        closeButton.setPadding(40, 20, 40, 40);
-        closeButton.setGravity(Gravity.CENTER);
-        closeButton.setTypeface(null, Typeface.BOLD);
-        closeButton.setMinHeight(dp(context, 48));
-        StateListDrawable closeStates = new StateListDrawable();
-        closeStates.addState(new int[]{android.R.attr.state_pressed}, new ColorDrawable((C_DANGER & 0x00FFFFFF) | 0x20000000));
-        closeStates.addState(new int[]{}, new ColorDrawable(Color.TRANSPARENT));
-        closeButton.setBackground(closeStates);
-        closeButton.setOnClickListener(v -> {
+        // Top bar: close arrow, title with version chip, Support (community) button.
+        LinearLayout top = new LinearLayout(context);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setPadding(dp(context, 8), dp(context, 10), dp(context, 16), 0);
+        View close = glyph(context, R.drawable.ic_ui_arrow_back, "\u2190", C_TEXT, 24);
+        close.setPadding(dp(context, 10), dp(context, 10), dp(context, 10), dp(context, 10));
+        close.setLayoutParams(new LinearLayout.LayoutParams(dp(context, 48), dp(context, 48)));
+        close.setBackground(rowRipple(context, dp(context, 24)));
+        close.setContentDescription(I18n.t(context, R.string.menu_close));
+        close.setOnClickListener(v -> {
             if (currentDialog != null) { try { currentDialog.dismiss(); } catch (Exception ignored) {} currentDialog = null; }
         });
-        outer.addView(closeButton);
+        top.addView(close);
+        TextView title = new TextView(context);
+        title.setText(stripEdgeEmoji(I18n.t(context, R.string.ig_dialog_title)));
+        title.setTextColor(C_TEXT);
+        title.setTextSize(26);
+        title.setTypeface(null, Typeface.BOLD);
+        title.setSingleLine(true);
+        title.setPadding(dp(context, 8), 0, dp(context, 6), 0);
+        top.addView(title);
+        top.addView(statusChip(context, moduleVersion(context), C_TEXT2, null));
+        View spacer = new View(context);
+        spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+        top.addView(spacer);
+        LinearLayout support = new LinearLayout(context);
+        support.setOrientation(LinearLayout.HORIZONTAL);
+        support.setGravity(Gravity.CENTER_VERTICAL);
+        support.setMinimumHeight(dp(context, 44));
+        support.setPadding(dp(context, 12), 0, dp(context, 14), 0);
+        GradientDrawable supportBg = roundedColor(C_CARD, dp(context, 16));
+        supportBg.setStroke(dp(context, 1), C_HAIRLINE);
+        support.setBackground(supportBg);
+        support.setForeground(rowRipple(context, dp(context, 16)));
+        View supportIcon = glyph(context, R.drawable.ic_ui_telegram, "", accent(), 20);
+        supportIcon.setLayoutParams(new LinearLayout.LayoutParams(dp(context, 20), dp(context, 20)));
+        support.addView(supportIcon);
+        TextView supportText = new TextView(context);
+        supportText.setText(I18n.t(context, R.string.menu_support));
+        supportText.setTextColor(accent());
+        supportText.setTextSize(14);
+        supportText.setPadding(dp(context, 8), 0, 0, 0);
+        support.addView(supportText);
+        support.setClickable(true);
+        support.setOnClickListener(v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.TELEGRAM));
+        top.addView(support);
+        outer.addView(top);
+
+        TextView tagline = new TextView(context);
+        tagline.setText(I18n.t(context, R.string.about_tagline));
+        tagline.setTextColor(C_TEXT2);
+        tagline.setTextSize(16);
+        tagline.setPadding(dp(context, 20), dp(context, 8), dp(context, 20), dp(context, 10));
+        outer.addView(tagline);
+        outer.addView(buildStatusChips(context));
+
+        // Scrollable middle: grouped sections as a list or as tiles.
+        LinearLayout mainLayout = buildMainMenuLayout(context, grid);
+        ScrollView scrollView = new ScrollView(context);
+        scrollView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        scrollView.setVerticalScrollBarEnabled(false);
+        scrollView.addView(mainLayout);
+
+        // Search across every switch in every section, with the List / Grid choice beside it.
+        LinearLayout searchRow = new LinearLayout(context);
+        searchRow.setOrientation(LinearLayout.HORIZONTAL);
+        searchRow.setGravity(Gravity.CENTER_VERTICAL);
+        searchRow.setPadding(0, 0, dp(context, 12), 0);
+        final LinearLayout[] mainRef = {mainLayout};
+        View search = buildSearchField(context, scrollView, () -> mainRef[0]);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        slp.setMargins(dp(context, 16), dp(context, 4), dp(context, 8), dp(context, 10));
+        search.setLayoutParams(slp);
+        searchRow.addView(search);
+        // List / Grid redraw the list in place: reopening the whole dialog made the screen flash.
+        final java.util.function.Consumer<Boolean>[] choose = new java.util.function.Consumer[1];
+        final Runnable[] toggles = new Runnable[1];
+        toggles[0] = () -> {
+            boolean g = menuGrid(context);
+            while (searchRow.getChildCount() > 1) searchRow.removeViewAt(1);
+            searchRow.addView(viewToggle(context, R.drawable.ic_ui_view_list, R.string.menu_view_list, !g, false, choose[0]));
+            searchRow.addView(viewToggle(context, R.drawable.ic_ui_view_grid, R.string.menu_view_grid, g, true, choose[0]));
+        };
+        choose[0] = g -> {
+            try {
+                context.getSharedPreferences(MENU_UI_PREFS, Context.MODE_PRIVATE).edit().putBoolean(MENU_GRID, g).apply();
+            } catch (Throwable ignored) {}
+            mainRef[0] = buildMainMenuLayout(context, g);
+            if (search instanceof android.widget.EditText et && et.getText().length() > 0) et.setText("");
+            scrollView.removeAllViews();
+            scrollView.addView(mainRef[0]);
+            scrollView.scrollTo(0, 0);
+            toggles[0].run();
+        };
+        toggles[0].run();
+        outer.addView(searchRow);
+        outer.addView(scrollView);
+
+        // Pinned bottom bar: Backup, About, Advanced options.
+        LinearLayout bar = new LinearLayout(context);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        GradientDrawable barBg = roundedColor(C_CARD, dp(context, 22));
+        barBg.setStroke(dp(context, 1), C_HAIRLINE);
+        bar.setBackground(barBg);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        blp.setMargins(dp(context, 8), dp(context, 6), dp(context, 8), dp(context, 8));
+        bar.setLayoutParams(blp);
+        bar.addView(barButton(context, R.drawable.ic_save, I18n.t(context, R.string.ig_dialog_menu_backup_restore), A_TOOLS, () -> showBackupRestoreOptions(context)));
+        bar.addView(barButton(context, R.drawable.ic_info, I18n.t(context, R.string.ig_dialog_menu_about), A_TOOLS, () -> showAboutDialog(context)));
+        bar.addView(barButton(context, R.drawable.ic_terminal, I18n.t(context, R.string.menu_advanced_options), A_TOOLS, () -> showDevOptions(context)));
+        outer.addView(bar);
 
         SettingsManager.saveAllFlags();
 
@@ -146,8 +217,79 @@ public class DialogUtils {
         }
         currentDialog = null;
 
-        currentDialog = createBottomSheetDialog(context, outer);
+        currentDialog = createFullScreenDialog(context, outer);
         currentDialog.show();
+    }
+
+    /** List / Grid switch next to the search field; the choice is kept and the menu redrawn. */
+    private static View viewToggle(Context context, int iconRes, int labelRes, boolean active, boolean grid,
+                                   java.util.function.Consumer<Boolean> onChoose) {
+        int color = active ? accent() : C_TEXT2;
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER);
+        box.setMinimumWidth(dp(context, 52));
+        box.setMinimumHeight(dp(context, 52));
+        box.setPadding(dp(context, 6), dp(context, 2), dp(context, 6), dp(context, 2));
+        box.setBackground(rowRipple(context, dp(context, 12)));
+        View icon = glyph(context, iconRes, "", color, 22);
+        icon.setLayoutParams(new LinearLayout.LayoutParams(dp(context, 22), dp(context, 22)));
+        box.addView(icon);
+        TextView label = new TextView(context);
+        label.setText(I18n.t(context, labelRes));
+        label.setTextColor(color);
+        label.setTextSize(11);
+        label.setSingleLine(true);
+        box.addView(label);
+        box.setContentDescription(I18n.t(context, labelRes));
+        box.setSelected(active);
+        box.setClickable(true);
+        box.setOnClickListener(v -> { if (!active) onChoose.accept(grid); });
+        return box;
+    }
+
+    /** One button of the pinned bottom bar: icon over a short label. */
+    private static View barButton(Context context, int iconRes, String label, String accentHex, Runnable onClick) {
+        LinearLayout b = new LinearLayout(context);
+        b.setOrientation(LinearLayout.VERTICAL);
+        b.setGravity(Gravity.CENTER);
+        b.setMinimumHeight(dp(context, 56));
+        b.setPadding(dp(context, 4), dp(context, 8), dp(context, 4), dp(context, 8));
+        b.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        b.setBackground(rowRipple(context, dp(context, 18)));
+        View icon = glyph(context, iconRes, "", C_TEXT, 22);
+        icon.setLayoutParams(new LinearLayout.LayoutParams(dp(context, 22), dp(context, 22)));
+        b.addView(icon);
+        TextView t = new TextView(context);
+        t.setText(stripEdgeEmoji(label));
+        t.setTextColor(C_TEXT);
+        t.setTextSize(12);
+        t.setGravity(Gravity.CENTER);
+        t.setMaxLines(2);
+        t.setPadding(0, dp(context, 4), 0, 0);
+        b.addView(t);
+        b.setContentDescription(stripEdgeEmoji(label));
+        b.setClickable(true);
+        b.setOnClickListener(v -> onClick.run());
+        return b;
+    }
+
+    /** A tinted module icon, or {@code fallback} text when module drawables cannot be loaded. */
+    private static View glyph(Context context, int iconRes, String fallback, int color, int sizeDp) {
+        Drawable d = loadModuleIcon(iconRes, color);
+        if (d != null || fallback.isEmpty()) {
+            ImageView iv = new ImageView(context);
+            if (d != null) iv.setImageDrawable(d);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            return iv;
+        }
+        TextView tv = new TextView(context);
+        tv.setText(fallback);
+        tv.setTextColor(color);
+        tv.setTextSize(sizeDp * 0.8f);
+        tv.setGravity(Gravity.CENTER);
+        tv.setIncludeFontPadding(false);
+        return tv;
     }
 
     public static void showSimpleDialog(Context context, String title, String message) {
@@ -161,7 +303,7 @@ public class DialogUtils {
     }
 
     /** Search box above the category list; typing swaps the list for matching settings. */
-    private static View buildSearchField(Context context, ScrollView scroll, View mainList) {
+    private static View buildSearchField(Context context, ScrollView scroll, java.util.function.Supplier<? extends View> mainList) {
         android.widget.EditText field = new android.widget.EditText(context);
         field.setSingleLine(true);
         field.setHint(I18n.t(context, R.string.ig_menu_search_hint));
@@ -183,7 +325,7 @@ public class DialogUtils {
             @Override public void afterTextChanged(android.text.Editable e) {
                 String q = e.toString();
                 scroll.removeAllViews();
-                scroll.addView(q.trim().isEmpty() ? mainList : buildSearchResults(context, q));
+                scroll.addView(q.trim().isEmpty() ? mainList.get() : buildSearchResults(context, q));
                 scroll.scrollTo(0, 0);
             }
         });
@@ -298,60 +440,69 @@ public class DialogUtils {
     }
 
     @SuppressLint("SetTextI18n")
-    private static LinearLayout buildMainMenuLayout(Context context) {
+    private static LinearLayout buildMainMenuLayout(Context context, boolean grid) {
+        gridBuild = grid;
+        try {
+            return buildMainMenuRows(context);
+        } finally {
+            gridBuild = false;
+        }
+    }
+
+    /** True only while the main menu is built in Grid view: rows become tiles, cards hold pairs. */
+    private static boolean gridBuild;
+
+    private static LinearLayout buildMainMenuRows(Context context) {
         LinearLayout mainLayout = new LinearLayout(context);
         mainLayout.setOrientation(LinearLayout.VERTICAL);
-        mainLayout.setPadding(24, 0, 24, 0);
+        mainLayout.setPadding(24, 0, 24, dp(context, 12));
 
         // Grouped like a phone's Settings app: Privacy, Messages, Browsing, Media, Personal, Eclipse.
         // Rows whose screen has a feature added in this release carry the "New" pill.
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_privacy)));
         LinearLayout privacy = createGroupCard(context);
-        privacy.addView(createMenuRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_dialog_menu_ghost_settings), A_PRIVACY, () -> showGhostOptions(context), onCount(context, "isGhostSeen", "isGhostTyping", "isGhostStory", "isGhostLive", "isGhostScreenshot", "allowScreenshots", "isGhostViewOnce", "permanentViewMode", "readReceiptChats", "spoofLastSeen", "airplaneMode")));
-        privacy.addView(createMenuRow(context, R.drawable.ic_eye_off, I18n.t(context, R.string.ig_hide_chats_title), A_PRIVACY, () -> showHideChatsOptions(context), onCount(context, "hideSpecificChats")));
-        privacy.addView(createMenuRow(context, R.drawable.ic_shield, I18n.t(context, R.string.ig_dialog_misc_lock_section), A_PRIVACY, () -> showLockOptions(context), onCount(context, "lockDirectMessages", "lockWholeApp", "lockSavedCollections", "lockUseFingerprint")));
-        privacy.addView(withNew(context, createMenuRow(context, R.drawable.ic_block, I18n.t(context, R.string.menu_ads_tracking), A_PRIVACY, () -> showAdOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY), "isAdBlockEnabled", "isAnalyticsBlocked", "disableTrackingLinks", "openLinksExternally", "removeMetaAI", "hideOnboardingPrompts")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY)));
-        privacy.addView(createMenuRow(context, R.drawable.ic_pin, I18n.t(context, R.string.ig_dialog_menu_location), A_PRIVACY, () -> showLocationOptions(context), onCount(context, "spoofLocation")));
+        privacy.addView(createMenuRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_dialog_menu_ghost_settings), A_PRIVACY, () -> showGhostOptions(context), onCount(context, "isGhostSeen", "isGhostTyping", "isGhostStory", "isGhostLive", "isGhostScreenshot", "allowScreenshots", "isGhostViewOnce", "permanentViewMode", "readReceiptChats", "spoofLastSeen", "airplaneMode"), "ghost"));
+        privacy.addView(createMenuRow(context, R.drawable.ic_eye_off, I18n.t(context, R.string.ig_hide_chats_title), A_PRIVACY, () -> showHideChatsOptions(context), onCount(context, "hideSpecificChats"), "hidechats"));
+        privacy.addView(createMenuRow(context, R.drawable.ic_shield, I18n.t(context, R.string.ig_dialog_misc_lock_section), A_PRIVACY, () -> showLockOptions(context), onCount(context, "lockDirectMessages", "lockWholeApp", "lockSavedCollections", "lockUseFingerprint"), "lock"));
+        privacy.addView(withNew(context, createMenuRow(context, R.drawable.ic_block, I18n.t(context, R.string.menu_ads_tracking), A_PRIVACY, () -> showAdOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY), "isAdBlockEnabled", "isAnalyticsBlocked", "disableTrackingLinks", "openLinksExternally", "removeMetaAI", "hideOnboardingPrompts"), "ads"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY)));
+        privacy.addView(createMenuRow(context, R.drawable.ic_pin, I18n.t(context, R.string.ig_dialog_menu_location), A_PRIVACY, () -> showLocationOptions(context), onCount(context, "spoofLocation"), "location"));
         mainLayout.addView(privacy);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_messages)));
         LinearLayout messages = createGroupCard(context);
-        messages.addView(withNew(context, createMenuRow(context, R.drawable.ic_chat, I18n.t(context, R.string.menu_messages), A_PRIVACY, () -> showMessagesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES), "keepEphemeralMessages", "keepUnsentMessages", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "hideHiddenRequests", "hideChatCallButtons", "disableDisappearingSwipe", "markReadAfterReply")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES)));
+        messages.addView(withNew(context, createMenuRow(context, R.drawable.ic_chat, I18n.t(context, R.string.menu_messages), A_PRIVACY, () -> showMessagesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES), "keepEphemeralMessages", "keepUnsentMessages", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "hideHiddenRequests", "hideChatCallButtons", "disableDisappearingSwipe", "markReadAfterReply"), "messages"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES)));
         mainLayout.addView(messages);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_browsing)));
         LinearLayout browsing = createGroupCard(context);
-        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_sparkle, I18n.t(context, R.string.menu_feed), A_APPEARANCE, () -> showFeedOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED), "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "hideStoriesTray", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "hideFeedShareButton", "hideFeedSaveButton", "hideFeedRepostButton", "hideFeedLikeCount", "disableHighlights", "customLikeAnimation")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED)));;
-        browsing.addView(createMenuRow(context, R.drawable.ic_tune, I18n.t(context, R.string.menu_navigation), A_APPEARANCE, () -> showNavigationOptions(context), navCount(context)));
-        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_movie, I18n.t(context, R.string.menu_reels), A_APPEARANCE, () -> showReelsOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS), "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "hideReelsFollowButton", "resumeReels")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS)));
-        browsing.addView(createMenuRow(context, R.drawable.ic_story_ring, I18n.t(context, R.string.menu_stories), A_APPEARANCE, () -> showStoriesOptions(context), onCount(context, "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch", "hideStoryFollowButton", "loopStories", "filterStoryTray", "customStoryRingSize")));
-        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_at, I18n.t(context, R.string.menu_profiles), A_APPEARANCE, () -> showProfilesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES), "profileFollowsYouLabel", "fancyBioFont", "copyProfileUsername", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES)));
-        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_heart, I18n.t(context, R.string.menu_likes_comments), A_APPEARANCE, () -> showLikesCommentsOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES), "disableDoubleTapLike", "likeUndo", "enableCopyComment", "commentSearch", "enableCaptionCopy")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES)));
-        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_tune, I18n.t(context, R.string.cat_section_gestures), A_APPEARANCE, () -> showGesturesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES))), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES)));
+        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_sparkle, I18n.t(context, R.string.menu_feed), A_APPEARANCE, () -> showFeedOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED), "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "hideStoriesTray", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "hideFeedShareButton", "hideFeedSaveButton", "hideFeedRepostButton", "hideFeedLikeCount", "disableHighlights", "customLikeAnimation"), "feed"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED)));;
+        browsing.addView(createMenuRow(context, R.drawable.ic_tune, I18n.t(context, R.string.menu_navigation), A_APPEARANCE, () -> showNavigationOptions(context), navCount(context), "navigation"));
+        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_movie, I18n.t(context, R.string.menu_reels), A_APPEARANCE, () -> showReelsOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS), "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "hideReelsFollowButton", "resumeReels"), "reels"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS)));
+        browsing.addView(createMenuRow(context, R.drawable.ic_story_ring, I18n.t(context, R.string.menu_stories), A_APPEARANCE, () -> showStoriesOptions(context), onCount(context, "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch", "hideStoryFollowButton", "loopStories", "filterStoryTray", "customStoryRingSize"), "stories"));
+        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_at, I18n.t(context, R.string.menu_profiles), A_APPEARANCE, () -> showProfilesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES), "profileFollowsYouLabel", "fancyBioFont", "copyProfileUsername", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton"), "profiles"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES)));
+        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_heart, I18n.t(context, R.string.menu_likes_comments), A_APPEARANCE, () -> showLikesCommentsOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES), "disableDoubleTapLike", "likeUndo", "enableCopyComment", "commentSearch", "enableCaptionCopy"), "interactions"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES)));
+        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_tune, I18n.t(context, R.string.cat_section_gestures), A_APPEARANCE, () -> showGesturesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES)), "gestures"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES)));
         mainLayout.addView(browsing);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_media)));
         LinearLayout media = createGroupCard(context);
-        media.addView(withNew(context, createMenuRow(context, R.drawable.ic_download, I18n.t(context, R.string.ig_dialog_menu_downloader), A_MEDIA, () -> showDownloaderOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS), "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload", "enableVoiceDownload", "enableDmMediaDownload", "offerAudioDownload", "saveInstants", "cacheStories", "downloaderUsernameFolder", "downloaderAddTimestamp")), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS)));
-        media.addView(createMenuRow(context, R.drawable.ic_ui_features, I18n.t(context, R.string.menu_post_menu), A_MEDIA, () -> showPostMenuOptions(context), onCount(context, "copyMediaLink", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed", "externalDownloader", "maxUploadQuality", "uploadInstants")));
+        media.addView(withNew(context, createMenuRow(context, R.drawable.ic_download, I18n.t(context, R.string.ig_dialog_menu_downloader), A_MEDIA, () -> showDownloaderOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS), "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload", "enableVoiceDownload", "enableDmMediaDownload", "offerAudioDownload", "saveInstants", "cacheStories", "downloaderUsernameFolder", "downloaderAddTimestamp"), "downloader"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS)));
+        media.addView(createMenuRow(context, R.drawable.ic_ui_features, I18n.t(context, R.string.menu_post_menu), A_MEDIA, () -> showPostMenuOptions(context), onCount(context, "copyMediaLink", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed", "externalDownloader", "maxUploadQuality", "uploadInstants"), "postmenu"));
         mainLayout.addView(media);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_personal)));
         LinearLayout personal = createGroupCard(context);
-        personal.addView(createMenuRow(context, R.drawable.ic_palette, I18n.t(context, R.string.ig_dialog_menu_theme), A_SOCIAL, () -> showThemeOptions(context), onCount(context, "customThemeEnabled", "customFontEnabled", "customEmojiEnabled")));
-        personal.addView(createMenuRow(context, R.drawable.ic_ui_moon, I18n.t(context, R.string.ig_dialog_menu_distraction_free), A_SOCIAL, () -> showDistractionOptions(context), onCount(context, "isExtremeMode", "disableStories", "disableFeed", "disableReels", "disableReelsExceptDM", "disableExplore", "disableComments")));
+        personal.addView(createMenuRow(context, R.drawable.ic_palette, I18n.t(context, R.string.ig_dialog_menu_theme), A_SOCIAL, () -> showThemeOptions(context), onCount(context, "customThemeEnabled", "customFontEnabled", "customEmojiEnabled"), "theme"));
+        personal.addView(createMenuRow(context, R.drawable.ic_ui_moon, I18n.t(context, R.string.ig_dialog_menu_distraction_free), A_SOCIAL, () -> showDistractionOptions(context), onCount(context, "isExtremeMode", "disableStories", "disableFeed", "disableReels", "disableReelsExceptDM", "disableExplore", "disableComments"), "distract"));
         mainLayout.addView(personal);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_eclipse)));
         LinearLayout eclipse = createGroupCard(context);
-        eclipse.addView(createMenuRow(context, R.drawable.ic_settings_gear, I18n.t(context, R.string.menu_app), A_TOOLS, () -> showAppOptions(context), onCount(context, "unlimitedAccounts", "fixNotificationRegistration", "showFeatureToasts", "safePacing")));
-        eclipse.addView(createMenuRow(context, R.drawable.ic_terminal, I18n.t(context, R.string.ig_dialog_menu_dev_options), A_TOOLS, () -> showDevOptions(context), onCount(context, "isDevEnabled", "removeBuildExpiredPopup")));
-        eclipse.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_shield, I18n.t(context, R.string.hook_health_title), A_TOOLS, () -> showHookHealth(context), hookHealthSummary(context)), true));
-        eclipse.addView(createMenuRow(context, R.drawable.ic_save, I18n.t(context, R.string.ig_dialog_menu_backup_restore), A_TOOLS, () -> showBackupRestoreOptions(context)));
-        eclipse.addView(createMenuRow(context, R.drawable.ic_restart, I18n.t(context, R.string.ig_dialog_menu_restart), A_TOOLS, () -> showRestartSection(context)));
-        eclipse.addView(createMenuRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_dialog_clear_cache), A_TOOLS, () -> showClearCacheSection(context)));
-        eclipse.addView(createMenuRow(context, R.drawable.ic_timer, I18n.t(context, R.string.ig_dialog_section_auto_clear_cache), A_TOOLS, () -> showAutoClearCacheSection(context)));
-        eclipse.addView(createMenuRow(context, R.drawable.ic_info, I18n.t(context, R.string.ig_dialog_menu_about), A_TOOLS, () -> showAboutDialog(context)));
+        eclipse.addView(createMenuRow(context, R.drawable.ic_settings_gear, I18n.t(context, R.string.menu_app), A_TOOLS, () -> showAppOptions(context), onCount(context, "unlimitedAccounts", "fixNotificationRegistration", "showFeatureToasts", "safePacing"), "app"));
+        eclipse.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_shield, I18n.t(context, R.string.hook_health_title), A_TOOLS, () -> showHookHealth(context), hookHealthSummary(context), "hook_health"), true));
+        eclipse.addView(createMenuRow(context, R.drawable.ic_restart, I18n.t(context, R.string.ig_dialog_menu_restart), A_TOOLS, () -> showRestartSection(context), null, "restart"));
+        eclipse.addView(createMenuRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_dialog_clear_cache), A_TOOLS, () -> showClearCacheSection(context), null, "clear_cache"));
+        eclipse.addView(createMenuRow(context, R.drawable.ic_timer, I18n.t(context, R.string.ig_dialog_section_auto_clear_cache), A_TOOLS, () -> showAutoClearCacheSection(context), null, "auto_clear_cache"));
         mainLayout.addView(eclipse);
 
         // Footer Credit
@@ -379,6 +530,7 @@ public class DialogUtils {
     }
 
     private static LinearLayout createGroupCard(Context context) {
+        if (gridBuild) return new TileGroup(context);
         LinearLayout group = new LinearLayout(context);
         group.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable groupBg = new GradientDrawable();
@@ -387,6 +539,39 @@ public class DialogUtils {
         group.setBackground(groupBg);
         group.setPadding(6, 6, 6, 6);
         return group;
+    }
+
+    /** Grid view: adds tiles two per line; an odd last tile keeps half width. */
+    private static final class TileGroup extends LinearLayout {
+        private LinearLayout line;
+        private View filler;
+
+        TileGroup(Context context) {
+            super(context);
+            setOrientation(VERTICAL);
+        }
+
+        @Override
+        public void addView(View tile) {
+            int gap = dp(getContext(), 5);
+            LayoutParams lp = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1f);
+            lp.setMargins(gap, gap, gap, gap);
+            tile.setLayoutParams(lp);
+            if (line == null || filler == null) {
+                line = new LinearLayout(getContext());
+                line.setOrientation(HORIZONTAL);
+                super.addView(line);
+                line.addView(tile);
+                filler = new View(getContext());
+                LayoutParams flp = new LayoutParams(0, 1, 1f);
+                flp.setMargins(gap, gap, gap, gap);
+                line.addView(filler, flp);
+            } else {
+                line.removeView(filler);
+                filler = null;
+                line.addView(tile);
+            }
+        }
     }
 
     /** labelWithEmoji carries an emoji since it's shared with the companion app's plain-text
@@ -622,6 +807,111 @@ public class DialogUtils {
 
     private static View createMenuRow(Context context, int iconRes, String labelWithEmoji, String accentHex,
                                       Runnable onClick, String subtitleText) {
+        return createMenuRow(context, iconRes, labelWithEmoji, accentHex, onClick, subtitleText, null);
+    }
+
+    /**
+     * Main-menu entry: icon chip, title, one-line description (MenuDescriptions) and the live
+     * "N on" count. In Grid view the same parts are stacked on a tile.
+     */
+    private static View createMenuRow(Context context, int iconRes, String labelWithEmoji, String accentHex,
+                                      Runnable onClick, String subtitleText, String descKey) {
+        int descRes = MenuDescriptions.of(descKey);
+        if (descRes == 0 && !gridBuild) return createPlainMenuRow(context, iconRes, labelWithEmoji, accentHex, onClick, subtitleText);
+        String desc = descRes == 0 ? null : I18n.t(context, descRes);
+        boolean off = subtitleText == null || subtitleText.equals(I18n.t(context, R.string.feat_count_off));
+        int countColor = off ? C_TEXT2 : io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ensure(
+                Color.parseColor(accentHex), C_CARD, 4.5);
+
+        TextView title = new TextView(context);
+        title.setText(stripEdgeEmoji(labelWithEmoji));
+        title.setTextColor(C_TEXT);
+        title.setTextSize(16);
+        TextView descView = null;
+        if (desc != null && !desc.isEmpty()) {
+            descView = new TextView(context);
+            descView.setText(desc);
+            descView.setTextColor(C_TEXT2);
+            descView.setTextSize(13);
+        }
+        TextView count = null;
+        if (subtitleText != null) {
+            count = new TextView(context);
+            count.setText(subtitleText);
+            count.setTextColor(countColor);
+            count.setTextSize(12);
+            count.setSingleLine(true);
+        }
+
+        if (gridBuild) {
+            LinearLayout tile = new LinearLayout(context);
+            tile.setOrientation(LinearLayout.VERTICAL);
+            tile.setPadding(dp(context, 14), dp(context, 14), dp(context, 14), dp(context, 14));
+            tile.setMinimumHeight(dp(context, 150));
+            GradientDrawable bg = roundedColor(C_CARD, dp(context, 20));
+            bg.setStroke(dp(context, 1), C_HAIRLINE);
+            tile.setBackground(bg);
+            tile.setForeground(rowRipple(context, dp(context, 20)));
+            tile.setClickable(true);
+            tile.setFocusable(true);
+            View chip = buildIconChip(context, iconRes, accentHex);
+            LinearLayout.LayoutParams clp = (LinearLayout.LayoutParams) chip.getLayoutParams();
+            clp.width = clp.height = dp(context, 42);
+            clp.rightMargin = 0;
+            clp.bottomMargin = dp(context, 12);
+            tile.addView(chip);
+            title.setTypeface(null, Typeface.BOLD);
+            tile.addView(title);
+            if (descView != null) {
+                descView.setMaxLines(3);
+                descView.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                descView.setPadding(0, dp(context, 4), 0, 0);
+                tile.addView(descView);
+            }
+            if (count != null) {
+                count.setPadding(0, dp(context, 8), 0, 0);
+                tile.addView(count);
+            }
+            tile.setOnClickListener(v -> onClick.run());
+            return tile;
+        }
+
+        LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(context, 8), dp(context, 10), dp(context, 8), dp(context, 10));
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setMinimumHeight(dp(context, 56));
+        row.setBackground(rowRipple(context, 16));
+        LinearLayout texts = new LinearLayout(context);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        texts.addView(title);
+        if (descView != null) {
+            descView.setMaxLines(2);
+            descView.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            descView.setPadding(0, dp(context, 2), 0, 0);
+            texts.addView(descView);
+        }
+        row.addView(buildIconChip(context, iconRes, accentHex));
+        row.addView(texts);
+        if (count != null) {
+            count.setPadding(dp(context, 8), 0, dp(context, 2), 0);
+            row.addView(count);
+        }
+        View chevron = glyph(context, R.drawable.ic_chevron_right, "\u203A", C_TEXT2, 20);
+        LinearLayout.LayoutParams chevLp = new LinearLayout.LayoutParams(dp(context, 20), dp(context, 20));
+        chevLp.leftMargin = dp(context, 2);
+        chevron.setLayoutParams(chevLp);
+        row.addView(chevron);
+        row.setOnClickListener(v -> onClick.run());
+        return row;
+    }
+
+    /** Row without a description (search results). */
+    private static View createPlainMenuRow(Context context, int iconRes, String labelWithEmoji, String accentHex,
+                                           Runnable onClick, String subtitleText) {
         String label = stripEdgeEmoji(labelWithEmoji);
 
         LinearLayout row = new LinearLayout(context);
@@ -654,9 +944,7 @@ public class DialogUtils {
         }
         labelBlock.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        android.widget.ImageView chevron = new android.widget.ImageView(context);
-        Drawable chev = loadModuleIcon(R.drawable.ic_chevron_right, C_TEXT2);
-        if (chev != null) chevron.setImageDrawable(chev);
+        View chevron = glyph(context, R.drawable.ic_chevron_right, "\u203A", C_TEXT2, 20);
         LinearLayout.LayoutParams chevLp = new LinearLayout.LayoutParams(dp(context, 20), dp(context, 20));
         chevLp.rightMargin = dp(context, 4);
         chevron.setLayoutParams(chevLp);
@@ -2164,6 +2452,26 @@ public class DialogUtils {
     }
 
     /** Gestures: pull to refresh, tab swipes, Home re-tap and Back, zoom, previews. */
+    /** One catalog section as its own screen, with optional action rows (open a viewer, ...) on top. */
+    public static void showCatalogSection(Context context, String section, String accentHex, View... top) {
+        LinearLayout layout = createSwitchLayout(context);
+        if (top != null && top.length > 0) layout.addView(cardOf(context, top));
+        addCatalogCard(context, layout, section, accentHex);
+        showSectionDialog(context, I18n.t(context, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.sectionTitle(section)), layout, () -> {});
+    }
+
+    /** Main-menu row for a catalog section: "N on" count and the "New" pill. */
+    private static View catalogMenuRow(Context context, int iconRes, String section, String accentHex, Runnable open) {
+        return withNew(context, createMenuRow(context, iconRes,
+                I18n.t(context, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.sectionTitle(section)), accentHex, open,
+                onCount(context, catalogOn(section)), section), sectionHasNew(section));
+    }
+
+    /** Action row (icon, label, tap) for use on top of {@link #showCatalogSection}. */
+    public static View actionRow(Context context, int iconRes, String label, String accentHex, Runnable onTap) {
+        return createActionRow(context, iconRes, label, accentHex, v -> onTap.run());
+    }
+
     private static void showGesturesOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
         addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES, A_SOCIAL);
@@ -3458,18 +3766,13 @@ public class DialogUtils {
         LinearLayout container = new LinearLayout(context);
         container.setOrientation(LinearLayout.VERTICAL);
         container.setPadding(0, 0, 0, 0);
+        container.setBackgroundColor(C_SHEET);
+        container.setFitsSystemWindows(true);
 
-        GradientDrawable background = new GradientDrawable();
-        background.setColor(C_SHEET);
-        background.setCornerRadii(new float[]{48, 48, 48, 48, 0, 0, 0, 0});
-        container.setBackground(background);
-
-        container.addView(createDragHandle(context));
-
-        // Header row: back arrow + title
+        // Pinned header row: back arrow + title (full page, like the main menu)
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setPadding(20, 2, 24, 14);
+        header.setPadding(20, dp(context, 10), 24, 14);
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView backBtn = new TextView(context);
@@ -3519,18 +3822,17 @@ public class DialogUtils {
         contentWrapper.setOrientation(LinearLayout.VERTICAL);
         contentWrapper.setPadding(24, 0, 24, 0);
         contentWrapper.addView(contentLayout);
-        container.addView(contentWrapper);
-
-        container.addView(createDivider(context));
-
         // Bottom padding for nav bar
         View bottomPad = new View(context);
         bottomPad.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 48));
-        container.addView(bottomPad);
+        contentWrapper.addView(bottomPad);
 
-        ScrollView scrollView = createScrollableContainer(context, container);
+        ScrollView scrollView = new ScrollView(context);
+        scrollView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        scrollView.addView(contentWrapper);
+        container.addView(scrollView);
 
-        currentDialog = createBottomSheetDialog(context, scrollView);
+        currentDialog = createFullScreenDialog(context, container);
         currentSectionTitle = title;
         // Tapping outside closes the whole chain, including hidden parents.
         currentDialog.setOnCancelListener(d -> clearSectionStack());
@@ -3665,7 +3967,14 @@ public class DialogUtils {
         android.widget.ImageView iconView = new android.widget.ImageView(context);
         int accent = Color.parseColor(accentHex);
         Drawable icon = loadModuleIcon(iconRes, accent);
-        if (icon != null) iconView.setImageDrawable(icon);
+        if (icon == null) {
+            GradientDrawable dot = new GradientDrawable();
+            dot.setShape(GradientDrawable.OVAL);
+            dot.setColor(accent);
+            dot.setSize(dp(context, 10), dp(context, 10));
+            icon = dot;
+        }
+        iconView.setImageDrawable(icon);
         iconView.setScaleType(android.widget.ImageView.ScaleType.CENTER_INSIDE);
         int iconPad = dp(context, 8);
         iconView.setPadding(iconPad, iconPad, iconPad, iconPad);
@@ -3744,14 +4053,41 @@ public class DialogUtils {
         return loadModuleIcon(iconRes, tintColor);
     }
 
+    private static boolean iconFailureLogged;
+
+    /**
+     * Root cause of the blank icon chips: XModuleResources needs the host Application, which
+     * Module never captured (its Application.attach hook reads the base context, whose
+     * getApplicationContext() is still null there), so every icon load threw and was swallowed.
+     * AndroidAppHelper now falls back to ActivityThread.currentApplication(); as a second route
+     * icons use the same resource path as the menu's strings (I18n.moduleResources with a live
+     * host context), which is known to work because the labels render.
+     */
     private static Drawable loadModuleIcon(int iconRes, int tintColor) {
+        Drawable icon = null;
         try {
-            Drawable icon = io.github.somilkhan.instaeclipse2.compat.XModuleResources.createInstance(Module.moduleSourceDir, null)
+            icon = io.github.somilkhan.instaeclipse2.compat.XModuleResources.createInstance(Module.moduleSourceDir, null)
                     .getDrawable(iconRes, null);
+        } catch (Throwable first) {
+            try {
+                Context host = io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
+                if (host == null) host = UIHookManager.getCurrentActivity();
+                if (host == null) throw new IllegalStateException("no host context");
+                icon = I18n.moduleResources(host).getDrawable(iconRes, null);
+            } catch (Throwable second) {
+                if (!iconFailureLogged) {
+                    iconFailureLogged = true;
+                    ModuleLog.line("(InstaEclipse | Menu): module icons unavailable: " + first
+                            + " / " + second);
+                }
+            }
+        }
+        if (icon == null) return null;
+        try {
             icon = icon.mutate();
             icon.setColorFilter(new android.graphics.PorterDuffColorFilter(tintColor, android.graphics.PorterDuff.Mode.SRC_IN));
             return icon;
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
             return null;
         }
     }
@@ -3794,75 +4130,33 @@ public class DialogUtils {
         return row;
     }
 
-    private static View createDragHandle(Context context) {
-        LinearLayout wrapper = new LinearLayout(context);
-        wrapper.setOrientation(LinearLayout.VERTICAL);
-        wrapper.setGravity(Gravity.CENTER_HORIZONTAL);
-        wrapper.setPadding(0, 14, 0, 8);
-
-        View handle = new View(context);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(120, 6);
-        lp.gravity = Gravity.CENTER_HORIZONTAL;
-        handle.setLayoutParams(lp);
-        GradientDrawable handleBg = new GradientDrawable();
-        handleBg.setColor(C_HANDLE);
-        handleBg.setCornerRadius(3);
-        handle.setBackground(handleBg);
-
-        wrapper.addView(handle);
-        return wrapper;
-    }
-
-    /**
-     * A dialog window created with WRAP_CONTENT height makes its ScrollView measure at its full,
-     * unconstrained content height too — so long menus just overflow past the top of the screen
-     * instead of actually scrolling. Capping the ScrollView's own measured height (via AT_MOST)
-     * keeps short menus compact while making tall ones internally scrollable.
-     */
-    private static class MaxHeightScrollView extends ScrollView {
-        private final int maxHeightPx;
-
-        MaxHeightScrollView(Context context, int maxHeightPx) {
-            super(context);
-            this.maxHeightPx = maxHeightPx;
-        }
-
-        @Override
-        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-            int cappedSpec = View.MeasureSpec.makeMeasureSpec(maxHeightPx, View.MeasureSpec.AT_MOST);
-            super.onMeasure(widthMeasureSpec, cappedSpec);
-        }
-    }
-
-    private static ScrollView createScrollableContainer(Context context, View content) {
-        return createScrollableContainer(context, content, 0.82f);
-    }
-
-    private static ScrollView createScrollableContainer(Context context, View content, float heightFraction) {
-        int screenHeight = context.getResources().getDisplayMetrics().heightPixels;
-        MaxHeightScrollView scrollView = new MaxHeightScrollView(context, Math.round(screenHeight * heightFraction));
-        scrollView.addView(content);
-        // Keep the sheet's rounded top corners while scrolling: the rounded background lives on the
-        // content, which scrolls away, so give the scroll view the same shape and clip to it.
-        if (content.getBackground() instanceof GradientDrawable g && g.getConstantState() != null) {
-            scrollView.setBackground(g.getConstantState().newDrawable().mutate());
-            scrollView.setClipToOutline(true);
-        }
-        return scrollView;
-    }
-
-    private static AlertDialog createBottomSheetDialog(Context context, View contentView) {
-        AlertDialog dialog = new AlertDialog.Builder(context).setView(contentView).setCancelable(true).create();
+    /** Full-page window (main menu and section pages): fills the screen, content below the status bar. */
+    private static AlertDialog createFullScreenDialog(Context context, View contentView) {
+        AlertDialog dialog = new AlertDialog(context, android.R.style.Theme_DeviceDefault_NoActionBar) {
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+                super.onCreate(savedInstanceState);
+                setContentView(contentView); // replaces the alert frame with our page
+                // AlertDialog marks its window "alt focusable IM", which keeps the keyboard from ever
+                // opening for the search field in our page. Clear it so typing works.
+                Window w = getWindow();
+                if (w != null) {
+                    w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
+                            | android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+                    w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+                }
+            }
+        };
+        dialog.setCancelable(true);
+        // The page draws its own C_SHEET background, so the Glass style can still make it translucent.
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            window.setGravity(Gravity.BOTTOM);
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            window.getAttributes().windowAnimations = android.R.style.Animation_InputMethod;
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            window.getAttributes().windowAnimations = android.R.style.Animation_Activity;
         }
         return dialog;
     }
-
 
     private static LinearLayout createEnableAllSwitch(Context context, ToggleRow enableAllRow) {
         enableAllRow.makeBold();
