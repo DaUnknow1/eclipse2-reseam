@@ -706,7 +706,7 @@ public class PostDownloadContextMenuHook {
     // Reuses the same URL extraction + carousel-index resolution as the downloader
     // so the copied link always matches the slide the user is looking at.
 
-    private static void triggerCopyLink(Context ctx, Object media, Object clickHandler) {
+    static void triggerCopyLink(Context ctx, Object media, Object clickHandler) {
         List<String> urls = FeedVideoDownloadHook.extractAllUrlsFromMedia(ctx, media);
         if (urls == null || urls.isEmpty()) {
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_copy_link_none), Toast.LENGTH_SHORT).show();

@@ -415,6 +415,7 @@ public class ReelDownloadHook {
                                 invokeRowAdder(add, holder, activityCopy, I18n.t(activityCopy, R.string.ig_dl_title),
                                         resolveDownloadIcon(activityCopy),
                                         v -> startReelDownload(activityCopy, mediaCopy, controllerCopy));
+                                addExtraReelRows(add, holder, activityCopy, mediaCopy, controllerCopy);
                                 ROWS_ADDED.add(holder);
                                 if (sheet != null) sheet[2] = Boolean.TRUE;
                                 ModuleLog.line("(IE|Reel) ✅ Download row injected; holder="
@@ -908,6 +909,44 @@ public class ReelDownloadHook {
     }
 
     /** Reads the icon drawable ID from MediaOption$Option.DOWNLOAD enum value. */
+    /**
+     * The 457 reels-tab sheet (X.0Ckr.A0B) never goes through the feed menu builder, so the rows
+     * the feed post menu gets (Copy caption, Media info, Copy media link) are added here too.
+     */
+    private static void addExtraReelRows(Method add, Object holder, Activity act, Object media, Object controller) {
+        if (FeatureFlags.enableCaptionCopy) tryRow(add, holder, act, R.string.ig_caption_copy_menu_item, "COPY_LINK",
+                v -> io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.copyCaptionFor(act, media));
+        if (FeatureFlags.offerMediaInfo) tryRow(add, holder, act, R.string.ig_media_info_title, "WHY_AM_I_SEEING_THIS",
+                v -> MediaInfo.show(act, media, controller));
+        if (FeatureFlags.copyMediaLink) tryRow(add, holder, act, R.string.ig_copy_link_title, "COPY_LINK",
+                v -> PostDownloadContextMenuHook.triggerCopyLink(act, media, controller));
+    }
+
+    private static void tryRow(Method add, Object holder, Activity act, int title, String iconOf, View.OnClickListener click) {
+        try {
+            invokeRowAdder(add, holder, act, I18n.t(act, title), optionIcon(act, iconOf), click);
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|Reel) ⚠️ extra row failed: " + t);
+        }
+    }
+
+    /** IG's own drawable id for a MediaOption (the row adder takes a host resource id). */
+    static int optionIcon(Context ctx, String option) {
+        try {
+            Class<?> optionClass = ctx.getClassLoader().loadClass("com.instagram.feed.media.mediaoption.MediaOption$Option");
+            for (Object val : (Object[]) optionClass.getMethod("values").invoke(null)) {
+                if (!val.toString().equals(option)) continue;
+                Field f;
+                try { f = val.getClass().getDeclaredField("iconDrawable"); }
+                catch (NoSuchFieldException e) { f = val.getClass().getField("iconDrawable"); }
+                f.setAccessible(true);
+                Object icon = f.get(val);
+                if (icon instanceof Integer id) return id;
+            }
+        } catch (Throwable ignored) { }
+        return 0;
+    }
+
     private static int resolveDownloadIcon(Context ctx) {
         try {
             Class<?> optionClass = ctx.getClassLoader()

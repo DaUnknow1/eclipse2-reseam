@@ -1093,6 +1093,16 @@ public class CaptionCopyContextMenuHook {
 
     // ── Copy popup (same look as CommentCopyHook) ───────────────────────────────
 
+    /** Copy-caption action for rows we add ourselves (457 reels-tab sheet). */
+    public static void copyCaptionFor(Context ctx, Object media) {
+        String caption = media == null ? null : extractCaptionText(media);
+        if (caption == null || caption.trim().isEmpty()) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_caption_copy_none), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        showCopyPopup(ctx, caption.trim());
+    }
+
     private static void showCopyPopup(final Context ctx, final String text) {
         MAIN.post(() -> {
             try {
