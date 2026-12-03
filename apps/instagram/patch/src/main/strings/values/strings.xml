@@ -76,4 +76,14 @@
     <string name="eclipse2_hide_notes_tray_description">Hides the Notes row at the top of the inbox.</string>
     <string name="eclipse2_feed">Eclipse-2 feed tweaks</string>
     <string name="eclipse2_feed_description">Shows full feed captions and hides community notes on posts and Reels.</string>
+    <string name="eclipse2_feed_ufi">Eclipse-2 feed buttons</string>
+    <string name="eclipse2_feed_ufi_description">Hides the share, save, repost and like-count controls under feed posts.</string>
+    <string name="eclipse2_view_once">Eclipse-2 view-once</string>
+    <string name="eclipse2_view_once_description">Stops reporting view-once media as seen, and can make view-once media behave like permanent media. Instagram may ban accounts that use it.</string>
+    <string name="eclipse2_location">Spoof GPS location</string>
+    <string name="eclipse2_location_description">Reports the coordinates you choose instead of the device location. Some Instagram features may not work.</string>
+    <string name="eclipse2_header_buttons">Eclipse-2 header buttons</string>
+    <string name="eclipse2_header_buttons_description">Hides the Threads button on profiles and the Blend button in DM threads.</string>
+    <string name="eclipse2_network">Eclipse-2 network rules</string>
+    <string name="eclipse2_network_description">Blocks ghost-mode seen reports, analytics, ads, Explore and comments requests, and last-seen updates at the network layer.</string>
 </resources>

@@ -251,4 +251,10 @@
     <string name="section_post_menu">Post menu</string>
     <string name="disable_tracking_links">Disable tracking links</string>
     <string name="disable_tracking_links_summary">Removes only the params that identify you (igshid, utm_*, …) and keeps the rest, such as a carousel slide.</string>
+    <string name="spoof_latitude">Latitude</string>
+    <string name="spoof_latitude_summary">Decimal degrees, for example 48.8584.</string>
+    <string name="spoof_longitude">Longitude</string>
+    <string name="spoof_longitude_summary">Decimal degrees, for example 2.2945.</string>
+    <string name="spoof_location">Spoof GPS location</string>
+    <string name="spoof_location_summary">Reports the coordinates below instead of the device location.</string>
 </resources>

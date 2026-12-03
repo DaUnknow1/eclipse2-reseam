@@ -38,11 +38,13 @@ private val instantItem = klass("instantItem") {
     }
 }
 
+// IG 457 has two near-identical Compose screens; only the viewer carries this field.
 private val instantScreen = klass("instantScreen") {
     hasInstanceField(instantItem.descriptor)
     hasInstanceField(USER_SESSION)
     hasInstanceField("androidx.compose.runtime.MutableState")
     hasInstanceField("kotlin.jvm.functions.Function0")
+    hasInstanceField("LX/031k;")
 }
 
 private val viewerCreated = method("instantViewerCreated") {

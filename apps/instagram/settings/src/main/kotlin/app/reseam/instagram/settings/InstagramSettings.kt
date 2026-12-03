@@ -151,3 +151,9 @@ object DownloadSettings : SettingsGroup(InstagramStrings) {
             takesEffect = TakesEffect.IMMEDIATELY,
         )
 }
+
+object Eclipse2LocationSettings : SettingsGroup(InstagramStrings) {
+    val spoofLocation by toggle(default = false)
+    val spoofLatitude by text(default = "0")
+    val spoofLongitude by text(default = "0")
+}

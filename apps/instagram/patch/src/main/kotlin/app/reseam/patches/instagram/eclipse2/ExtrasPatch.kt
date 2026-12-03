@@ -25,7 +25,13 @@ val eclipse2Extras = patch(InstagramPatchStrings.eclipse2Extras) {
     description(InstagramPatchStrings.eclipse2ExtrasDescription)
     compatibleWith(INSTAGRAM)
     dependsOn(signatureCheck)
-    settings(instagramSettings, section(InstagramStrings.sectionEclipse2Extras, Eclipse2GhostSettings.airplaneMode))
+    settings(
+        instagramSettings,
+        section(
+            InstagramStrings.sectionEclipse2Extras,
+            Eclipse2GhostSettings.airplaneMode,
+        ),
+    )
 
     execute {
         gate(Eclipse2GhostSettings.airplaneMode) {
