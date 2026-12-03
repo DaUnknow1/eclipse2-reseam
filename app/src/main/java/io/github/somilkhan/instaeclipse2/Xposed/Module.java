@@ -361,40 +361,14 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     } catch (Throwable e) {
                         ModuleLog.line("(InstaEclipse | RestoreReceiver): ❌ " + e.getMessage());
                     }
-                    final Runnable installFeatureHooks = () -> {
-                    // Critical media hooks run first. The remaining feature sweep can take tens
-                    // of seconds on a cold DexKit scan; menus must not depend on that unrelated
-                    // work completing before the user opens a post, Reel, or Story.
-                    ModuleLog.line("(InstaEclipse) critical media phase begin flags=post:"
-                            + FeatureFlags.enablePostDownload + ",story=" + FeatureFlags.enableStoryDownload
-                            + ",reel=" + FeatureFlags.enableReelDownload);
-                    isolatedInstall("FeedVideoDownloadHook", () -> new FeedVideoDownloadHook().install(lpparam.classLoader));
-                    isolatedInstall("FeedVideoDownloadHook.videoUrlCapture", () -> FeedVideoDownloadHook.installVideoUrlCaptureHook(dexKitBridge, lpparam.classLoader));
-                    isolatedInstall("PostDownloadContextMenuHook", () -> new PostDownloadContextMenuHook().install(dexKitBridge, lpparam.classLoader));
-                    isolatedInstall("StoryDownloadHook", () -> new StoryDownloadHook().install(dexKitBridge, lpparam.classLoader));
-                    isolatedInstall("ReelDownloadHook", () -> new ReelDownloadHook().install(dexKitBridge, lpparam.classLoader));
-                    ModuleLog.line("(InstaEclipse) critical media phase end");
-
-                    // Resolve renamed model classes (User is X.02gr on 458) before any hook asks.
-                    try {
-                        io.github.somilkhan.instaeclipse2.utils.core.IgModels.ensure(dexKitBridge, hostClassLoader);
-                    } catch (Throwable e) {
-                        ModuleLog.line("(IE|Models) ❌ " + e);
-                    }
-                    UIHookManager instagramUI = new UIHookManager();
-                    if (!skip("instagramUI")) instagramUI.mainActivity(hostClassLoader);
-
-                    IGNetworkInterceptor interceptor = new IGNetworkInterceptor();
-
-                    // --- Feature Hooks ---
-
-                    // Developer Options
-                    try {
-                        if (!skip("DevOptionsUnlockHook")) new DevOptionsUnlockHook().handleDevOptions(dexKitBridge);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | DevOptions): ❌ Failed to hook");
-                    }
-
+                    // Privacy-critical hooks (Ghost Mode, appear offline) and the theme go first. On a
+                    // warm cache they run right here on the attach thread, before Instagram creates its
+                    // first Activity or opens its realtime connection, the way InstaEclipse 0.8.x did;
+                    // cached lookups take milliseconds. On a cold cache they lead the background sweep.
+                    final java.util.concurrent.atomic.AtomicBoolean earlyDone = new java.util.concurrent.atomic.AtomicBoolean();
+                    final Runnable earlyHooks = () -> {
+                    if (!earlyDone.compareAndSet(false, true)) return;
+                    long earlyStart = android.os.SystemClock.elapsedRealtime();
                     // Ghost Mode
                     isolatedInstall("GhostDMSeenHook", () -> new GhostDMSeenHook().handleSeenBlock(dexKitBridge)); // DM Seen
                     isolatedInstall("GhostDMMarkAsReadHook", () -> new GhostDMMarkAsReadHook(moduleSourceDir).install(lpparam.classLoader)); // Mark as Read Button
@@ -429,6 +403,56 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | GhostStorySeen): ❌ Failed to hook");
                     }
+                    // Extras: keep Instagram's realtime connection down (appear offline)
+                    try {
+                        if (!skip("AirplaneModeHook")) new io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook().install(hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | Airplane): ❌ Failed to hook: " + t);
+                    }
+                    // Custom Theme
+                    try {
+                        if (!skip("IgThemeHook")) new IgThemeHook().install(hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | Theme): ❌ Failed to hook");
+                    }
+                    ModuleLog.line("(InstaEclipse) early privacy hooks ready in "
+                            + (android.os.SystemClock.elapsedRealtime() - earlyStart) + " ms");
+                    };
+                    final Runnable installFeatureHooks = () -> {
+                    earlyHooks.run();
+                    // Critical media hooks run first. The remaining feature sweep can take tens
+                    // of seconds on a cold DexKit scan; menus must not depend on that unrelated
+                    // work completing before the user opens a post, Reel, or Story.
+                    ModuleLog.line("(InstaEclipse) critical media phase begin flags=post:"
+                            + FeatureFlags.enablePostDownload + ",story=" + FeatureFlags.enableStoryDownload
+                            + ",reel=" + FeatureFlags.enableReelDownload);
+                    isolatedInstall("FeedVideoDownloadHook", () -> new FeedVideoDownloadHook().install(lpparam.classLoader));
+                    isolatedInstall("FeedVideoDownloadHook.videoUrlCapture", () -> FeedVideoDownloadHook.installVideoUrlCaptureHook(dexKitBridge, lpparam.classLoader));
+                    isolatedInstall("PostDownloadContextMenuHook", () -> new PostDownloadContextMenuHook().install(dexKitBridge, lpparam.classLoader));
+                    isolatedInstall("StoryDownloadHook", () -> new StoryDownloadHook().install(dexKitBridge, lpparam.classLoader));
+                    isolatedInstall("ReelDownloadHook", () -> new ReelDownloadHook().install(dexKitBridge, lpparam.classLoader));
+                    ModuleLog.line("(InstaEclipse) critical media phase end");
+
+                    // Resolve renamed model classes (User is X.02gr on 458) before any hook asks.
+                    try {
+                        io.github.somilkhan.instaeclipse2.utils.core.IgModels.ensure(dexKitBridge, hostClassLoader);
+                    } catch (Throwable e) {
+                        ModuleLog.line("(IE|Models) ❌ " + e);
+                    }
+                    UIHookManager instagramUI = new UIHookManager();
+                    if (!skip("instagramUI")) instagramUI.mainActivity(hostClassLoader);
+
+                    IGNetworkInterceptor interceptor = new IGNetworkInterceptor();
+
+                    // --- Feature Hooks ---
+
+                    // Developer Options
+                    try {
+                        if (!skip("DevOptionsUnlockHook")) new DevOptionsUnlockHook().handleDevOptions(dexKitBridge);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | DevOptions): ❌ Failed to hook");
+                    }
+
 
                     try {
                         io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.install(dexKitBridge, lpparam.classLoader);
@@ -529,12 +553,6 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         ModuleLog.line("(InstaEclipse | UnlimitedAccounts): ❌ Failed to hook: " + t);
                     }
 
-                    // Extras: keep Instagram's realtime connection down (appear offline)
-                    try {
-                        if (!skip("AirplaneModeHook")) new io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook().install(hostClassLoader);
-                    } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | Airplane): ❌ Failed to hook: " + t);
-                    }
 
                     // Extras: pick the largest image candidate
                     try {
@@ -749,12 +767,6 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         ModuleLog.line("(InstaEclipse | SpoofLocation): ❌ Failed to hook");
                     }
 
-                    // Custom Theme
-                    try {
-                        if (!skip("IgThemeHook")) new IgThemeHook().install(hostClassLoader);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | Theme): ❌ Failed to hook");
-                    }
 
                     // Force Reel Quality
                     try {
@@ -871,6 +883,13 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         ModuleLog.line("(InstaEclipse): first launch for this Instagram version ("
                                 + (DexKitCache.isCacheValid() ? "previous run unfinished" : "cache reset")
                                 + ") — installing hooks in background");
+                    }
+                    if (warm) {
+                        try {
+                            earlyHooks.run();
+                        } catch (Throwable e) {
+                            ModuleLog.line("(InstaEclipse): ❌ early privacy hooks: " + e);
+                        }
                     }
                     Thread t = new Thread(() -> {
                         if (!INSTALL_COORDINATOR.tryStart()) {
