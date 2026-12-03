@@ -27,7 +27,7 @@ import java.util.Set;
 
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
-/** Resolved against the loaded APK, rebuilt every process start, with no persisted symbol cache. */
+/** Resolved against the loaded APK. The DexKit result is cached per Instagram version + module build (DexKitCache). */
 final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
     private static final String MEDIA = "com.instagram.feed.media.Media";
     private static volatile SelectedMediaAdapter installed;
@@ -42,17 +42,21 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
         if (installed != null && installed.mediaClass.getClassLoader() == loader) return;
         try {
             SelectedMediaAdapter adapter = new SelectedMediaAdapter(loader.loadClass(MEDIA));
-            for (String key : new String[]{"video_dash_manifest", "video_versions", "image_versions2",
-                    "carousel_media", "user", "has_audio", "media_type", "original_media_type",
-                    "is_story_image_with_music"}) adapter.resolve(bridge, loader, MEDIA, key);
-            adapter.resolve(bridge, loader, IgModels.userClassName(), "username");
-            for (String key : new String[]{"url", "width", "height", "frame_rate", "codecs", "bitrate"}) {
-                for (String type : MediaClassNames.IMMUTABLE_PANDO_VIDEO_VERSION) adapter.resolve(bridge, loader, type, key);
-                for (String type : MediaClassNames.VIDEO_VERSION) adapter.resolve(bridge, loader, type, key);
+            boolean fromCache = adapter.loadCached(loader);
+            if (!fromCache) {
+                for (String key : new String[]{"video_dash_manifest", "video_versions", "image_versions2",
+                        "carousel_media", "user", "has_audio", "media_type", "original_media_type",
+                        "is_story_image_with_music"}) adapter.resolve(bridge, loader, MEDIA, key);
+                adapter.resolve(bridge, loader, IgModels.userClassName(), "username");
+                for (String key : new String[]{"url", "width", "height", "frame_rate", "codecs", "bitrate"}) {
+                    for (String type : MediaClassNames.IMMUTABLE_PANDO_VIDEO_VERSION) adapter.resolve(bridge, loader, type, key);
+                    for (String type : MediaClassNames.VIDEO_VERSION) adapter.resolve(bridge, loader, type, key);
+                }
+                adapter.resolve(bridge, loader, "com.instagram.model.mediasize.ImmutablePandoImageInfo", "candidates");
+                adapter.resolveStoryItem(bridge, loader);
+                adapter.saveCached();
             }
-            adapter.resolve(bridge, loader, "com.instagram.model.mediasize.ImmutablePandoImageInfo", "candidates");
             adapter.named(loader, MEDIA, "id", "getId");
-            adapter.resolveStoryItem(bridge, loader);
             for (String type : new String[]{"com.instagram.common.typedurl.ImageUrl",
                     MediaClassNames.VIDEO_VERSION_INTF[0], MediaClassNames.VIDEO_VERSION_INTF[1]}) {
                 adapter.named(loader, type, "url", "getUrl");
@@ -318,6 +322,57 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
         } catch (Throwable ignored) { return null; }
         return targets.size() == 1 ? targets.iterator().next() : null;
     }
+    private static final String CACHE_KEYS = "MediaAdapter_keys";
+
+    /** Persists the resolved getters so a warm start never queries DexKit for them. */
+    private void saveCached() {
+        if (bindings.isEmpty()) return;
+        StringBuilder keys = new StringBuilder();
+        for (Map.Entry<String, List<Method>> e : bindings.entrySet()) {
+            if (e.getValue().isEmpty()) continue;
+            io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.saveMethods("MediaAdapter_b_" + e.getKey(), e.getValue());
+            if (keys.length() > 0) keys.append('|');
+            keys.append(e.getKey());
+        }
+        io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.saveString("MediaAdapter_story",
+                reelItemMedia == null ? "" : "1");
+        if (reelItemMedia != null) io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.saveMethod("MediaAdapter_storyItem", reelItemMedia);
+        io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.saveString(CACHE_KEYS, keys.toString());
+    }
+
+    /** False on any miss or decode failure: the caller then does the full DexKit resolve. */
+    private boolean loadCached(ClassLoader loader) {
+        try {
+            if (!io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.isCacheValid()) return false;
+            String keys = io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.loadString(CACHE_KEYS);
+            if (keys == null || keys.isEmpty()) return false;
+            Map<String, List<Method>> loaded = new HashMap<>();
+            for (String key : keys.split("\\|")) {
+                List<Method> ms = io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.loadMethods("MediaAdapter_b_" + key, loader);
+                if (ms == null || ms.isEmpty()) return false;
+                loaded.put(key, ms);
+            }
+            Method story = null;
+            if ("1".equals(io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.loadString("MediaAdapter_story"))) {
+                story = io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.loadMethod("MediaAdapter_storyItem", loader);
+                if (story == null) return false;
+            }
+            for (Map.Entry<String, List<Method>> e : loaded.entrySet()) for (Method m : e.getValue()) add(e.getKey(), m);
+            if (story != null) {
+                reelItemClass = story.getDeclaringClass();
+                reelItemMedia = story;
+                reelItemMedia.setAccessible(true);
+            }
+            ModuleLog.line("(IE|MediaAdapter) bindings from cache keys=" + loaded.size());
+            return true;
+        } catch (Throwable t) {
+            bindings.clear();
+            reelItemClass = null;
+            reelItemMedia = null;
+            return false;
+        }
+    }
+
     private void resolveStoryItem(DexKitBridge bridge, ClassLoader loader) {
         try {
             String type = "com.instagram.model.reels.ReelItem";

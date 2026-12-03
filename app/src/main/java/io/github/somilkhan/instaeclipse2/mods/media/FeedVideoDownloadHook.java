@@ -1699,6 +1699,17 @@ public class FeedVideoDownloadHook {
 
     /** A no-arg getter on Media that reads the given JSON field (matched by its field-name string). */
     private static Method resolveMediaGetter(DexKitBridge bridge, ClassLoader classLoader, String field) {
+        String cacheKey = "MediaGetter_" + field;
+        if (DexKitCache.isCacheValid()) {
+            Method cached = DexKitCache.loadMethod(cacheKey, classLoader);
+            if (cached != null) return cached;
+        }
+        Method found = resolveMediaGetterUncached(bridge, classLoader, field);
+        if (found != null) DexKitCache.saveMethod(cacheKey, found);
+        return found;
+    }
+
+    private static Method resolveMediaGetterUncached(DexKitBridge bridge, ClassLoader classLoader, String field) {
         try {
             for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass("com.instagram.feed.media.Media")
@@ -1827,7 +1838,10 @@ public class FeedVideoDownloadHook {
                 resolvedIsVideoMethod = DexKitCache.loadMethod(
                         "MediaDownload_IsVideo", classLoader);
             }
-            if (resolvedIsVideoMethod == null) {
+            // A "none" answer is cached too (per IG version + module build): the lookup takes ~2 s.
+            boolean knownNone = resolvedIsVideoMethod == null && DexKitCache.isCacheValid()
+                    && "none".equals(DexKitCache.loadString("MediaDownload_IsVideo_state"));
+            if (resolvedIsVideoMethod == null && !knownNone) {
                 List<MethodData> wrappers = bridge.findMethod(FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .returnType("void")
@@ -1848,6 +1862,7 @@ public class FeedVideoDownloadHook {
                     }
                     if (resolvedIsVideoMethod != null) break;
                 }
+                if (resolvedIsVideoMethod == null) DexKitCache.saveString("MediaDownload_IsVideo_state", "none");
             }
             if (resolvedIsVideoMethod == null && !resolvedVideoVersionsGetters.isEmpty()) {
                 // 457+: "is_video" is read from the Pando tree, not a Media ()Z method.
