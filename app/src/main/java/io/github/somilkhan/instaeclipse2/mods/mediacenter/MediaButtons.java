@@ -385,7 +385,8 @@ final class MediaButtons {
         ModuleLog.line(TAG + "story button added on " + header.getClass().getSimpleName());
         ImageView b = button(act, 0xFFFFFFFF, 26, true);
         b.setOnClickListener(v -> download(v.getContext(), currentStoryMedia, "story"));
-        overlay(container, header, b, dp(act, 44), Place.BELOW_END);
+        boolean mediaFrame = header.getId() == ResIds.id(act, "reel_viewer_media_container");
+        overlay(container, header, b, dp(act, 44), mediaFrame ? Place.INSIDE_TOP_END : Place.BELOW_END);
     }
 
     /** The on-screen view with {@code id} (the story pager keeps neighbour pages alive). */
@@ -510,7 +511,7 @@ final class MediaButtons {
 
     // ── Views ────────────────────────────────────────────────────────────────
 
-    enum Place { LEFT_OF, ABOVE, BELOW_END, BELOW_CENTER }
+    enum Place { LEFT_OF, ABOVE, BELOW_END, BELOW_CENTER, INSIDE_TOP_END }
 
     /** Nearest ancestor that can host a freely positioned child (not a list, pager or scroller). */
     private static ViewGroup container(View anchor, View stopAt) {
@@ -546,11 +547,14 @@ final class MediaButtons {
             @Override public void onViewDetachedFromWindow(View v) {
                 try {
                     if (container.getViewTreeObserver().isAlive()) container.getViewTreeObserver().removeOnPreDrawListener(pd);
-                    container.removeView(b);
                     anchor.removeOnLayoutChangeListener(l);
                     container.removeOnLayoutChangeListener(l);
                     anchor.setTag(TAG_DONE, null);
                     v.removeOnAttachStateChangeListener(this);
+                    // Never touch the child list from inside a detach pass (that crashed Instagram's
+                    // story viewer): a container that holds the anchor goes away with it, any other
+                    // container gets the button removed after the pass.
+                    if (!isAncestor(container, anchor)) container.post(() -> { try { container.removeView(b); } catch (Throwable ignored) { } });
                 } catch (Throwable ignored) { }
             }
         });
@@ -570,6 +574,10 @@ final class MediaButtons {
                 x = ax - size - gap;
                 y = ay + (anchor.getHeight() - size) / 2f;
                 break;
+            case INSIDE_TOP_END:
+                x = ax + anchor.getWidth() - size - gap;
+                y = ay + dp(b.getContext(), 112);
+                break;
             case BELOW_CENTER:
                 x = ax + (anchor.getWidth() - size) / 2f;
                 y = ay + anchor.getHeight();
@@ -587,6 +595,15 @@ final class MediaButtons {
         b.setTranslationY(y);
         int vis = anchor.isShown() && anchor.getWidth() > 0 && anchor.getGlobalVisibleRect(new Rect()) ? View.VISIBLE : View.INVISIBLE;
         if (b.getVisibility() != vis) b.setVisibility(vis); // INVISIBLE keeps the layout stable
+    }
+
+    private static boolean isAncestor(View maybeParent, View child) {
+        android.view.ViewParent p = child.getParent();
+        for (int i = 0; i < 40 && p != null; i++) {
+            if (p == maybeParent) return true;
+            p = p.getParent();
+        }
+        return false;
     }
 
     private static ImageView button(Context ctx, int color, int iconDp, boolean shadow) {
