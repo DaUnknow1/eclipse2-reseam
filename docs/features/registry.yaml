@@ -741,18 +741,13 @@ features:
 - id: ProfileFollowsYou
   preference_keys:
   - profileFollowsYouLabel
-  name: Relationship label on profiles
+  name: Show \"Follows You\" on Profiles
   description: UNKNOWN
-  category: misc
+  category: network
   source: UNKNOWN
   flags:
   - profileFollowsYouLabel
   hooks:
-  - class: FollowStatusHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/misc/FollowStatusHook.java
-    in_verify_inventory: false
-    verified_via_step: IGNetworkInterceptor
-    target_457: UNKNOWN
   - class: IGNetworkInterceptor
     file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/network/IGNetworkInterceptor.java
     in_verify_inventory: true
@@ -1260,7 +1255,6 @@ features:
     unit_or_screenshot:
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
     offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
@@ -1499,7 +1493,6 @@ features:
     unit_or_screenshot:
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
     offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
@@ -2918,7 +2911,6 @@ features:
     unit_or_screenshot:
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
     offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
@@ -3070,7 +3062,6 @@ features:
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelScrubberFlagsTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
     offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
