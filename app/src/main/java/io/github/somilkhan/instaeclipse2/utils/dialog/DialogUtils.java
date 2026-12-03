@@ -219,6 +219,7 @@ public class DialogUtils {
 
         currentDialog = createFullScreenDialog(context, outer);
         currentDialog.show();
+        allowSoftKeyboard(currentDialog);
     }
 
     /** List / Grid switch next to the search field; the choice is kept and the menu redrawn. */
@@ -3884,6 +3885,7 @@ public class DialogUtils {
             return true;
         });
         currentDialog.show();
+        allowSoftKeyboard(currentDialog);
     }
 
 
@@ -4173,6 +4175,15 @@ public class DialogUtils {
         row.addView(labelView);
         row.setOnClickListener(onClick);
         return row;
+    }
+
+    /** AlertDialog sets FLAG_ALT_FOCUSABLE_IM itself; clearing it after show() is what lets the search keyboard open. */
+    private static void allowSoftKeyboard(AlertDialog dialog) {
+        Window w = dialog.getWindow();
+        if (w == null) return;
+        w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
+                | android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
     }
 
     /** Full-page window (main menu and section pages): fills the screen, content below the status bar. */
