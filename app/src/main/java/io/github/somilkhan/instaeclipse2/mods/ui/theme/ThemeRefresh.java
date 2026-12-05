@@ -42,6 +42,9 @@ public final class ThemeRefresh {
     public static void onPrefChanged(String key) {
         if (!isThemeKey(key)) return;
         IgThemeEngine.invalidate(); // cheap: the palette is rebuilt lazily
+        // A companion/customizer change can enable the theme after startup; install the hooks
+        // before the debounced refresh, which is a no-op without them.
+        IgThemeHook.ensureInstalled();
         request();
     }
 

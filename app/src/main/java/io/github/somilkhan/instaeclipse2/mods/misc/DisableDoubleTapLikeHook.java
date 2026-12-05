@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.view.GestureDetector;
 import android.view.View;
@@ -106,7 +107,7 @@ public class DisableDoubleTapLikeHook {
         boolean reelsHooked = reelsAlreadyHooked;
 
         if (!feedHooked) {
-            List<MethodData> feedMethods = bridge.findMethod(FindMethod.create()
+            List<MethodData> feedMethods = DexQuery.findMethod(bridge, "q_c84c41aa32c2a061", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("double_tap_on_liked", "used_double_tap")
                     )
@@ -120,11 +121,11 @@ public class DisableDoubleTapLikeHook {
                 // synchronously under GestureDetector.onDoubleTap, so the same stack-gated HOOK
                 // blocks only double-tap likes; button likes still go through.
                 feedMethods = new ArrayList<>();
-                feedMethods.addAll(bridge.findMethod(FindMethod.create()
+                feedMethods.addAll(DexQuery.findMethod(bridge, "q_5259b06b2eb8abb0", FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .usingStrings("double_tap_on_liked", "like", "unlike")
                                 .returnType("void"))));
-                feedMethods.addAll(bridge.findMethod(FindMethod.create()
+                feedMethods.addAll(DexQuery.findMethod(bridge, "q_3a81b6a04f3ad346", FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .usingStrings("used_double_tap", "used_double_tap_hint_impressions")
                                 .returnType("void"))));
@@ -153,7 +154,7 @@ public class DisableDoubleTapLikeHook {
         if (!reelsHooked) {
             try {
                 List<Method> reelLike = new ArrayList<>();
-                for (MethodData md : bridge.findMethod(FindMethod.create()
+                for (MethodData md : DexQuery.findMethod(bridge, "q_b393786f6b089218", FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings("LIKE_FIRED", "DOUBLE_TAP_MEDIA")))) {
                     Method m = md.getMethodInstance(classLoader);
                     if (hookMethod(m, HOOK)) {
@@ -186,7 +187,7 @@ public class DisableDoubleTapLikeHook {
                     )
             );
             for (ClassData cd : reelsClasses) {
-                List<MethodData> ecgMethods = bridge.findMethod(FindMethod.create()
+                List<MethodData> ecgMethods = DexQuery.findMethod(bridge, "q_648ca5520034401a", FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass(cd.getName())
                                 .usingStrings("clips_doubletap")
@@ -225,11 +226,11 @@ public class DisableDoubleTapLikeHook {
                 // A negative result is version-scoped by DexKitCache, just like method entries.
                 if (DexKitCache.isCacheValid() && "absent".equals(DexKitCache.loadString(CACHE_BOUND_ACTION)))
                     return false;
-                List<MethodData> setters = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> setters = DexQuery.findMethod(bridge, "q_fe0a5d82dd2b8157", FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings("android_purge_26_q3_GestureActionHandler_setOnLikeMediaAction")));
-                List<MethodData> dispatchers = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> dispatchers = DexQuery.findMethod(bridge, "q_b1b07cc8c3b65d49", FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings("android_purge_26_q3_GestureActionHandler_handleDoubleTapMedia")));
-                List<MethodData> actions = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> actions = DexQuery.findMethod(bridge, "q_a968ccbf3617a9a6", FindMethod.create().matcher(MethodMatcher.create()
                         .name("invoke").usingStrings("android_purge_26_q3_LikeNavigator_onLikeMedia",
                                 "DOUBLE_TAP_MEDIA", "LIKE_FIRED")));
                 if (setters.size() != 1 || dispatchers.size() != 1 || actions.size() != 1) {
@@ -362,7 +363,7 @@ public class DisableDoubleTapLikeHook {
     private List<Method> findReelsGestureMethods(DexKitBridge bridge, ClassLoader classLoader) {
         List<Method> methods = new ArrayList<>();
         try {
-            List<MethodData> callbacks = bridge.findMethod(FindMethod.create()
+            List<MethodData> callbacks = DexQuery.findMethod(bridge, "q_554b6772564d59cb", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .name("onDoubleTap")
                             .paramTypes("android.view.MotionEvent")

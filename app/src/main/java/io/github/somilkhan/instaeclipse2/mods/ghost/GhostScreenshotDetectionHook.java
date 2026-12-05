@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindClass;
@@ -54,7 +55,7 @@ public class GhostScreenshotDetectionHook {
                 String className = classData.getName();
 
                 // Step 2: Find all methods in that class
-                List<MethodData> methods = bridge.findMethod(FindMethod.create()
+                List<MethodData> methods = DexQuery.findMethod(bridge, "q_d8da26b171ba5671", FindMethod.create()
                         .matcher(MethodMatcher.create().declaredClass(className)));
 
                 for (MethodData method : methods) {

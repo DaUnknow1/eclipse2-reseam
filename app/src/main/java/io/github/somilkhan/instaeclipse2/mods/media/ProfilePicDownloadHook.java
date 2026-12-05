@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -106,7 +107,7 @@ public class ProfilePicDownloadHook {
             IgModels.ensure(bridge, cl);
             Method m = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("ProfilePic_hdGetter", cl) : null;
             if (m == null) {
-                List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> found = DexQuery.findMethod(bridge, "q_3efd2b8892f04abe", FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(IgModels.userClassName())
                         .usingEqStrings(List.of("hd_profile_pic_url_info"))
                         .returnType("com.instagram.api.schemas.ProfilePicUrlInfo")

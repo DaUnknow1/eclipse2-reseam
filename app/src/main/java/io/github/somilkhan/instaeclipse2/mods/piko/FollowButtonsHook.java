@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.piko;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.content.Context;
 import android.view.View;
@@ -61,14 +62,14 @@ public class FollowButtonsHook {
         try {
             Method bind = null, name = null;
             int nb = 0, nn = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_5a3e8982b078fe33", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void").paramCount(1).usingStrings("StoryLegacyViewComponent.")))) {
                 Method m = md.getMethodInstance(Module.hostClassLoader);
                 if (Modifier.isStatic(m.getModifiers()) || m.getParameterTypes()[0] != Object.class) continue;
                 bind = m;
                 nb++;
             }
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_3b6239a1d4bd3316", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("java.lang.String").paramCount(0).usingStrings(STORY_COMPONENT)))) {
                 Method m = md.getMethodInstance(Module.hostClassLoader);
                 if (Modifier.isStatic(m.getModifiers())) continue;

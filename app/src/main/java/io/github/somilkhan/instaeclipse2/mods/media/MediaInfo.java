@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.content.Context;
 import android.view.ContextThemeWrapper;
@@ -219,7 +220,7 @@ final class MediaInfo {
                 m = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("MediaInfo_" + key, Module.hostClassLoader) : null;
                 if (m == null) {
                     DexKitBridge bridge = Module.dexKitBridge;
-                    List<MethodData> found = bridge == null ? List.of() : bridge.findMethod(FindMethod.create()
+                    List<MethodData> found = bridge == null ? List.of() : DexQuery.findMethod(bridge, "q_70ae6b3c401ff77e", FindMethod.create()
                             .matcher(MethodMatcher.create().declaredClass(MEDIA).paramCount(0)
                                     .usingEqStrings(List.of(key)).returnType(rt.getName())));
                     if (found.size() != 1) {

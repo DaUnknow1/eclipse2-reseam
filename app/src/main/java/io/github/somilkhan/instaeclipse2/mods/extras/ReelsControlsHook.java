@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.extras;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.view.View;
 
@@ -45,7 +46,7 @@ public class ReelsControlsHook {
             }
             // 457+: the purge marker is gone; the opt-in gate is a static
             // boolean (UserSession, boolean) that compares a MobileConfig string with "auto_scroll".
-            for (MethodData md : bridge.findMethod(org.luckypray.dexkit.query.FindMethod.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_e5ea94b9b8315918", org.luckypray.dexkit.query.FindMethod.create()
                     .matcher(org.luckypray.dexkit.query.matchers.MethodMatcher.create()
                             .usingStrings("auto_scroll")
                             .modifiers(java.lang.reflect.Modifier.STATIC)

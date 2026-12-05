@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.piko;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -45,7 +46,7 @@ public class StoryTrayFilterHook {
             Class<?> intf = Class.forName(INTF, false, cl);
             Method target = null;
             int n = 0, listIndex = -1;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_0ada4c9d47d23026", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void").usingStrings("ReelStore.maybeAddNewTrayReelResponseItemIntfs")))) {
                 Method m = md.getMethodInstance(cl);
                 if (!Modifier.isStatic(m.getModifiers())) continue;

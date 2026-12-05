@@ -116,7 +116,7 @@ public final class IgModels {
     @Nullable
     static String findByTypeName(DexKitBridge bridge, ClassLoader cl, String typeName) {
         try {
-            List<MethodData> hits = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> hits = DexQuery.findMethod(bridge, "q_74e1f6e7dec19074", FindMethod.create().matcher(MethodMatcher.create()
                     .name("getTypeName")
                     .paramCount(0)
                     .returnType("java.lang.String")

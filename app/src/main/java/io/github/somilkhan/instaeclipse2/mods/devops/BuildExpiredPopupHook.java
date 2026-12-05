@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.devops;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -67,7 +68,7 @@ public class BuildExpiredPopupHook {
         // ── DexKit path ───────────────────────────────────────────────────────
         try {
             // Primary: find the show-popup method via "lockout_active" string.
-            List<MethodData> showMethods = bridge.findMethod(FindMethod.create()
+            List<MethodData> showMethods = DexQuery.findMethod(bridge, "q_57879777f9baa139", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("lockout_active")
                             .returnType("void")));
@@ -95,7 +96,7 @@ public class BuildExpiredPopupHook {
             }
 
             // Secondary: hook the snooze-expired boolean check
-            List<MethodData> checkMethods = bridge.findMethod(FindMethod.create()
+            List<MethodData> checkMethods = DexQuery.findMethod(bridge, "q_c121775f79ce7b39", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("snooze_expiration_lockout_manager")
                             .returnType("boolean")));
