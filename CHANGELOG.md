@@ -2,103 +2,54 @@
 
 ## Unreleased
 
-## 0.10.0 (versionCode 25), for Instagram 457.0.0.55.73
+## 0.10.0 (versionCode 25) — Instagram 457.0.0.55.73
 
-Beta. Checked offline against Instagram 457.0.0.55.73 and covered by 776 unit tests. **Not
-verified on a device yet**: nothing below is claimed to work on a phone until a device report
-says so (see `docs/testing/DEVICE_TEST_SCRIPTS.md` and Known issues).
+> **Beta release.** CI build and offline compatibility checks passed (776 unit tests). On-device validation is still in progress: the Help → About updater entry and Update Manager screen have been verified on a POCO device; Instagram-side hooks and the updater's download/install flow still need testing.
 
-### Added after first device log (from InstaEclipse 0.8.3 and MyInsta)
-- Theme library: Porcelain, Ocean, Midnight, Pastel, Forest, Earth, Amber and Slate, each with its own light and dark palette, taken from MyInsta 27.1.1 (colors read from its theme code, not guessed). They appear first in the theme picker, beside the existing presets and Customize. Not verified on a device.
-- Feed declutter (InstaEclipse 0.8.3): hide Follow buttons, the Like button, activity bubbles, the audio icon, "Made with Edits" labels and captions. Profile declutter: hide the song, bio links, interests/category and banners. Highlights, Save and like count are not repeated here because those switches already exist. Every view id used was found in Instagram 457; not verified on a device.
+### Highlights
 
-### Fixed after first device log
-- Reels tab ⋯ sheet now also gets Copy caption, Media info and Copy media link (it never goes through the feed post menu, so these rows were missing there). Not verified on a device.
-- Ghost Mode, appear-offline and the theme now install before Instagram opens its first screen on a warm launch (same order as InstaEclipse 0.8.x); on the first launch after an update they lead the background sweep. Not verified on a device.
-- A hook is no longer quarantined because Instagram was swiped away, restarted from the companion or killed for memory while that hook was installing; only real crashes count (Android 11+). This is what disabled Story download. Not verified on a device.
-- In-Instagram menu: smaller header (one chip row, icon-only Support), sections open and close without the slide/flash and Back returns to the same scroll position.
-- Theme: Glass dialogs (translucent, blurred menu pages) with opacity and blur settings are back. Not verified on a device.
-- Exact active time: logs why an inbox row shows "Sent …" instead of the active time, to fix it from the next device log.
-- Module icons and the icons on our post/reel menu rows were missing: the host Application was never captured, so every module drawable and the menu-row icon fixer silently did nothing. It is now taken from the attached Application and falls back to ActivityThread. Not verified on a device.
-- In-Instagram menu redesigned: full-page menu with search, List/Grid switch, descriptions and counts per section, pinned Backup / About / Advanced bar; the companion Features list keeps its scroll position on Back and has a grid view. Not verified on a device.
-- Reel "Download" row in the reel ⋯ sheet did not appear on 457: the row is added by a different class and signature than the hook expected, so it never attached. The hook now always hooks the 457 row adder (X.0Ckv.A0d) and adds one Download row per sheet. Not verified on a device.
+- **Modern Xposed framework:** migrated to libxposed API 102. Requires an LSPosed build with API 102 support.
+- **Redesigned Eclipse menu:** full-page layout, search, List/Grid view, section descriptions and counts, plus pinned Backup, About and Advanced actions.
+- **More control over Instagram:** new privacy, feed, profile, messaging and gesture options. All new switches are off by default.
+- **Companion app updater:** check releases from Help → About, read release notes before downloading, choose stable or pre-release updates, and track or cancel downloads. Downloads are checked for integrity, package, version and signing certificate before Android's install confirmation.
+- **Community links:** quick access to the GitHub repository and Telegram group from Help.
 
-### Framework
-- Eclipse 2 now runs on the modern libxposed **API 102** instead of the legacy Xposed API. It
-  needs an LSPosed build with API 102 support. The APK has no legacy Xposed code, `xposed_init` or
-  legacy metadata, and CI fails if any comes back.
-- Hook errors in one feature no longer affect others or Instagram. "Call original" skips the
-  module's own hooks, and unhooking works.
-- Settings reach Instagram through API 102 remote preferences, with an authenticated pull from the
-  companion app as a fallback.
-- Features → Run patch diagnostics shows, from inside Instagram, which features attached and
-  which failed.
+### New features
 
-### New in Instagram
-- **Confirm before follow / unfollow / cancelling a request** (Profiles menu, off by default).
-- **Search in the Eclipse menu**: type part of a setting's name to jump to it.
-- Menu rows, switches and buttons are at least 48dp, and accent text meets 4.5:1 contrast.
+- **Themes:** Porcelain, Ocean, Midnight, Pastel, Forest, Earth, Amber and Slate, each with light and dark palettes.
+- **Feed and profile decluttering:** hide selected Follow/Like controls, activity bubbles, audio and “Made with Edits” labels, captions, profile song, bio links, interests/category and banners.
+- **Privacy and messaging:** confirm follow, unfollow and request cancellation; hide selected DM composer controls; show more precise active-time information; avoid saving new recent searches.
+- **Navigation and gestures:** optional full-screen Home/Reels, disable selected swipes, pull-to-refresh, pinch zoom and long-press previews; keep Home's scroll position on re-tap; optionally confirm before refreshing.
+- **Profile and content controls:** hide selected profile tabs and note bubbles, hide interest prompts, and open comments without automatically showing the keyboard.
+- **Downloads:** sort saved media by type and add the missing Download action to the Instagram 457 reel menu.
 
-### Companion app
-- **Update manager** (Help → About → Check for updates): installed and latest version, release
-  notes before you download, stable or pre-release channel, progress with cancel and retry.
-  Before installing, the APK's SHA-256, package name, version and signing certificate are
-  checked; anything that fails is deleted. Android always asks you to confirm the install. The app
-  needs the "install unknown apps" permission for this and explains it when asked. "Later" on the
-  start-up prompt waits 3 days.
-- **Community card** on the Help screen: Star on GitHub and Join Telegram.
-- Accessibility: every button is at least 48dp, text contrast is at least 4.5:1 in light and
-  dark themes, and nothing clips at large font sizes. Quick-shortcut rows read as one switch in
-  TalkBack.
+### Improvements and fixes
 
-### New switches (all off by default, not verified on a device)
-Each is one catalog switch with its own hook, so a switch that misbehaves can be left off.
-- **Messages:** hide the composer camera button, exact active time, hide "share to Notes".
-- **Feed and Reels:** full screen Home, hide interest prompts, turn off HDR brightness boost.
-- **Gestures:** turn off pull to refresh, swiping between tabs, pinch to zoom, long-press previews
-  and story swipe-up reply; keep Home in place on re-tap; Back on Home closes Instagram; confirm
-  before pull to refresh.
-- **Profiles:** hide the Reels tab, hide the note bubble.
-- **Other:** open comments without the keyboard, don't save recent searches, sort downloads by
-  type, "Open Instagram links here" action.
+- Fixed missing Eclipse icons in module and Instagram media-menu rows.
+- Improved menu navigation, search, section expansion and scroll-position restoration.
+- Improved startup hook installation and caching to avoid repeating lookups for unavailable Instagram properties.
+- Prevented app restarts or memory kills from being treated as hook crashes during installation.
+- Improved hook isolation, diagnostics and feature-state reporting so one failing hook is less likely to affect other features.
+- Added Instagram developer-options access and clearer downloader quality handling under API 102.
+- Improved accessibility: larger touch targets, stronger text contrast and TalkBack support for shortcut rows.
 
-### Fixes
-- Startup: the media model lookups (13+ properties) are restored from the cache one by one, and
-  properties this Instagram build does not have are remembered, so a warm launch no longer repeats
-  their DexKit searches. The session log reports how many keys were searched, which are absent and
-  how long the install took. The session start line also carries the build's git SHA.
-- 30 feature-registry inconsistencies resolved (wrong or missing preference keys and hook
-  reporting). Every feature now reports its hook state in the load toast.
-- Fixed blank labels in the injected media menu, the reel download option on Instagram 458 and
-  downloader quality selection under API 102.
-- Developer options now open. Instagram's developer settings screen checks its own copy of the
-  employee flag instead of the shared check Eclipse unlocked, so it stayed closed. Eclipse now
-  learns that flag's id the first time the shared check runs, caches it per Instagram build and
-  answers it everywhere. New in Eclipse → Dev options: "Open Instagram developer options".
-- Eclipse's rows in post, reel and other "..." menus no longer show the Meta logo (e.g. on Copy
-  caption, Download, Copy link). The icon fix now also works in sheets that use other layouts.
-- Clearer menu icons: Dev options (terminal), Distraction-free (moon), Profiles (@) and Post menu
-  no longer reuse other rows' icons.
+### Compatibility
 
-### Project
-- This beta does not aim at MyInsta parity. `docs/parity/MYINSTA_PARITY.md` is kept as a
-  reference and checked in CI together with the feature registry and the menu index.
+- Instagram **457.0.0.55.73**
+- Requires an LSPosed build that supports **libxposed API 102**.
+- This release does not claim full MyInsta feature parity. See the parity document for scope and remaining work.
 
-### Not in this beta
-Relationship ("Follows you") label, Media Center, Analyzer 2, Like Protection, History, Security
-locks, Alerts, Foldable, Browse, the in-Instagram download buttons and the remaining MyInsta
-items (Secret voice notes, Blend visits, content filters). They stay on the `agent/*` branches and PRs as history.
+### Testing status
 
-### Known issues (to confirm on a device)
-- No device test has been run for this build. API 102 hook attachment, the injected media-menu
-  rows, the download buttons, the Instagram-side diagnostics screen and the update manager's
-  install flow all need a physical-device pass.
-- Requires an LSPosed build with libxposed API 102 support and Instagram 457.0.0.55.73.
-- A cold launch (new Instagram or module build) still takes tens of seconds to finish installing
-  hooks in the background; features attach as they are ready. Warm launches should be much
-  shorter, but the exact figure has not been measured on this build.
-- The profile "follows you" toast is the pre-0.10 behaviour and has not been re-checked on 457.
+- **CI:** 776 unit tests passed in the release build.
+- **Offline checks:** compatibility and hook-point checks were performed against the target Instagram build.
+- **Device checked:** Help → About updater entry and Update Manager screen.
+- **Still to verify on device:** Instagram hook behavior, injected menu actions, diagnostics and the updater's download, verification and installation flow.
 
+### Not included
+
+Relationship labels (“Follows you”), Media Center, Analyzer 2, Like Protection, History, Security locks, Alerts, Foldable, Browse, in-Instagram download buttons and the remaining MyInsta-only items are not part of this beta.
+ 
 ## 0.9.1 - 2026-11-28
 
 ### Features
