@@ -702,4 +702,13 @@
     <string name="ie_pacing_stop">停止</string>
     <string name="ie_pacing_hide">隐藏</string>
     <string name="ie_pacing_stopped">已在 %1$d / %2$d 后停止</string>
+    <string name="ig_dialog_confirm_follow">关注前询问</string>
+    <string name="ig_dialog_confirm_unfollow">取消关注或撤回请求前询问</string>
+    <string name="ig_confirm_follow_title">关注此主页？</string>
+    <string name="ig_confirm_unfollow_title">取消关注此主页？</string>
+    <string name="ig_confirm_cancel_request_title">撤回关注请求？</string>
+    <string name="ig_confirm_follow_action">关注</string>
+    <string name="ig_confirm_unfollow_action">取消关注</string>
+    <string name="ig_confirm_cancel_request_action">撤回</string>
+    <string name="ig_confirm_follow_keep">暂不</string>
 </resources>

@@ -10,9 +10,9 @@ import io.github.somilkhan.instaeclipse2.BuildConfig;
 public class ReleaseVersionTest {
 
     @Test
-    public void versionIs091AboveOriginalBeta() {
-        assertEquals("0.9.1", BuildConfig.VERSION_NAME);
-        assertEquals(24, BuildConfig.VERSION_CODE);
+    public void versionIs0100AboveOriginalBeta() {
+        assertEquals("0.10.0", BuildConfig.VERSION_NAME);
+        assertEquals(25, BuildConfig.VERSION_CODE);
         assertTrue("must update over the original 0.8.3 beta (code 21)", BuildConfig.VERSION_CODE > 21);
     }
 

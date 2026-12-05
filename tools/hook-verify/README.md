@@ -36,6 +36,9 @@ for hooks that only report at runtime (first network request, first Activity).
 - **PARTIAL** — some hooks recorded, but at least one sub-lookup logged a failure (`❌`, `⚠️`,
   "not found", ...). Read the `!!` lines.
 - **FAIL** — failure logged and nothing hooked.
+- App-lifecycle installs (`(android.app.Application) param.thisObject`) get a mock Application from the
+  mockable android.jar. A step that only uses framework callbacks logs `framework-only`; with no failure
+  logged it counts as **OK** even with zero hooks.
 - **NO-HOOK** — nothing hooked, nothing logged. Usually a hook that installs lazily (e.g. after an
   Activity exists) or a feature that only hooks framework classes at runtime; check by hand.
 - **ERROR** — the install call threw.

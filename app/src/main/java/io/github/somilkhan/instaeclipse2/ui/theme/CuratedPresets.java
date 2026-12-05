@@ -15,6 +15,14 @@ public final class CuratedPresets {
 
     /** Base preset ids (id % VARIANT_OFFSET), in display order. */
     static final int[] BASE_IDS = {
+            31, // Porcelain (MyInsta library)
+            32, // Ocean
+            33, // Midnight
+            34, // Pastel
+            35, // Forest
+            36, // Earth
+            37, // Amber
+            38, // Slate
             2,  // Pure OLED
             1,  // Midnight Eclipse
             14, // Slate Pro

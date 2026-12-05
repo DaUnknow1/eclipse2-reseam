@@ -30,6 +30,8 @@ public class PrefsSyncProvider extends ContentProvider {
     public static final String AUTHORITY = CommonUtils.MY_PACKAGE_NAME + ".prefsync";
     public static final Uri URI = Uri.parse("content://" + AUTHORITY);
     public static final String METHOD_PUSH = "push";
+    /** Instagram reads the companion's settings (+ {@code __ts_} stamps); no secrets. */
+    public static final String METHOD_PULL = "pull";
     public static final String RESULT_UPDATED = "updated";
     private static final int MAX_ENTRIES = 2000;
 
@@ -41,6 +43,7 @@ public class PrefsSyncProvider extends ContentProvider {
     @Nullable
     @Override
     public Bundle call(@NonNull String method, @Nullable String arg, @Nullable Bundle extras) {
+        if (METHOD_PULL.equals(method)) return pull();
         if (!METHOD_PUSH.equals(method) || extras == null) return null;
         Context ctx = getContext();
         if (IpcSecurity.supportedCallerPackage(ctx, Binder.getCallingUid()) == null) {
@@ -73,6 +76,31 @@ public class PrefsSyncProvider extends ContentProvider {
         Bundle result = new Bundle();
         result.putInt(RESULT_UPDATED, updated);
         return result;
+    }
+
+    /**
+     * Companion -> Instagram settings for frameworks without (or before) remote preferences.
+     * Same caller check as push (trusted Instagram package, signer-pinned by CompanionBridge).
+     * Read-only: nothing the caller sends is used.
+     */
+    private Bundle pull() {
+        Context ctx = getContext();
+        if (IpcSecurity.supportedCallerPackage(ctx, Binder.getCallingUid()) == null) {
+            throw new SecurityException("caller is not a supported Instagram package");
+        }
+        Map<String, Object> export;
+        synchronized (PrefsSyncProvider.class) {
+            export = PrefsMerge.exportForInstagram(CommonUtils.companionCache(ctx).getAll());
+        }
+        Bundle out = new Bundle();
+        for (Map.Entry<String, Object> e : export.entrySet()) {
+            Object v = e.getValue();
+            if (v instanceof Boolean) out.putBoolean(e.getKey(), (Boolean) v);
+            else if (v instanceof Integer) out.putInt(e.getKey(), (Integer) v);
+            else if (v instanceof Long) out.putLong(e.getKey(), (Long) v);
+            else if (v instanceof String) out.putString(e.getKey(), (String) v);
+        }
+        return out;
     }
 
     @Nullable

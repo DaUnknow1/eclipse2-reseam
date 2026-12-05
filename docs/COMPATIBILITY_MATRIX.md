@@ -1,12 +1,18 @@
 # Instagram compatibility matrix
 
-Status of Eclipse 2 **0.9.0 (versionCode 23)** against specific Instagram builds. Every row is backed by a
-committed report or says that it isn't. Last updated 2026-11-28 (branch `maintainer/eng-audit`).
+Status of Eclipse 2 **0.10.0 (versionCode 25, libxposed API 102)** against specific Instagram builds. Every row is
+backed by a committed report or says that it isn't. Last updated 2026-12-02.
+
+**0.10.0 release gate: Instagram 457.0.0.55.73.** Re-checked offline through the API 102 adapter
+([report](hook-verify/report-457.0.0.55.73-386314291-api102.md), base split SHA-256 `231847e8…bec8de8bf6fca`, see
+[APK evidence](agent/APK_EVIDENCE.md)): 113 steps, OK=106, PARTIAL=1 (VoiceMessageDownload), FAIL=1 (LocationSpoof, harness
+only), NO-HOOK=5 (runtime-only). 458 builds must not regress but are not a gate. Rows below 457 were produced with
+0.9.0 and are kept for history.
 
 ## Terms
 
 - **Device-tested**: a maintainer ran this release on a phone with that exact build and used the features.
-  This is `IgCompat.DEVICE_TESTED` in the code. **No build is device-tested for 0.9.0.**
+  This is `IgCompat.DEVICE_TESTED` in the code. **No build is device-tested for 0.9.0 or 0.10.0.**
 - **Checked offline**: [`tools/hook-verify`](../tools/hook-verify/README.md) ran every hook install from
   `Xposed/Module.java` against that exact APK with DexKit. A lookup that resolves offline can still misbehave at
   runtime, because nothing was tapped. This is `IgCompat.CHECKED_OFFLINE`, and the Home screen shows it as
@@ -22,8 +28,8 @@ committed report or says that it isn't. Last updated 2026-11-28 (branch `maintai
 
 | Instagram version | Build (versionCode) | Channel | Arch | Harness result | Device-tested | Known failures | Status in app |
 |---|---|---|---|---|---|---|---|
-| **458.0.0.0.67** (main target) | 386405728 ([report](hook-verify/report-458.0.0.0.67-386405728.md), SHA-256 `eb01e2fa5d60ea85b9c9e1b439e4ca15a6c5d8fe56a93a7746dc96ec052e5ca3`, Uptodown) | alpha | arm64 | 93 steps: OK=86, PARTIAL=1, FAIL=1, NO-HOOK=5 (2026-11-28, after ENG-21). Before ENG-21: LoopStory FAIL. Older 79-step report on 386405730 superseded. | Partial: one device log on 386405710 (a different variant) showed LoopStory and DisappearingSwipe misses, fixed offline (ENG-21/22) but not re-tested on the device | Same harness-only and runtime-only set as 457.0.0.55.73. Variants of this version use different obfuscated names, so a report only covers its own versionCode. | Checked offline |
-| **457.0.0.55.73** | 386314291 ([report](hook-verify/report-457.0.0.55.73-386314291.md), SHA-256 `956023e1af092a9bbcc4ea9a9521d5d2803653a3844e19e0cc76aa6de60152d6`, arm64), 386314341 ([older 79-step report](hook-verify/report-457-hooks_b.md)) | stable | arm64 (386314291) | 93 steps, Piko ports included: OK=86, PARTIAL=1, FAIL=1, NO-HOOK=5 (2026-11-28) | No (the tester logs in `HANDOFF.md` came from older module builds) | VoiceMessageDownload PARTIAL and LocationSpoof FAIL come from the harness. Runtime-only NO-HOOK as above. | Checked offline |
+| **458.0.0.0.67** (alpha, not a gate) | 386405728 ([report](hook-verify/report-458.0.0.0.67-386405728.md), SHA-256 `eb01e2fa5d60ea85b9c9e1b439e4ca15a6c5d8fe56a93a7746dc96ec052e5ca3`, Uptodown) | alpha | arm64 | 93 steps: OK=86, PARTIAL=1, FAIL=1, NO-HOOK=5 (2026-11-28, after ENG-21). Before ENG-21: LoopStory FAIL. Older 79-step report on 386405730 superseded. | Partial: one device log on 386405710 (a different variant) showed LoopStory and DisappearingSwipe misses, fixed offline (ENG-21/22) but not re-tested on the device | Same harness-only and runtime-only set as 457.0.0.55.73. Variants of this version use different obfuscated names, so a report only covers its own versionCode. | Checked offline |
+| **457.0.0.55.73** | 386314291 ([report](hook-verify/report-457.0.0.55.73-386314291.md), SHA-256 `956023e1af092a9bbcc4ea9a9521d5d2803653a3844e19e0cc76aa6de60152d6`, arm64), 386314341 ([older 79-step report](hook-verify/report-457-hooks_b.md)) | stable | arm64 (386314291) | 113 steps, Piko ports and 0.10.0 catalog features included: OK=106, PARTIAL=1, FAIL=1, NO-HOOK=5 (2026-12-02) | No (the tester logs in `HANDOFF.md` came from older module builds) | VoiceMessageDownload PARTIAL and LocationSpoof FAIL come from the harness. Runtime-only NO-HOOK as above. | Checked offline |
 | 458.0.0.0.72 | unknown | alpha | unknown | **Not run.** This is the newest public alpha (Uptodown, 2026-11-26, SHA-256 `6c79243ae4695200f92bf8f97cad609705087de905893dd02692de6f3a42b249`), but no APK could be fetched from the sandbox: APKPure, APKCombo and APKMirror return 403, and Uptodown returns 410 to non-browser clients. | No | Unknown | Unchecked build (same major) |
 | **458.0.0.0.57** | 386404709 ([report](hook-verify/report-458.0.0.0.57-386404709.md), SHA-256 `2573880a49a21649aafe4f3bd9f9ca8298766cd369f91e99e110e863ff2be763`) | alpha | arm64 | 93 steps: OK=86, PARTIAL=1, FAIL=1, NO-HOOK=5 (2026-11-28). Before the fixes on this branch: OK=84, PARTIAL=3. | No | Same harness-only and runtime-only set as 457.0.0.55.73. Force reel seek bar resolves through the new config-flag path (`X.083g{A0B,A0C,A0F,A0G}` via `X.0JBF.A00`), which still needs a device check. | Checked offline |
 | 457.0.0.6.73 | unknown | beta | unknown | Not run. The APK was never obtained (`HANDOFF.md`). | No | Unknown | Unchecked build |

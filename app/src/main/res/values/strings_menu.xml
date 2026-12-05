@@ -24,4 +24,11 @@
     <string name="menu_health_sheet_close">Close feature health</string>
     <string name="menu_health_sheet_done">Done</string>
     <string name="ig_toast_feature_details">Details</string>
+    <string name="tool_patch_diagnostics">Run patch diagnostics</string>
+    <string name="tool_patch_diagnostics_sub">Test enabled patches inside the running Instagram process</string>
+    <string name="patch_diagnostics_title">Patch diagnostics</string>
+    <string name="patch_diagnostics_running">Testing patches inside Instagram…</string>
+    <string name="patch_diagnostics_no_instagram">Install or start Instagram first, then run diagnostics again.</string>
+    <string name="patch_diagnostics_no_reply">Instagram did not reply. Force-stop and restart Instagram with Eclipse 2 enabled, then try again.</string>
+    <string name="patch_diagnostics_copied">Diagnostic report copied</string>
 </resources>

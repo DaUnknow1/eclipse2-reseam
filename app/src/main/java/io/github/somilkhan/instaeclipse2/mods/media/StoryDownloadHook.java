@@ -2,7 +2,7 @@ package io.github.somilkhan.instaeclipse2.mods.media;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 
-import android.app.AndroidAppHelper;
+import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog;
@@ -567,6 +567,13 @@ public class StoryDownloadHook {
                     if (!FeatureFlags.enableStoryDownload && !FeatureFlags.isGhostStory && !FeatureFlags.offerPlaybackSpeed) return;
                     if (!(param.getResult() instanceof CharSequence[] original) || original == null) return;
 
+                    ModuleLog.line("(IE|Story|DEBUG) builder fired method=" + param.method
+                            + " args=" + describeArgs(param.args)
+                            + " original=" + java.util.Arrays.toString(original)
+                            + " flags=story:" + FeatureFlags.enableStoryDownload
+                            + ",ghost:" + FeatureFlags.isGhostStory
+                            + ",speed:" + FeatureFlags.offerPlaybackSpeed);
+
                     java.util.List<CharSequence> add = new java.util.ArrayList<>();
                     if (FeatureFlags.enableStoryDownload)
                         add.add(I18n.t(AndroidAppHelper.currentApplication(), R.string.ig_dl_title));
@@ -589,10 +596,17 @@ public class StoryDownloadHook {
                     }
                     if (add.isEmpty()) return;
 
+                    boolean hadBlank = add.removeIf(label -> label == null || label.toString().trim().isEmpty());
+                    if (hadBlank) ModuleLog.line("(IE|Story) ❌ refusing blank injected label from "
+                            + param.method);
+                    if (add.isEmpty()) return;
+
                     CharSequence[] extended = new CharSequence[original.length + add.size()];
                     System.arraycopy(original, 0, extended, 0, original.length);
                     for (int i = 0; i < add.size(); i++) extended[original.length + i] = add.get(i);
                     param.setResult(extended);
+                    ModuleLog.line("(IE|Story) ✅ injected menu labels=" + add
+                            + " builder=" + param.method);
                 }
             };
 
@@ -608,6 +622,17 @@ public class StoryDownloadHook {
         } catch (Throwable t) {
             ModuleLog.line("(IE|Story) ❌ Button builder DexKit: " + t);
         }
+    }
+
+    private static String describeArgs(Object[] args) {
+        if (args == null) return "null";
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < args.length; i++) {
+            if (i > 0) out.append(',');
+            Object a = args[i];
+            out.append(a == null ? "null" : a.getClass().getName());
+        }
+        return out.append(']').toString();
     }
 
 
@@ -736,7 +761,7 @@ public class StoryDownloadHook {
                         try {
                             for (int i = 0; i < args.length; i++)
                                 if (args[i] instanceof CharSequence) { args[i] = "[INTERNAL] Resume Playback"; break; }
-                            de.robv.android.xposed.XposedBridge.invokeOriginalMethod(method, self, args);
+                            io.github.somilkhan.instaeclipse2.compat.XposedBridge.invokeOriginalMethod(method, self, args);
                         } catch (Throwable t) {
                             ModuleLog.line("(IE|Story) resume after speed: " + t);
                         }

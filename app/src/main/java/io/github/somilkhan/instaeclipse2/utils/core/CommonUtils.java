@@ -18,6 +18,9 @@ public class CommonUtils {
     public static final String EXTRA_LOG_TEXT = "log_text";
     public static final String EXTRA_LOG_SOURCE = "source_package";
     public static final String EXTRA_LOG_ERROR = "error";
+    public static final String ACTION_REQUEST_DIAGNOSTICS = "io.github.somilkhan.instaeclipse2.ACTION_REQUEST_DIAGNOSTICS";
+    public static final String ACTION_DIAGNOSTICS_REPLY = "io.github.somilkhan.instaeclipse2.ACTION_DIAGNOSTICS_REPLY";
+    public static final String EXTRA_DIAGNOSTICS_REPORT = "diagnostics_report";
 
     /** All Instagram packages this module hooks into. */
     public static final List<String> SUPPORTED_PACKAGES = Arrays.asList(
@@ -68,10 +71,11 @@ public class CommonUtils {
      * the live broadcast didn't reach it (not running, or frozen in the background).
      */
     /**
-     * The companion's instaeclipse_cache prefs, opened MODE_WORLD_READABLE so Instagram can read
-     * it through XSharedPreferences. LSPosed (xposedsharedprefs) allows that mode and keeps the
-     * file under /data/misc/<id>/prefs; MODE_PRIVATE made it 0660 there, unreadable from
-     * Instagram. Without LSPosed the platform rejects the mode, so fall back to MODE_PRIVATE.
+     * The companion's instaeclipse_cache prefs are world-readable so the hooked Instagram process
+     * can read them through the legacy XSharedPreferences API on a cold start. Do not opt into
+     * LSPosed's New XSharedPreferences extension here: it is deprecated and scheduled for removal.
+     * On Android versions that reject MODE_WORLD_READABLE, fall back to MODE_PRIVATE; live setting
+     * updates still use the companion-to-Instagram broadcast bridge.
      * Every companion-side open must go through here: a process keeps the first mode it used.
      */
     @SuppressWarnings("deprecation")

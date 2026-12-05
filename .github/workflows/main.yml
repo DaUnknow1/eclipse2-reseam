@@ -22,9 +22,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # MyInsta parity gate: every MyInsta 27.1.1 item has a decision and status (Phase 3, A10).
+      - name: MyInsta parity check
+        run: python3 tools/parity/build_matrix.py --check
+
+      # In-Instagram menu search index must match DialogUtils (generated).
+      - name: Menu search index check
+        run: python3 tools/menu/gen_menu_index.py --check
+
+      # Feature registry (handoff A12): docs/features must match the code and have no
+      # consistency problems. Regenerate with: python3 tools/registry/generate.py
+      - name: Feature registry check
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --user -q pyyaml
+          python3 tools/registry/generate.py --check --strict
+
       # Step 2: Set up JDK 17 (also caches Gradle dependencies/wrapper)
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
           java-version: '17'
@@ -55,6 +70,11 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
 
+      # Record pass/fail/skip counts for the regression baseline, even when tests fail.
+      - name: Unit test counts
+        if: always()
+        run: python3 .github/scripts/test-summary.py app/build/test-results
+
       # Step 6: Sign debug builds with the release key, so they update over release installs.
       # Secrets are not passed to pull requests from forks; those keep Gradle's debug key.
       - name: Decode release keystore
@@ -81,8 +101,16 @@ jobs:
         run: ./gradlew assembleDebug
 
       # 16 KB-page devices (Android 15+) can't load native libs with 4 KB-aligned segments.
+      # API 102 packaging gate: no legacy Xposed API, correct META-INF/xposed metadata.
+      - name: API 102 APK scan
+        run: python3 .github/scripts/check-api102-apk.py app/build/outputs/apk/debug/*.apk
+
       - name: Check native libs are 16 KB aligned
         run: bash .github/scripts/check-native-alignment.sh app/build/outputs/apk/debug/*.apk
+
+      # API 102 packaging gate: no legacy Xposed API, correct META-INF/xposed metadata.
+      - name: Scan APK for API 102 packaging
+        run: python3 .github/scripts/scan-apk.py app/build/outputs/apk/debug/*.apk
 
       - name: Show debug APK signer
         run: |

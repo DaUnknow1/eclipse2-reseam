@@ -29,7 +29,7 @@ public final class ExportBrand {
     }
 
     public static final String GITHUB   = RepoLinks.REPO_URL;
-    public static final String TELEGRAM = "https://t.me/Eclipse2discussion";
+    public static final String TELEGRAM = RepoLinks.TELEGRAM_URL;
 
     /**
      * Main Instagram target of this release (the build named in the CHANGELOG heading). Hooks were

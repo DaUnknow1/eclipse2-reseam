@@ -7,6 +7,7 @@ import android.content.res.Resources;
 import androidx.annotation.StringRes;
 
 import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
+import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
  * Loads string resources from the InstaEclipse module APK while running inside
@@ -23,6 +24,7 @@ public final class I18n {
 
     private static volatile Resources apkResources;
     private static volatile Configuration apkConfig;
+    private static volatile boolean resourceFailureLogged;
 
     private I18n() {}
 
@@ -31,27 +33,55 @@ public final class I18n {
             Resources res = moduleResources(hostContext);
             return args.length == 0 ? res.getString(resId) : res.getString(resId, args);
         } catch (Exception e) {
-            return "";
+            if (!resourceFailureLogged) {
+                resourceFailureLogged = true;
+                ModuleLog.line("(IE|I18n) ❌ module string lookup failed: " + e);
+            }
+            // A blank menu row is worse than an English fallback: it is invisible and cannot
+            // be tapped reliably. Keep the downloader labels usable even if a framework hides
+            // the module package/resources from the Instagram process.
+            if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_dl_title) return "Download";
+            if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_highlight_download_all)
+                return "Download all";
+            String fallback = fallbackLabel(resId);
+            return fallback != null ? fallback : "";
         }
+    }
+
+    private static String fallbackLabel(@StringRes int resId) {
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_dl_title) return "Download";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_highlight_download_all) return "Download all";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_playback_speed_title) return "Playback speed";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_copy_link_title) return "Copy media link";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_media_info_title) return "Media info";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_external_downloader_title) return "Open in external downloader";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_download_choice_copy_image) return "Copy image";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_story_mark_seen) return "Mark as seen";
+        return null;
     }
 
     /** The module's Resources, localized like the host context. */
     public static Resources moduleResources(Context hostContext) throws Exception {
         try {
-            return hostContext.createPackageContext(
-                    CommonUtils.MY_PACKAGE_NAME, Context.CONTEXT_IGNORE_SECURITY).getResources();
+            return hostContext.getPackageManager()
+                    .getResourcesForApplication(CommonUtils.MY_PACKAGE_NAME);
         } catch (Exception notVisible) {
-            Configuration cfg = hostContext.getResources().getConfiguration();
-            Resources res = apkResources;
-            if (res == null || apkConfig == null || !apkConfig.equals(cfg)) {
-                String apk = io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir;
-                if (apk == null) throw notVisible;
-                android.content.res.XModuleResources x = android.content.res.XModuleResources.createInstance(apk, null);
-                res = new Resources(x.getAssets(), hostContext.getResources().getDisplayMetrics(), cfg);
-                apkConfig = new Configuration(cfg);
-                apkResources = res;
+            try {
+                return hostContext.createPackageContext(
+                        CommonUtils.MY_PACKAGE_NAME, Context.CONTEXT_IGNORE_SECURITY).getResources();
+            } catch (Exception ignored) {
+                Configuration cfg = hostContext.getResources().getConfiguration();
+                Resources res = apkResources;
+                if (res == null || apkConfig == null || !apkConfig.equals(cfg)) {
+                    String apk = io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir;
+                    if (apk == null) throw notVisible;
+                    io.github.somilkhan.instaeclipse2.compat.XModuleResources x = io.github.somilkhan.instaeclipse2.compat.XModuleResources.createInstance(apk, null);
+                    res = new Resources(x.getAssets(), hostContext.getResources().getDisplayMetrics(), cfg);
+                    apkConfig = new Configuration(cfg);
+                    apkResources = res;
+                }
+                return res;
             }
-            return res;
         }
     }
 }

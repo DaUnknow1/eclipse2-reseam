@@ -24,7 +24,6 @@ import io.github.somilkhan.instaeclipse2.fragments.LoggingFragment;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 import io.github.somilkhan.instaeclipse2.utils.log.Logging;
-import io.github.somilkhan.instaeclipse2.utils.version.VersionCheckUtility;
 
 /**
  * Shell: edge-to-edge window, fragments scroll underneath a frosted compact top bar and a floating
@@ -65,7 +64,7 @@ public class MainActivity extends AppCompatActivity {
         io.github.somilkhan.instaeclipse2.mods.media.FrameSessionCache.cleanupOrphans(getCacheDir());
         // Only on a fresh launch: recreation (rotation, dark-mode/locale change, process-death
         // restore) must not re-run the network check and stack another dialog.
-        if (savedInstanceState == null) VersionCheckUtility.checkForUpdates(this);
+        if (savedInstanceState == null) io.github.somilkhan.instaeclipse2.utils.update.UpdateChecker.onAppStart(this);
         if (savedInstanceState == null) warnIfLegacyModuleInstalled();
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);

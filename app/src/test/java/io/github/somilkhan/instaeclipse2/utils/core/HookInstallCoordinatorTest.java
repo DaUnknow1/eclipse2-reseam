@@ -39,4 +39,25 @@ public class HookInstallCoordinatorTest {
         assertFalse(coordinator.markFailed());
         assertEquals(HookInstallCoordinator.State.NOT_STARTED, coordinator.getState());
     }
+
+    @Test
+    public void entryIsClaimedOncePerProcessEvenUnderRace() throws Exception {
+        HookInstallCoordinator coordinator = new HookInstallCoordinator();
+        java.util.concurrent.atomic.AtomicInteger wins = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+        Thread[] ts = new Thread[8];
+        for (int i = 0; i < ts.length; i++) {
+            ts[i] = new Thread(() -> {
+                try { go.await(); } catch (InterruptedException ignored) { }
+                if (coordinator.tryClaimEntry()) wins.incrementAndGet();
+            });
+            ts[i].start();
+        }
+        go.countDown();
+        for (Thread t : ts) t.join();
+        assertEquals(1, wins.get());
+        assertFalse(coordinator.tryClaimEntry());
+        // Entry claim is independent of the sweep state machine.
+        assertTrue(coordinator.tryStart());
+    }
 }

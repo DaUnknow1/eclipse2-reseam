@@ -1,6 +1,6 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
 
-import android.app.AndroidAppHelper;
+import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import android.content.Context;
 import android.widget.Toast;
 
@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
@@ -91,6 +91,8 @@ public class PostDownloadContextMenuHook {
             ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     private static final Set<Object> processedCreators =
+            Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<Object> observedCreators =
             Collections.newSetFromMap(new WeakHashMap<>());
 
     // ── Entry point ──────────────────────────────────────────────────────────
@@ -296,8 +298,21 @@ public class PostDownloadContextMenuHook {
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (Boolean.TRUE.equals(sAddingDownload.get())) return;
                 Object opt = param.args[idxOption];
+                Object creator = idxSelf < param.args.length ? param.args[idxSelf] : null;
+                boolean firstForCreator;
+                synchronized (observedCreators) {
+                    firstForCreator = creator != null && observedCreators.add(creator);
+                }
+                if (firstForCreator || opt == downloadOptionValue) {
+                    ModuleLog.line("(IE|Post) menu builder fired method=" + param.method
+                            + " option=" + enumName(opt)
+                            + " flags=post:" + FeatureFlags.enablePostDownload
+                            + ",reel:" + FeatureFlags.enableReelDownload
+                            + " creator=" + (creator == null ? "null" : creator.getClass().getName()));
+                }
                 // Suppress IG's own native rows — we inject our own versions instead
-                if (FeatureFlags.enablePostDownload && opt == downloadOptionValue) {
+                if ((FeatureFlags.enablePostDownload || FeatureFlags.enableReelDownload)
+                        && opt == downloadOptionValue) {
                     param.setResult(null);
                 } else if (FeatureFlags.copyMediaLink && opt == copyLinkOptionValue) {
                     param.setResult(null);
@@ -316,7 +331,8 @@ public class PostDownloadContextMenuHook {
             protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (Boolean.TRUE.equals(sAddingDownload.get())) return;
 
-                boolean wantDownload = FeatureFlags.enablePostDownload && downloadOptionValue != null;
+                boolean wantDownload = (FeatureFlags.enablePostDownload || FeatureFlags.enableReelDownload)
+                        && downloadOptionValue != null;
                 boolean wantCopyLink = FeatureFlags.copyMediaLink && copyLinkOptionValue != null;
                 boolean wantCopyImage = FeatureFlags.offerCopyImage && copyImageOptionValue != null;
                 boolean wantInfo = FeatureFlags.offerMediaInfo && mediaInfoOptionValue != null;
@@ -345,7 +361,7 @@ public class PostDownloadContextMenuHook {
                 if (wantSpeed) injectRow(param, speedOptionValue, R.string.ig_playback_speed_title);
                 if (wantExternal) injectRow(param, externalOptionValue, R.string.ig_external_downloader_title);
                 // Our carriers are debug options Instagram draws with the Meta logo; give them real icons.
-                if (wantCopyImage || wantInfo || wantSpeed || wantExternal) io.github.somilkhan.instaeclipse2.mods.ui.MenuIcons.fixSoon();
+                if (wantDownload || wantCopyLink || wantCopyImage || wantInfo || wantSpeed || wantExternal) io.github.somilkhan.instaeclipse2.mods.ui.MenuIcons.fixSoon();
             }
         });
 
@@ -360,11 +376,17 @@ public class PostDownloadContextMenuHook {
         System.arraycopy(param.args, 0, callArgs, 0, callArgs.length);
         callArgs[idxEnum]   = enumNormalValue;
         callArgs[idxOption] = optionValue;
-        callArgs[idxText]   = I18n.t(AndroidAppHelper.currentApplication(), labelResId);
+        String label = I18n.t(AndroidAppHelper.currentApplication(), labelResId);
+        if (label == null || label.trim().isEmpty()) {
+            ModuleLog.line("(IE|Post) ❌ refusing blank injected label resId=" + labelResId);
+            return;
+        }
+        callArgs[idxText]   = label;
 
         sAddingDownload.set(true);
         try {
             addButtonMethod.invoke(null, callArgs);
+            ModuleLog.line("(IE|Post) ✅ injected menu row label=\"" + label + "\" option=" + optionValue);
         } catch (Throwable t) {
             ModuleLog.line("(IE|Post) ❌ addButton invoke failed: " + t);
         } finally {
@@ -491,7 +513,11 @@ public class PostDownloadContextMenuHook {
                     Object result = param.getResult();
                     if (!(result instanceof List<?> original)) return;
 
-                    boolean addDownload = FeatureFlags.enablePostDownload && downloadOptionValue != null
+                    // Instagram 458 reuses this simplified overflow allowlist for both feed
+                    // posts and Reels. Checking only the post flag silently filtered DOWNLOAD
+                    // whenever only Reel download was enabled.
+                    boolean addDownload = (FeatureFlags.enablePostDownload || FeatureFlags.enableReelDownload)
+                            && downloadOptionValue != null
                             && !original.contains(downloadOptionValue);
                     boolean addCopyLink = FeatureFlags.copyMediaLink && copyLinkOptionValue != null
                             && !original.contains(copyLinkOptionValue);
@@ -586,8 +612,11 @@ public class PostDownloadContextMenuHook {
             // only Reel download enabled fell through to Instagram's own save flow, which burns in
             // a watermark (#256). Route it to the module's clean downloader for either toggle.
             boolean reelMenu = reelClickDispatcher != null && param.method.equals(reelClickDispatcher);
+            // 458 does not always expose a uniquely identifiable Reel dispatcher. The shared
+            // dispatcher is still used by the Reel sheet, so accepting only the post flag would
+            // let the visible Reel row fall through to Instagram's own save action.
             boolean isDownload = option.equals("DOWNLOAD")
-                    && (reelMenu ? FeatureFlags.enableReelDownload : FeatureFlags.enablePostDownload);
+                    && (FeatureFlags.enablePostDownload || FeatureFlags.enableReelDownload);
             boolean isCopyLink = option.equals("COPY_LINK") && FeatureFlags.copyMediaLink;
             boolean isCopyImage = option.equals(COPY_IMAGE_CARRIER) && FeatureFlags.offerCopyImage;
             boolean isInfo = option.equals(MEDIA_INFO_CARRIER) && FeatureFlags.offerMediaInfo;
@@ -677,7 +706,7 @@ public class PostDownloadContextMenuHook {
     // Reuses the same URL extraction + carousel-index resolution as the downloader
     // so the copied link always matches the slide the user is looking at.
 
-    private static void triggerCopyLink(Context ctx, Object media, Object clickHandler) {
+    static void triggerCopyLink(Context ctx, Object media, Object clickHandler) {
         List<String> urls = FeedVideoDownloadHook.extractAllUrlsFromMedia(ctx, media);
         if (urls == null || urls.isEmpty()) {
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_copy_link_none), Toast.LENGTH_SHORT).show();

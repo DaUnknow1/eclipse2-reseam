@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import de.robv.android.xposed.XSharedPreferences;
+import io.github.somilkhan.instaeclipse2.compat.XSharedPreferences;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureManager;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
@@ -58,11 +58,7 @@ public final class CompanionSync {
         try {
             // Small file, throttled, off the main thread: always re-read (hasFileChanged() missed
             // same-size rewrites).
-            if (companion == null) {
-                companion = new XSharedPreferences(CommonUtils.MY_PACKAGE_NAME, "instaeclipse_cache");
-            }
-            companion.reload();
-            Map<String, ?> all = companion.getAll();
+            Map<String, ?> all = readCompanion(context);
             if (all == null || all.isEmpty()) return false;
 
             SharedPreferences ig = context.getSharedPreferences(io.github.somilkhan.instaeclipse2.utils.core.SettingsManager.PREF_NAME, Context.MODE_PRIVATE);
@@ -96,6 +92,67 @@ public final class CompanionSync {
             ModuleLog.line("(InstaEclipse) Sync: companion pull failed: " + t);
             return false;
         }
+    }
+
+    /**
+     * Reads the companion's settings. Primary: the companion's {@link PrefsSyncProvider} pull,
+     * which works on every framework. Fallback: framework remote preferences (API 102, only
+     * when the framework reports PROP_CAP_REMOTE). Fails closed: an empty map leaves
+     * Instagram's own stored settings untouched.
+     */
+    /**
+     * One companion string setting, read live through the same trusted pull as {@link #pull}
+     * (provider first, remote prefs fallback, fails closed to {@code def}). For cold-start /
+     * missed-broadcast fallbacks such as the download folder. Does IPC: call off the main thread.
+     */
+    public static String readCompanionString(Context context, String key, String def) {
+        try {
+            Map<String, ?> all = readCompanion(context);
+            Object v = all == null ? null : all.get(key);
+            return v instanceof String ? (String) v : def;
+        } catch (Throwable t) {
+            return def;
+        }
+    }
+
+    static Map<String, ?> readCompanion(Context context) {
+        Map<String, Object> viaProvider = pullFromProvider(context);
+        if (viaProvider != null) return viaProvider;
+        try {
+            if (companion == null) {
+                companion = new XSharedPreferences(CommonUtils.MY_PACKAGE_NAME, "instaeclipse_cache");
+            }
+            companion.reload();
+            Map<String, ?> remote = companion.getAll();
+            return remote == null ? java.util.Collections.emptyMap() : filterCompanion(remote);
+        } catch (Throwable t) {
+            return java.util.Collections.emptyMap();
+        }
+    }
+
+    /** Provider pull, or null when the companion provider is missing, foreign or refuses. */
+    private static Map<String, Object> pullFromProvider(Context context) {
+        try {
+            android.content.pm.ProviderInfo pi = context.getPackageManager()
+                    .resolveContentProvider(PrefsSyncProvider.AUTHORITY, 0);
+            // Only the module's own package may answer: module code runs in Instagram only while
+            // that package is installed, so a different owner of the authority is foreign.
+            if (pi == null || !CommonUtils.MY_PACKAGE_NAME.equals(pi.packageName)) return null;
+            android.os.Bundle r = context.getContentResolver()
+                    .call(PrefsSyncProvider.URI, PrefsSyncProvider.METHOD_PULL, null, null);
+            if (r == null) return null;
+            Map<String, Object> raw = new java.util.HashMap<>();
+            for (String k : r.keySet()) raw.put(k, r.get(k));
+            return filterCompanion(raw);
+        } catch (Throwable t) {
+            ModuleLog.line("(InstaEclipse) Sync: companion pull via provider unavailable: " + t.getClass().getSimpleName());
+            return null;
+        }
+    }
+
+    /** Re-applies the export rules on the receiving side (secrets never accepted, size capped). */
+    static Map<String, Object> filterCompanion(Map<String, ?> raw) {
+        return PrefsMerge.exportForInstagram(raw);
     }
 
     /**

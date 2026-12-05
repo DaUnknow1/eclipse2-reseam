@@ -680,4 +680,13 @@ Bleibe auf diesem Bildschirm, bis es fertig ist.</string>
     <string name="ie_pacing_stop">Stopp</string>
     <string name="ie_pacing_hide">Ausblenden</string>
     <string name="ie_pacing_stopped">Gestoppt nach %1$d von %2$d</string>
+    <string name="ig_dialog_confirm_follow">Vor dem Folgen nachfragen</string>
+    <string name="ig_dialog_confirm_unfollow">Vor dem Entfolgen oder Zurückziehen einer Anfrage nachfragen</string>
+    <string name="ig_confirm_follow_title">Diesem Profil folgen?</string>
+    <string name="ig_confirm_unfollow_title">Diesem Profil nicht mehr folgen?</string>
+    <string name="ig_confirm_cancel_request_title">Folgeanfrage zurückziehen?</string>
+    <string name="ig_confirm_follow_action">Folgen</string>
+    <string name="ig_confirm_unfollow_action">Nicht mehr folgen</string>
+    <string name="ig_confirm_cancel_request_action">Zurückziehen</string>
+    <string name="ig_confirm_follow_keep">Nicht jetzt</string>
 </resources>

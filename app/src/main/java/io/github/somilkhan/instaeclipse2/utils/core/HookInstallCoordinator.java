@@ -1,5 +1,6 @@
 package io.github.somilkhan.instaeclipse2.utils.core;
 
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
@@ -16,6 +17,17 @@ public final class HookInstallCoordinator {
     }
 
     private final AtomicReference<State> state = new AtomicReference<>(State.NOT_STARTED);
+    private final AtomicBoolean entryClaimed = new AtomicBoolean(false);
+
+    /**
+     * Returns true for exactly one package-entry in this process. API 102 delivers
+     * {@code onPackageReady} once per in-scope package loaded into the process, so the
+     * Application.attach entry hooks must not be installed again on a later delivery
+     * (legacy handleLoadPackage had the same hazard, but in practice only fired once).
+     */
+    public boolean tryClaimEntry() {
+        return entryClaimed.compareAndSet(false, true);
+    }
 
     /** Returns true for exactly one worker start in this process. */
     public boolean tryStart() {
