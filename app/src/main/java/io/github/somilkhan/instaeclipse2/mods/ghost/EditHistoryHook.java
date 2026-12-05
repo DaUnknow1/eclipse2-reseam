@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -49,7 +50,7 @@ public class EditHistoryHook {
     public void install(DexKitBridge bridge, ClassLoader cl) {
         try {
             Class<?> msgClass = null;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_20b8132811fb520b", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings(": null_direct_message")))) {
                 msgClass = md.getMethodInstance(cl).getReturnType();
                 break;
@@ -66,7 +67,7 @@ public class EditHistoryHook {
                 if (Modifier.isStatic(hf.getModifiers())) continue;
                 String desc = "L" + HISTORY.replace('.', '/') + ";->" + hf.getName() + ":"
                         + (hf.getType() == long.class ? "J" : "Ljava/lang/String;");
-                for (MethodData reader : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData reader : DexQuery.findMethod(bridge, "q_9a2cdec5591c57a4", FindMethod.create().matcher(MethodMatcher.create()
                         .addUsingField(desc)))) {
                     for (MethodData inv : reader.getInvokes()) {
                         if (!inv.isMethod() || inv.getParamCount() != 0) continue;

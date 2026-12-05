@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.annotation.SuppressLint;
 import android.view.View;
@@ -108,7 +109,7 @@ public class KeepUnsentMessagesHook {
             rememberThreadName(id, activity);
         });
         try {
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = DexQuery.findMethod(bridge, "q_99eb15dbd6f9d811", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("igThreadIgid")
                             .paramTypes("com.instagram.model.direct.DirectThreadKey", "boolean")));
@@ -272,7 +273,7 @@ public class KeepUnsentMessagesHook {
         try {
             LinkedHashSet<Class<?>> stores = new LinkedHashSet<>();
             for (String anchor : STORE_ANCHORS) {
-                List<MethodData> users = StringTables.withoutTables(bridge.findMethod(FindMethod.create()
+                List<MethodData> users = StringTables.withoutTables(DexQuery.findMethod(bridge, "q_aceeb3c7338a27a0", FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings(anchor))));
                 // 457+: the anchor lives in a shared string table (DirectThreadStoreImpl.H2v loads it by index).
                 if (users.isEmpty()) users = StringTables.findUsers(bridge, anchor);
@@ -310,7 +311,7 @@ public class KeepUnsentMessagesHook {
     private boolean hookReconcile(DexKitBridge bridge, ClassLoader loader) {
         try {
             Set<Method> candidates = new LinkedHashSet<>();
-            for (MethodData data : bridge.findMethod(FindMethod.create().matcher(
+            for (MethodData data : DexQuery.findMethod(bridge, "q_718027dfbf58b98d", FindMethod.create().matcher(
                     MethodMatcher.create().usingStrings(RECONCILE_ANCHOR)))) {
                 Class<?> owner = data.getMethodInstance(loader).getDeclaringClass();
                 if (owner != ownership.entryType()) continue;
@@ -389,7 +390,7 @@ public class KeepUnsentMessagesHook {
     /** The entry class declares the reconcile anchored by RECONCILE_ANCHOR. */
     private static void resolveEntryClass(DexKitBridge bridge, ClassLoader classLoader) {
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_9501b28bbb5f8813", FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings(RECONCILE_ANCHOR)))) {
                 entryClass = md.getMethodInstance(classLoader).getDeclaringClass();
                 ModuleLog.line("(IE|KeepUnsent) ✅ thread entry → " + entryClass.getName());

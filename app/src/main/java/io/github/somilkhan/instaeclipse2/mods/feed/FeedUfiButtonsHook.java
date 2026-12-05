@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.feed;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -57,7 +58,7 @@ public class FeedUfiButtonsHook {
     public void install(DexKitBridge bridge) {
         try {
             Class<?> state = null;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_349524bc72104419", FindMethod.create().matcher(MethodMatcher.create()
                     .name("toString").returnType("java.lang.String").paramCount(0)
                     .usingStrings(MARKER)))) {
                 state = md.getMethodInstance(io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader)

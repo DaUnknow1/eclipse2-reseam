@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ui;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 
@@ -57,12 +58,12 @@ public class StoryViewerSearchHook {
     public void install(DexKitBridge bridge, ClassLoader cl) {
         try {
             Class<?> adapter = null;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_32866157aed01d13", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("search_result_rendered")))) {
                 adapter = cl.loadClass(md.getClassName());
                 break;
             }
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_fdfde1ccaccd8f98", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("XDTViewerFeedbackDict")))) {
                 recordClass = cl.loadClass(md.getClassName());
                 break;
@@ -74,7 +75,7 @@ public class StoryViewerSearchHook {
                 if (m.getReturnType() == void.class && p.length == 4 && p[0] == List.class
                         && p[1] == boolean.class && p[2] == boolean.class && p[3] == boolean.class) build = m;
             }
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_dea2d669411b8724", FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(adapter.getName()).paramCount(0).returnType("void")
                     .usingStrings("dismissed_reel_viewers_list_megaphone")))) {
                 rebuild = md.getMethodInstance(cl);

@@ -3,10 +3,15 @@
  * SPDX-License-Identifier: GPL-3.0-only. Uses DexKit at runtime, not Morphe bridge stubs.
  */
 package io.github.somilkhan.instaeclipse2.mods.media;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 
 import android.content.Context;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -27,9 +32,12 @@ import java.util.Set;
 
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
-/** Resolved against the loaded APK, rebuilt every process start, with no persisted symbol cache. */
+/** Resolved against the loaded APK; the resolved bindings are persisted in {@link DexKitCache}. */
 final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
     private static final String MEDIA = "com.instagram.feed.media.Media";
+    private static final String CACHE_BINDINGS = "MediaAdapter.bindings";
+    private static final String CACHE_STORY_CLASS = "MediaAdapter.storyClass";
+    private static final String CACHE_STORY_METHOD = "MediaAdapter.storyMethod";
     private static volatile SelectedMediaAdapter installed;
     private final Map<String, List<Method>> bindings = new HashMap<>();
     private final Class<?> mediaClass;
@@ -41,6 +49,15 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
     static synchronized void install(DexKitBridge bridge, ClassLoader loader) {
         if (installed != null && installed.mediaClass.getClassLoader() == loader) return;
         try {
+            if (DexKitCache.isCacheValid()) {
+                SelectedMediaAdapter restored = restore(loader);
+                if (restored != null) {
+                    installed = restored;
+                    ModuleLog.line("(IE|MediaAdapter) restored from cache bindings=" + restored.bindings.size()
+                            + " story=" + (restored.reelItemMedia != null));
+                    return;
+                }
+            }
             SelectedMediaAdapter adapter = new SelectedMediaAdapter(loader.loadClass(MEDIA));
             for (String key : new String[]{"video_dash_manifest", "video_versions", "image_versions2",
                     "carousel_media", "user", "has_audio", "media_type", "original_media_type",
@@ -60,6 +77,7 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
                 adapter.named(loader, type, "height", "getHeight");
             }
             installed = adapter;
+            persist(adapter);
             ModuleLog.line("(IE|MediaAdapter) resolved properties=" + adapter.bindings.size()
                     + " manifest=" + adapter.bindings.containsKey("video_dash_manifest")
                     + " direct=" + adapter.bindings.containsKey("video_versions")
@@ -68,6 +86,57 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
         } catch (Throwable ignored) {
             installed = null;
             ModuleLog.line("(IE|MediaAdapter) installation unavailable");
+        }
+    }
+
+    /** Serializes the resolved map once, so later processes skip all DexKit queries. */
+    private static void persist(SelectedMediaAdapter adapter) {
+        try {
+            if (adapter.bindings.size() < 10) return; // partial/failed resolution: do not poison the cache
+            JSONObject root = new JSONObject();
+            for (Map.Entry<String, List<Method>> entry : adapter.bindings.entrySet()) {
+                JSONArray methods = new JSONArray();
+                for (Method method : entry.getValue()) methods.put(DexKitCache.encodeMethod(method));
+                root.put(entry.getKey(), methods);
+            }
+            DexKitCache.saveString(CACHE_BINDINGS, root.toString());
+            DexKitCache.saveString(CACHE_STORY_CLASS,
+                    adapter.reelItemClass == null ? "" : adapter.reelItemClass.getName());
+            DexKitCache.saveString(CACHE_STORY_METHOD,
+                    adapter.reelItemMedia == null ? "" : DexKitCache.encodeMethod(adapter.reelItemMedia));
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|MediaAdapter) cache save failed: " + t);
+        }
+    }
+
+    /** Rebuilds the adapter from descriptors; null falls back to the DexKit path. */
+    private static SelectedMediaAdapter restore(ClassLoader loader) {
+        try {
+            String json = DexKitCache.loadString(CACHE_BINDINGS);
+            if (json == null || json.isEmpty()) return null;
+            JSONObject root = new JSONObject(json);
+            SelectedMediaAdapter adapter = new SelectedMediaAdapter(loader.loadClass(MEDIA));
+            for (java.util.Iterator<String> keys = root.keys(); keys.hasNext(); ) {
+                String key = keys.next();
+                JSONArray methods = root.optJSONArray(key);
+                if (methods == null) return null;
+                List<Method> decoded = new ArrayList<>(methods.length());
+                for (int i = 0; i < methods.length(); i++) {
+                    Method method = DexKitCache.decodeMethod(methods.getString(i), loader);
+                    if (method == null) return null;
+                    decoded.add(method);
+                }
+                adapter.bindings.put(key, decoded);
+            }
+            if (adapter.bindings.size() < 10) return null;
+            String storyClass = DexKitCache.loadString(CACHE_STORY_CLASS);
+            String storyMethod = DexKitCache.loadString(CACHE_STORY_METHOD);
+            if (storyClass != null && !storyClass.isEmpty()) adapter.reelItemClass = loader.loadClass(storyClass);
+            if (storyMethod != null && !storyMethod.isEmpty()) adapter.reelItemMedia = DexKitCache.decodeMethod(storyMethod, loader);
+            return adapter;
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|MediaAdapter) cache restore failed: " + t);
+            return null;
         }
     }
 
@@ -322,7 +391,7 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
         try {
             String type = "com.instagram.model.reels.ReelItem";
             Set<Method> matches = new LinkedHashSet<>();
-            for (MethodData data : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData data : DexQuery.findMethod(bridge, "q_336427883056f21a", FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(type).paramCount(0).returnType(MEDIA)
                     .usingEqStrings(List.of("Required value was null."))))) {
                 Method method = data.getMethodInstance(loader);
@@ -415,7 +484,7 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
             MethodMatcher matcher = MethodMatcher.create().declaredClass(type).paramCount(0);
             if (numeric) matcher.usingNumbers(key.hashCode());
             else matcher.usingEqStrings(List.of(key));
-            List<MethodData> candidates = bridge.findMethod(FindMethod.create().matcher(matcher));
+            List<MethodData> candidates = DexQuery.findMethod(bridge, "q_472fd927e45363b1", FindMethod.create().matcher(matcher));
             for (MethodData data : candidates) {
                 try {
                     Method method = getterCandidate(key, data.getName(), data.getReturnTypeName(),

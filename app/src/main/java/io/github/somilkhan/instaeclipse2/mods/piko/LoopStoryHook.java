@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.piko;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindClass;
@@ -55,14 +56,14 @@ public class LoopStoryHook {
             Class<?> fragment = Class.forName(FRAGMENT, false, cl);
             Class<?> reelItem = Class.forName("com.instagram.model.reels.ReelItem", false, cl);
 
-            List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> found = DexQuery.findMethod(bridge, "q_f961ef061a4e4028", FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(FRAGMENT).returnType("void").paramTypes("com.instagram.model.reels.ReelItem")
                     .usingStrings("end_scene", "comment")));
             if (found.isEmpty()) {
                 // 458.0.0.0.67 moved the "end_scene" branch into a helper, leaving the completion
                 // handler (A1V there) with "comment" and the photo timer. The replay-check
                 // validation below still has to find exactly one candidate.
-                found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                found = DexQuery.findMethod(bridge, "q_5e304767ca738545", FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(FRAGMENT).returnType("void").paramTypes("com.instagram.model.reels.ReelItem")
                         .usingStrings("comment")
                         .addUsingField(org.luckypray.dexkit.query.matchers.FieldMatcher.create()
@@ -159,7 +160,7 @@ public class LoopStoryHook {
                 String abs = null;
                 int absCount = 0;
                 for (Method s : seeks) {
-                    List<MethodData> md = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    List<MethodData> md = DexQuery.findMethod(bridge, "q_31b80b20d9889a5d", FindMethod.create().matcher(MethodMatcher.create()
                             .declaredClass(impl.getName()).name(s.getName()).paramTypes("int").returnType("void")));
                     if (md.size() != 1) { absCount = -1; break; }
                     boolean readsPosition = false;

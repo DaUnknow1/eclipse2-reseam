@@ -1,6 +1,11 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -51,6 +56,8 @@ final class UnsentMessageResolver {
     private final List<Field> messageLists;
     private final Class<?> messageClass;
     private final Comparator<Object> messageOrder;
+    /** Static field holding {@link #messageOrder}; persisted for the seed cache. */
+    private Field comparatorField;
 
     /** Package-visible injection seam for reflection-only fixtures; production uses resolve(). */
     UnsentMessageResolver(Method entryLookup, Method byId, Method byClient, Method idGetter,
@@ -70,9 +77,16 @@ final class UnsentMessageResolver {
     }
 
     static UnsentMessageResolver resolve(DexKitBridge bridge, ClassLoader loader) {
+        if (DexKitCache.isCacheValid()) {
+            UnsentMessageResolver restored = restore(loader);
+            if (restored != null) {
+                ModuleLog.line("(IE|UnsentBinding-v1) restored from cache");
+                return restored;
+            }
+        }
         String stage = "anchors";
         try {
-            List<MethodData> anchors = bridge.findMethod(FindMethod.create()
+            List<MethodData> anchors = DexQuery.findMethod(bridge, "q_9b62a38e29e991dc", FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings(REMOVE)));
             diagnostic("anchors", anchors.size(), anchors.size());
             List<UnsentMessageResolver> resolved = new ArrayList<>();
@@ -103,7 +117,7 @@ final class UnsentMessageResolver {
                 // Invoked-method metadata can be a cross-dex reference without a method body.
                 // Requery the exact reflected method before inspecting the sender field it reads.
                 stage = "ownership-definition";
-                MethodData ownDefinition = unique(methods(bridge.findMethod(FindMethod.create().matcher(
+                MethodData ownDefinition = unique(methods(DexQuery.findMethod(bridge, "q_2d1e7ca1979b6608", FindMethod.create().matcher(
                         MethodMatcher.create().declaredClass(messageType.getName()).name(own.getName()))), loader),
                         stage, own::equals);
                 if (ownDefinition == null) continue;
@@ -115,7 +129,7 @@ final class UnsentMessageResolver {
                 Method client = anchoredGetter(bridge, loader, messageType, CLIENT, stage);
                 if (sender == null || id == null || client == null) continue;
                 stage = "entry-methods";
-                Map<Method, MethodData> getters = methods(bridge.findMethod(FindMethod.create().matcher(
+                Map<Method, MethodData> getters = methods(DexQuery.findMethod(bridge, "q_55d0ccc9e0bd81c5", FindMethod.create().matcher(
                         MethodMatcher.create().declaredClass(entryType.getName()))), loader);
                 stage = "id-lookup";
                 MethodData idLookup = unique(getters, stage, m -> parameters(m, String.class)
@@ -137,15 +151,21 @@ final class UnsentMessageResolver {
                 diagnostic(stage, lists.size(), !lists.isEmpty() && lists.size() <= 2 ? 1 : 0);
                 if (lists.isEmpty() || lists.size() > 2) continue;
                 stage = "lookup-comparator";
-                Comparator<Object> messageOrder = lookupComparator(idLookup, loader);
-                if (messageOrder == null) continue;
+                ComparatorLookup order = lookupComparator(idLookup, loader);
+                if (order == null) continue;
                 stage = "construct";
-                resolved.add(new UnsentMessageResolver(entryLookup, idLookup.getMethodInstance(loader),
-                        clientLookup.getMethodInstance(loader), id, client, sender, storeSession, entrySession,
-                        session.getMethod("getUserId"), session.getMethod("hasEnded"), new ArrayList<>(lists), messageOrder));
+                UnsentMessageResolver resolver = new UnsentMessageResolver(entryLookup,
+                        idLookup.getMethodInstance(loader), clientLookup.getMethodInstance(loader), id, client,
+                        sender, storeSession, entrySession, session.getMethod("getUserId"),
+                        session.getMethod("hasEnded"), new ArrayList<>(lists), order.comparator());
+                resolver.comparatorField = order.field();
+                resolved.add(resolver);
             }
             diagnostic("resolved", anchors.size(), resolved.size());
-            return resolved.size() == 1 ? resolved.get(0) : null;
+            if (resolved.size() != 1) return null;
+            UnsentMessageResolver single = resolved.get(0);
+            single.persist();
+            return single;
         } catch (Throwable failure) {
             ModuleLog.line("(IE|UnsentBinding-v1) stage=" + stage + " failure=" + failure.getClass().getSimpleName());
             return null;
@@ -304,7 +324,7 @@ final class UnsentMessageResolver {
         return false;
     }
     private static Method anchoredGetter(DexKitBridge bridge, ClassLoader loader, Class<?> type, String anchor, String stage) {
-        MethodData data = unique(methods(bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        MethodData data = unique(methods(DexQuery.findMethod(bridge, "q_328b92e058a6b73f", FindMethod.create().matcher(MethodMatcher.create()
                 .declaredClass(type.getName()).usingStrings(anchor))), loader), stage, m -> m.getReturnType() == String.class
                 && m.getParameterCount() == 0 && !Modifier.isStatic(m.getModifiers()));
         return data == null ? null : method(data, loader);
@@ -341,7 +361,9 @@ final class UnsentMessageResolver {
     }
 
     @SuppressWarnings("unchecked")
-    private static Comparator<Object> lookupComparator(MethodData method, ClassLoader loader) throws Exception {
+    private record ComparatorLookup(Comparator<Object> comparator, Field field) {}
+
+    private static ComparatorLookup lookupComparator(MethodData method, ClassLoader loader) throws Exception {
         Set<Field> candidates = new LinkedHashSet<>();
         for (UsingFieldData used : method.getUsingFields()) {
             Field field = used.getField().getFieldInstance(loader);
@@ -354,6 +376,65 @@ final class UnsentMessageResolver {
         field.setAccessible(true);
         Object value = field.get(null);
         diagnostic("comparator-value", 1, value instanceof Comparator<?> ? 1 : 0);
-        return value instanceof Comparator<?> ? (Comparator<Object>) value : null;
+        return value instanceof Comparator<?> ? new ComparatorLookup((Comparator<Object>) value, field) : null;
+    }
+
+    private void persist() {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("entryLookup", DexKitCache.encodeMethod(entryLookup));
+            o.put("byId", DexKitCache.encodeMethod(byId));
+            o.put("byClient", DexKitCache.encodeMethod(byClient));
+            o.put("idGetter", DexKitCache.encodeMethod(idGetter));
+            o.put("clientGetter", DexKitCache.encodeMethod(clientGetter));
+            o.put("sender", DexKitCache.encodeField(sender));
+            o.put("storeSession", DexKitCache.encodeField(storeSession));
+            o.put("entrySession", DexKitCache.encodeField(entrySession));
+            JSONArray lists = new JSONArray();
+            for (Field f : messageLists) lists.put(DexKitCache.encodeField(f));
+            o.put("messageLists", lists);
+            if (comparatorField != null) o.put("comparator", DexKitCache.encodeField(comparatorField));
+            DexKitCache.saveString("Unsent.resolved", o.toString());
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|UnsentBinding-v1) cache save failed: " + t);
+        }
+    }
+
+    private static UnsentMessageResolver restore(ClassLoader loader) {
+        try {
+            String json = DexKitCache.loadString("Unsent.resolved");
+            if (json == null || json.isEmpty()) return null;
+            JSONObject o = new JSONObject(json);
+            Method entryLookup = DexKitCache.decodeMethod(o.getString("entryLookup"), loader);
+            Method byId = DexKitCache.decodeMethod(o.getString("byId"), loader);
+            Method byClient = DexKitCache.decodeMethod(o.getString("byClient"), loader);
+            Method idGetter = DexKitCache.decodeMethod(o.getString("idGetter"), loader);
+            Method clientGetter = DexKitCache.decodeMethod(o.getString("clientGetter"), loader);
+            Field sender = DexKitCache.decodeField(o.getString("sender"), loader);
+            Field storeSession = DexKitCache.decodeField(o.getString("storeSession"), loader);
+            Field entrySession = DexKitCache.decodeField(o.getString("entrySession"), loader);
+            if (entryLookup == null || byId == null || byClient == null || idGetter == null
+                    || clientGetter == null || sender == null || storeSession == null || entrySession == null) return null;
+            JSONArray lists = o.getJSONArray("messageLists");
+            List<Field> messageLists = new ArrayList<>();
+            for (int i = 0; i < lists.length(); i++) {
+                Field field = DexKitCache.decodeField(lists.getString(i), loader);
+                if (field == null) return null;
+                messageLists.add(field);
+            }
+            Field comparatorField = o.has("comparator") ? DexKitCache.decodeField(o.getString("comparator"), loader) : null;
+            if (comparatorField == null) return null;
+            Object value = comparatorField.get(null);
+            if (!(value instanceof Comparator<?>)) return null;
+            Class<?> session = loader.loadClass(SESSION);
+            UnsentMessageResolver restored = new UnsentMessageResolver(entryLookup, byId, byClient, idGetter,
+                    clientGetter, sender, storeSession, entrySession, session.getMethod("getUserId"),
+                    session.getMethod("hasEnded"), messageLists, (Comparator<Object>) value);
+            restored.comparatorField = comparatorField;
+            return restored;
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|UnsentBinding-v1) cache restore failed: " + t);
+            return null;
+        }
     }
 }

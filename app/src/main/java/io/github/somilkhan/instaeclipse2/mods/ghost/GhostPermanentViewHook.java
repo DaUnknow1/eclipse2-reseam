@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -63,7 +64,7 @@ public class GhostPermanentViewHook {
         }
 
         try {
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = DexQuery.findMethod(bridge, "q_0f17d97a91571bd9", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("archived_media_timestamp", "view_mode")
                             .paramCount(1)));

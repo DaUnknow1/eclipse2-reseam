@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -216,7 +217,7 @@ public class ForceReelQualityHook {
     private static Method resolveVideoVersionsGetter(DexKitBridge bridge, ClassLoader classLoader) {
         for (String dictClass : DICT_CLASS_CANDIDATES) {
             try {
-                List<MethodData> results = bridge.findMethod(FindMethod.create()
+                List<MethodData> results = DexQuery.findMethod(bridge, "q_47fc24328b192373", FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass(dictClass)
                                 .paramCount(0)
@@ -239,7 +240,7 @@ public class ForceReelQualityHook {
     private static String resolveHeightGetterName(DexKitBridge bridge, ClassLoader classLoader) {
         for (String versionClass : VIDEO_VERSION_CLASS_CANDIDATES) {
             try {
-                List<MethodData> results = bridge.findMethod(FindMethod.create()
+                List<MethodData> results = DexQuery.findMethod(bridge, "q_8d8776a4c5870dea", FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass(versionClass)
                                 .paramCount(0)

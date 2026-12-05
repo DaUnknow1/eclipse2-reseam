@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ui;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.annotation.SuppressLint;
 import android.view.View;
@@ -42,7 +43,7 @@ public class ProfileHighlightsHook {
     public void install(DexKitBridge bridge) {
         try {
             int n = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_d3da2ee55595a8e8", FindMethod.create().matcher(MethodMatcher.create()
                     .name("bindView").returnType("void").paramCount(4)
                     .usingStrings("ProfileHeaderBinderGroup.bindView")))) {
                 Method m = md.getMethodInstance(io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader);

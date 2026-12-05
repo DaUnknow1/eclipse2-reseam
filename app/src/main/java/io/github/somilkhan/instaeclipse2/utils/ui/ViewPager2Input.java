@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.utils.ui;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.view.View;
 import android.view.ViewGroup;
@@ -60,7 +61,7 @@ public final class ViewPager2Input {
             }
             org.luckypray.dexkit.DexKitBridge bridge = io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge;
             if (inner == null || bridge == null) return null;
-            for (org.luckypray.dexkit.result.MethodData md : bridge.findMethod(org.luckypray.dexkit.query.FindMethod.create()
+            for (org.luckypray.dexkit.result.MethodData md : DexQuery.findMethod(bridge, "q_aeb0b4e88c13ef79", org.luckypray.dexkit.query.FindMethod.create()
                     .matcher(org.luckypray.dexkit.query.matchers.MethodMatcher.create()
                             .declaredClass(inner.getName()).name("onInterceptTouchEvent")))) {
                 for (org.luckypray.dexkit.result.UsingFieldData uf : md.getUsingFields()) {

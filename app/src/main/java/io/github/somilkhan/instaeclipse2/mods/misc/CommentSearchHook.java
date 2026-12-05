@@ -1,6 +1,8 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 
 import android.app.Activity;
 import android.content.ClipData;
@@ -87,44 +89,87 @@ public class CommentSearchHook {
 
     public void install(DexKitBridge bridge, ClassLoader cl) {
         try {
+            List<Method> buildersList = DexKitCache.methods("CommentSearch.builders", cl, () -> {
+                List<Method> out = new ArrayList<>();
+                try {
+                    Class<?> foundVm = null;
+                    for (MethodData md : DexQuery.findMethod(bridge, "q_6d0f943ba4c71cb6", FindMethod.create().matcher(MethodMatcher.create()
+                            .usingStrings("select_comment_screen_pin_comment_tap")))) {
+                        foundVm = cl.loadClass(md.getClassName());
+                        break;
+                    }
+                    if (foundVm == null) return out;
+                    DexKitCache.saveString("CommentSearch.vmClass", foundVm.getName());
+                    for (Method m : foundVm.getDeclaredMethods()) {
+                        if (!Modifier.isStatic(m.getModifiers()) || m.getReturnType().isPrimitive()
+                                || m.getReturnType() == void.class || m.getParameterCount() < 10) continue;
+                        boolean takesVm = false;
+                        for (Class<?> p : m.getParameterTypes()) if (p == foundVm) takesVm = true;
+                        if (takesVm) out.add(m);
+                    }
+                } catch (Throwable t) {
+                    ModuleLog.line(TAG + "⚠️ builders: " + t);
+                }
+                return out;
+            });
             Class<?> vm = null;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                    .usingStrings("select_comment_screen_pin_comment_tap")))) {
-                vm = cl.loadClass(md.getClassName());
-                break;
+            String vmName = DexKitCache.loadString("CommentSearch.vmClass");
+            if (vmName != null) {
+                try { vm = cl.loadClass(vmName); } catch (Throwable ignored) {}
+            } else if (!buildersList.isEmpty()) {
+                vm = buildersList.get(0).getDeclaringClass();
+                DexKitCache.saveString("CommentSearch.vmClass", vm.getName());
             }
             if (vm == null) { ModuleLog.line(TAG + "❌ view-model not found"); return; }
             int builders = 0;
-            for (Method m : vm.getDeclaredMethods()) {
-                if (!Modifier.isStatic(m.getModifiers()) || m.getReturnType().isPrimitive()
-                        || m.getReturnType() == void.class || m.getParameterCount() < 10) continue;
-                boolean takesVm = false;
-                for (Class<?> p : m.getParameterTypes()) if (p == vm) takesVm = true;
-                if (!takesVm) continue;
-                XposedBridge.hookMethod(m, new XC_MethodHook() {
-                    @Override
-                    protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                        if (!FeatureFlags.commentSearch || param.getResult() == null) return;
-                        List<String[]> rows = collect(param.getResult());
-                        if (!rows.isEmpty()) { latest = rows; lastState = param.getResult(); }
-                    }
-                });
-                builders++;
+            for (Method m : buildersList) {
+                try {
+                    XposedBridge.hookMethod(m, new XC_MethodHook() {
+                        @Override
+                        protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                            if (!FeatureFlags.commentSearch || param.getResult() == null) return;
+                            List<String[]> rows = collect(param.getResult());
+                            if (!rows.isEmpty()) { latest = rows; lastState = param.getResult(); }
+                        }
+                    });
+                    builders++;
+                } catch (Throwable ignored) {}
             }
             try {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                        .usingStrings("parent_comment_id", "child_comment_count").returnType("void").paramCount(2)))) {
-                    Method m = md.getMethodInstance(cl);
-                    if (Modifier.isStatic(m.getModifiers())) { commentSerializer = m; break; }
-                }
-                if (commentSerializer != null) {
+                List<Method> serializers = DexKitCache.methods("CommentSearch.serializer", cl, () -> {
+                    List<Method> out = new ArrayList<>();
+                    try {
+                        for (MethodData md : DexQuery.findMethod(bridge, "q_9d04fa59ef0ef638", FindMethod.create().matcher(MethodMatcher.create()
+                                .usingStrings("parent_comment_id", "child_comment_count").returnType("void").paramCount(2)))) {
+                            Method m = md.getMethodInstance(cl);
+                            if (Modifier.isStatic(m.getModifiers())) { out.add(m); break; }
+                        }
+                    } catch (Throwable t) {
+                        ModuleLog.line(TAG + "⚠️ serializer: " + t);
+                    }
+                    return out;
+                });
+                if (!serializers.isEmpty()) {
+                    commentSerializer = serializers.get(0);
                     Class<?> gen = commentSerializer.getParameterTypes()[0];
-                    for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                            .paramTypes("java.io.Writer").returnType(gen.getName())))) {
-                        Method m = md.getMethodInstance(cl);
-                        if (Modifier.isStatic(m.getModifiers())) continue;
-                        try { m.getDeclaringClass().getConstructor(); jsonWriterMethod = m; jsonFactory = m.getDeclaringClass(); break; }
-                        catch (NoSuchMethodException ignored) {}
+                    List<Method> writers = DexKitCache.methods("CommentSearch.writer", cl, () -> {
+                        List<Method> out = new ArrayList<>();
+                        try {
+                            for (MethodData md : DexQuery.findMethod(bridge, "q_6c97f8d90f7c0834", FindMethod.create().matcher(MethodMatcher.create()
+                                    .paramTypes("java.io.Writer").returnType(gen.getName())))) {
+                                Method m = md.getMethodInstance(cl);
+                                if (Modifier.isStatic(m.getModifiers())) continue;
+                                try { m.getDeclaringClass().getConstructor(); out.add(m); break; }
+                                catch (NoSuchMethodException ignored) {}
+                            }
+                        } catch (Throwable t) {
+                            ModuleLog.line(TAG + "⚠️ json writer: " + t);
+                        }
+                        return out;
+                    });
+                    if (!writers.isEmpty()) {
+                        jsonWriterMethod = writers.get(0);
+                        jsonFactory = jsonWriterMethod.getDeclaringClass();
                     }
                     commentSerializer.setAccessible(true);
                 }
@@ -132,12 +177,25 @@ public class CommentSearchHook {
             } catch (Throwable t) {
                 ModuleLog.line(TAG + "⚠️ comment json: " + t);
             }
-            int frags = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                    .usingStrings("Failed to ingest comments close signal")))) {
-                Class<?> frag = cl.loadClass(md.getClassName());
+            List<Method> fragmentMethods = DexKitCache.methods("CommentSearch.fragmentOvc", cl, () -> {
+                List<Method> out = new ArrayList<>();
                 try {
-                    Method ovc = frag.getDeclaredMethod("onViewCreated", View.class, android.os.Bundle.class);
+                    for (MethodData md : DexQuery.findMethod(bridge, "q_487723099636adf8", FindMethod.create().matcher(MethodMatcher.create()
+                            .usingStrings("Failed to ingest comments close signal")))) {
+                        Class<?> frag = cl.loadClass(md.getClassName());
+                        try {
+                            out.add(frag.getDeclaredMethod("onViewCreated", View.class, android.os.Bundle.class));
+                        } catch (NoSuchMethodException ignored) {}
+                        break;
+                    }
+                } catch (Throwable t) {
+                    ModuleLog.line(TAG + "⚠️ fragment: " + t);
+                }
+                return out;
+            });
+            int frags = 0;
+            for (Method ovc : fragmentMethods) {
+                try {
                     XposedBridge.hookMethod(ovc, new XC_MethodHook() {
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
@@ -146,8 +204,7 @@ public class CommentSearchHook {
                         }
                     });
                     frags++;
-                    break;
-                } catch (NoSuchMethodException ignored) {}
+                } catch (Throwable ignored) {}
             }
             ModuleLog.line(TAG + "✅ vm " + vm.getName() + " builders=" + builders + " fragments=" + frags);
             if (builders > 0 && frags > 0) FeatureStatusTracker.setHooked("CommentSearch");
