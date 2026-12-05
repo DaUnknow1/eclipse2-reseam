@@ -417,10 +417,10 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/update_button"
-                    style="@style/Widget.IE.Button.Text"
-                    android:layout_width="wrap_content"
+                    style="@style/Widget.IE.Button.Tonal"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="-12dp"
+                    android:layout_marginTop="12dp"
                     android:text="@string/update_check_button"
                     app:icon="@drawable/ic_ui_download"
                     app:iconSize="18dp" />
