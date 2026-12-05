@@ -6,6 +6,7 @@ Nobody builds or uploads a release APK by hand.
 
 | Tag | Result |
 |---|---|
+| `v0.10.0-beta.1` | Signed APK + SHA-256 asset; published as a normal GitHub release to make the upgrade visible to existing stable-channel users |
 | `v0.8.4` | Signed APK, GitHub Release marked **Latest** |
 | `v0.8.5-beta.1`, `v0.8.5-rc.1`, `v0.9.0-alpha.2` | Signed APK, GitHub Release marked **Pre-release** |
 
@@ -148,8 +149,11 @@ new key (0.8.4). Later releases update in place.
    signature with `apksigner`, and publishes `Eclipse2-v0.8.4.apk` (+ `.sha256`) as a GitHub
    Release.
 7. For a stable release the workflow then sets `latest_version` in [`version.json`](version.json)
-   on `main`, so the in-app update checker offers it. Pre-releases leave it alone. If that step
-   fails (for example branch protection on `main`), update `version.json` by hand.
+   on `main`, so legacy clients can discover it. Pre-releases leave it alone. The current updater
+   reads GitHub Releases metadata; the `prerelease` flag—not the tag spelling—controls the channel
+   filter. If a beta must be offered to stable-channel users as an upgrade bridge, deliberately
+   publish it as a normal release and state its beta status prominently in the title and notes.
+   If the version.json step fails (for example branch protection on `main`), update it by hand.
 
 ### If something fails
 
@@ -174,3 +178,12 @@ export IE_KEYSTORE_PASSWORD=... IE_KEY_ALIAS=instaeclipse IE_KEY_PASSWORD=...
 
 Without these variables `assembleRelease` produces an unsigned APK. Set `IE_REQUIRE_SIGNING=true`
 to make Gradle fail instead.
+
+
+### Update-channel contract (do not override manually)
+
+- Stable tags (vX.Y.Z) are published with GitHub prerelease=false and marked latest. This is the normal path for the next public update; existing stable-channel installs discover it automatically through the in-app Releases API check.
+- Test tags (vX.Y.Z-beta.N, -rc.N, -alpha.N) are published with prerelease=true. They appear only when the user enables Include pre-releases.
+- Never change a beta release to prerelease=false just to force update discovery. That flag is the channel contract. If a beta must be delivered as a migration bridge, make that an explicit one-off release decision and verify version ordering and user-facing notes first.
+- The companion checks when foregrounded, uses a six-hour ETag cache, and shows one prompt per version within the three-day reminder window. A newer version bypasses the reminder. Users can always run Help → About → Check for updates manually.
+- The release workflow derives the channel from the tag suffix. Do not manually edit GitHub's pre-release flag after publishing; publish a correctly tagged follow-up instead.
