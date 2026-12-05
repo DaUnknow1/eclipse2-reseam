@@ -1,0 +1,6 @@
+[bundle]
+name = "eclipse2"
+author = "DaUnknow1"
+description = "Eclipse-2 features for Instagram, loaded at runtime from one embedded module"
+license = "AGPL-3.0"
+format_version = 1

@@ -1,0 +1,16 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+upstream/
+build.log
+
+# Documentation is kept out of the repo
+*.md
+
+# Local-only documentation and signing material
+docs/
+apps/instagram/patch/src/main/resources/lspatch/signing.der
+apps/instagram/patch/src/main/resources/lspatch/signing.pk8
