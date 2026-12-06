@@ -250,6 +250,7 @@ public class IeDialog {
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(18), dp(10), dp(18), dp(10));
+        b.setMinHeight(dp(48)); // A10: 48dp touch target
         b.setTextColor(filled ? Color.WHITE : sub);
         if (filled) b.setBackground(round(accent, 20));
         b.setOnClickListener(v -> {

@@ -671,4 +671,13 @@ Stanna på den här skärmen tills det är klart.</string>
     <string name="ie_pacing_stop">Stoppa</string>
     <string name="ie_pacing_hide">Dölj</string>
     <string name="ie_pacing_stopped">Stoppad efter %1$d av %2$d</string>
+    <string name="ig_dialog_confirm_follow">Fråga innan du följer</string>
+    <string name="ig_dialog_confirm_unfollow">Fråga innan du slutar följa eller avbryter en förfrågan</string>
+    <string name="ig_confirm_follow_title">Följ den här profilen?</string>
+    <string name="ig_confirm_unfollow_title">Sluta följa den här profilen?</string>
+    <string name="ig_confirm_cancel_request_title">Dra tillbaka din följförfrågan?</string>
+    <string name="ig_confirm_follow_action">Följ</string>
+    <string name="ig_confirm_unfollow_action">Sluta följ</string>
+    <string name="ig_confirm_cancel_request_action">Dra tillbaka</string>
+    <string name="ig_confirm_follow_keep">Inte nu</string>
 </resources>

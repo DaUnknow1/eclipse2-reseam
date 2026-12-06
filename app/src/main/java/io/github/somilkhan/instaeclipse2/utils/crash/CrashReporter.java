@@ -1,7 +1,7 @@
 package io.github.somilkhan.instaeclipse2.utils.crash;
 
 import android.app.ActivityManager;
-import android.app.AndroidAppHelper;
+import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import android.app.ApplicationExitInfo;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -25,8 +25,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.BuildConfig;
 import io.github.somilkhan.instaeclipse2.utils.log.LogRedact;
 import io.github.somilkhan.instaeclipse2.utils.log.Logging;
@@ -104,6 +104,8 @@ public final class CrashReporter {
 
     private static void onUncaught(Thread thread, Throwable error) {
         if (!REPORTING.compareAndSet(false, true)) return; // first crash only
+        // Crash guard first (small synchronous file write): blame a hook, count early crashes.
+        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.onCrash(error);
         // Everything runs on a helper thread with a bounded wait: the crashing thread may hold
         // locks (even the log's), and the companion may need a moment to start.
         Thread helper = new Thread(() -> {

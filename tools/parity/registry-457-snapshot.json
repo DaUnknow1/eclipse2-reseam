@@ -1,0 +1,940 @@
+{
+ "features": {
+  "AdBlocker": {
+   "prefs": [
+    "isAdBlockEnabled"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "AllowScreenshots": {
+   "prefs": [
+    "allowScreenshots"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "BulkUnsend": {
+   "prefs": [
+    "bulkUnsend"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "CacheStories": {
+   "prefs": [
+    "cacheStories"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "CaptionCopy": {
+   "prefs": [
+    "enableCaptionCopy"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "ChatExport": {
+   "prefs": [
+    "chatExport"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "ChatTranslate": {
+   "prefs": [
+    "translateMessages"
+   ],
+   "state": "BROKEN",
+   "tests": "NONE FOUND"
+  },
+  "CommentSearch": {
+   "prefs": [
+    "commentSearch"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "ConfirmFollow": {
+   "prefs": [
+    "confirmFollow",
+    "confirmUnfollow"
+   ],
+   "state": "NOT IN REPORT",
+   "tests": "FollowConfirmTest"
+  },
+  "CopyComment": {
+   "prefs": [
+    "enableCopyComment"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "CopyMediaLink": {
+   "prefs": [
+    "copyMediaLink"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java",
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java"
+   ]
+  },
+  "CopyProfileUsername": {
+   "prefs": [
+    "copyProfileUsername"
+   ],
+   "state": "NOT IN REPORT",
+   "tests": "NONE FOUND"
+  },
+  "CustomEmoji": {
+   "prefs": [
+    "customEmojiEnabled"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "CustomFont": {
+   "prefs": [
+    "customFontEnabled"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "CustomLikeAnimation": {
+   "prefs": [
+    "customLikeAnimation"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "CustomStoryRingSize": {
+   "prefs": [
+    "customStoryRingSize"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "CustomTheme": {
+   "prefs": [
+    "customThemeEnabled"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "DevOptions": {
+   "prefs": [
+    "isDevEnabled"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "DisableDisappearingSwipe": {
+   "prefs": [
+    "disableDisappearingSwipe"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "DisableDiscoverPeople": {
+   "prefs": [
+    "disableDiscoverPeople"
+   ],
+   "state": "SILENT",
+   "tests": "NONE FOUND"
+  },
+  "DisableDoubleTapLike": {
+   "prefs": [
+    "disableDoubleTapLike"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/misc/DisableDoubleTapLikeBindingTest.java"
+   ]
+  },
+  "DisableHighlights": {
+   "prefs": [
+    "disableHighlights"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "DisableRepost": {
+   "prefs": [
+    "disableRepost"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "DisableStoryFlipping": {
+   "prefs": [
+    "disableStoryFlipping"
+   ],
+   "state": "NOT IN REPORT",
+   "tests": "NONE FOUND"
+  },
+  "DisableTrackingLinks": {
+   "prefs": [
+    "disableTrackingLinks"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "DisableVideoAutoPlay": {
+   "prefs": [
+    "disableVideoAutoPlay"
+   ],
+   "state": "NOT IN REPORT",
+   "tests": "NONE FOUND"
+  },
+  "DmMediaDownload": {
+   "prefs": [
+    "enableDmMediaDownload"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "EditHistory": {
+   "prefs": [
+    "keepEditHistory"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "ExactTimestamps": {
+   "prefs": [
+    "exactTimestamps"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "ExpandCaptions": {
+   "prefs": [
+    "expandCaptions"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "ExternalDownloader": {
+   "prefs": [
+    "externalDownloader"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java",
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java"
+   ]
+  },
+  "FancyBioFont": {
+   "prefs": [
+    "fancyBioFont"
+   ],
+   "state": "SILENT",
+   "tests": "NONE FOUND"
+  },
+  "FilterStoryTray": {
+   "prefs": [
+    "filterStoryTray"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/piko/StoryTrayFilterHookTest.java"
+   ]
+  },
+  "FollowListExport": {
+   "prefs": [
+    "followListExport"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "FollowerToast": {
+   "prefs": [
+    "showFollowerToast"
+   ],
+   "state": "SILENT",
+   "tests": "NONE FOUND"
+  },
+  "FollowersHistory": {
+   "prefs": [
+    "followersHistory"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "FollowingOnlyFeed": {
+   "prefs": [
+    "followingOnlyFeed"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "ForceReelQuality": {
+   "prefs": [
+    "forceReelQuality"
+   ],
+   "state": "NOT IN REPORT",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ForceReelQualitySingletonTest.java"
+   ]
+  },
+  "GhostLive": {
+   "prefs": [
+    "isGhostLive"
+   ],
+   "state": "SILENT",
+   "tests": "NONE FOUND"
+  },
+  "GhostScreenshot": {
+   "prefs": [
+    "isGhostScreenshot"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "GhostSeen": {
+   "prefs": [
+    "isGhostSeen"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "GhostStories": {
+   "prefs": [
+    "isGhostStory"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "GhostTyping": {
+   "prefs": [
+    "isGhostTyping"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "GhostViewOnce": {
+   "prefs": [
+    "isGhostViewOnce"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideChatCallButtons": {
+   "prefs": [
+    "hideChatCallButtons"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideCommunityNotes": {
+   "prefs": [
+    "hideCommunityNotes"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideDmBlend": {
+   "prefs": [
+    "hideDmBlend"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideFeedLikeCount": {
+   "prefs": [
+    "hideFeedLikeCount"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/feed/BooleanStateFieldsTest.java"
+   ]
+  },
+  "HideFeedRepostButton": {
+   "prefs": [
+    "hideFeedRepostButton"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/feed/BooleanStateFieldsTest.java"
+   ]
+  },
+  "HideFeedSaveButton": {
+   "prefs": [
+    "hideFeedSaveButton"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/feed/BooleanStateFieldsTest.java"
+   ]
+  },
+  "HideFeedShareButton": {
+   "prefs": [
+    "hideFeedShareButton"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/feed/BooleanStateFieldsTest.java"
+   ]
+  },
+  "HideHiddenRequests": {
+   "prefs": [
+    "hideHiddenRequests"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideLikedPosts": {
+   "prefs": [
+    "hideLikedPosts"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideNotesTray": {
+   "prefs": [
+    "hideNotesTray"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideReelsFollowButton": {
+   "prefs": [
+    "hideReelsFollowButton"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/piko/FollowButtonsHookTest.java"
+   ]
+  },
+  "HideShareCreateGroup": {
+   "prefs": [
+    "hideShareCreateGroup"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideSpecificChats": {
+   "prefs": [
+    "hideSpecificChats"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideStoryFollowButton": {
+   "prefs": [
+    "hideStoryFollowButton"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/piko/FollowButtonsHookTest.java"
+   ]
+  },
+  "HideSuggestionsInFeed": {
+   "prefs": [
+    "hideSuggestionsInFeed"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideThreadsButton": {
+   "prefs": [
+    "hideThreadsButton"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideThreadsSuggestions": {
+   "prefs": [
+    "hideThreadsSuggestions"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HoldSlowMotion": {
+   "prefs": [
+    "holdLeftSlowMotion"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelScrubberFlagsTest.java"
+   ]
+  },
+  "JumpToFirstMessage": {
+   "prefs": [
+    "jumpToFirstMessage"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "KeepEphemeralMessages": {
+   "prefs": [
+    "keepEphemeralMessages"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "KeepUnsentMessages": {
+   "prefs": [
+    "keepUnsentMessages"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/ghost/UnsentHookIntegrationTest.java"
+   ]
+  },
+  "LikeUndo": {
+   "prefs": [
+    "likeUndo"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "LockDirectMessages": {
+   "prefs": [
+    "lockDirectMessages"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "LockSavedCollections": {
+   "prefs": [
+    "lockSavedCollections"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "LockWholeApp": {
+   "prefs": [
+    "lockWholeApp"
+   ],
+   "state": "NOT IN REPORT",
+   "tests": "NONE FOUND"
+  },
+  "LoopStories": {
+   "prefs": [
+    "loopStories"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "MarkReadAfterReply": {
+   "prefs": [
+    "markReadAfterReply"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "MaxUploadQuality": {
+   "prefs": [
+    "maxUploadQuality"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "OpenLinksExternally": {
+   "prefs": [
+    "openLinksExternally"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "PermanentViewMode": {
+   "prefs": [
+    "permanentViewMode"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "PhotoZoom": {
+   "prefs": [
+    "enablePhotoZoom"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/feed/FeedPhotoZoomBindingTest.java"
+   ]
+  },
+  "PlaybackSpeed": {
+   "prefs": [
+    "offerPlaybackSpeed"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java",
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java",
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelScrubberFlagsTest.java"
+   ]
+  },
+  "PostDownload": {
+   "prefs": [
+    "enablePostDownload"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java"
+   ]
+  },
+  "ProfileDownload": {
+   "prefs": [
+    "enableProfileDownload"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "ProfileFollowsYou": {
+   "prefs": [
+    "profileFollowsYouLabel"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "ReadReceiptChats": {
+   "prefs": [
+    "readReceiptChats"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "ReelDownload": {
+   "prefs": [
+    "enableReelDownload"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java",
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java"
+   ]
+  },
+  "RemoveBuildExpiredPopup": {
+   "prefs": [
+    "removeBuildExpiredPopup"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "RemoveEmptyBottomSpace": {
+   "prefs": [
+    "removeEmptyBottomSpace"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "RemoveMetaAI": {
+   "prefs": [
+    "removeMetaAI"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/ui/RemoveMetaAIHookTest.java"
+   ]
+  },
+  "ResumeReels": {
+   "prefs": [
+    "resumeReels"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "SaveInstants": {
+   "prefs": [
+    "saveInstants"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/InstantSaveLongPressTest.java"
+   ]
+  },
+  "SavedOnProfile": {
+   "prefs": [
+    "savedOnProfile"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/ui/SavedOnProfileFactoryTest.java"
+   ]
+  },
+  "ShareLinkDownload": {
+   "prefs": "none (always on)",
+   "state": "NOT IN REPORT",
+   "tests": "NONE FOUND"
+  },
+  "SpoofLastSeen": {
+   "prefs": [
+    "spoofLastSeen"
+   ],
+   "state": "SILENT",
+   "tests": "NONE FOUND"
+  },
+  "SpoofLocation": {
+   "prefs": [
+    "spoofLocation"
+   ],
+   "state": "SILENT",
+   "tests": "NONE FOUND"
+  },
+  "StartupTab": {
+   "prefs": [
+    "startupTab"
+   ],
+   "state": "NOT IN REPORT",
+   "tests": "NONE FOUND"
+  },
+  "StoryDownload": {
+   "prefs": [
+    "enableStoryDownload"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "StoryInfo": {
+   "prefs": [
+    "storyInfo"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "StoryLinks": {
+   "prefs": [
+    "storyLinks"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "StoryMentions": {
+   "prefs": [
+    "enableStoryMentions"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "StoryViewerSearch": {
+   "prefs": [
+    "storyViewerSearch"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "UploadInstants": {
+   "prefs": [
+    "uploadInstants"
+   ],
+   "state": "HOOKED",
+   "tests": [
+    "app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/InstantUploadBindingTest.java"
+   ]
+  },
+  "VoiceDownload": {
+   "prefs": [
+    "enableVoiceDownload"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "airplaneMode": {
+   "prefs": [
+    "airplaneMode"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "disableSwipeToCamera": {
+   "prefs": [
+    "disableSwipeToCamera"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "fixNotificationRegistration": {
+   "prefs": [
+    "fixNotificationRegistration"
+   ],
+   "state": "SILENT",
+   "tests": "NONE FOUND"
+  },
+  "hideOnboardingPrompts": {
+   "prefs": [
+    "hideOnboardingPrompts"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "hideStoriesTray": {
+   "prefs": [
+    "hideStoriesTray"
+   ],
+   "state": "SILENT",
+   "tests": "NONE FOUND"
+  },
+  "highResolutionImages": {
+   "prefs": [
+    "highResolutionImages"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "reelsAutoScroll": {
+   "prefs": [
+    "reelsAutoScroll"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "reelsLockScroll": {
+   "prefs": [
+    "reelsLockScroll"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "unlimitedAccounts": {
+   "prefs": [
+    "unlimitedAccounts"
+   ],
+   "state": "HOOKED",
+   "tests": "NONE FOUND"
+  },
+  "HideComposerButtons": {
+   "prefs": [
+    "hide_composer_camera",
+    "hide_composer_gallery",
+    "hide_composer_voice",
+    "hide_composer_sticker"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest, CatalogHooksTest"
+  },
+  "HideProfileTabs": {
+   "prefs": [
+    "hide_profile_reels_tab",
+    "hide_profile_reposts_tab",
+    "hide_profile_tagged_tab"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest, CatalogHooksTest"
+  },
+  "DisablePullToRefresh": {
+   "prefs": [
+    "disable_pull_to_refresh"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "DisableSwipeNavigation": {
+   "prefs": [
+    "disable_swipe_to_navigate"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "KeepHomeOnRetap": {
+   "prefs": [
+    "disable_home_retap_refresh"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "BackLeavesHome": {
+   "prefs": [
+    "back_leaves_home"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "DisablePinchZoom": {
+   "prefs": [
+    "disable_pinch_zoom"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "DisableLongPressPreview": {
+   "prefs": [
+    "disable_long_press_preview"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "DisableStorySwipeReply": {
+   "prefs": [
+    "disable_story_swipe_reply"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "DisableHdrBoost": {
+   "prefs": [
+    "disable_hdr_boost"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "HideProfileNoteBubble": {
+   "prefs": [
+    "hide_profile_note_bubble"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "CommentsWithoutKeyboard": {
+   "prefs": [
+    "comments_without_keyboard"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "HideInterestPrompt": {
+   "prefs": [
+    "hide_interest_prompt"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "HideNoteReshare": {
+   "prefs": [
+    "hide_note_reshare"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "SplitMediaByType": {
+   "prefs": [
+    "split_media_by_type"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "ConfirmRefresh": {
+   "prefs": [
+    "confirm_refresh"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "SkipRecentSearches": {
+   "prefs": [
+    "privacy_recent_searches"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "FullscreenBars": {
+   "prefs": [
+    "fullscreen_home",
+    "fullscreen_reels"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  },
+  "ActiveTime": {
+   "prefs": [
+    "exact_active_time",
+    "accurate_active_status"
+   ],
+   "state": "HOOKED",
+   "tests": "FeatureCatalogTest"
+  }
+ },
+ "source": "docs/features/registry.yaml on agent/phase0-baseline @ 558c9681 (PR #26)"
+}

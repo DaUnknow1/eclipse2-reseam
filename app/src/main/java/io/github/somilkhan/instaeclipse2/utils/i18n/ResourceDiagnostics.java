@@ -91,10 +91,10 @@ public final class ResourceDiagnostics {
         for (ClassLoader c = cl; c != null; c = c.getParent()) {
             sb.append("\n   ").append(c.getClass().getName());
             try {
-                Object pathList = de.robv.android.xposed.XposedHelpers.getObjectField(c, "pathList");
-                Object[] elements = (Object[]) de.robv.android.xposed.XposedHelpers.getObjectField(pathList, "dexElements");
+                Object pathList = io.github.somilkhan.instaeclipse2.compat.XposedHelpers.getObjectField(c, "pathList");
+                Object[] elements = (Object[]) io.github.somilkhan.instaeclipse2.compat.XposedHelpers.getObjectField(pathList, "dexElements");
                 for (Object el : elements) {
-                    Object p = de.robv.android.xposed.XposedHelpers.getObjectField(el, "path");
+                    Object p = io.github.somilkhan.instaeclipse2.compat.XposedHelpers.getObjectField(el, "path");
                     sb.append("\n     dex: ").append(p);
                 }
             } catch (Throwable ignored) {

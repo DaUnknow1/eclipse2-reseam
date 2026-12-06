@@ -12,6 +12,7 @@ import java.util.Map;
 
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
+import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
  * Loads string resources from the InstaEclipse module APK while running inside
@@ -40,6 +41,7 @@ public final class I18n {
     private static volatile boolean nameMode;
     /** resId → resource name, from our own R.string class (compile-time truth). */
     private static volatile Map<Integer, String> idToName;
+    private static volatile boolean resourceFailureLogged;
 
     private I18n() {}
 
@@ -54,11 +56,35 @@ public final class I18n {
         try {
             Resources res = moduleResources(hostContext);
             int id = nameMode ? byName(res, resId) : resId;
-            if (id == 0) return "";
+            if (id == 0) {
+                String fallback = fallbackLabel(resId);
+                return fallback != null ? fallback : "";
+            }
             return args.length == 0 ? res.getString(id) : res.getString(id, args);
         } catch (Exception e) {
-            return "";
+            if (!resourceFailureLogged) {
+                resourceFailureLogged = true;
+                ModuleLog.line("(IE|I18n) ❌ module string lookup failed: " + e);
+            }
+            // A blank menu row is worse than an English fallback: it is invisible and cannot
+            // be tapped reliably. Keep the downloader labels usable even if a framework hides
+            // the module package/resources from the Instagram process.
+            String fallback = fallbackLabel(resId);
+            return fallback != null ? fallback : "";
         }
+    }
+
+    /** English labels for the rows that must never render blank. */
+    private static String fallbackLabel(@StringRes int resId) {
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_dl_title) return "Download";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_highlight_download_all) return "Download all";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_playback_speed_title) return "Playback speed";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_copy_link_title) return "Copy media link";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_media_info_title) return "Media info";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_external_downloader_title) return "Open in external downloader";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_download_choice_copy_image) return "Copy image";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_story_mark_seen) return "Mark as seen";
+        return null;
     }
 
     /** True when the fallback table disagreed with our ids and lookups go by name. */
@@ -100,7 +126,8 @@ public final class I18n {
                 if (installed != null) return installed;
                 throw notVisible;
             }
-            android.content.res.XModuleResources x = android.content.res.XModuleResources.createInstance(apk, null);
+            io.github.somilkhan.instaeclipse2.compat.XModuleResources x =
+                    io.github.somilkhan.instaeclipse2.compat.XModuleResources.createInstance(apk, null);
             res = new Resources(x.getAssets(), hostContext.getResources().getDisplayMetrics(), cfg);
             if (!tableMatches(res)) {
                 // The table at Module.moduleSourceDir is not the one this dex was compiled

@@ -462,6 +462,11 @@ public class HomeFragment extends Fragment {
         for (String key : io.github.somilkhan.instaeclipse2.utils.feature.ExtrasFeatures.flags()) {
             if (localCache.getBoolean(key, false)) count++;
         }
+        for (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e
+                : io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.ALL) {
+            if (e.type == io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.BOOL && e.parent == null
+                    && localCache.getBoolean(e.key, e.def == 1)) count++;
+        }
         featuresCountText.setText(getResources().getQuantityString(R.plurals.home_features_enabled, count, count));
     }
 
@@ -610,6 +615,19 @@ public class HomeFragment extends Fragment {
             });
             row.setOnClickListener(v -> sw.toggle());
         }
+        // A10: the whole >=52dp row is the touch target; the 31dp switch is visual only, and
+        // the row is announced as a switch with its checked state (one accessibility node).
+        sw.setClickable(false);
+        sw.setFocusable(false);
+        sw.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override public void onInitializeAccessibilityNodeInfo(View host, android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(android.widget.Switch.class.getName());
+                info.setCheckable(true);
+                info.setChecked(sw.isChecked());
+            }
+        });
         return row;
     }
 

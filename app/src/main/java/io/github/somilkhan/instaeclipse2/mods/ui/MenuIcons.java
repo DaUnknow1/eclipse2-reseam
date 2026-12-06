@@ -1,6 +1,6 @@
 package io.github.somilkhan.instaeclipse2.mods.ui;
 
-import android.app.AndroidAppHelper;
+import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
@@ -49,6 +49,8 @@ public final class MenuIcons {
         m.put(I18n.t(c, R.string.ig_download_choice_copy_image), "instagram_photo_pano_outline_24");
         m.put(I18n.t(c, R.string.ig_caption_copy_menu_item), "instagram_copy_pano_outline_24");
         m.put(I18n.t(c, R.string.ig_caption_translate_menu_item), "instagram_translate_pano_outline_24");
+        m.put(I18n.t(c, R.string.ig_dl_title), "instagram_download_pano_outline_24");
+        m.put(I18n.t(c, R.string.ig_copy_link_title), "instagram_link_pano_outline_24");
         iconsByLabel = m;
         return m;
     }
@@ -133,23 +135,22 @@ public final class MenuIcons {
         Context c = root.getContext();
         int textId = c.getResources().getIdentifier("control_option_text", "id", c.getPackageName());
         int iconId = c.getResources().getIdentifier("control_option_icon", "id", c.getPackageName());
-        if (textId == 0 || iconId == 0) return false;
         Map<String, String> map = icons();
+        if (map.isEmpty()) return false;
         boolean any = false;
         java.util.ArrayDeque<View> st = new java.util.ArrayDeque<>();
         st.push(root);
         while (!st.isEmpty()) {
             View v = st.pop();
-            if (v.getId() == textId && v instanceof TextView tv) {
-                String icon = tv.getText() == null ? null : map.get(tv.getText().toString());
+            if (v instanceof TextView tv) {
+                String icon = tv.getText() == null ? null : map.get(tv.getText().toString().trim());
                 if (icon == null) continue;
                 any = true;
-                if (!(tv.getParent() instanceof ViewGroup row)) continue;
-                View iv = row.findViewById(iconId);
-                if (!(iv instanceof ImageView img)) continue;
+                ImageView img = iconFor(tv, textId, iconId);
+                if (img == null) continue;
                 int res = c.getResources().getIdentifier(icon, "drawable", c.getPackageName());
                 if (res == 0) res = c.getResources().getIdentifier(icon.replace("_pano", ""), "drawable", c.getPackageName());
-                if (res == 0 || Integer.valueOf(res).equals(APPLIED.get(img))) continue;
+                if (res == 0 || (Integer.valueOf(res).equals(APPLIED.get(img)) && img.getDrawable() != null)) continue;
                 img.setImageResource(res); // keeps the row's tint
                 APPLIED.put(img, res);
             } else if (v instanceof ViewGroup g) {
@@ -157,6 +158,47 @@ public final class MenuIcons {
             }
         }
         return any;
+    }
+
+    /**
+     * The icon of the row holding {@code label}. Post menus use control_option_icon next to
+     * control_option_text; other sheets (reels, comments, IGDS lists) use their own ids, so
+     * fall back to the only small ImageView in the label's row, walking up at most 3 parents and
+     * never into a container with many rows.
+     */
+    static ImageView iconFor(TextView label, int textId, int iconId) {
+        if (label.getId() == textId && iconId != 0 && label.getParent() instanceof ViewGroup row) {
+            View iv = row.findViewById(iconId);
+            if (iv instanceof ImageView img) return img;
+        }
+        View cur = label;
+        for (int depth = 0; depth < 3 && cur.getParent() instanceof ViewGroup row; depth++) {
+            if (row.getChildCount() > 4) return null; // a list, not a row
+            ImageView only = null;
+            int found = 0;
+            java.util.ArrayDeque<View> st = new java.util.ArrayDeque<>();
+            st.push(row);
+            while (!st.isEmpty() && found < 2) {
+                View v = st.pop();
+                if (v instanceof ImageView img && v.getVisibility() == View.VISIBLE && isIconSized(img)) {
+                    only = img;
+                    found++;
+                } else if (v instanceof ViewGroup g && (v == row || g.getChildCount() <= 4)) {
+                    for (int i = 0; i < g.getChildCount(); i++) st.push(g.getChildAt(i));
+                }
+            }
+            if (found == 1) return only;
+            if (found > 1) return null; // ambiguous: leave Instagram's icon alone
+            cur = row;
+        }
+        return null;
+    }
+
+    private static boolean isIconSized(ImageView img) {
+        float d = img.getResources().getDisplayMetrics().density;
+        int w = img.getWidth() > 0 ? img.getWidth() : img.getLayoutParams() != null ? img.getLayoutParams().width : -1;
+        if (w == android.view.ViewGroup.LayoutParams.WRAP_CONTENT) return true; // unmeasured glyph
+        return w > 0 && w <= 48 * d; // MATCH_PARENT / 0dp-weighted images are never row icons
     }
 
     /** Every window's root view (activity, dialogs, bottom sheets). */

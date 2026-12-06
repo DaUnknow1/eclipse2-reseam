@@ -6,4 +6,5 @@
     <item name="ie_base_padding" type="id" />
     <item name="ie_scroll_sink" type="id" />
     <item name="ie_base_margin" type="id" />
+    <item name="ie_catalog_subtitle" type="id" />
 </resources>

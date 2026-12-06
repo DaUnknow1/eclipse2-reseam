@@ -133,6 +133,11 @@ public final class ModuleReplies {
             else if (type == String.class) types.put(field.getName(), String.class);
         }
         for (String flag : io.github.somilkhan.instaeclipse2.utils.feature.ExtrasFeatures.flags()) types.put(flag, Boolean.class);
+        for (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e
+                : io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.ALL) {
+            types.put(e.key, e.type == io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.BOOL ? Boolean.class
+                    : e.type == io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.TEXT ? String.class : Integer.class);
+        }
         // SettingsManager persists these double-valued flags as strings.
         types.put("spoofLat", String.class);
         types.put("spoofLng", String.class);

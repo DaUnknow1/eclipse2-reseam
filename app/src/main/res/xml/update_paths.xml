@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only verified update APKs in cache/updates/ are shareable, and only with the system installer
+     (temporary read grant on one URI). -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>

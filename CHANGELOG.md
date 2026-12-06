@@ -2,6 +2,54 @@
 
 ## Unreleased
 
+## 0.10.0 (versionCode 25) — for Instagram 457.0.0.55.73
+
+> **Beta release.** CI build and offline compatibility checks passed (776 unit tests). On-device validation is still in progress: the Help → About updater entry and Update Manager screen have been verified on a POCO device; Instagram-side hooks and the updater's download/install flow still need testing.
+
+### Highlights
+
+- **Modern Xposed framework:** migrated to libxposed API 102. Requires an LSPosed build with API 102 support.
+- **Redesigned Eclipse menu:** full-page layout, search, List/Grid view, section descriptions and counts, plus pinned Backup, About and Advanced actions.
+- **More control over Instagram:** new privacy, feed, profile, messaging and gesture options. All new switches are off by default.
+- **Companion app updater:** check releases from Help → About, read release notes before downloading, choose stable or pre-release updates, and track or cancel downloads. Downloads are checked for integrity, package, version and signing certificate before Android's install confirmation.
+- **Community links:** quick access to the GitHub repository and Telegram group from Help.
+
+### New features
+
+- **Themes:** Porcelain, Ocean, Midnight, Pastel, Forest, Earth, Amber and Slate, each with light and dark palettes.
+- **Feed and profile decluttering:** hide selected Follow/Like controls, activity bubbles, audio and “Made with Edits” labels, captions, profile song, bio links, interests/category and banners.
+- **Privacy and messaging:** confirm follow, unfollow and request cancellation; hide selected DM composer controls; show more precise active-time information; avoid saving new recent searches.
+- **Navigation and gestures:** optional full-screen Home/Reels, disable selected swipes, pull-to-refresh, pinch zoom and long-press previews; keep Home's scroll position on re-tap; optionally confirm before refreshing.
+- **Profile and content controls:** hide selected profile tabs and note bubbles, hide interest prompts, and open comments without automatically showing the keyboard.
+- **Downloads:** sort saved media by type and add the missing Download action to the Instagram 457 reel menu.
+
+### Improvements and fixes
+
+- Fixed missing Eclipse icons in module and Instagram media-menu rows.
+- Improved menu navigation, search, section expansion and scroll-position restoration.
+- Improved startup hook installation and caching to avoid repeating lookups for unavailable Instagram properties.
+- Prevented app restarts or memory kills from being treated as hook crashes during installation.
+- Improved hook isolation, diagnostics and feature-state reporting so one failing hook is less likely to affect other features.
+- Added Instagram developer-options access and clearer downloader quality handling under API 102.
+- Improved accessibility: larger touch targets, stronger text contrast and TalkBack support for shortcut rows.
+
+### Compatibility
+
+- Instagram **457.0.0.55.73**
+- Requires an LSPosed build that supports **libxposed API 102**.
+- This release does not claim full MyInsta feature parity. See the parity document for scope and remaining work.
+
+### Testing status
+
+- **CI:** 776 unit tests passed in the release build.
+- **Offline checks:** compatibility and hook-point checks were performed against the target Instagram build.
+- **Device checked:** Help → About updater entry and Update Manager screen.
+- **Still to verify on device:** Instagram hook behavior, injected menu actions, diagnostics and the updater's download, verification and installation flow.
+
+### Not included
+
+Relationship labels (“Follows you”), Media Center, Analyzer 2, Like Protection, History, Security locks, Alerts, Foldable, Browse, in-Instagram download buttons and the remaining MyInsta-only items are not part of this beta.
+ 
 ## 0.9.1 - 2026-11-28
 
 ### Features

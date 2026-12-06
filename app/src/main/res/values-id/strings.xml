@@ -702,4 +702,13 @@ Tetap di layar ini sampai selesai.</string>
     <string name="ie_pacing_stop">Hentikan</string>
     <string name="ie_pacing_hide">Sembunyikan</string>
     <string name="ie_pacing_stopped">Dihentikan setelah %1$d dari %2$d</string>
+    <string name="ig_dialog_confirm_follow">Tanya sebelum mengikuti</string>
+    <string name="ig_dialog_confirm_unfollow">Tanya sebelum berhenti mengikuti atau membatalkan permintaan</string>
+    <string name="ig_confirm_follow_title">Ikuti profil ini?</string>
+    <string name="ig_confirm_unfollow_title">Berhenti mengikuti profil ini?</string>
+    <string name="ig_confirm_cancel_request_title">Tarik permintaan mengikuti?</string>
+    <string name="ig_confirm_follow_action">Ikuti</string>
+    <string name="ig_confirm_unfollow_action">Berhenti mengikuti</string>
+    <string name="ig_confirm_cancel_request_action">Tarik</string>
+    <string name="ig_confirm_follow_keep">Nanti saja</string>
 </resources>

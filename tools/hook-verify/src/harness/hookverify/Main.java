@@ -85,6 +85,9 @@ public final class Main {
         long bad = s.logs.stream().filter(l -> FAIL.matcher(l).find()).count();
         if (bad > 0 && s.hooks.isEmpty()) return "FAIL";
         if (bad > 0) return "PARTIAL";
+        // Installs that only use framework callbacks (no Instagram lookup to verify) say so in
+        // their log line; with no failure logged they count as OK.
+        if (s.hooks.isEmpty() && s.logs.stream().anyMatch(l -> l.contains("framework-only"))) return "OK";
         if (s.hooks.isEmpty()) return "NO-HOOK";
         return "OK";
     }

@@ -19,9 +19,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
 import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
@@ -67,6 +67,7 @@ public class DisableVideoAutoPlayHook {
 
             if (methods.isEmpty()) {
                 ModuleLog.line("(InstaEclipse | AutoPlayDisable): ❌ No matching methods found.");
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setBroken("DisableVideoAutoPlay", "No matching methods found");
                 return;
             }
 
@@ -82,6 +83,7 @@ public class DisableVideoAutoPlayHook {
             }
 
             ModuleLog.line("(InstaEclipse | AutoPlayDisable): ❌ No matching methods with correct signature.");
+            io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setBroken("DisableVideoAutoPlay", "No matching methods with correct signature");
         } catch (Exception e) {
             ModuleLog.line("(InstaEclipse | AutoPlayDisable): ❌ Error during method discovery: " + e.getMessage());
         }
@@ -106,6 +108,7 @@ public class DisableVideoAutoPlayHook {
                 if (FeatureFlags.disableVideoAutoPlay) param.setResult(true);
             }
         });
+        io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("DisableVideoAutoPlay");
     }
 
     private void hookManualPlayOverlayLifecycle() {

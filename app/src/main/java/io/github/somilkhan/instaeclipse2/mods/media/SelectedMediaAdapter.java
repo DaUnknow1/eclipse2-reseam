@@ -32,7 +32,7 @@ import java.util.Set;
 
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
-/** Resolved against the loaded APK; the resolved bindings are persisted in {@link DexKitCache}. */
+/** Resolved against the loaded APK; the resolved bindings are persisted in {@link DexKitCache}, one entry per Instagram version and cache schema. */
 final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
     private static final String MEDIA = "com.instagram.feed.media.Media";
     private static final String CACHE_BINDINGS = "MediaAdapter.bindings";
@@ -48,6 +48,7 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
 
     static synchronized void install(DexKitBridge bridge, ClassLoader loader) {
         if (installed != null && installed.mediaClass.getClassLoader() == loader) return;
+        long t0 = android.os.SystemClock.elapsedRealtime();
         try {
             if (DexKitCache.isCacheValid()) {
                 SelectedMediaAdapter restored = restore(loader);
@@ -59,17 +60,49 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
                 }
             }
             SelectedMediaAdapter adapter = new SelectedMediaAdapter(loader.loadClass(MEDIA));
-            for (String key : new String[]{"video_dash_manifest", "video_versions", "image_versions2",
+            adapter.loadCached(loader);
+            // Resolve only what the cache did not restore. This used to be all-or-nothing, so one
+            // binding that no longer decoded meant 13 properties were resolved through DexKit on
+            // every launch — 9.6 s of a warm start on the owner's device, every time.
+            // Properties this Instagram build does not have (4 of the 17 on 457) never get a
+            // binding, so "resolve what the cache did not restore" kept searching DexKit for them
+            // on every launch. A clean search that finds nothing is remembered like a hit.
+            Set<String> absent = loadAbsent();
+            Set<String> newlyAbsent = new LinkedHashSet<>();
+            int attempted = 0;
+            for (String key : pending(new String[]{"video_dash_manifest", "video_versions", "image_versions2",
                     "carousel_media", "user", "has_audio", "media_type", "original_media_type",
-                    "is_story_image_with_music"}) adapter.resolve(bridge, loader, MEDIA, key);
-            adapter.resolve(bridge, loader, IgModels.userClassName(), "username");
-            for (String key : new String[]{"url", "width", "height", "frame_rate", "codecs", "bitrate"}) {
-                for (String type : MediaClassNames.IMMUTABLE_PANDO_VIDEO_VERSION) adapter.resolve(bridge, loader, type, key);
-                for (String type : MediaClassNames.VIDEO_VERSION) adapter.resolve(bridge, loader, type, key);
+                    "is_story_image_with_music"}, adapter.bindings.keySet(), absent)) {
+                attempted++;
+                if (adapter.resolve(bridge, loader, MEDIA, key) && !adapter.bindings.containsKey(key)) newlyAbsent.add(key);
             }
-            adapter.resolve(bridge, loader, "com.instagram.model.mediasize.ImmutablePandoImageInfo", "candidates");
+            for (String key : pending(new String[]{"username"}, adapter.bindings.keySet(), absent)) {
+                attempted++;
+                if (adapter.resolve(bridge, loader, IgModels.userClassName(), key) && !adapter.bindings.containsKey(key)) newlyAbsent.add(key);
+            }
+            for (String key : pending(new String[]{"url", "width", "height", "frame_rate", "codecs", "bitrate"},
+                    adapter.bindings.keySet(), absent)) {
+                attempted++;
+                boolean clean = true;
+                for (String type : MediaClassNames.IMMUTABLE_PANDO_VIDEO_VERSION) clean &= adapter.resolve(bridge, loader, type, key) || adapter.bindings.containsKey(key);
+                for (String type : MediaClassNames.VIDEO_VERSION) clean &= adapter.resolve(bridge, loader, type, key) || adapter.bindings.containsKey(key);
+                if (clean && !adapter.bindings.containsKey(key)) newlyAbsent.add(key);
+            }
+            for (String key : pending(new String[]{"candidates"}, adapter.bindings.keySet(), absent)) {
+                attempted++;
+                if (adapter.resolve(bridge, loader, "com.instagram.model.mediasize.ImmutablePandoImageInfo", key)
+                        && !adapter.bindings.containsKey(key)) newlyAbsent.add(key);
+            }
+            if (adapter.reelItemMedia == null && !absent.contains(STORY_ITEM)) {
+                attempted++;
+                if (adapter.resolveStoryItem(bridge, loader) && adapter.reelItemMedia == null) newlyAbsent.add(STORY_ITEM);
+            }
+            if (attempted > 0) {
+                adapter.saveCached();
+                absent.addAll(newlyAbsent);
+                saveAbsent(absent);
+            }
             adapter.named(loader, MEDIA, "id", "getId");
-            adapter.resolveStoryItem(bridge, loader);
             for (String type : new String[]{"com.instagram.common.typedurl.ImageUrl",
                     MediaClassNames.VIDEO_VERSION_INTF[0], MediaClassNames.VIDEO_VERSION_INTF[1]}) {
                 adapter.named(loader, type, "url", "getUrl");
@@ -82,7 +115,9 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
                     + " manifest=" + adapter.bindings.containsKey("video_dash_manifest")
                     + " direct=" + adapter.bindings.containsKey("video_versions")
                     + " story=" + (adapter.reelItemMedia != null)
-                    + " hashed=" + (IgModels.accessor(adapter.mediaClass) != null));
+                    + " hashed=" + (IgModels.accessor(adapter.mediaClass) != null)
+                    + " searched=" + attempted + " absent=" + absent
+                    + " in " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms");
         } catch (Throwable ignored) {
             installed = null;
             ModuleLog.line("(IE|MediaAdapter) installation unavailable");
@@ -387,7 +422,70 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
         } catch (Throwable ignored) { return null; }
         return targets.size() == 1 ? targets.iterator().next() : null;
     }
-    private void resolveStoryItem(DexKitBridge bridge, ClassLoader loader) {
+    private static final String CACHE_KEYS = "MediaAdapter_keys";
+
+    /** Persists the resolved getters so a warm start never queries DexKit for them. */
+    private void saveCached() {
+        if (bindings.isEmpty()) return;
+        StringBuilder keys = new StringBuilder();
+        for (Map.Entry<String, List<Method>> e : bindings.entrySet()) {
+            if (e.getValue().isEmpty()) continue;
+            io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.saveMethods("MediaAdapter_b_" + e.getKey(), e.getValue());
+            if (keys.length() > 0) keys.append('|');
+            keys.append(e.getKey());
+        }
+        io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.saveString("MediaAdapter_story",
+                reelItemMedia == null ? "" : "1");
+        if (reelItemMedia != null) io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.saveMethod("MediaAdapter_storyItem", reelItemMedia);
+        io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.saveString(CACHE_KEYS, keys.toString());
+    }
+
+    /**
+     * Restores every binding that still decodes against this build, and names the ones that do
+     * not so the next launch's log says which property to look at. The caller re-resolves only
+     * what is missing afterwards.
+     */
+    private void loadCached(ClassLoader loader) {
+        try {
+            if (!io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.isCacheValid()) return;
+            String keys = io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.loadString(CACHE_KEYS);
+            if (keys == null || keys.isEmpty()) {
+                ModuleLog.line("(IE|MediaAdapter) no cached bindings yet");
+                return;
+            }
+            int restored = 0;
+            List<String> stale = new ArrayList<>();
+            for (String key : keys.split("\\|")) {
+                List<Method> ms = io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.loadMethods("MediaAdapter_b_" + key, loader);
+                if (ms == null || ms.isEmpty()) {
+                    stale.add(key);
+                    continue;
+                }
+                for (Method m : ms) add(key, m);
+                restored++;
+            }
+            if ("1".equals(io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.loadString("MediaAdapter_story"))) {
+                Method story = io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.loadMethod("MediaAdapter_storyItem", loader);
+                if (story != null) {
+                    reelItemClass = story.getDeclaringClass();
+                    reelItemMedia = story;
+                    reelItemMedia.setAccessible(true);
+                } else {
+                    stale.add("story_item");
+                }
+            }
+            ModuleLog.line("(IE|MediaAdapter) bindings from cache keys=" + restored
+                    + (stale.isEmpty() ? "" : " stale=" + stale));
+        } catch (Throwable t) {
+            bindings.clear();
+            reelItemClass = null;
+            reelItemMedia = null;
+            ModuleLog.line("(IE|MediaAdapter) cached bindings unusable: " + t);
+        }
+    }
+
+    /** True when the search ran without throwing (so a miss is permanent for this build). */
+    private boolean resolveStoryItem(DexKitBridge bridge, ClassLoader loader) {
         try {
             String type = "com.instagram.model.reels.ReelItem";
             Set<Method> matches = new LinkedHashSet<>();
@@ -402,7 +500,10 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
                 reelItemMedia = matches.iterator().next();
                 reelItemMedia.setAccessible(true);
             }
-        } catch (Throwable ignored) { }
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     static Object uniqueObject(Object holder, Class<?> type, int depth) {
@@ -455,13 +556,45 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
         } catch (Throwable ignored) { }
     }
 
-    private void resolve(DexKitBridge bridge, ClassLoader loader, String type, String key) {
+    private static final String STORY_ITEM = "story_item";
+    private static final String CACHE_ABSENT = "MediaAdapter_absent";
+
+    /** Keys from {@code wanted} that still need a DexKit search: not bound, not known to be absent. */
+    static List<String> pending(String[] wanted, Set<String> bound, Set<String> absent) {
+        List<String> out = new ArrayList<>();
+        for (String key : wanted) if (!bound.contains(key) && !absent.contains(key)) out.add(key);
+        return out;
+    }
+
+    static Set<String> parseKeys(String joined) {
+        Set<String> out = new LinkedHashSet<>();
+        if (joined != null) for (String k : joined.split("\\|")) if (!k.isEmpty()) out.add(k);
+        return out;
+    }
+
+    static String joinKeys(Set<String> keys) { return String.join("|", keys); }
+
+    private static Set<String> loadAbsent() {
+        if (!io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.isCacheValid()) return new LinkedHashSet<>();
+        return parseKeys(io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.loadString(CACHE_ABSENT));
+    }
+
+    private static void saveAbsent(Set<String> absent) {
+        io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.saveString(CACHE_ABSENT, joinKeys(absent));
+    }
+
+    /**
+     * Looks {@code key} up on {@code type}. Returns true when the search ran cleanly (no errors),
+     * i.e. whatever it found, or did not find, will be the same on the next launch of this build.
+     */
+    private boolean resolve(DexKitBridge bridge, ClassLoader loader, String type, String key) {
         // Schema-key tables also match <clinit>()V. Filter its DEX metadata BEFORE trying
         // Java reflection: DexKit cannot turn a class initializer into a java.lang.Method.
         Resolution result = new Resolution();
         collectCandidates(bridge, loader, type, key, false, result);
         collectCandidates(bridge, loader, type, key, true, result);
-        if (result.errors != 0 || result.matches.size() != 1) return;
+        if (result.errors != 0) return false;
+        if (result.matches.size() != 1) return true;
         try {
             Method method = result.matches.iterator().next();
             add(key, method);
@@ -471,6 +604,7 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
                 try { add(key, iface.getMethod(method.getName())); } catch (Throwable ignored) { }
             }
         } catch (Throwable ignored) { }
+        return true;
     }
 
     private static final class Resolution {

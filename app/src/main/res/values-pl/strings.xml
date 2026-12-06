@@ -719,4 +719,13 @@ Pozostań na tym ekranie do zakończenia.</string>
     <string name="ie_pacing_stop">Zatrzymaj</string>
     <string name="ie_pacing_hide">Ukryj</string>
     <string name="ie_pacing_stopped">Zatrzymano po %1$d z %2$d</string>
+    <string name="ig_dialog_confirm_follow">Pytaj przed obserwowaniem</string>
+    <string name="ig_dialog_confirm_unfollow">Pytaj przed przestaniem obserwowania lub anulowaniem prośby</string>
+    <string name="ig_confirm_follow_title">Obserwować ten profil?</string>
+    <string name="ig_confirm_unfollow_title">Przestać obserwować ten profil?</string>
+    <string name="ig_confirm_cancel_request_title">Wycofać prośbę o obserwowanie?</string>
+    <string name="ig_confirm_follow_action">Obserwuj</string>
+    <string name="ig_confirm_unfollow_action">Przestań obserwować</string>
+    <string name="ig_confirm_cancel_request_action">Wycofaj</string>
+    <string name="ig_confirm_follow_keep">Nie teraz</string>
 </resources>

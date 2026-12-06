@@ -16,8 +16,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
@@ -274,6 +274,8 @@ public class ReelDownloadHook {
     private static final ThreadLocal<Object[]> SHEET = new ThreadLocal<>(); // {media, controller}
     private static final java.util.Set<Object> ROWS_ADDED =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+    private static final java.util.concurrent.atomic.AtomicInteger SHEET_TRACE_COUNT =
+            new java.util.concurrent.atomic.AtomicInteger();
 
     private static boolean installSheetRowInjection(DexKitBridge bridge, ClassLoader cl,
                                                     java.util.Collection<Class<?>> candidates) {
@@ -314,6 +316,26 @@ public class ReelDownloadHook {
                         holderAdd.put(m, add);
                     } catch (Throwable ignored) { }
                 }
+                {
+                    // 457: A0B adds most rows through X.0Ckv.A0c -> A0d (the controller's own
+                    // void(Option, Holder) adders only run for a few rows). Shape:
+                    // void(Context, MediaOption$Option, RowHolder, ..., Integer, String); the holder
+                    // exposes void(Context, OnClickListener, String, int) simple-row adders.
+                    for (var md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                            .returnType("void")
+                            .paramTypes("android.content.Context", MEDIA_OPTION, null, null,
+                                    "java.lang.Integer", "java.lang.String")))) {
+                        try {
+                            Method m = md.getMethodInstance(cl);
+                            Method add = findContextRowAdder(m.getParameterTypes()[2]);
+                            if (add == null || rowAdders.contains(m)) continue;
+                            m.setAccessible(true);
+                            add.setAccessible(true);
+                            rowAdders.add(m);
+                            holderAdd.put(m, add);
+                        } catch (Throwable ignored) { }
+                    }
+                }
                 if (rowAdders.isEmpty()) continue;
 
                 XC_MethodHook ctx = new XC_MethodHook() {
@@ -325,7 +347,13 @@ public class ReelDownloadHook {
                             if (controller == null && ctrl.isInstance(a)) controller = a;
                             if (media == null) media = findMedia(a);
                         }
-                        SHEET.set(new Object[]{media, controller});
+                        SHEET.set(new Object[]{media, controller, Boolean.FALSE});
+                        if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
+                            ModuleLog.line("(IE|Reel|DEBUG) sheet builder fired method=" + param.method
+                                    + " args=" + describeArgs(param.args)
+                                    + " media=" + (media == null ? "null" : media.getClass().getName())
+                                    + " flags=reel:" + FeatureFlags.enableReelDownload);
+                        }
                     }
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) { SHEET.remove(); }
@@ -337,27 +365,62 @@ public class ReelDownloadHook {
                 for (Method m : rowAdders) {
                     m.setAccessible(true);
                     final Method add = holderAdd.get(m);
+                    final boolean ctxStyle = isContextRowAdder(add);
+                    final int optIdx = ctxStyle ? 1 : 0, holderIdx = ctxStyle ? 2 : 1;
                     XposedBridge.hookMethod(m, new XC_MethodHook() {
                         @Override
                         protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                            if (!FeatureFlags.enableReelDownload || param.args[1] == null) return;
-                            if ("DOWNLOAD".equals(((Enum<?>) param.args[0]).name())
-                                    && ROWS_ADDED.contains(param.args[1])) param.setResult(null);
+                            if (!FeatureFlags.enableReelDownload || param.args[holderIdx] == null
+                                    || param.args[optIdx] == null) return;
+                            if ("DOWNLOAD".equals(((Enum<?>) param.args[optIdx]).name())
+                                    && ROWS_ADDED.contains(param.args[holderIdx])) param.setResult(null);
                         }
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
                             if (!FeatureFlags.enableReelDownload) return;
                             Object[] sheet = SHEET.get();
-                            Object holder = param.args[1];
-                            if (sheet == null || sheet[0] == null || holder == null) return;
-                            if (!"SHARE".equals(((Enum<?>) param.args[0]).name()) || ROWS_ADDED.contains(holder)) return;
+                            Object holder = param.args[holderIdx];
+                            if (SHEET_TRACE_COUNT.getAndIncrement() < 20) {
+                                ModuleLog.line("(IE|Reel|DEBUG) row-adder fired method=" + param.method
+                                        + " enum=" + (param.args[optIdx] == null ? "null" : ((Enum<?>) param.args[optIdx]).name())
+                                        + " sheet=" + (sheet != null)
+                                        + " holder=" + (holder == null ? "null" : holder.getClass().getName()));
+                            }
+                            if (holder == null || ROWS_ADDED.contains(holder)) return;
+                            // One Download row per sheet, even if rows go through several adders/holders.
+                            if (sheet != null && Boolean.TRUE.equals(sheet[2])) return;
+                            // SHARE is normally present, but newer/eligible menus can omit it.
+                            // Inject after the first row that reaches this shared row-adder instead
+                            // of making SHARE an undocumented prerequisite.
                             try {
-                                Activity act = findActivity(param.thisObject);
-                                if (act == null) return;
-                                final Object media = sheet[0], controller = sheet[1];
-                                add.invoke(holder, I18n.t(act, R.string.ig_dl_title), resolveDownloadIcon(act),
-                                        (View.OnClickListener) v -> startReelDownload(act, media, controller));
+                                Object media = sheet != null ? sheet[0] : null;
+                                Object controller = sheet != null ? sheet[1] : param.thisObject;
+                                if (media == null) media = findMedia(param.thisObject);
+                                if (media == null) media = findMedia(holder);
+                                if (media == null) {
+                                    ModuleLog.line("(IE|Reel) ⚠️ row reached but Media was not found; holder="
+                                            + holder.getClass().getName());
+                                    return;
+                                }
+                                Activity act = ctxStyle ? unwrapActivity(param.args[0]) : null;
+                                if (act == null) act = findActivity(param.thisObject);
+                                if (act == null) act = findActivity(holder);
+                                if (act == null && controller != param.thisObject) act = findActivity(controller);
+                                if (act == null) {
+                                    ModuleLog.line("(IE|Reel) ⚠️ row reached but Activity was not found; holder="
+                                            + holder.getClass().getName());
+                                    return;
+                                }
+                                final Object mediaCopy = media, controllerCopy = controller;
+                                final Activity activityCopy = act;
+                                invokeRowAdder(add, holder, activityCopy, I18n.t(activityCopy, R.string.ig_dl_title),
+                                        resolveDownloadIcon(activityCopy),
+                                        v -> startReelDownload(activityCopy, mediaCopy, controllerCopy));
+                                addExtraReelRows(add, holder, activityCopy, mediaCopy, controllerCopy);
                                 ROWS_ADDED.add(holder);
+                                if (sheet != null) sheet[2] = Boolean.TRUE;
+                                ModuleLog.line("(IE|Reel) ✅ Download row injected; holder="
+                                        + holder.getClass().getName());
                             } catch (Throwable t) {
                                 ModuleLog.line("(IE|Reel) ❌ add download row: " + t);
                             }
@@ -374,6 +437,48 @@ public class ReelDownloadHook {
             ModuleLog.line("(IE|Reel) ❌ installSheetRowInjection: " + t);
         }
         return false;
+    }
+
+    /** 457 holder: first (by name) instance void(Context, OnClickListener, String, int) method. */
+    static Method findContextRowAdder(Class<?> holder) {
+        Method best = null;
+        for (Method h : holder.getDeclaredMethods()) {
+            if (!isContextRowAdder(h) || java.lang.reflect.Modifier.isStatic(h.getModifiers())) continue;
+            if (best == null || h.getName().compareTo(best.getName()) < 0) best = h;
+        }
+        return best;
+    }
+
+    static boolean isContextRowAdder(Method m) {
+        if (m == null || m.getReturnType() != void.class) return false;
+        Class<?>[] p = m.getParameterTypes();
+        return p.length == 4 && p[0] == android.content.Context.class
+                && p[1] == View.OnClickListener.class && p[2] == String.class && p[3] == int.class;
+    }
+
+    private static void invokeRowAdder(Method add, Object holder, Activity act, String title, int icon,
+                                       View.OnClickListener click) throws Exception {
+        if (isContextRowAdder(add)) add.invoke(holder, act, click, title, icon);
+        else add.invoke(holder, title, icon, click);
+    }
+
+    private static Activity unwrapActivity(Object ctx) {
+        while (ctx instanceof android.content.ContextWrapper) {
+            if (ctx instanceof Activity) return (Activity) ctx;
+            ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
+        }
+        return null;
+    }
+
+    private static String describeArgs(Object[] args) {
+        if (args == null) return "null";
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < args.length; i++) {
+            if (i > 0) out.append(',');
+            Object a = args[i];
+            out.append(a == null ? "null" : a.getClass().getName());
+        }
+        return out.append(']').toString();
     }
 
     /**
@@ -805,17 +910,64 @@ public class ReelDownloadHook {
     }
 
     /** Reads the icon drawable ID from MediaOption$Option.DOWNLOAD enum value. */
+    /**
+     * The 457 reels-tab sheet (X.0Ckr.A0B) never goes through the feed menu builder, so the rows
+     * the feed post menu gets (Copy caption, Media info, Copy media link) are added here too.
+     */
+    private static void addExtraReelRows(Method add, Object holder, Activity act, Object media, Object controller) {
+        if (FeatureFlags.enableCaptionCopy) tryRow(add, holder, act, R.string.ig_caption_copy_menu_item, "COPY_LINK",
+                v -> io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.copyCaptionFor(act, media));
+        if (FeatureFlags.offerMediaInfo) tryRow(add, holder, act, R.string.ig_media_info_title, "WHY_AM_I_SEEING_THIS",
+                v -> MediaInfo.show(act, media, controller));
+        if (FeatureFlags.copyMediaLink) tryRow(add, holder, act, R.string.ig_copy_link_title, "COPY_LINK",
+                v -> PostDownloadContextMenuHook.triggerCopyLink(act, media, controller));
+    }
+
+    private static void tryRow(Method add, Object holder, Activity act, int title, String iconOf, View.OnClickListener click) {
+        try {
+            invokeRowAdder(add, holder, act, I18n.t(act, title), optionIcon(act, iconOf), click);
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|Reel) ⚠️ extra row failed: " + t);
+        }
+    }
+
+    /** IG's own drawable id for a MediaOption (the row adder takes a host resource id). */
+    static int optionIcon(Context ctx, String option) {
+        try {
+            Class<?> optionClass = ctx.getClassLoader().loadClass("com.instagram.feed.media.mediaoption.MediaOption$Option");
+            for (Object val : (Object[]) optionClass.getMethod("values").invoke(null)) {
+                if (!val.toString().equals(option)) continue;
+                Field f;
+                try { f = val.getClass().getDeclaredField("iconDrawable"); }
+                catch (NoSuchFieldException e) { f = val.getClass().getField("iconDrawable"); }
+                f.setAccessible(true);
+                Object icon = f.get(val);
+                if (icon instanceof Integer id) return id;
+            }
+        } catch (Throwable ignored) { }
+        return 0;
+    }
+
     private static int resolveDownloadIcon(Context ctx) {
         try {
             Class<?> optionClass = ctx.getClassLoader()
                     .loadClass("com.instagram.feed.media.mediaoption.MediaOption$Option");
             for (Object val : (Object[]) optionClass.getMethod("values").invoke(null)) {
                 if (val.toString().contains("DOWNLOAD")) {
-                    Field f = val.getClass().getField("iconDrawable");
-                    return (int) f.get(val);
+                    Field f;
+                    try {
+                        f = val.getClass().getDeclaredField("iconDrawable");
+                    } catch (NoSuchFieldException missingDeclared) {
+                        f = val.getClass().getField("iconDrawable");
+                    }
+                    f.setAccessible(true);
+                    Object icon = f.get(val);
+                    if (icon instanceof Integer resourceId && resourceId != 0) return resourceId;
                 }
             }
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|Reel) ⚠️ DOWNLOAD icon lookup failed: " + t.getClass().getSimpleName());
+        }
         return 0;
     }
 }

@@ -53,6 +53,15 @@ public class ScreenshotTest {
     @Test public void helpLight() { render("help_light", new HelpFragment(), false); }
     @Test @Config(qualifiers = "+night") public void helpDark() { render("help_dark", new HelpFragment(), true); }
 
+    // A10: large-font (1.3x) renders, light and dark.
+    @Test public void homeLargeFontLight() { org.robolectric.RuntimeEnvironment.setFontScale(1.3f); render("home_largefont_light", null, false); }
+    @Test @Config(qualifiers = "+night") public void homeLargeFontDark() { org.robolectric.RuntimeEnvironment.setFontScale(1.3f); render("home_largefont_dark", null, true); }
+    @Test public void featuresLargeFontLight() { org.robolectric.RuntimeEnvironment.setFontScale(1.3f); render("features_largefont_light", new FeaturesFragment(), false); }
+    @Test @Config(qualifiers = "+night") public void featuresLargeFontDark() { org.robolectric.RuntimeEnvironment.setFontScale(1.3f); render("features_largefont_dark", new FeaturesFragment(), true); }
+    @Test public void logsLargeFontLight() { org.robolectric.RuntimeEnvironment.setFontScale(1.3f); render("logs_largefont_light", new LoggingFragment(), false); }
+    @Test public void helpLargeFontLight() { org.robolectric.RuntimeEnvironment.setFontScale(1.3f); render("help_largefont_light", new HelpFragment(), false); }
+    @Test @Config(qualifiers = "+night") public void helpLargeFontDark() { org.robolectric.RuntimeEnvironment.setFontScale(1.3f); render("help_largefont_dark", new HelpFragment(), true); }
+
     @org.junit.Before
     public void setUp() {
         // Infinite animations (auto-scrolling carousels, indeterminate progress) would otherwise
