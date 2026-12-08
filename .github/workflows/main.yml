@@ -22,6 +22,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # The baked seed must match DexQuery's runtime-fingerprint key format; a stale seed is
+      # either silently ignored (cold first launch) or, worse, predates the collision fix.
+      - name: DexKit seed schema check
+        run: python3 .github/scripts/check-dex-seed.py
+
       # MyInsta parity gate: every MyInsta 27.1.1 item has a decision and status (Phase 3, A10).
       - name: MyInsta parity check
         run: python3 tools/parity/build_matrix.py --check

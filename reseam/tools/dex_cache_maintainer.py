@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
 """Auto-add the DexKit query cache to Eclipse-2 hooks.
-
-DexKit's ``DexKitBridge`` is final, but ``MethodData.getDescriptor()`` +
-``DexKitBridge.getMethodData(String)`` let us persist and rebuild a ``MethodDataList``
-*without* rescanning the dex.  This tool rewrites every ``bridge.findMethod(...)`` call to
-
-    DexQuery.findMethod(bridge, "<content key>", ...)
-
 ``DexQuery`` caches the method descriptors (including empty/negative results) through
 ``DexKitCache``.  Existing loops keep working unchanged because the return type is still
 ``MethodDataList``; filters that inspect ``MethodData`` still see real objects.
@@ -15,12 +8,6 @@ Usage:
     python tools/dex_cache_maintainer.py <source-root>            # report only
     python tools/dex_cache_maintainer.py <source-root> --write    # apply
 
-The key is a hash of the normalised query expression, so reformatting is harmless and
-identical queries share one entry.  Run a completed sweep afterwards and refresh
-``app/src/main/assets/eclipse2_dexkit_seed.json`` so fresh installs start warm.
-
-Review the diff before committing.  The wrapper falls back to the real query if a cached
-descriptor can no longer be resolved, so a bad cache cannot break a hook.
 """
 from __future__ import annotations
 

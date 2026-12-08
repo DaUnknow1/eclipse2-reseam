@@ -111,6 +111,8 @@ dependencies {
     implementation libs.constraintlayout
     implementation libs.gson
     implementation libs.dexkit
+    // DexQueryKey hashes DexKit's FlatBuffer form so cache keys include dynamic query inputs.
+    implementation libs.flatbuffers
     implementation 'com.google.android.material:material:1.12.0'
     implementation "androidx.documentfile:documentfile:1.1.0"
     implementation "androidx.dynamicanimation:dynamicanimation:1.0.0"

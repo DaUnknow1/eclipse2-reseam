@@ -23,32 +23,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
  * Caches DexKit-resolved method signatures in SharedPreferences, keyed by
- * Instagram's version code plus {@link #CACHE_SCHEMA}. On the first run (or after an IG update), DexKit
- * runs as normal and saves each resolved {@link Method} descriptor. On every
- * subsequent launch of the same IG version, the saved descriptor is used to
- * look up the {@link Method} via reflection — skipping DexKit entirely.
- *
- * <p>The key deliberately does not include the module APK's size/mtime: that changed on every
- * rebuild and forced a full cold discovery sweep (minutes on IG's dex) on the first launch after
- * each build. Bump {@link #CACHE_SCHEMA} instead when a query or its descriptor semantics change.
- *
- * <h3>Usage pattern (single method)</h3>
- * <pre>
- *   if (DexKitCache.isCacheValid()) {
- *       Method m = DexKitCache.loadMethod("MyHook", classLoader);
- *       if (m != null) { hookIt(m); return; }
- *   }
- *   // DexKit path
- *   Method m = findViaDexKit(bridge);
- *   if (m != null) {
- *       DexKitCache.saveMethod("MyHook", m);
- *       hookIt(m);
- *   }
- * </pre>
- *
- * <h3>Separator</h3>
- * Method descriptors are encoded as {@code className + NUL + methodName + NUL + descriptor}.
- * The NUL character ({@code \u0000}) never appears in class/method names or JVM descriptors.
+ * Instagram's version code plus
  */
 public class DexKitCache {
 
@@ -58,11 +33,9 @@ public class DexKitCache {
     /** Baked descriptor snapshot generated once from a completed phone sweep (see seed export). */
     private static final String SEED_ASSET = "eclipse2_dexkit_seed.json";
     /**
-     * Bump when a DexKit query/matcher (or the descriptor encoding) changes. It replaces the old
-     * module-APK size/mtime component of the cache key, which invalidated the whole cache on every
-     * module rebuild.
+     * Bump when a DexKit query/matcher (or the descriptor encoding) changes.
      */
-    public static final int CACHE_SCHEMA = 3;
+    public static final int CACHE_SCHEMA = 4;
 
     private static SharedPreferences prefs;
     private static boolean cacheValid = false;
@@ -90,7 +63,15 @@ public class DexKitCache {
         } else {
             cacheValid = false;
             prefs.edit().clear().putString(KEY_VER, igVersion).apply();
-            ModuleLog.line("(DexKitCache) Version " + stored + " → " + igVersion + ", cache cleared");
+            // A schema bump keeps the same Instagram version, and the new seed is keyed for it.
+            // Seed after clearing so upgrading users do not pay for a full cold sweep; an IG
+            // update still fails the seed's key check and starts cold.
+            if (seedFromAsset(context, igVersion)) {
+                cacheValid = true;
+                ModuleLog.line("(DexKitCache) Seeded from " + SEED_ASSET + " after clearing " + stored);
+            } else {
+                ModuleLog.line("(DexKitCache) Version " + stored + " → " + igVersion + ", cache cleared");
+            }
         }
     }
 

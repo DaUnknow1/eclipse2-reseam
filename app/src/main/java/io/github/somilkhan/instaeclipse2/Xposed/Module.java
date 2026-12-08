@@ -16,8 +16,12 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -188,8 +192,8 @@ public class Module extends io.github.libxposed.api.XposedModule {
      * library lookup first, then copy the library out of the module APK and load that.
      */
     private static void loadDexKit(android.content.pm.ApplicationInfo appInfo) {
-        File extracted = new File(moduleLibDir, "libdexkit.so");
-        if (extracted.isFile()) {
+        File extracted = moduleLibDir != null ? new File(moduleLibDir, "libdexkit.so") : null;
+        if (extracted != null && extracted.isFile()) {
             System.load(extracted.getAbsolutePath());
             return;
         }
@@ -201,26 +205,92 @@ public class Module extends io.github.libxposed.api.XposedModule {
             // The module classloader of some loaders does not map the APK's libraries.
         }
 
-        String abi = Build.SUPPORTED_ABIS[0];
-        try {
-            File dir = new File(appInfo.dataDir, "code_cache/eclipse2");
-            if (!dir.isDirectory() && !dir.mkdirs()) {
-                throw new java.io.IOException("cannot create " + dir);
+        Set<String> packaged = packagedDexKitAbis();
+        // A directory install (or an unreadable module APK) gives no packaged-ABI list here.
+        // Try every process-compatible device ABI so the extraction attempt reports the real
+        // missing path instead of a vague "no candidate" error.
+        Set<String> available = packaged.isEmpty()
+                ? new LinkedHashSet<>(java.util.Arrays.asList(Build.SUPPORTED_ABIS))
+                : packaged;
+        List<String> candidates = DexKitAbi.candidates(
+                Build.SUPPORTED_ABIS, available, android.os.Process.is64Bit());
+        if (candidates.isEmpty()) {
+            throw new UnsatisfiedLinkError("no compatible libdexkit.so in " + moduleSourceDir
+                    + " (device ABIs " + java.util.Arrays.toString(Build.SUPPORTED_ABIS)
+                    + ", packaged " + packaged + ")");
+        }
+
+        List<String> failures = new ArrayList<>();
+        for (String abi : candidates) {
+            try {
+                File library = extractDexKit(abi, appInfo);
+                library.setReadable(true, true);
+                library.setExecutable(true, true);
+                System.load(library.getAbsolutePath());
+                ModuleLog.line("(InstaEclipse) libdexkit.so loaded for " + abi
+                        + " (pageSize=" + pageSizeBytes() + ") from " + library);
+                return;
+            } catch (Throwable failure) {
+                // A foreign-bitness or unreadable variant can fail; try the next packaged ABI
+                // the process supports before giving up.
+                failures.add(abi + ": " + failure);
             }
-            File library = new File(dir, "libdexkit-" + abi + ".so");
+        }
+        throw new UnsatisfiedLinkError(
+                "libdexkit.so could not be loaded from " + moduleSourceDir
+                        + " (pageSize=" + pageSizeBytes() + "); tried " + failures);
+    }
+
+    /** Page size for the 16 KB compatibility diagnostics; -1 when the platform call is unavailable. */
+    private static long pageSizeBytes() {
+        try {
+            return android.system.Os.sysconf(android.system.OsConstants._SC_PAGESIZE);
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+
+    /** ABI directories inside this module APK that carry DexKit's native library. */
+    private static Set<String> packagedDexKitAbis() {
+        Set<String> abis = new LinkedHashSet<>();
+        if (moduleSourceDir == null) return abis;
+        try (ZipFile apk = new ZipFile(moduleSourceDir)) {
+            Enumeration<? extends ZipEntry> entries = apk.entries();
+            while (entries.hasMoreElements()) {
+                String name = entries.nextElement().getName();
+                if (!name.startsWith("lib/") || !name.endsWith("/libdexkit.so")) continue;
+                String[] parts = name.split("/");
+                if (parts.length == 3) abis.add(parts[1]);
+            }
+        } catch (Throwable ignored) {
+            // Not a zip (directory install) or unreadable: the caller reports the mismatch.
+        }
+        return abis;
+    }
+
+    /** Copies the requested ABI's library out of the module APK (idempotent). */
+    private static File extractDexKit(String abi, android.content.pm.ApplicationInfo appInfo) throws java.io.IOException {
+        File dir = new File(appInfo.dataDir, "code_cache/eclipse2");
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            throw new java.io.IOException("cannot create " + dir);
+        }
+        try (ZipFile apk = new ZipFile(moduleSourceDir)) {
+            ZipEntry entry = apk.getEntry("lib/" + abi + "/libdexkit.so");
+            if (entry == null) {
+                throw new java.io.FileNotFoundException("lib/" + abi + "/libdexkit.so in " + moduleSourceDir);
+            }
+            // Include the entry CRC in the extracted name: a module update must not keep loading
+            // a lib copied from the previous APK. In particular, a pre-16 KB lib cached here
+            // would keep failing on a 16 KB-page device even after the bundle was fixed.
+            File library = new File(dir,
+                    "libdexkit-" + abi + "-" + Long.toHexString(entry.getCrc()) + ".so");
             if (!library.isFile() || library.length() == 0) {
                 File temp = new File(dir, library.getName() + ".tmp");
-                try (ZipFile apk = new ZipFile(moduleSourceDir)) {
-                    ZipEntry entry = apk.getEntry("lib/" + abi + "/libdexkit.so");
-                    if (entry == null) {
-                        throw new java.io.FileNotFoundException("lib/" + abi + "/libdexkit.so in " + moduleSourceDir);
-                    }
-                    try (InputStream in = apk.getInputStream(entry);
-                            OutputStream out = new FileOutputStream(temp)) {
-                        byte[] buffer = new byte[64 * 1024];
-                        for (int read = in.read(buffer); read != -1; read = in.read(buffer)) {
-                            out.write(buffer, 0, read);
-                        }
+                try (InputStream in = apk.getInputStream(entry);
+                        OutputStream out = new FileOutputStream(temp)) {
+                    byte[] buffer = new byte[64 * 1024];
+                    for (int read = in.read(buffer); read != -1; read = in.read(buffer)) {
+                        out.write(buffer, 0, read);
                     }
                 }
                 if (!temp.renameTo(library)) {
@@ -228,13 +298,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
                             temp.toPath(), library.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 }
             }
-            library.setReadable(true, true);
-            library.setExecutable(true, true);
-            System.load(library.getAbsolutePath());
-            ModuleLog.line("(InstaEclipse) libdexkit.so loaded from " + library);
-        } catch (Throwable failure) {
-            throw new UnsatisfiedLinkError(
-                    "libdexkit.so could not be loaded for " + abi + " from " + moduleSourceDir + ": " + failure);
+            return library;
         }
     }
 
