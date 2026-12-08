@@ -91,6 +91,33 @@ public class SettingsManager {
         editor.putInt("downloaderQualityMaxShortSide", FeatureFlags.downloaderQualityMaxShortSide);
         editor.putBoolean("downloaderCompatibility", FeatureFlags.downloaderCompatibility);
         editor.putBoolean("downloaderAllowFallback", FeatureFlags.downloaderAllowFallback);
+
+        // Ported identity/feed/story tools
+        editor.putInt("storyTrayScale", FeatureFlags.storyTrayScale);
+        editor.putInt("feedCornerRadius", FeatureFlags.feedCornerRadius);
+        editor.putString("storyRingColor", FeatureFlags.storyRingColor);
+        editor.putBoolean("backLeavesHome", FeatureFlags.backLeavesHome);
+        editor.putBoolean("hideDmSuggestions", FeatureFlags.hideDmSuggestions);
+        editor.putBoolean("hideInstants", FeatureFlags.hideInstants);
+        editor.putBoolean("enableStickerDownload", FeatureFlags.enableStickerDownload);
+        editor.putBoolean("confirmFeedRefresh", FeatureFlags.confirmFeedRefresh);
+        editor.putBoolean("disableSearchHistory", FeatureFlags.disableSearchHistory);
+        editor.putBoolean("confirmCalls", FeatureFlags.confirmCalls);
+        editor.putBoolean("confirmLikes", FeatureFlags.confirmLikes);
+        editor.putBoolean("confirmFollows", FeatureFlags.confirmFollows);
+        editor.putBoolean("profileMenuTools", FeatureFlags.profileMenuTools);
+        editor.putBoolean("postCountSpoof", FeatureFlags.postCountSpoof);
+        editor.putBoolean("profileSpoofer", FeatureFlags.profileSpoofer);
+        editor.putInt("spoofFollowers", FeatureFlags.spoofFollowers);
+        editor.putInt("spoofFollowing", FeatureFlags.spoofFollowing);
+        editor.putInt("spoofPosts", FeatureFlags.spoofPosts);
+        editor.putBoolean("spoofVerified", FeatureFlags.spoofVerified);
+        editor.putString("spoofName", FeatureFlags.spoofName);
+        editor.putString("spoofUsername", FeatureFlags.spoofUsername);
+        editor.putString("spoofBio", FeatureFlags.spoofBio);
+        editor.putString("spoofAvatar", FeatureFlags.spoofAvatar);
+        editor.putBoolean("profileAnalyzer", FeatureFlags.profileAnalyzer);
+        editor.putString("spoofDevice", FeatureFlags.spoofDevice);
         editor.putBoolean("lockUseFingerprint", FeatureFlags.lockUseFingerprint);
 
         // Quick Toggles
@@ -340,6 +367,33 @@ public class SettingsManager {
         FeatureFlags.downloaderQualityMaxShortSide = prefs.getInt("downloaderQualityMaxShortSide", 0);
         FeatureFlags.downloaderCompatibility = prefs.getBoolean("downloaderCompatibility", false);
         FeatureFlags.downloaderAllowFallback = prefs.getBoolean("downloaderAllowFallback", false);
+
+        // Ported identity/feed/story tools
+        FeatureFlags.storyTrayScale = prefs.getInt("storyTrayScale", 100);
+        FeatureFlags.feedCornerRadius = prefs.getInt("feedCornerRadius", 0);
+        FeatureFlags.storyRingColor = prefs.getString("storyRingColor", "");
+        FeatureFlags.backLeavesHome = prefs.getBoolean("backLeavesHome", false);
+        FeatureFlags.hideDmSuggestions = prefs.getBoolean("hideDmSuggestions", false);
+        FeatureFlags.hideInstants = prefs.getBoolean("hideInstants", false);
+        FeatureFlags.enableStickerDownload = prefs.getBoolean("enableStickerDownload", false);
+        FeatureFlags.confirmFeedRefresh = prefs.getBoolean("confirmFeedRefresh", false);
+        FeatureFlags.disableSearchHistory = prefs.getBoolean("disableSearchHistory", false);
+        FeatureFlags.confirmCalls = prefs.getBoolean("confirmCalls", false);
+        FeatureFlags.confirmLikes = prefs.getBoolean("confirmLikes", false);
+        FeatureFlags.confirmFollows = prefs.getBoolean("confirmFollows", false);
+        FeatureFlags.profileMenuTools = prefs.getBoolean("profileMenuTools", false);
+        FeatureFlags.postCountSpoof = prefs.getBoolean("postCountSpoof", false);
+        FeatureFlags.profileSpoofer = prefs.getBoolean("profileSpoofer", false);
+        FeatureFlags.spoofFollowers = prefs.getInt("spoofFollowers", -1);
+        FeatureFlags.spoofFollowing = prefs.getInt("spoofFollowing", -1);
+        FeatureFlags.spoofPosts = prefs.getInt("spoofPosts", -1);
+        FeatureFlags.spoofVerified = prefs.getBoolean("spoofVerified", false);
+        FeatureFlags.spoofName = prefs.getString("spoofName", "");
+        FeatureFlags.spoofUsername = prefs.getString("spoofUsername", "");
+        FeatureFlags.spoofBio = prefs.getString("spoofBio", "");
+        FeatureFlags.spoofAvatar = prefs.getString("spoofAvatar", "");
+        FeatureFlags.profileAnalyzer = prefs.getBoolean("profileAnalyzer", false);
+        FeatureFlags.spoofDevice = prefs.getString("spoofDevice", "");
         FeatureFlags.lockUseFingerprint = prefs.getBoolean("lockUseFingerprint", true);
 
         // Quick Toggles
@@ -504,6 +558,11 @@ public class SettingsManager {
         FeatureFlags.themePaletteJson = prefs.getString("themePaletteJson", "");
 
         for (String flag : ExtrasFeatures.flags()) ExtrasFeatures.set(flag, prefs.getBoolean(flag, false));
+
+        // Legacy hooks read confirmFollows/confirmFeedRefresh; Eclipse2's catalog/companion
+        // toggles write confirmFollow/confirmUnfollow/confirm_refresh. Either switch enables it.
+        FeatureFlags.confirmFollows = FeatureFlags.confirmFollows || FeatureFlags.confirmFollow || FeatureFlags.confirmUnfollow;
+        FeatureFlags.confirmFeedRefresh = FeatureFlags.confirmFeedRefresh || prefs.getBoolean("confirm_refresh", false);
         io.github.somilkhan.instaeclipse2.utils.feature.CatalogPrefs.load(prefs);
         expireFocusLock();
 

@@ -21,6 +21,7 @@ public final class BrokerPayload {
     public static final String EXPORT = "io.github.somilkhan.instaeclipse2.mods.devops.config.JsonExportActivity";
     public static final String LOCATION = "io.github.somilkhan.instaeclipse2.mods.location.LocationPickerActivity";
     public static final String THEME = "io.github.somilkhan.instaeclipse2.ui.theme.ThemeCustomizerActivity";
+    public static final String PROFILE_PHOTO = "io.github.somilkhan.instaeclipse2.ui.ProfilePhotoPickerActivity";
     public static final String FRAME = "io.github.somilkhan.instaeclipse2.mods.media.VideoFramePickerActivity";
     public static final String FRAME_REQUEST = "selectedDownloadRequest";
     public static final int MAX_PARCEL_BYTES = 600 * 1024;

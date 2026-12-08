@@ -5,6 +5,7 @@
 
 
     <application
+        android:name=".InstaEclipseApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -33,6 +34,11 @@
 
         <activity
             android:name=".mods.devops.config.JsonExportActivity"
+            android:exported="false"
+            android:theme="@style/Theme.InstaEclipse" />
+
+        <activity
+            android:name=".mods.devops.config.DataImportActivity"
             android:exported="false"
             android:theme="@style/Theme.InstaEclipse" />
 
@@ -110,7 +116,33 @@
         </provider>
 
         <activity android:name=".mods.media.VideoFramePickerActivity" android:exported="false" android:theme="@style/Theme.InstaEclipse" />
-        <service android:name=".mods.media.DownloadBrokerService" android:exported="true" /></application>
+        <service android:name=".mods.media.DownloadBrokerService" android:exported="true" />
+
+        <!-- Xposed Meta-data -->
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="@string/app_description" />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="82" />
+        <meta-data
+            android:name="xposedsharedprefs"
+            android:value="true" />
+        <meta-data
+            android:name="xposedscope"
+            android:resource="@array/target_app" />
+
+        <!-- libxposed service (API 102): the framework hands the module app its XposedService
+             binder through this provider (see RemotePrefsMirror). -->
+        <provider
+            android:name="io.github.libxposed.service.XposedProvider"
+            android:authorities="${applicationId}.XposedService"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
+    </application>
 
     <!-- Permissions -->
     <!-- Package visibility: only the Instagram variants in CommonUtils.SUPPORTED_PACKAGES
@@ -159,6 +191,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <!-- Post notifications (required API 33+ to show download progress) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Downloads to a chosen folder: let the app be started from Instagram (battery unrestricted). -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Android 9 and older: saving to shared storage. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
 
 </manifest>

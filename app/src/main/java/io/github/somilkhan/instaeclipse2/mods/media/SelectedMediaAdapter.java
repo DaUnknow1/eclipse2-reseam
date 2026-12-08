@@ -28,7 +28,7 @@ import java.util.Set;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /** Resolved against the loaded APK. The DexKit result is cached per Instagram version + module build (DexKitCache). */
-final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
+public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
     private static final String MEDIA = "com.instagram.feed.media.Media";
     private static volatile SelectedMediaAdapter installed;
     private final Map<String, List<Method>> bindings = new HashMap<>();
@@ -269,6 +269,26 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
                     }
         } catch (Throwable ignored) {}
         return (n == 0 ? "creator has no Media" : n + " Media fields on creator") + accessor;
+    }
+
+    /**
+     * The id of a Media ("&lt;media pk&gt;_&lt;owner pk&gt;"), or null for other objects.
+     * Use it instead of Media.getId(), which IG 457 removed. (Port)
+     */
+    public static String idOf(Object media) {
+        if (media == null || !MEDIA.equals(media.getClass().getName())) return null;
+        SelectedMediaAdapter adapter = installed;
+        if (adapter != null) {
+            try {
+                if (adapter.read(media, "id").value instanceof String id && !id.isEmpty()) return id;
+            } catch (Exception ignored) { }
+        }
+        // Builds where the adapter did not install still have Media.getId().
+        try {
+            return media.getClass().getMethod("getId").invoke(media) instanceof String id && !id.isEmpty() ? id : null;
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return null;
+        }
     }
 
     static Object ownedMenuMedia(Object handler, Class<?> creatorType, Class<?> mediaType) {

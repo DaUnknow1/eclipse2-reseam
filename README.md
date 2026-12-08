@@ -22,13 +22,25 @@
 
 ---
 
-Eclipse 2 is an Xposed module for Instagram on Android 9 and newer, built on the modern libxposed API 102. It adds privacy switches, media downloads, feed cleanup and theming, all controlled from a menu inside Instagram, and it comes with a companion app for status, logs and settings backup. It runs on rooted phones through Vector or LSPosed, and on unrooted phones through LSPatch.
+Eclipse 2 is an Xposed module for Instagram on Android 9 and newer, built on the modern libxposed API 102 with a legacy API 82 fallback, so it loads on current and older Vector/LSPosed builds. It adds privacy switches, media downloads, feed cleanup and theming, all controlled from a menu inside Instagram, and it comes with a companion app for status, logs and settings backup. It runs on rooted phones through Vector or LSPosed, and on unrooted phones through LSPatch.
 
 **[Download the latest APK](https://github.com/somilkhan/Eclipse-2/releases/latest)**. If Eclipse 2 is useful to you, a star on this repo helps other people find it.
 
 > **Eclipse 2 was called InstaEclipse 2 until version 0.8.4.** It continues [InstaEclipse](https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse) by [ReSo7200](https://github.com/ReSo7200) and keeps its full history. See [MAINTAINERS.md](MAINTAINERS.md) and [NOTICE](NOTICE).
 >
 > **Coming from the original InstaEclipse?** Eclipse 2 has its own package name (`io.github.somilkhan.instaeclipse2`), so it installs next to the original. Settings do not carry over: back them up in the old app, restore them here, enable the new module in LSPosed, and re-patch Instagram if you use LSPatch.
+
+## What's new in 1.0 stable
+
+- **Device spoofing.** Choose what device Instagram sees (real device, Pixel, or Galaxy S26 class) from the in-Instagram Quality menu; applies on the next Instagram start.
+- **Profile tools.** Profile spoofer (own name, username, bio, post/follower/following counts, verified badge and avatar — shown only on this phone, with a photo picker in the companion app), a profile analyzer with watchlist that tracks other profiles' follower changes, post-count editing, and profile-menu tools (copy username/bio, download a whole profile).
+- **Confirmations.** Ask before calling, liking or following, and ask before pull-to-refresh reloads the home feed.
+- **Feed and stories.** Rounded feed post corners, story tray size and unseen-ring color (solid or gradient of up to four colors), don't save searches, hide Instants and DM inbox suggestions, and Back on the scrolled home feed now leaves Instagram.
+- **Downloads.** DM sticker/GIF downloads, plus the existing whole-profile, story, reel and DM media downloads.
+- **Optional root actions.** In the companion app (Features → Root, off by default): restart Instagram, clear the DexKit cache, read the module log and collect crash reports without opening App info.
+- **Dual Xposed backend.** libxposed API 102 with a legacy API 82 fallback for older framework builds.
+
+**Validation status for 1.0:** builds cleanly and the offline unit tests pass; the newly ported hooks have not yet had a device pass. See [Compatibility](#compatibility) and the [device test checklist](docs/testing/DEVICE_TEST_SCRIPTS.md).
 
 ## What's new in 0.10.0
 

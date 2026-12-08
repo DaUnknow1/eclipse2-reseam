@@ -1429,6 +1429,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_ui_eye, "#5E5CE6", getString(R.string.ig_dialog_ghost_read_receipt_chats), "readReceiptChats"),
                 createSwitch(R.drawable.ic_ui_timer, "#5E5CE6", getString(R.string.ig_dialog_misc_spoof_last_seen), "spoofLastSeen"),
+                createSwitch(R.drawable.ic_ui_search, "#5E5CE6", getString(R.string.ig_disable_search_history), "disableSearchHistory"),
                 createExtrasSwitch("#5E5CE6", "airplaneMode")
         ));
 
@@ -1467,7 +1468,10 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_block, "#5E5CE6", getString(R.string.ig_feat_hide_hidden_requests), "hideHiddenRequests"),
                 createSwitch(R.drawable.ic_ui_block, "#5E5CE6", getString(R.string.ig_feat_hide_chat_call_buttons), "hideChatCallButtons"),
                 createSwitch(R.drawable.ic_ui_block, "#5E5CE6", getString(R.string.ig_feat_disable_disappearing_swipe), "disableDisappearingSwipe"),
-                createSwitch(R.drawable.ic_ui_chat, "#5E5CE6", getString(R.string.ig_feat_mark_read_after_reply), "markReadAfterReply")
+                createSwitch(R.drawable.ic_ui_chat, "#5E5CE6", getString(R.string.ig_feat_mark_read_after_reply), "markReadAfterReply"),
+                createSwitch(R.drawable.ic_ui_chat, "#5E5CE6", getString(R.string.ig_call_confirm), "confirmCalls"),
+                createSwitch(R.drawable.ic_ui_block, "#5E5CE6", getString(R.string.ig_hide_dm_suggestions), "hideDmSuggestions"),
+                createSwitch(R.drawable.ic_ui_block, "#5E5CE6", getString(R.string.ig_hide_instants), "hideInstants")
         ));
 
         addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES, A_PRIVACY);
@@ -1567,7 +1571,8 @@ public class FeaturesFragment extends Fragment {
                 timestampFormatItem(),
                 createExtrasSwitch("#64D2FF", "highResolutionImages"),
                 createSwitch(R.drawable.ic_ui_search, "#64D2FF", getString(R.string.ig_dialog_misc_photo_zoom), "enablePhotoZoom"),
-                createSwitch(R.drawable.ic_ui_movie, "#64D2FF", getString(R.string.ig_dialog_misc_disable_video_autoplay), "disableVideoAutoPlay")
+                createSwitch(R.drawable.ic_ui_movie, "#64D2FF", getString(R.string.ig_dialog_misc_disable_video_autoplay), "disableVideoAutoPlay"),
+                createSwitch(R.drawable.ic_ui_sparkle, "#64D2FF", getString(R.string.ig_confirm_refresh), "confirmFeedRefresh")
         ));
 
         addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED, A_APPEARANCE);
@@ -1649,7 +1654,8 @@ public class FeaturesFragment extends Fragment {
         defs.add(getString(R.string.menu_nav_gestures));
         defs.add(Arrays.asList(
                 createExtrasSwitch("#30D158", "disableSwipeToCamera"),
-                createSwitch(R.drawable.ic_ui_tune, "#30D158", getString(R.string.ig_feat_remove_bottom_space), "removeEmptyBottomSpace")
+                createSwitch(R.drawable.ic_ui_tune, "#30D158", getString(R.string.ig_feat_remove_bottom_space), "removeEmptyBottomSpace"),
+                createSwitch(R.drawable.ic_ui_block, "#30D158", getString(R.string.ig_back_leaves_home), "backLeavesHome")
         ));
 
         return defs;
@@ -1922,7 +1928,9 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_heart, A_SOCIAL, getString(R.string.ig_dialog_misc_like_undo), "likeUndo"),
                 createSwitch(R.drawable.ic_ui_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_comment), "enableCopyComment"),
                 createSwitch(R.drawable.ic_ui_search, A_SOCIAL, getString(R.string.ig_dialog_misc_comment_search), "commentSearch"),
-                createSwitch(R.drawable.ic_ui_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_caption), "enableCaptionCopy")
+                createSwitch(R.drawable.ic_ui_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_caption), "enableCaptionCopy"),
+                createSwitch(R.drawable.ic_ui_heart, A_SOCIAL, getString(R.string.ig_confirm_likes), "confirmLikes"),
+                createSwitch(R.drawable.ic_ui_at, A_SOCIAL, getString(R.string.ig_confirm_follows), "confirmFollows")
         ));
 
         addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES, A_SOCIAL);
@@ -1973,7 +1981,11 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_notification, A_SOCIAL, getString(R.string.ig_dialog_misc_show_follower_toast), "showFollowerToast"),
                 createSwitch(R.drawable.ic_ui_download, A_SOCIAL, getString(R.string.ig_dialog_misc_follow_export), "followListExport"),
                 createSwitch(R.drawable.ic_ui_eye, A_SOCIAL, getString(R.string.ig_feat_followers_history), "followersHistory"),
-                createSwitch(R.drawable.ic_ui_save, A_SOCIAL, getString(R.string.ig_saved_on_profile), "savedOnProfile")
+                createSwitch(R.drawable.ic_ui_save, A_SOCIAL, getString(R.string.ig_saved_on_profile), "savedOnProfile"),
+                createSwitch(R.drawable.ic_ui_at, A_SOCIAL, getString(R.string.ig_profile_spoofer), "profileSpoofer"),
+                createSwitch(R.drawable.ic_ui_at, A_SOCIAL, getString(R.string.ig_profile_menu_tools), "profileMenuTools"),
+                createSwitch(R.drawable.ic_ui_heart, A_SOCIAL, getString(R.string.ig_post_counts_feature), "postCountSpoof"),
+                createSwitch(R.drawable.ic_ui_eye, A_SOCIAL, getString(R.string.ig_profile_analyzer), "profileAnalyzer")
         ));
 
         addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES, A_SOCIAL);
@@ -2662,7 +2674,8 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_download, "#FF9F0A", getString(R.string.ig_dialog_downloader_dm_media), "enableDmMediaDownload"),
                 createSwitch(R.drawable.ic_ui_download, "#FF9F0A", getString(R.string.ig_dialog_downloader_offer_audio), "offerAudioDownload"),
                 createSwitch(R.drawable.ic_ui_download, "#FF9F0A", getString(R.string.ig_dialog_misc_save_instants), "saveInstants"),
-                createSwitch(R.drawable.ic_ui_download, "#FF9F0A", getString(R.string.ig_dialog_misc_cache_stories), "cacheStories")
+                createSwitch(R.drawable.ic_ui_download, "#FF9F0A", getString(R.string.ig_dialog_misc_cache_stories), "cacheStories"),
+                createSwitch(R.drawable.ic_ui_download, "#FF9F0A", getString(R.string.ig_feat_sticker_download), "enableStickerDownload")
         ));
 
         defs.add(getString(R.string.ie_downloader_mode_hint));

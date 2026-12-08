@@ -202,6 +202,11 @@ final class SelectedMediaDownloads {
         }
     }
 
+    /** Batch variant (Legacy ProfileDownloadAll): Eclipse 2's start has no choice step to skip. */
+    static void start(Context ctx, Captured captured, boolean video, boolean batch) {
+        start(ctx, captured, video);
+    }
+
     static void start(Context ctx, Captured captured, boolean video) {
         if (captured.original && (video ? captured.media.originalPlan == null : captured.photoUrl == null)) {
             toast(ctx, I18n.t(ctx, R.string.ie_downloader_original_unavailable));
