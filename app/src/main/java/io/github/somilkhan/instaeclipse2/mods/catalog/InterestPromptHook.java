@@ -16,6 +16,7 @@ import java.util.Set;
 import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
@@ -47,7 +48,7 @@ public class InterestPromptHook {
         int hooks = 0;
         ClassLoader cl = Module.hostClassLoader;
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_cdfd5e9592b9ff88", FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass("com.instagram.feed.media.Media").paramCount(0)
                     .usingStrings("feed_on_impression_control")))) {
                 if (!md.isMethod() || "void".equals(md.getReturnTypeName())) continue; // skip <clinit>
@@ -83,7 +84,7 @@ public class InterestPromptHook {
             if (ROW.equals(((Enum<?>) c).name())) rowOrdinal = ((Enum<?>) c).ordinal();
         }
         if (rowOrdinal < 0) return 0;
-        List<MethodData> binders = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        List<MethodData> binders = DexQuery.findMethod(bridge, "q_5d99d280359292ee", FindMethod.create().matcher(MethodMatcher.create()
                 .name("buildRowViewTypes").addUsingField(org.luckypray.dexkit.query.matchers.FieldMatcher.create()
                         .declaredClass(rowEnum.getName()))));
         Set<Method> adders = new LinkedHashSet<>();

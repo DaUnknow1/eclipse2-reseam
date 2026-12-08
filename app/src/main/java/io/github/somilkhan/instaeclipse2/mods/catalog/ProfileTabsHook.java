@@ -12,6 +12,7 @@ import java.util.List;
 import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
@@ -31,7 +32,7 @@ public class ProfileTabsHook {
     public void install(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> found = DexQuery.findMethod(bridge, "q_fc4821a99f60786d", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("profile_clips", "profile_reposts", "profile_tagged_media_photos_of_you")
                     .returnType("java.util.List").paramTypes("com.instagram.user.model.User")));
             if (found.size() != 1) {

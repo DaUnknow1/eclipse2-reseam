@@ -11,6 +11,7 @@ import org.luckypray.dexkit.result.MethodData;
 import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
@@ -40,7 +41,7 @@ public class RecentSearchesHook {
         };
         int hooks = 0;
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_72ec943ff20e74a7", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void").paramCount(4)
                     .usingStrings("fbsearch/register_recent_search_click/")))) {
                 if (!md.isMethod()) continue;
@@ -53,7 +54,7 @@ public class RecentSearchesHook {
         try {
             for (ClassData cache : bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
                     .usingStrings("Error saving recent searches. Clearing results.")))) {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : DexQuery.findMethod(bridge, "q_a75cc77f1cbb3dfe", FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(cache.getName()).returnType("void").paramTypes("java.lang.Object")
                         .addInvoke(MethodMatcher.create().declaredClass("java.lang.System").name("currentTimeMillis"))))) {
                     XposedBridge.hookMethod(md.getMethodInstance(cl), skip);
