@@ -10,6 +10,7 @@
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:description="@string/app_description"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.InstaEclipse"
@@ -91,26 +92,25 @@
             android:authorities="io.github.somilkhan.instaeclipse2.prefsync"
             android:exported="true" />
 
-        <activity android:name=".mods.media.VideoFramePickerActivity" android:exported="false" android:theme="@style/Theme.InstaEclipse" />
-        <service android:name=".mods.media.DownloadBrokerService" android:exported="true" />
+        <!-- Update manager (Requirement #6 / A11). Verified APKs are shared with the system
+             installer only, through this non-exported FileProvider (cache/updates/ only). -->
+        <activity
+            android:name=".utils.update.UpdateManagerActivity"
+            android:exported="false"
+            android:label="@string/update_title"
+            android:theme="@style/Theme.InstaEclipse" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
 
-        <!-- Xposed Meta-data -->
-        <meta-data
-            android:name="xposedmodule"
-            android:value="true" />
-        <meta-data
-            android:name="xposeddescription"
-            android:value="Enhance your Instagram experience" />
-        <meta-data
-            android:name="xposedminversion"
-            android:value="82" />
-        <meta-data
-            android:name="xposedsharedprefs"
-            android:value="true" />
-        <meta-data
-            android:name="xposedscope"
-            android:resource="@array/target_app" />
-    </application>
+        <activity android:name=".mods.media.VideoFramePickerActivity" android:exported="false" android:theme="@style/Theme.InstaEclipse" />
+        <service android:name=".mods.media.DownloadBrokerService" android:exported="true" /></application>
 
     <!-- Permissions -->
     <!-- Package visibility: only the Instagram variants in CommonUtils.SUPPORTED_PACKAGES
@@ -139,6 +139,9 @@
         <package android:name="com.instaclone.android" />
     </queries>
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Update manager: lets Android show its own install confirmation for a verified update
+         (A11 §5). Nothing installs silently; the user is asked first and can refuse. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Signature permission guarding the companion -> Instagram broadcast bridge. Receivers
          registered inside the hooked process require senders to hold it, so only this APK

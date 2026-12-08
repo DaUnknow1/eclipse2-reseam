@@ -1,6 +1,6 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
 
-import android.app.AndroidAppHelper;
+import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -29,9 +29,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
@@ -1092,6 +1092,16 @@ public class CaptionCopyContextMenuHook {
     }
 
     // ── Copy popup (same look as CommentCopyHook) ───────────────────────────────
+
+    /** Copy-caption action for rows we add ourselves (457 reels-tab sheet). */
+    public static void copyCaptionFor(Context ctx, Object media) {
+        String caption = media == null ? null : extractCaptionText(media);
+        if (caption == null || caption.trim().isEmpty()) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_caption_copy_none), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        showCopyPopup(ctx, caption.trim());
+    }
 
     private static void showCopyPopup(final Context ctx, final String text) {
         MAIN.post(() -> {

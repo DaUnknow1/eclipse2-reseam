@@ -671,4 +671,13 @@
     <string name="ie_pacing_stop">Стоп</string>
     <string name="ie_pacing_hide">Скрыть</string>
     <string name="ie_pacing_stopped">Остановлено после %1$d из %2$d</string>
+    <string name="ig_dialog_confirm_follow">Спрашивать перед подпиской</string>
+    <string name="ig_dialog_confirm_unfollow">Спрашивать перед отпиской или отменой запроса</string>
+    <string name="ig_confirm_follow_title">Подписаться на этот профиль?</string>
+    <string name="ig_confirm_unfollow_title">Отписаться от этого профиля?</string>
+    <string name="ig_confirm_cancel_request_title">Отозвать запрос на подписку?</string>
+    <string name="ig_confirm_follow_action">Подписаться</string>
+    <string name="ig_confirm_unfollow_action">Отписаться</string>
+    <string name="ig_confirm_cancel_request_action">Отозвать</string>
+    <string name="ig_confirm_follow_keep">Не сейчас</string>
 </resources>

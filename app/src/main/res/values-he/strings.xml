@@ -701,4 +701,13 @@
     <string name="ie_pacing_stop">עצור</string>
     <string name="ie_pacing_hide">הסתר</string>
     <string name="ie_pacing_stopped">נעצר אחרי %1$d מתוך %2$d</string>
+    <string name="ig_dialog_confirm_follow">לשאול לפני מעקב</string>
+    <string name="ig_dialog_confirm_unfollow">לשאול לפני ביטול מעקב או ביטול בקשה</string>
+    <string name="ig_confirm_follow_title">לעקוב אחרי הפרופיל הזה?</string>
+    <string name="ig_confirm_unfollow_title">להפסיק לעקוב אחרי הפרופיל הזה?</string>
+    <string name="ig_confirm_cancel_request_title">לבטל את בקשת המעקב?</string>
+    <string name="ig_confirm_follow_action">מעקב</string>
+    <string name="ig_confirm_unfollow_action">הפסקת מעקב</string>
+    <string name="ig_confirm_cancel_request_action">ביטול בקשה</string>
+    <string name="ig_confirm_follow_keep">לא עכשיו</string>
 </resources>

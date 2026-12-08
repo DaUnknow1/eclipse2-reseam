@@ -68,7 +68,10 @@ public class HelpFragment extends Fragment {
         }
 
         view.findViewById(R.id.github_button).setOnClickListener(v -> openUrl(RepoLinks.ISSUES_URL));
-        view.findViewById(R.id.telegram_button).setOnClickListener(v -> openUrl(ExportBrand.TELEGRAM));
+        view.findViewById(R.id.telegram_button).setOnClickListener(v -> openUrl(RepoLinks.TELEGRAM_URL));
+        view.findViewById(R.id.star_button).setOnClickListener(v -> openUrl(RepoLinks.REPO_URL));
+        view.findViewById(R.id.update_button).setOnClickListener(v -> startActivity(
+                new Intent(requireContext(), io.github.somilkhan.instaeclipse2.utils.update.UpdateManagerActivity.class)));
         view.findViewById(R.id.source_button).setOnClickListener(v -> openUrl(ExportBrand.GITHUB));
 
         TextView version = view.findViewById(R.id.about_version);
@@ -194,10 +197,15 @@ public class HelpFragment extends Fragment {
 
     // ---- helpers --------------------------------------------------------------------------
 
+    /** Opens in the user's browser/app; with no handler, copies the link and says so. */
     private void openUrl(String url) {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-        } catch (ActivityNotFoundException ignored) {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE));
+        } catch (ActivityNotFoundException e) {
+            Context ctx = requireContext();
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Eclipse 2", url));
+            android.widget.Toast.makeText(ctx, getString(R.string.community_no_browser), android.widget.Toast.LENGTH_LONG).show();
         }
     }
 

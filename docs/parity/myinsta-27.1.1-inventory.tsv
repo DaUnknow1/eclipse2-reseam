@@ -1,0 +1,361 @@
+# MyInsta 27.1.1 settings items: id and on-screen name only (behaviour evidence; no code, assets or descriptions copied)
+# Source: assets/myinsta/i18n/en.json keys settings.<id>.title in myinsta-27.1.1-UC-arm64.apk, SHA-256 44341d8603cf4df745aa3d05d5b36e7719b4fecd07b9e291f82698e05781cf99
+id	name
+about_backup	MyInsta backup
+about_help	Help & support
+about_settings	About
+accurate_active_status	Accurate active status
+activity_alerts_chosen_only	Only chosen people
+add_follows_indicator	Profile relationship indicator
+advanced_settings	Advanced options
+allow_screenshots_dms	Allow Screenshots and Screen Recording
+analyzer_clear_account	Clear this account's data
+analyzer_full_ready_notify	Notify when Full update is available
+analyzer_full_update	Full update
+analyzer_keep_changes	Keep changes for
+analyzer_keep_list	Keep list
+analyzer_open	Open Analyzer
+analyzer_own_actions	Record your follows and unfollows
+analyzer_profile_button	Analyzer on your profile
+analyzer_profile_changes	Notice profile changes
+analyzer_quick_check	Quick check
+analyzer_reminder	Update reminder
+analyzer_safety	Safety limits
+analyzer_settings	Analyzer
+analyzer_update_log	Update log
+app_icon	App icon
+auto_ota_update	Automatic checks
+back_leaves_home	Back on Home leaves Instagram
+backup_experiments	Export Custom Settings
+backup_settings	Backup
+biometric_analyzer	Protect Analyzer
+biometric_app	Protect the whole app
+biometric_app_grace	Ask again
+biometric_device_credential	Allow device screen lock
+biometric_direct_messages	Protect Direct messages
+biometric_hidden_chats	Protect Hidden Chats
+biometric_history	Protect History
+biometric_settings	Protect MyInsta settings
+biometric_unsent	Protect Unsent Messages
+block_background_alarms	Stop background alarms
+build_variant	App variant
+category_backupexperiments	Export Instagram DevFlags
+category_restoreexperiments	Import Instagram DevFlags
+chat_options_gallery	Options on the gallery button
+chat_options_place	Options button
+chat_seen_button	Mark as read in the chat options
+clean_shared_links	Clean shared links
+clear_media_cache	Clear media cache now
+comment_gif_name	Show comment GIF names
+comments_without_keyboard	Open comments without the keyboard
+confirm_calls	Confirm before calling
+confirm_follow	Confirm before following
+confirm_refresh	Confirm before refreshing
+confirm_unfollow	Confirm before unfollowing
+content_filter_accounts	Accounts to hide
+content_filter_words	Caption words
+conversation_sounds	Conversation sounds
+copy_comments	Copy text
+credits_features	Features and inspiration
+credits_team	Team and design
+credits_translators	Original translators
+data_saver_mobile	Data saver on mobile data
+dev_settings	Instagram developer settings
+developer_options	Enable Developer Options
+diagnostic_report	Save diagnostic report
+disable_calls	Disable calls
+disable_hdr_boost	Normal brightness for HDR
+disable_home_retap_refresh	Keep Home in place on re-tap
+disable_long_press_preview	Disable hold to preview
+disable_pinch_zoom	Disable pinch to zoom on posts
+disable_pull_to_refresh	Disable Pull to Refresh
+disable_reels_scrolling	Disable Reels Scrolling
+disable_stories_flipping	Pause automatic Story advance
+disable_story_swipe_reply	Disable swipe up to reply on Stories
+disable_swipe_to_camera	Disable swipe to camera
+disable_swipe_to_navigate	Disable swipes between tabs
+disable_twotap_likes_comments	Disable Double Tap to Like Comments
+disable_twotap_likes_posts	Disable Double Tap to Like Posts
+disable_twotap_likes_reels	Disable Double Tap to Like Reels
+disable_twotap_reactions_dms	Disable double-tap message reactions
+disable_video_autoplay	Disable video autoplay
+discover_people_settings	Account suggestions
+distraction_settings	Focus
+download_advanced_menu	Advanced download menu
+download_audio_extraction	Show audio extraction
+download_collections	Download to collection
+download_collections_manage	Manage collections
+download_comment_media	Download comment media
+download_current_post	Quick carousel download
+download_feed_button	Download button on posts
+download_highlights	Highlight downloads
+download_keep_post_date	Keep original post date
+download_location	Download folder
+download_name_format	File name format
+download_open_external	Show Open in another app
+download_prefer_compatible	Prefer compatible format
+download_reels_button	Download button on Reels
+download_result_toast	Download result as toast
+download_show_in_gallery	Show downloads in device gallery
+download_story_button	Download button on Stories
+downloads_settings	Downloads
+employee_stuff	Show employee tools
+exact_active_time	Exact active time
+exact_post_date_format	Date format
+exact_post_dates	Exact dates and times
+extract_decrypted_names	Extract all Experiment Settings
+extract_decrypted_names_new	Extract Experiment Name List
+feed_settings	Feed
+feed_video_tap_pause	Tap a feed video to pause
+find_reel_origin	Find the reel you came from
+find_reel_origin_wait	Wait for a tap
+foldable_cover_compact_bar	Compact bar
+foldable_cover_reels_fit	Reels on the cover screen
+foldable_direct_list_width	List width
+foldable_direct_split	Messages side by side
+foldable_feed_width	Feed width
+foldable_fit_tall_media	Whole tall photos
+foldable_flex_avoid_fold	Away from the fold
+foldable_flex_video	Half-folded videos
+foldable_flip_avoid_cameras	Keep away from the cameras
+foldable_flip_start_tab	Start tab on the flip cover
+foldable_gestures	Gestures
+foldable_glass	Glass
+foldable_inner_layout	Layout
+foldable_inner_rotation	Rotate on the open screen
+foldable_keep_place	Keep your place
+foldable_media_backdrop	Reels and Stories background
+foldable_navigation	Navigation
+foldable_settings	Foldable
+foldable_side_comments	Comments on the side
+foldable_story_neighbours	Neighbouring stories
+follow_back_tracking	Remember your lists
+fullscreen_home	Full screen Home
+fullscreen_reels	Full screen Reels
+ghost_mode_settings	Ghost
+ghostmod_status_navbar	Ghost status icon
+ghostmod_status_quick_only	Only lightning options
+help_settings	Help
+hidden_chats	Open hidden chats
+hidden_chats_enabled	Enable hidden chats
+hide_active_status	Hide your active status
+hide_ai_labeled	Hide AI-labeled posts
+hide_blend_visits	Don't report Blend visits
+hide_caption_words	Hide by caption words
+hide_chosen_accounts	Hide chosen accounts
+hide_composer_camera	Hide camera button
+hide_composer_gallery	Hide gallery button
+hide_composer_sticker	Hide sticker button
+hide_composer_voice	Hide voice message button
+hide_discover_follow_lists	Hide suggestions on follower lists
+hide_discover_home	Hide account suggestions on Home
+hide_discover_inbox	Hide inbox account suggestions
+hide_discover_news	Hide in notifications
+hide_discover_profile	Hide account suggestions on profiles
+hide_discover_reels	Hide account suggestions between Reels
+hide_discover_search	Hide in search
+hide_discover_stories	Hide account suggestions between Stories
+hide_header_call	Hide call button
+hide_header_video_call	Hide video call button
+hide_home_highlights	Hide tray highlights
+hide_interest_prompt	Hide the Interested question
+hide_meta_ai_direct	Hide Meta AI in Messages
+hide_meta_ai_search	Hide Meta AI in Search
+hide_note_reshare	Hide Notes reshare
+hide_notes_tray	Hide Notes tray
+hide_paid_partnerships	Hide paid partnerships
+hide_profile_highlights	Hide profile highlights
+hide_profile_note_bubble	Hide Notes on profile photos
+hide_profile_reels_tab	Hide Reels tab on profiles
+hide_profile_reposts_tab	Hide Reposts tab on profiles
+hide_profile_tagged_tab	Hide Tagged tab on profiles
+hide_repost_feed	Hide Repost on Home posts
+hide_repost_posts	Hide Repost on other posts
+hide_repost_reels	Hide Repost in Reels
+hide_save_feed	Hide Save on Home posts
+hide_save_posts	Hide Save on other posts
+hide_save_reels	Hide Save in Reels
+hide_share_group_button	Hide group creation button
+hide_suggested_other	Hide other recommendations
+hide_suggested_posts	Hide suggested posts
+hide_suggested_reels	Hide recommended Reel cards
+hide_suggested_stories	Hide suggested Stories
+hide_suggested_threads	Hide suggested Threads
+hide_view_once_opened	Hide View-Once Opened Status
+highlight_cover_viewer	Highlight cover viewer
+history_clear_all	Delete everything
+history_clear_older	Delete older than
+history_clear_previews	Clear previews
+history_clear_type	Clear one type
+history_enabled	Record history
+history_expire_stories	Delete expired Stories
+history_highlights	Highlights
+history_keep_limit	Keep up to
+history_min_seconds	Time on screen
+history_open	Open history
+history_posts	Posts
+history_preview_space	Space for previews
+history_previews	Small previews
+history_profile_shortcut	Shortcut on your profile
+history_profiles	Profiles
+history_reels	Reels
+history_retention	Delete after
+history_settings	History
+history_storage_keep_limit	Keep up to
+history_storage_retention	Delete after
+history_storage_settings	Storage and cleanup
+history_storage_used	Space used
+history_stories	Stories
+home_myinsta_icon	MyInsta icon on Home
+home_toolbar_settings	Home toolbar
+improve_photo_viewing	Higher quality photos
+insta_version_num	Instagram base
+instants_allow_screenshots	Allow screenshots in Instants
+instants_capture_preview	Preview before sending
+instants_download_button	Download button in Instants
+instants_gallery_upload	Upload from gallery
+instants_new_ui	New Instants UI
+instants_photo_zoom	Pinch to zoom in Instants
+instants_settings	Instants
+instants_swipe_navigation	Swipe to advance in Instants
+internal_extract	Export All Settings
+internal_menu	Internal Menu
+jump_first_message	Jump to first message
+like_animation	Change the like animation
+like_protection_comments	Protect comment likes
+like_protection_delay	Delay
+like_protection_direct	Protect conversation likes and reactions
+like_protection_enabled	Enable Like protection
+like_protection_feed	Protect Feed / Home likes
+like_protection_notes	Protect Note likes
+like_protection_notice	Show Undo and Confirm notice
+like_protection_other	Protect other publication likes
+like_protection_posts	Protect opened posts
+like_protection_reels	Protect Reels
+like_protection_settings	Like protection
+like_protection_stories	Protect Story likes
+link_handling	Open Instagram links here
+local_read	Read locally
+log_requests	Enable request logs
+loop_story	Loop current Story
+mark_chat_read	Mark conversations as read
+media_cache_limit	Media cache limit
+media_center	Open Media Center
+media_center_by_account	Media Center by account
+messages_settings	Messages
+modded_pfp_viewing	Profile photo viewer
+myinsta_emoji	Emoji
+myinsta_fonts	Fonts
+myinsta_glass	Glass
+myinsta_resume	Resume MyInsta
+myinsta_themes	Themes
+navigation_tabs_settings	Navigation
+online_alerts	Online alerts
+open_home_following	Open Home on Following
+open_links_externally	Open links in your browser
+original_credits	Original credits
+original_myinsta	Bluepapilte
+ota_auto_install	Automatic updates
+ota_checked	Last successful check
+ota_include_beta	Offer beta releases
+ota_installed	Installed version
+ota_official_source	Official source
+ota_release_notes	Latest release
+ota_status	Update status
+ota_update	Check for updates
+permanent_view_once_media	Keep View-Once Media
+personalization_settings	Appearance
+post_date_format	Date format
+presentation	Category presentation
+privacy_analytics	Disable analytics
+privacy_cachebatch	Disable video cache
+privacy_disableads	Disable ads
+privacy_recent_searches	Don't save recent searches
+privacy_settings	Privacy
+profile_select_place	Select on profiles
+profiles_settings	Profiles
+project_developers	Developers
+project_discord	Join Discord
+project_issues	Report an issue
+project_maintainer	Spartan
+project_releases	Releases
+project_source	Source code
+project_telegram	Join Telegram
+project_wiki	Wiki
+recent_unfollowers	Recent unfollowers
+reels_pinch_zoom	Pinch to zoom on Reels
+reels_quality_hold	Hold Reels for quality
+reels_seekbar_enabled	Reel progress and time
+reels_settings	Reels
+remove_comments	Block comments
+remove_empty_space	Compact native padding
+remove_explore	Block Explore
+remove_posts	Block feed posts
+remove_reels	Block Reels
+remove_screenshot_notification	Disable Screenshot Detection
+remove_seen_dms	Remove Seen Status
+remove_seen_lives	Anonymous Live Viewing
+remove_seen_stories	Anonymous Story Viewing
+remove_stories	Hide Stories tray
+remove_typing_status	Remove Typing Status
+restart	Restart Instagram?
+restore_experiments	Full Restore
+restore_merge_experiments	Merge Without Overwrite
+restore_mergeoverwrite_experiments	Merge With Overwrite
+risk	Use at your own risk
+scroll_break	Scroll break
+secret_voice_notes	Listen to voice notes secretly
+security_analyzer	Protect Analyzer
+security_history	Protect History
+security_settings	Area protection
+seen_after_reacting	Seen after reacting
+seen_after_reply	Seen after reply
+settings_export	Export backup
+settings_import	Import backup
+settings_page	MyInsta
+split_media_by_type	Split media by type
+split_media_by_username	Split media by username
+stories_settings	Stories
+stories_sound_autoplay	Start Stories with sound
+story_mark_seen	Show "Mark as seen"
+story_mentions_indicator	Show mentions indicator
+story_organizer_continuous	Continuous playback
+story_organizer_count	Unseen Story count
+story_organizer_enabled	Enable Story organizer
+story_organizer_friends	Close Friends
+story_organizer_hours	Story age
+story_organizer_muted	Muted accounts
+story_organizer_order	Account order
+story_organizer_seen	Viewed accounts
+story_results	View available sticker results
+story_ring_scale_factor	Story ring size
+story_seen_after_interaction	Mark as seen after interaction
+story_upload_quality	Higher quality Story uploads
+story_viewer_search	Search who viewed
+suggested_content_settings	Suggested content
+support_myinsta	Support MyInsta
+typing_alerts	Typing alerts
+unlimited_pinned_chats	Pin more than 3 chats
+unlimited_view_once_replays	Unlimited View-Once Replays
+unsent_audio	Voice messages
+unsent_enabled	Keep Unsent Messages
+unsent_gifs	GIFs
+unsent_inline	Show in conversations
+unsent_links	Links
+unsent_log	Unsent Messages
+unsent_notifications	Unsent notifications
+unsent_once	View-once and replayable media
+unsent_other_accounts	Other accounts in this app
+unsent_own	Your own messages
+unsent_photos	Photos
+unsent_preview	Notification previews
+unsent_settings	Unsent
+unsent_shares	Instagram shares
+unsent_stickers	Stickers
+unsent_storage	Storage and cleanup
+unsent_text	Text
+unsent_videos	Videos
+update_settings	Updates
+version_num	MyInsta
+video_playback_quality	Video playback quality
+view_story_mentions	View Story mentions

@@ -705,4 +705,13 @@ Restez sur cet écran jusqu\'à la fin.</string>
     <string name="ie_pacing_stop">Arrêter</string>
     <string name="ie_pacing_hide">Masquer</string>
     <string name="ie_pacing_stopped">Arrêté après %1$d sur %2$d</string>
+    <string name="ig_dialog_confirm_follow">Demander avant de suivre</string>
+    <string name="ig_dialog_confirm_unfollow">Demander avant de ne plus suivre ou d\'annuler une demande</string>
+    <string name="ig_confirm_follow_title">Suivre ce profil ?</string>
+    <string name="ig_confirm_unfollow_title">Ne plus suivre ce profil ?</string>
+    <string name="ig_confirm_cancel_request_title">Retirer votre demande d\'abonnement ?</string>
+    <string name="ig_confirm_follow_action">Suivre</string>
+    <string name="ig_confirm_unfollow_action">Ne plus suivre</string>
+    <string name="ig_confirm_cancel_request_action">Retirer</string>
+    <string name="ig_confirm_follow_keep">Pas maintenant</string>
 </resources>

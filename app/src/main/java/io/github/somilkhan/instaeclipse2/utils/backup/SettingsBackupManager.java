@@ -59,6 +59,11 @@ public class SettingsBackupManager {
             if (v instanceof Double) v = String.valueOf(v);
             s.put(e.getKey(), v == null ? "" : v);
         }
+        // FeatureCatalog features (0.10.0+) are not FeatureFlags fields.
+        for (io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry ce
+                : io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.ALL) {
+            s.put(ce.key, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.value(ce));
+        }
         JSONObject root = new JSONObject();
         root.put("version", VERSION);
         root.put("settings", s);
@@ -92,11 +97,28 @@ public class SettingsBackupManager {
         for (Map.Entry<String, Object> e : parsed.entrySet()) {
             String key = e.getKey();
             Field f = fields.get(key);
-            if (f == null) continue;
+            if (f == null) {
+                Object cv = stageCatalog(key, e.getValue());
+                if (cv != null) out.put(key, cv);
+                continue;
+            }
             Object v = sanitize(key, f.getType(), e.getValue());
             if (v != null) out.put(key, v);
         }
         return out;
+    }
+
+    /** A catalog value of the right type, clamped to its range; null if the key or type is wrong. */
+    static Object stageCatalog(String key, Object v) {
+        io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry ce =
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.entry(key);
+        if (ce == null) return null;
+        switch (ce.type) {
+            case BOOL: return v instanceof Boolean ? v : null;
+            case TEXT: return v instanceof String && ((String) v).length() <= 20_000 ? v : null;
+            default: return v instanceof Integer
+                    ? io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.clamp(ce, (Integer) v) : null;
+        }
     }
 
     private static Object sanitize(String key, Class<?> type, Object v) {
@@ -129,6 +151,10 @@ public class SettingsBackupManager {
     private static void apply(Map<String, Object> staged) {
         Map<String, Field> fields = backupFields();
         for (Map.Entry<String, Object> e : staged.entrySet()) {
+            if (!fields.containsKey(e.getKey())) {
+                io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.set(e.getKey(), e.getValue());
+                continue;
+            }
             try {
                 fields.get(e.getKey()).set(null, e.getValue());
             } catch (IllegalAccessException | IllegalArgumentException unreachable) {

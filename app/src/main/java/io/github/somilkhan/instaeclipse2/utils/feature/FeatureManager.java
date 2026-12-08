@@ -91,6 +91,8 @@ public class FeatureManager {
         }
 
         reg(FeatureFlags.lockWholeApp, "LockWholeApp", R.string.ig_dialog_misc_lock_whole_app);
+        reg(FeatureFlags.disableStoryFlipping, "DisableStoryFlipping", R.string.ig_dialog_misc_disable_story_autoswipe);
+        reg(FeatureFlags.disableVideoAutoPlay, "DisableVideoAutoPlay", R.string.ig_dialog_misc_disable_video_autoplay);
 
         if (FeatureFlags.hideSpecificChats) {
             FeatureStatusTracker.setEnabled("HideSpecificChats", R.string.ig_hide_chats_title);
@@ -149,6 +151,7 @@ public class FeatureManager {
         }
 
         reg(FeatureFlags.copyProfileUsername, "CopyProfileUsername", R.string.ig_dialog_copy_profile_username);
+        reg(FeatureFlags.confirmFollow || FeatureFlags.confirmUnfollow, "ConfirmFollow", R.string.ig_dialog_confirm_follow);
 
         if (FeatureFlags.likeUndo) {
             FeatureStatusTracker.setEnabled("LikeUndo", R.string.ig_dialog_misc_like_undo);
@@ -346,6 +349,21 @@ public class FeatureManager {
             if (ExtrasFeatures.get(e.flag)) FeatureStatusTracker.setEnabled(e.flag, e.label);
             else FeatureStatusTracker.setDisabled(e.flag);
         }
+
+        // Catalog features: one status per hook (FeatureCatalog.Entry.status), on when any of its
+        // top-level switches is on, labelled with the first switch that is on.
+        java.util.Map<String, Integer> catalogOn = new java.util.LinkedHashMap<>();
+        for (FeatureCatalog.Entry e : FeatureCatalog.ALL) {
+            if (e.status == null || e.type != FeatureCatalog.Type.BOOL || e.parent != null) continue;
+            if (!catalogOn.containsKey(e.status)) catalogOn.put(e.status, 0);
+            if (catalogOn.get(e.status) == 0 && FeatureCatalog.on(e.key)) catalogOn.put(e.status, e.label);
+        }
+        for (java.util.Map.Entry<String, Integer> c : catalogOn.entrySet()) {
+            if (c.getValue() != 0) FeatureStatusTracker.setEnabled(c.getKey(), c.getValue());
+            else FeatureStatusTracker.setDisabled(c.getKey());
+        }
+        // A feature switched on since startup may need its on-demand hook now.
+        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.refresh();
 
         // Models built with a custom like animation follow the switch (off -> Instagram's own).
         io.github.somilkhan.instaeclipse2.mods.piko.LikeMetadataTracker.onFlagsChanged();

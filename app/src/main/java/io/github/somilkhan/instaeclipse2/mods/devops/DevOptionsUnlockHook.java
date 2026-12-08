@@ -12,9 +12,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import de.robv.android.xposed.XC_MethodHook;
-import de.robv.android.xposed.XposedBridge;
-import de.robv.android.xposed.XposedHelpers;
+import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
 import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
@@ -51,6 +51,10 @@ public class DevOptionsUnlockHook {
     }
 
     public void handleDevOptions(DexKitBridge bridge) {
+        // R8 inlines the employee flag read into other gates (e.g. the settings_devoptions deep
+        // link gate X.02ua.A00 on 457), so also answer it at the MobileConfig getter. Only while
+        // Developer options are on at startup: this hook sits on a hot path.
+        if (FeatureFlags.isDevEnabled) EmployeeConfigOverride.install(bridge);
         if (DexKitCache.isCacheValid()) {
             Method cachedMethod = DexKitCache.loadMethod("DevOptionsMethod", Module.hostClassLoader);
             if (cachedMethod != null && hookExactMethod(cachedMethod)) {
@@ -211,18 +215,35 @@ public class DevOptionsUnlockHook {
         }
     }
 
+    /**
+     * Gate hook: forces true. While the employee config id is still unknown, the original gate
+     * runs once with capture on so {@link EmployeeConfigOverride} can learn the id it reads.
+     */
+    private XC_MethodHook gateHook() {
+        return new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) {
+                io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                if (!FeatureFlags.isDevEnabled) return;
+                if (EmployeeConfigOverride.beginCapture()) return; // let it run; forced in after
+                param.setResult(true);
+                recordEnabledGate();
+            }
+
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                if (!FeatureFlags.isDevEnabled) return;
+                EmployeeConfigOverride.endCapture();
+                if (!Boolean.TRUE.equals(param.getResult())) param.setResult(true);
+                recordEnabledGate();
+            }
+        };
+    }
+
     private boolean hookExactMethod(Method m) {
         try {
             m.setAccessible(true);
-            XposedBridge.hookMethod(m, new XC_MethodHook() {
-                @Override
-                protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if (FeatureFlags.isDevEnabled) {
-                        param.setResult(true);
-                        recordEnabledGate();
-                    }
-                }
-            });
+            XposedBridge.hookMethod(m, gateHook());
             FeatureStatusTracker.setHooked("DevOptions");
             ModuleLog.line("(InstaEclipse | DevOptionsEnable): hook installed; waiting for enabled gate call: "
                     + m.getDeclaringClass().getName() + "." + m.getName());
@@ -261,15 +282,7 @@ public class DevOptionsUnlockHook {
     private void hookBooleanMethodsViaReflection(String className) {
         try {
             Class<?> clazz = Module.hostClassLoader.loadClass(className);
-            XC_MethodHook hook = new XC_MethodHook() {
-                @Override
-                protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if (FeatureFlags.isDevEnabled) {
-                        param.setResult(true);
-                        recordEnabledGate();
-                    }
-                }
-            };
+            XC_MethodHook hook = gateHook();
             boolean installed = false;
             for (Method m : clazz.getDeclaredMethods()) {
                 if (m.getReturnType() != boolean.class) continue;
@@ -306,15 +319,7 @@ public class DevOptionsUnlockHook {
                 if (returnType.contains("boolean") && paramTypes.size() == 1 && paramTypes.get(0).contains("com.instagram.common.session.UserSession")) {
                     try {
                         Method targetMethod = method.getMethodInstance(Module.hostClassLoader);
-                        XposedHelpers.findAndHookMethod(targetMethod.getDeclaringClass(), targetMethod.getName(), targetMethod.getParameterTypes()[0], new XC_MethodHook() {
-                            @Override
-                            protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                                if (FeatureFlags.isDevEnabled) {
-                                    param.setResult(true);
-                                    recordEnabledGate();
-                                }
-                            }
-                        });
+                        XposedHelpers.findAndHookMethod(targetMethod.getDeclaringClass(), targetMethod.getName(), targetMethod.getParameterTypes()[0], gateHook());
                         installed = true;
                         ModuleLog.line("(InstaEclipse | DevOptionsEnable): ✅ Hooked: " + method.getClassName() + "." + method.getName());
                     } catch (Throwable e) {

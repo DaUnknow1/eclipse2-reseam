@@ -23,7 +23,7 @@ import io.github.somilkhan.instaeclipse2.utils.download.DownloadEngine;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 
 /** Publishes only engine-verified files. Failed/cancelled copies remove their own partial output. */
-final class DownloadPublisher {
+public final class DownloadPublisher {
     private static final Set<String> MEDIA_ROOTS = new HashSet<>(Arrays.asList("Download", "Downloads",
             "Pictures", "DCIM", "Movies", "Music", "Ringtones", "Alarms", "Notifications", "Podcasts", "Audiobooks"));
 
@@ -66,7 +66,7 @@ final class DownloadPublisher {
         values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
         values.put(MediaStore.MediaColumns.RELATIVE_PATH,
                 mediaStorePath(customPath, Environment.getExternalStorageDirectory().getAbsolutePath(),
-                        DownloadFiles.segment(owner, 64), usernameFolder));
+                        DownloadFiles.segment(owner, 64), usernameFolder) + typeSuffix(mime));
         values.put(MediaStore.MediaColumns.IS_PENDING, 1);
         Uri uri = ctx.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
         if (uri == null) throw new IOException("Cannot create gallery item");
@@ -91,6 +91,8 @@ final class DownloadPublisher {
             String owner, boolean usernameFolder, DownloadEngine.Cancellation cancellation) throws IOException {
         if (usernameFolder && owner != null && !owner.isEmpty())
             dir = new File(dir, DownloadFiles.segment(owner, 64));
+        String type = typeFolder(mime, splitByType());
+        if (type != null) dir = new File(dir, type);
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Cannot create download folder");
         File temp = File.createTempFile(".ie_pending_", ".tmp", dir);
         try {
@@ -141,6 +143,13 @@ final class DownloadPublisher {
             if (sub == null) throw new IOException("Cannot create username sub-folder");
             dir = sub;
         }
+        String type = typeFolder(mime, splitByType());
+        if (type != null) {
+            DocumentFile sub = dir.findFile(type);
+            if (sub == null || !sub.isDirectory()) sub = dir.createDirectory(type);
+            if (sub == null) throw new IOException("Cannot create media type sub-folder");
+            dir = sub;
+        }
         DocumentFile file = dir.createFile(mime, filename);
         if (file == null) throw new IOException("SAF createFile returned null");
         boolean complete = false;
@@ -159,4 +168,29 @@ final class DownloadPublisher {
         }
     }
 
+    static final String SPLIT_KEY = "split_media_by_type";
+
+    /** Downloads run in Instagram's process, where the catalog values are loaded. */
+    public static void markReady() {
+        io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("SplitMediaByType");
+        io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(InstaEclipse | Downloads): ✅ framework-only: sort by type ready");
+    }
+
+    private static boolean splitByType() {
+        return io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.on(SPLIT_KEY);
+    }
+
+    private static String typeSuffix(String mime) {
+        String type = typeFolder(mime, splitByType());
+        return type == null ? "" : "/" + type;
+    }
+
+    /** Sub-folder for a file's media type, or null when the option is off or the type is unknown. */
+    static String typeFolder(String mime, boolean on) {
+        if (!on || mime == null) return null;
+        if (mime.startsWith("image/")) return "Photos";
+        if (mime.startsWith("video/")) return "Videos";
+        if (mime.startsWith("audio/")) return "Audio";
+        return null;
+    }
 }

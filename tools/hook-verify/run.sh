@@ -72,7 +72,18 @@ if [ ! -f "$MOCK" ] || [ -n "$(find "$HERE/src" -newer "$MOCK" -name '*.java' | 
   javac -nowarn -encoding UTF-8 -d "$RUN" -cp "$FW:$ANDROID_JAR" $(find "$HERE/src/runner" -name '*.java')
 fi
 
-MODULE_CP="$RUN:$(paste -sd: "$CPFILE")"
+# libxposed API is compileOnly (the framework provides it at runtime), so it is not in the Gradle
+# runtime classpath. Supply the same version from Maven Central for the offline run.
+XAPI_VERSION="$(sed -n "s/.*compileOnly 'io.github.libxposed:api:\([^']*\)'.*/\1/p" "$REPO/app/build.gradle" | head -1)"
+XAPI_VERSION="${XAPI_VERSION:-102.0.0}"
+XAPI="$BUILD/libs/libxposed-api-$XAPI_VERSION.jar"
+if [ ! -f "$XAPI" ]; then
+  curl -sfL -o "$BUILD/libs/libxposed-api-$XAPI_VERSION.aar" \
+      "https://repo1.maven.org/maven2/io/github/libxposed/api/$XAPI_VERSION/api-$XAPI_VERSION.aar"
+  unzip -p "$BUILD/libs/libxposed-api-$XAPI_VERSION.aar" classes.jar > "$XAPI"
+fi
+
+MODULE_CP="$RUN:$(paste -sd: "$CPFILE"):$XAPI"
 REPORT="$BUILD/report.md"
 # versionName/versionCode of the checked APK go into the report header: an OK here only speaks for
 # that exact build (457.0.0.55.73 and the 457.0.0.6.73 beta obfuscate differently).
