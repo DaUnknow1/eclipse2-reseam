@@ -110,7 +110,14 @@ public final class ProfileSpoofHook {
             }
             java.lang.reflect.Constructor<?> ctor = state != null ? bioConstructor(state) : null;
             if (ctor == null) {
-                log.append(", bio=not found");
+                // 457+: the Compose bio state class changed shape and no longer resolves.
+                // Fall back to the User model's bio getter, gated to the own-profile screen
+                // in hook() so Edit Profile never reads the fake text.
+                int n = hook(bridge, cl, "biography", "ProfileSpoofBiographyGetter", log,
+                        new String[]{"java.lang.String"}, 4);
+                if (n == 0) n = hook(bridge, cl, "bio", "ProfileSpoofBioGetter", log,
+                        new String[]{"java.lang.String"}, 4);
+                log.append(n > 0 ? ", bio via User getter" : ", bio=not found");
                 return;
             }
             Class<?>[] types = ctor.getParameterTypes();
@@ -188,7 +195,8 @@ public final class ProfileSpoofHook {
                 @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     if (!FeatureFlags.profileSpoofer) return;
                     Object value = spoofed(which, ((Method) param.method).getReturnType());
-                    if (value != null && isSelf(param.thisObject)) param.setResult(value);
+                    if (value != null && isSelf(param.thisObject)
+                            && (which != 4 || ownProfileInFront())) param.setResult(value);
                 }
             };
             for (Method m : found) {
@@ -206,6 +214,7 @@ public final class ProfileSpoofHook {
 
     /** The value to show for getter {@code which}, boxed to {@code type}; null = leave it alone. */
     private static Object spoofed(int which, Class<?> type) {
+        if (which == 4) return type == String.class && !FeatureFlags.spoofBio.isEmpty() ? FeatureFlags.spoofBio : null;
         if (which == 3) return FeatureFlags.spoofVerified ? Boolean.TRUE : null;
         int v = which == 0 ? FeatureFlags.spoofFollowers : which == 1 ? FeatureFlags.spoofFollowing : FeatureFlags.spoofPosts;
         if (v < 0) return null;

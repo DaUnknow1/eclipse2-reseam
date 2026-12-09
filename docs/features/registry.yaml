@@ -3018,7 +3018,7 @@ features:
   instagram_builds:
     457.0.0.55.73:
       offline_hook_verify:
-        ProfileSpoofHook: PARTIAL
+        ProfileSpoofHook: OK
       offline_feature_state: HOOKED
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
       device: NOT RUN (no device)

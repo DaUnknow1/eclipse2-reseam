@@ -7,96 +7,96 @@ Results hold for this exact build only; a device running another build of the sa
 Status legend: **OK** = hooks installed and no failure lines; **PARTIAL** = some hooks installed but at least one sub-lookup logged a failure; **FAIL** = failure logged and nothing hooked; **NO-HOOK** = nothing hooked and nothing logged (usually a hook that installs lazily at runtime, or one that only hooks framework classes once an Activity exists); **ERROR** = install threw. **(harness)** = every failure line comes from the offline harness (stubbed Instagram code or mockable android.jar), not from a lookup; confirm on a device.
 
 ```
-OK       instagramUI                      hooks=5      665 ms
-OK       DevOptionsUnlockHook             hooks=7     1323 ms
-OK       GhostDMSeenHook                  hooks=1      245 ms
-OK       GhostDMMarkAsReadHook            hooks=1       90 ms
-OK       GhostChannelMarkAsReadHook       hooks=1       78 ms
-OK       GhostTypingIndicatorHook         hooks=1      182 ms
-OK       GhostScreenshotDetectionHook     hooks=1      302 ms
-OK       ScreenshotPermissionHook         hooks=2       79 ms
-OK       GhostViewOnceHook                hooks=1      155 ms
-OK       GhostStorySeenHook               hooks=6      206 ms
-OK       KeepUnsentMessagesHook           hooks=7     2875 ms
-OK       UnsentThreadButtonHook           hooks=5      119 ms
-OK       HideChatsHook                    hooks=3      325 ms
-OK       CustomFontHook                   hooks=9      142 ms
-OK       metaAi                           hooks=2       73 ms
-OK       metaAi                           hooks=8     1756 ms
-OK       DisableRepostHook                hooks=2      360 ms
-OK       LockDirectMessagesHook           hooks=1       71 ms
-OK       HideSuggestedFeedItemsHook       hooks=2      517 ms
-OK       AdBlocker                        hooks=1      168 ms
-OK       TrackingLinkDisable              hooks=5      101 ms
-OK       ExactTimestampHook               hooks=1      137 ms
-OK       ExpandCaptionsHook               hooks=2      210 ms
-OK       HideCommunityNotesHook           hooks=2       84 ms
-OK       ReelsControlsHook                hooks=3      713 ms
-OK       AccountLimitHook                 hooks=1     1168 ms
-OK       AirplaneModeHook                 hooks=3       77 ms
-OK       HighResolutionImageHook          hooks=1      207 ms
-OK       OnboardingPromptHook             hooks=1      160 ms
-NO-HOOK  NotificationRegistrationHook     hooks=0       65 ms
-OK       StartupTabHook                   hooks=4       89 ms
-OK       BackLeavesHomeHook               hooks=1       76 ms
-OK       SwipeToCameraHook                hooks=1       89 ms
-OK       FollowingOnlyFeedHook            hooks=5      178 ms
-OK       ProfileFollowsYouHook            hooks=2      175 ms
-OK       PlaybackSpeedHook                hooks=23    1022 ms
-OK       HideNotesTrayHook                hooks=1      191 ms
-PARTIAL  VoiceMessageDownloadHook         hooks=7      692 ms
-OK       EditHistoryHook                  hooks=2      250 ms
+OK       instagramUI                      hooks=5     1262 ms
+OK       DevOptionsUnlockHook             hooks=7     2144 ms
+OK       GhostDMSeenHook                  hooks=1      222 ms
+OK       GhostDMMarkAsReadHook            hooks=1       69 ms
+OK       GhostChannelMarkAsReadHook       hooks=1       70 ms
+OK       GhostTypingIndicatorHook         hooks=1      208 ms
+OK       GhostScreenshotDetectionHook     hooks=1      212 ms
+OK       ScreenshotPermissionHook         hooks=2       94 ms
+OK       GhostViewOnceHook                hooks=1      216 ms
+OK       GhostStorySeenHook               hooks=6      200 ms
+OK       KeepUnsentMessagesHook           hooks=7     2135 ms
+OK       UnsentThreadButtonHook           hooks=5      129 ms
+OK       HideChatsHook                    hooks=3      343 ms
+OK       CustomFontHook                   hooks=9      167 ms
+OK       metaAi                           hooks=2       75 ms
+OK       metaAi                           hooks=8     1705 ms
+OK       DisableRepostHook                hooks=2      382 ms
+OK       LockDirectMessagesHook           hooks=1       79 ms
+OK       HideSuggestedFeedItemsHook       hooks=2      616 ms
+OK       AdBlocker                        hooks=1      178 ms
+OK       TrackingLinkDisable              hooks=5      155 ms
+OK       ExactTimestampHook               hooks=1      147 ms
+OK       ExpandCaptionsHook               hooks=2      232 ms
+OK       HideCommunityNotesHook           hooks=2      105 ms
+OK       ReelsControlsHook                hooks=3      771 ms
+OK       AccountLimitHook                 hooks=1      791 ms
+OK       AirplaneModeHook                 hooks=3       98 ms
+OK       HighResolutionImageHook          hooks=1      277 ms
+OK       OnboardingPromptHook             hooks=1      234 ms
+NO-HOOK  NotificationRegistrationHook     hooks=0       59 ms
+OK       StartupTabHook                   hooks=4       69 ms
+OK       BackLeavesHomeHook               hooks=1       67 ms
+OK       SwipeToCameraHook                hooks=1       75 ms
+OK       FollowingOnlyFeedHook            hooks=5      179 ms
+OK       ProfileFollowsYouHook            hooks=2      212 ms
+OK       PlaybackSpeedHook                hooks=23    1160 ms
+OK       HideNotesTrayHook                hooks=1      232 ms
+PARTIAL  VoiceMessageDownloadHook         hooks=7      781 ms
+OK       EditHistoryHook                  hooks=2      295 ms
 NO-HOOK  JumpToFirstMessageHook           hooks=0       68 ms
-NO-HOOK  ReadReceiptChatHook              hooks=0       66 ms
-OK       StoryViewerSearchHook            hooks=1      289 ms
-OK       CommentSearchHook                hooks=2      453 ms
-OK       ChatExportHook                   hooks=1      322 ms
-OK       FollowListExportHook             hooks=1      398 ms
-OK       LikeUndoHook                     hooks=3      300 ms
-OK       FollowConfirmHook                hooks=3     1110 ms
-OK       ProfileMenuHook                  hooks=4      125 ms
-OK       PostCountSpoof                   hooks=14    2338 ms
-PARTIAL  ProfileSpoofHook                 hooks=12    1020 ms
-OK       ShareSheetCleanupHook            hooks=2       79 ms
-NO-HOOK  ExternalBrowserHook              hooks=0       70 ms
-OK       DisableStoryFlippingHook         hooks=1      128 ms
-OK       StoryMentionHook                 hooks=9      732 ms
-OK       StoryLinksHook                   hooks=9      443 ms
-OK       StoryInfoHook                    hooks=9     2005 ms
-OK       CommentCopyHook                  hooks=4      288 ms
-OK       CaptionCopyContextMenuHook       hooks=11    1345 ms
-OK       DisableDoubleTapLikeHook         hooks=3      667 ms
-OK       DoubleTapExtrasHook              hooks=6      350 ms
-OK       FeedPhotoZoomHook                hooks=1       79 ms
-FAIL     LocationSpoofHook                hooks=0       61 ms  (harness)
-OK       IgThemeHook                      hooks=21     171 ms
-OK       ForceReelQualityHook             hooks=1      234 ms
-OK       MaxUploadQualityHook             hooks=1      706 ms
-OK       DisableVideoAutoPlayHook         hooks=9      278 ms
-OK       BuildExpiredPopupHook            hooks=2      377 ms
-NO-HOOK  FeedVideoDownloadHook            hooks=0      130 ms
-OK       FeedVideoDownloadHook            hooks=2     5036 ms
-OK       PostDownloadContextMenuHook      hooks=5      719 ms
-OK       InstantSaveHook                  hooks=2       86 ms
-OK       InstantUploadHook                hooks=10     102 ms
-OK       GhostEphemeralKeepHook           hooks=6      777 ms
-OK       GhostPermanentViewHook           hooks=1      231 ms
-OK       ViewOnceBadgeHook                hooks=1      110 ms
-OK       LockedCollectionsHook            hooks=1       68 ms
-OK       SavedOnProfileHook               hooks=1       91 ms
-OK       HideHeaderButtonsHook            hooks=1       59 ms
-OK       ShareLinkDownloadHook            hooks=3       64 ms
-OK       CallConfirmHook                  hooks=1       71 ms
-OK       SearchHistoryHook                hooks=1      249 ms
-OK       FeedRefreshConfirmHook           hooks=1       61 ms
-OK       RoundedFeedPostsHook             hooks=4       64 ms
-OK       StoryTrayHook                    hooks=1       69 ms
-OK       StoryDownloadHook                hooks=14    1059 ms
-OK       ReelDownloadHook                 hooks=6      932 ms
-OK       ProfilePicDownloadHook           hooks=2      100 ms
-OK       interceptor                      hooks=2      100 ms
-OK       TerminatedExecutorGuard          hooks=1       61 ms
-TOTAL: 89 steps  OK=81 PARTIAL=2 FAIL=1 NO-HOOK=5 ERROR=0
+NO-HOOK  ReadReceiptChatHook              hooks=0       75 ms
+OK       StoryViewerSearchHook            hooks=1      286 ms
+OK       CommentSearchHook                hooks=2      431 ms
+OK       ChatExportHook                   hooks=1      344 ms
+OK       FollowListExportHook             hooks=1      450 ms
+OK       LikeUndoHook                     hooks=3      266 ms
+OK       FollowConfirmHook                hooks=3     1247 ms
+OK       ProfileMenuHook                  hooks=4      128 ms
+OK       PostCountSpoof                   hooks=14    1934 ms
+OK       ProfileSpoofHook                 hooks=13    1138 ms
+OK       ShareSheetCleanupHook            hooks=2       92 ms
+NO-HOOK  ExternalBrowserHook              hooks=0       64 ms
+OK       DisableStoryFlippingHook         hooks=1      120 ms
+OK       StoryMentionHook                 hooks=9      563 ms
+OK       StoryLinksHook                   hooks=9      406 ms
+OK       StoryInfoHook                    hooks=9     1908 ms
+OK       CommentCopyHook                  hooks=4      325 ms
+OK       CaptionCopyContextMenuHook       hooks=11    1214 ms
+OK       DisableDoubleTapLikeHook         hooks=3      677 ms
+OK       DoubleTapExtrasHook              hooks=6      304 ms
+OK       FeedPhotoZoomHook                hooks=1      117 ms
+FAIL     LocationSpoofHook                hooks=0       86 ms  (harness)
+OK       IgThemeHook                      hooks=21     191 ms
+OK       ForceReelQualityHook             hooks=1      167 ms
+OK       MaxUploadQualityHook             hooks=1      428 ms
+OK       DisableVideoAutoPlayHook         hooks=9      231 ms
+OK       BuildExpiredPopupHook            hooks=2      261 ms
+NO-HOOK  FeedVideoDownloadHook            hooks=0      171 ms
+OK       FeedVideoDownloadHook            hooks=2     2605 ms
+OK       PostDownloadContextMenuHook      hooks=5      400 ms
+OK       InstantSaveHook                  hooks=2       82 ms
+OK       InstantUploadHook                hooks=10     117 ms
+OK       GhostEphemeralKeepHook           hooks=6      418 ms
+OK       GhostPermanentViewHook           hooks=1      180 ms
+OK       ViewOnceBadgeHook                hooks=1      122 ms
+OK       LockedCollectionsHook            hooks=1       88 ms
+OK       SavedOnProfileHook               hooks=1      105 ms
+OK       HideHeaderButtonsHook            hooks=1       81 ms
+OK       ShareLinkDownloadHook            hooks=3       98 ms
+OK       CallConfirmHook                  hooks=1      105 ms
+OK       SearchHistoryHook                hooks=1      179 ms
+OK       FeedRefreshConfirmHook           hooks=1       97 ms
+OK       RoundedFeedPostsHook             hooks=4       80 ms
+OK       StoryTrayHook                    hooks=1       85 ms
+OK       StoryDownloadHook                hooks=14     933 ms
+OK       ReelDownloadHook                 hooks=6      807 ms
+OK       ProfilePicDownloadHook           hooks=2      123 ms
+OK       interceptor                      hooks=2      129 ms
+OK       TerminatedExecutorGuard          hooks=1       64 ms
+TOTAL: 89 steps  OK=82 PARTIAL=1 FAIL=1 NO-HOOK=5 ERROR=0
 ```
 
 ## Feature status (FeatureStatusTracker)
@@ -207,7 +207,7 @@ HOOKED=84 BROKEN=1 SILENT=12
 
 ## OK — instagramUI
 
-`instagramUI.mainActivity(hostClassLoader)` (665 ms)
+`instagramUI.mainActivity(hostClassLoader)` (1262 ms)
 
 Hooked (5):
 - `com.instagram.base.activity.BaseFragmentActivity#onCreate(android.os.Bundle)void`
@@ -225,7 +225,7 @@ Log:
 
 ## OK — DevOptionsUnlockHook
 
-`new DevOptionsUnlockHook().handleDevOptions(dexKitBridge)` (1323 ms)
+`new DevOptionsUnlockHook().handleDevOptions(dexKitBridge)` (2144 ms)
 
 Hooked (7):
 - `X.02go#BNi(long)boolean`
@@ -246,7 +246,7 @@ Log:
 
 ## OK — GhostDMSeenHook
 
-`new GhostDMSeenHook().handleSeenBlock(dexKitBridge)` (245 ms)
+`new GhostDMSeenHook().handleSeenBlock(dexKitBridge)` (222 ms)
 
 Hooked (1):
 - `X.0Atf#A0A(com.instagram.common.session.UserSession,X.02wI,java.lang.String,java.lang.String,java.lang.String)void`
@@ -258,21 +258,21 @@ Log:
 
 ## OK — GhostDMMarkAsReadHook
 
-`new GhostDMMarkAsReadHook(moduleSourceDir).install(lpparam.classLoader)` (90 ms)
+`new GhostDMMarkAsReadHook(moduleSourceDir).install(lpparam.classLoader)` (69 ms)
 
 Hooked (1):
 - `android.view.View#onAttachedToWindow()void`
 
 ## OK — GhostChannelMarkAsReadHook
 
-`new GhostChannelMarkAsReadHook().install(lpparam.classLoader)` (78 ms)
+`new GhostChannelMarkAsReadHook().install(lpparam.classLoader)` (70 ms)
 
 Hooked (1):
 - `android.view.View#onAttachedToWindow()void`
 
 ## OK — GhostTypingIndicatorHook
 
-`new GhostTypingIndicatorHook().handleTypingBlock(dexKitBridge)` (182 ms)
+`new GhostTypingIndicatorHook().handleTypingBlock(dexKitBridge)` (208 ms)
 
 Hooked (1):
 - `X.06Zw#A0S(boolean)void`
@@ -284,7 +284,7 @@ Log:
 
 ## OK — GhostScreenshotDetectionHook
 
-`new GhostScreenshotDetectionHook().handleScreenshotBlock(dexKitBridge)` (302 ms)
+`new GhostScreenshotDetectionHook().handleScreenshotBlock(dexKitBridge)` (212 ms)
 
 Hooked (1):
 - `X.07WF#GKZ(long)void`
@@ -296,7 +296,7 @@ Log:
 
 ## OK — ScreenshotPermissionHook
 
-`new ScreenshotPermissionHook().install(lpparam.classLoader)` (79 ms)
+`new ScreenshotPermissionHook().install(lpparam.classLoader)` (94 ms)
 
 Hooked (2):
 - `android.view.Window#setFlags(int,int)void`
@@ -309,7 +309,7 @@ Log:
 
 ## OK — GhostViewOnceHook
 
-`new GhostViewOnceHook().handleViewOnceBlock(dexKitBridge)` (155 ms)
+`new GhostViewOnceHook().handleViewOnceBlock(dexKitBridge)` (216 ms)
 
 Hooked (1):
 - `X.05tf#HCv(X.02sx,X.0XoP,X.0ArI)void`
@@ -321,7 +321,7 @@ Log:
 
 ## OK — GhostStorySeenHook
 
-`new GhostStorySeenHook().handleStorySeenBlock(dexKitBridge)` (206 ms)
+`new GhostStorySeenHook().handleStorySeenBlock(dexKitBridge)` (200 ms)
 
 Hooked (6):
 - `X.019u#A0E(java.lang.String,java.lang.Object)void`
@@ -338,7 +338,7 @@ Log:
 
 ## OK — KeepUnsentMessagesHook
 
-`new KeepUnsentMessagesHook().install(dexKitBridge, lpparam.classLoader)` (2875 ms)
+`new KeepUnsentMessagesHook().install(dexKitBridge, lpparam.classLoader)` (2135 ms)
 
 Hooked (7):
 - `androidx.fragment.app.Fragment#performResume()void`
@@ -379,14 +379,14 @@ Log:
 
 ## OK — UnsentThreadButtonHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ghost.UnsentThreadButtonHook().install(lpparam.classLoader)` (119 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ghost.UnsentThreadButtonHook().install(lpparam.classLoader)` (129 ms)
 
 Hooked (5):
 - `android.app.Activity#onPostResume()void`
 - `android.app.Activity#onPause()void`
 - `android.app.Activity#onDestroy()void`
-- `android.view.View#performLongClick(float,float)boolean`
 - `android.view.View#performLongClick()boolean`
+- `android.view.View#performLongClick(float,float)boolean`
 
 Log:
 ```
@@ -395,7 +395,7 @@ Log:
 
 ## OK — HideChatsHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ghost.HideChatsHook().install(dexKitBridge, lpparam.classLoader)` (325 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ghost.HideChatsHook().install(dexKitBridge, lpparam.classLoader)` (343 ms)
 
 Hooked (3):
 - `X.00BN#<init>(android.content.Context,X.04om,com.instagram.common.session.UserSession,com.instagram.direct.store.impl.DirectThreadStoreImpl,com.instagram.direct.store.impl.sqlite.DirectSQLiteDiskIO,X.00B6,java.lang.Object)`
@@ -410,7 +410,7 @@ Log:
 
 ## OK — CustomFontHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.CustomFontHook().install(lpparam.classLoader)` (142 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.CustomFontHook().install(lpparam.classLoader)` (167 ms)
 
 Hooked (9):
 - `android.graphics.Typeface#createFromAsset(android.content.res.AssetManager,java.lang.String)android.graphics.Typeface`
@@ -431,7 +431,7 @@ Log:
 
 ## OK — metaAi
 
-`metaAi.install(lpparam.classLoader)` (73 ms)
+`metaAi.install(lpparam.classLoader)` (75 ms)
 
 Hooked (2):
 - `android.view.LayoutInflater#inflate(int,android.view.ViewGroup,boolean)android.view.View`
@@ -444,7 +444,7 @@ Log:
 
 ## OK — metaAi
 
-`metaAi.installReels(dexKitBridge, lpparam.classLoader)` (1756 ms)
+`metaAi.installReels(dexKitBridge, lpparam.classLoader)` (1705 ms)
 
 Hooked (8):
 - `X.0cnG#A01(boolean)java.util.List`
@@ -478,7 +478,7 @@ Log:
 
 ## OK — DisableRepostHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.DisableRepostHook().install(dexKitBridge, lpparam.classLoader)` (360 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.DisableRepostHook().install(dexKitBridge, lpparam.classLoader)` (382 ms)
 
 Hooked (2):
 - `X.0Mnv#EF5(android.view.View,X.010B,X.0Gv1,java.lang.String,java.lang.String,java.lang.String,kotlin.jvm.functions.Function0,int)void`
@@ -492,7 +492,7 @@ Log:
 
 ## OK — LockDirectMessagesHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.LockDirectMessagesHook().install(lpparam.classLoader)` (71 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.LockDirectMessagesHook().install(lpparam.classLoader)` (79 ms)
 
 Hooked (1):
 - `com.instagram.modal.ModalActivity#onResume()void`
@@ -504,11 +504,11 @@ Log:
 
 ## OK — HideSuggestedFeedItemsHook
 
-`new HideSuggestedFeedItemsHook().install(dexKitBridge, hostClassLoader)` (517 ms)
+`new HideSuggestedFeedItemsHook().install(dexKitBridge, hostClassLoader)` (616 ms)
 
 Hooked (2):
-- `X.02AQ#unsafeParseFromJson(X.088A)java.lang.Object`
 - `X.02AQ#parseFromJsonParser(X.088A)java.lang.Object`
+- `X.02AQ#unsafeParseFromJson(X.088A)java.lang.Object`
 
 Log:
 ```
@@ -518,7 +518,7 @@ Log:
 
 ## OK — AdBlocker
 
-`new AdBlocker().disableSponsoredContent(dexKitBridge, hostClassLoader)` (168 ms)
+`new AdBlocker().disableSponsoredContent(dexKitBridge, hostClassLoader)` (178 ms)
 
 Hooked (1):
 - `X.06jF#A02(X.06jF,X.04Ib,X.05a3)boolean`
@@ -530,7 +530,7 @@ Log:
 
 ## OK — TrackingLinkDisable
 
-`new TrackingLinkDisable().disableTrackingLinks(hostClassLoader)` (101 ms)
+`new TrackingLinkDisable().disableTrackingLinks(hostClassLoader)` (155 ms)
 
 Hooked (5):
 - `android.content.ClipboardManager#setPrimaryClip(android.content.ClipData)void`
@@ -541,7 +541,7 @@ Hooked (5):
 
 ## OK — ExactTimestampHook
 
-`new io.github.somilkhan.instaeclipse2.mods.misc.ExactTimestampHook().install(dexKitBridge)` (137 ms)
+`new io.github.somilkhan.instaeclipse2.mods.misc.ExactTimestampHook().install(dexKitBridge)` (147 ms)
 
 Hooked (1):
 - `X.03fs#A08(android.content.res.Resources,X.04TA,X.03fs,java.lang.Integer,double,double,boolean,boolean,boolean,boolean)java.lang.String`
@@ -553,7 +553,7 @@ Log:
 
 ## OK — ExpandCaptionsHook
 
-`new io.github.somilkhan.instaeclipse2.mods.feed.ExpandCaptionsHook().install(dexKitBridge)` (210 ms)
+`new io.github.somilkhan.instaeclipse2.mods.feed.ExpandCaptionsHook().install(dexKitBridge)` (232 ms)
 
 Hooked (2):
 - `X.02oM#A03(android.content.Context,X.05i1,com.instagram.search.common.analytics.SearchContext,X.02oM,java.lang.String,java.lang.String,boolean)android.text.SpannableStringBuilder`
@@ -566,7 +566,7 @@ Log:
 
 ## OK — HideCommunityNotesHook
 
-`new io.github.somilkhan.instaeclipse2.mods.feed.HideCommunityNotesHook().install(dexKitBridge, hostClassLoader)` (84 ms)
+`new io.github.somilkhan.instaeclipse2.mods.feed.HideCommunityNotesHook().install(dexKitBridge, hostClassLoader)` (105 ms)
 
 Hooked (2):
 - `com.instagram.api.schemas.ImmutablePandoMediaOverlayPayloadSchema#Cqf()X.02ES`
@@ -579,7 +579,7 @@ Log:
 
 ## OK — ReelsControlsHook
 
-`new io.github.somilkhan.instaeclipse2.mods.extras.ReelsControlsHook().install(dexKitBridge, hostClassLoader)` (713 ms)
+`new io.github.somilkhan.instaeclipse2.mods.extras.ReelsControlsHook().install(dexKitBridge, hostClassLoader)` (771 ms)
 
 Hooked (3):
 - `X.0AMH#A09(com.instagram.common.session.UserSession,boolean)boolean`
@@ -594,7 +594,7 @@ Log:
 
 ## OK — AccountLimitHook
 
-`new io.github.somilkhan.instaeclipse2.mods.extras.AccountLimitHook().install(dexKitBridge, hostClassLoader)` (1168 ms)
+`new io.github.somilkhan.instaeclipse2.mods.extras.AccountLimitHook().install(dexKitBridge, hostClassLoader)` (791 ms)
 
 Hooked (1):
 - `X.0BJH#A01(X.08Ji,int)boolean`
@@ -606,7 +606,7 @@ Log:
 
 ## OK — AirplaneModeHook
 
-`new io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook().install(hostClassLoader)` (77 ms)
+`new io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook().install(hostClassLoader)` (98 ms)
 
 Hooked (3):
 - `com.instagram.realtimeclient.RealtimeClientManager#<init>(android.content.Context,com.instagram.common.session.UserSession,com.instagram.realtimeclient.clientconfig.RealtimeClientConfig,com.instagram.realtimeclient.MainRealtimeEventHandler,X.0GeL)`
@@ -620,7 +620,7 @@ Log:
 
 ## OK — HighResolutionImageHook
 
-`new io.github.somilkhan.instaeclipse2.mods.extras.HighResolutionImageHook().install(dexKitBridge, hostClassLoader)` (207 ms)
+`new io.github.somilkhan.instaeclipse2.mods.extras.HighResolutionImageHook().install(dexKitBridge, hostClassLoader)` (277 ms)
 
 Hooked (1):
 - `X.03kB#A02(java.lang.Integer,java.util.List,int)com.instagram.common.typedurl.ImageUrl`
@@ -632,7 +632,7 @@ Log:
 
 ## OK — OnboardingPromptHook
 
-`new io.github.somilkhan.instaeclipse2.mods.extras.OnboardingPromptHook().install(dexKitBridge, hostClassLoader)` (160 ms)
+`new io.github.somilkhan.instaeclipse2.mods.extras.OnboardingPromptHook().install(dexKitBridge, hostClassLoader)` (234 ms)
 
 Hooked (1):
 - `X.0dcp#A09(android.content.Context,com.instagram.bloks.hosting.IgBloksScreenConfig)void`
@@ -644,11 +644,11 @@ Log:
 
 ## NO-HOOK — NotificationRegistrationHook
 
-`new io.github.somilkhan.instaeclipse2.mods.extras.NotificationRegistrationHook().install()` (65 ms)
+`new io.github.somilkhan.instaeclipse2.mods.extras.NotificationRegistrationHook().install()` (59 ms)
 
 ## OK — StartupTabHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.StartupTabHook().install(hostClassLoader)` (89 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.StartupTabHook().install(hostClassLoader)` (69 ms)
 
 Hooked (4):
 - `android.app.Instrumentation#callActivityOnCreate(android.app.Activity,android.os.Bundle)void`
@@ -663,7 +663,7 @@ Log:
 
 ## OK — BackLeavesHomeHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.BackLeavesHomeHook().install(hostClassLoader)` (76 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.BackLeavesHomeHook().install(hostClassLoader)` (67 ms)
 
 Hooked (1):
 - `com.instagram.base.activity.IgFragmentActivity#onBackPressed()void`
@@ -675,7 +675,7 @@ Log:
 
 ## OK — SwipeToCameraHook
 
-`new io.github.somilkhan.instaeclipse2.mods.extras.SwipeToCameraHook().install(hostClassLoader)` (89 ms)
+`new io.github.somilkhan.instaeclipse2.mods.extras.SwipeToCameraHook().install(hostClassLoader)` (75 ms)
 
 Hooked (1):
 - `com.instagram.ui.swipenavigation.container.SwipeNavigationContainer#setInternalPosition(com.instagram.ui.swipenavigation.container.PositionConfig)void`
@@ -687,7 +687,7 @@ Log:
 
 ## OK — FollowingOnlyFeedHook
 
-`new io.github.somilkhan.instaeclipse2.mods.feed.FollowingOnlyFeedHook().install(dexKitBridge, hostClassLoader)` (178 ms)
+`new io.github.somilkhan.instaeclipse2.mods.feed.FollowingOnlyFeedHook().install(dexKitBridge, hostClassLoader)` (179 ms)
 
 Hooked (5):
 - `X.03dn#A01(android.content.Context,X.08Ci,X.0TXl,com.instagram.common.session.UserSession,X.03dA,X.02vf)void`
@@ -703,7 +703,7 @@ Log:
 
 ## OK — ProfileFollowsYouHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook().install(dexKitBridge, hostClassLoader)` (175 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.ProfileFollowsYouHook().install(dexKitBridge, hostClassLoader)` (212 ms)
 
 Hooked (2):
 - `com.instagram.profile.fragment.UserDetailFragment#A0m(com.instagram.profile.fragment.UserDetailFragment,boolean)void`
@@ -716,7 +716,7 @@ Log:
 
 ## OK — PlaybackSpeedHook
 
-`new io.github.somilkhan.instaeclipse2.mods.media.PlaybackSpeedHook().install(dexKitBridge, hostClassLoader)` (1022 ms)
+`new io.github.somilkhan.instaeclipse2.mods.media.PlaybackSpeedHook().install(dexKitBridge, hostClassLoader)` (1160 ms)
 
 Hooked (23):
 - `X.06mS#A0O(com.instagram.feed.media.Media,X.0Kel,X.09tm,X.010B,X.0KcA,int,boolean)boolean`
@@ -736,12 +736,12 @@ Hooked (23):
 - `android.app.Activity#dispatchTouchEvent(android.view.MotionEvent)boolean`
 - `android.widget.TextView#setText(java.lang.CharSequence,android.widget.TextView$BufferType)void`
 - `android.text.StaticLayout$Builder#obtain(java.lang.CharSequence,int,int,android.text.TextPaint,int)android.text.StaticLayout$Builder`
+- `android.text.BoringLayout#make(java.lang.CharSequence,android.text.TextPaint,int,android.text.Layout$Alignment,float,float,android.text.BoringLayout$Metrics,boolean)android.text.BoringLayout`
 - `android.text.BoringLayout#make(java.lang.CharSequence,android.text.TextPaint,int,android.text.Layout$Alignment,float,float,android.text.BoringLayout$Metrics,boolean,android.text.TextUtils$TruncateAt,int)android.text.BoringLayout`
 - `android.text.BoringLayout#make(java.lang.CharSequence,android.text.TextPaint,int,android.text.Layout$Alignment,android.text.BoringLayout$Metrics,boolean,android.text.TextUtils$TruncateAt,int,boolean)android.text.BoringLayout`
-- `android.text.BoringLayout#make(java.lang.CharSequence,android.text.TextPaint,int,android.text.Layout$Alignment,float,float,android.text.BoringLayout$Metrics,boolean)android.text.BoringLayout`
+- `android.text.BoringLayout#replaceOrMake(java.lang.CharSequence,android.text.TextPaint,int,android.text.Layout$Alignment,float,float,android.text.BoringLayout$Metrics,boolean,android.text.TextUtils$TruncateAt,int)android.text.BoringLayout`
 - `android.text.BoringLayout#replaceOrMake(java.lang.CharSequence,android.text.TextPaint,int,android.text.Layout$Alignment,android.text.BoringLayout$Metrics,boolean,android.text.TextUtils$TruncateAt,int,boolean)android.text.BoringLayout`
 - `android.text.BoringLayout#replaceOrMake(java.lang.CharSequence,android.text.TextPaint,int,android.text.Layout$Alignment,float,float,android.text.BoringLayout$Metrics,boolean)android.text.BoringLayout`
-- `android.text.BoringLayout#replaceOrMake(java.lang.CharSequence,android.text.TextPaint,int,android.text.Layout$Alignment,float,float,android.text.BoringLayout$Metrics,boolean,android.text.TextUtils$TruncateAt,int)android.text.BoringLayout`
 
 Log:
 ```
@@ -754,7 +754,7 @@ Log:
 
 ## OK — HideNotesTrayHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.HideNotesTrayHook().install(dexKitBridge)` (191 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.HideNotesTrayHook().install(dexKitBridge)` (232 ms)
 
 Hooked (1):
 - `X.0BUT#invoke(java.lang.Object,java.lang.Object,java.lang.Object)java.lang.Object`
@@ -766,7 +766,7 @@ Log:
 
 ## PARTIAL — VoiceMessageDownloadHook
 
-`new io.github.somilkhan.instaeclipse2.mods.media.VoiceMessageDownloadHook().install(dexKitBridge, hostClassLoader)` (692 ms)
+`new io.github.somilkhan.instaeclipse2.mods.media.VoiceMessageDownloadHook().install(dexKitBridge, hostClassLoader)` (781 ms)
 
 Hooked (7):
 - `com.instagram.user.model.UserCache#<init>(com.instagram.common.session.UserSession)`
@@ -788,7 +788,7 @@ Log:
 
 ## OK — EditHistoryHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ghost.EditHistoryHook().install(dexKitBridge, hostClassLoader)` (250 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ghost.EditHistoryHook().install(dexKitBridge, hostClassLoader)` (295 ms)
 
 Hooked (2):
 - `X.02wO#A19(com.instagram.common.session.UserSession,X.02wO,X.02yO)void`
@@ -810,7 +810,7 @@ Log:
 
 ## NO-HOOK — ReadReceiptChatHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ghost.ReadReceiptChatHook().install(hostClassLoader)` (66 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ghost.ReadReceiptChatHook().install(hostClassLoader)` (75 ms)
 
 Log:
 ```
@@ -819,7 +819,7 @@ Log:
 
 ## OK — StoryViewerSearchHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.StoryViewerSearchHook().install(dexKitBridge, hostClassLoader)` (289 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.StoryViewerSearchHook().install(dexKitBridge, hostClassLoader)` (286 ms)
 
 Hooked (1):
 - `X.0TVX#A07(java.util.List,boolean,boolean,boolean)void`
@@ -831,7 +831,7 @@ Log:
 
 ## OK — CommentSearchHook
 
-`new io.github.somilkhan.instaeclipse2.mods.misc.CommentSearchHook().install(dexKitBridge, hostClassLoader)` (453 ms)
+`new io.github.somilkhan.instaeclipse2.mods.misc.CommentSearchHook().install(dexKitBridge, hostClassLoader)` (431 ms)
 
 Hooked (2):
 - `com.instagram.comments.mvvm.viewmodel.CommentListViewModel#A07(X.0Cwz,X.0Cwy,X.0Cwy,X.0Cxi,X.0D3l,X.0DBq,X.0DBr,X.0Cvj,X.0Cwv,X.0D7l,com.instagram.comments.mvvm.viewmodel.CommentListViewModel,X.0Nxz,X.0DBs,X.0Gom,boolean,boolean,boolean)X.0ejk`
@@ -845,7 +845,7 @@ Log:
 
 ## OK — ChatExportHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ghost.ChatExportHook().install(dexKitBridge, hostClassLoader)` (322 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ghost.ChatExportHook().install(dexKitBridge, hostClassLoader)` (344 ms)
 
 Hooked (1):
 - `X.03GI#<init>(com.instagram.common.session.UserSession,X.02yB,java.util.List)`
@@ -857,7 +857,7 @@ Log:
 
 ## OK — FollowListExportHook
 
-`new io.github.somilkhan.instaeclipse2.mods.misc.FollowListExportHook().install(dexKitBridge, hostClassLoader)` (398 ms)
+`new io.github.somilkhan.instaeclipse2.mods.misc.FollowListExportHook().install(dexKitBridge, hostClassLoader)` (450 ms)
 
 Hooked (1):
 - `X.0T5x#onViewCreated(android.view.View,android.os.Bundle)void`
@@ -870,7 +870,7 @@ Log:
 
 ## OK — LikeUndoHook
 
-`new io.github.somilkhan.instaeclipse2.mods.misc.LikeUndoHook().install(dexKitBridge)` (300 ms)
+`new io.github.somilkhan.instaeclipse2.mods.misc.LikeUndoHook().install(dexKitBridge)` (266 ms)
 
 Hooked (3):
 - `X.0Sm8#A03(android.content.Context,X.09rh,com.instagram.common.session.UserSession,X.0Whp,com.instagram.feed.media.Media,X.01Yz,com.instagram.search.common.analytics.SearchContext,java.lang.Double,java.lang.Integer,java.lang.Integer,java.lang.Integer,java.lang.Integer,java.lang.Integer,java.lang.Long,java.lang.Long,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.util.Map,boolean)void`
@@ -885,7 +885,7 @@ Log:
 
 ## OK — FollowConfirmHook
 
-`new io.github.somilkhan.instaeclipse2.mods.misc.FollowConfirmHook().install(dexKitBridge)` (1110 ms)
+`new io.github.somilkhan.instaeclipse2.mods.misc.FollowConfirmHook().install(dexKitBridge)` (1247 ms)
 
 Hooked (3):
 - `X.06Yo#A05(X.02du,X.02du,X.06Yo,com.instagram.user.model.User,boolean,boolean)void`
@@ -901,7 +901,7 @@ Log:
 
 ## OK — ProfileMenuHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook().install(dexKitBridge, hostClassLoader)` (125 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook().install(dexKitBridge, hostClassLoader)` (128 ms)
 
 Hooked (4):
 - `android.widget.PopupWindow#showAsDropDown(android.view.View,int,int)void`
@@ -916,7 +916,7 @@ Log:
 
 ## OK — PostCountSpoof
 
-`io.github.somilkhan.instaeclipse2.mods.feed.PostCountSpoof.install(dexKitBridge, hostClassLoader)` (2338 ms)
+`io.github.somilkhan.instaeclipse2.mods.feed.PostCountSpoof.install(dexKitBridge, hostClassLoader)` (1934 ms)
 
 Hooked (14):
 - `com.instagram.feed.media.Media#A60()java.lang.Integer`
@@ -928,43 +928,44 @@ Hooked (14):
 - `com.instagram.feed.media.Media#A48()java.lang.Boolean`
 - `com.instagram.feed.media.Media#A4G()java.lang.Boolean`
 - `android.view.View#setContentDescription(java.lang.CharSequence)void`
+- `android.widget.TextView#setText(java.lang.CharSequence)void`
 - `android.widget.TextView#setText(java.lang.CharSequence,android.widget.TextView$BufferType)void`
+- `android.widget.TextView#setText(int)void`
 - `android.widget.TextView#setText(int,android.widget.TextView$BufferType)void`
 - `android.widget.TextView#setText(char[],int,int)void`
-- `android.widget.TextView#setText(int)void`
-- `android.widget.TextView#setText(java.lang.CharSequence)void`
 
 Log:
 ```
    [PostCountSpoof.install:144] (IE|PostCounts) ✅ getters=6 like_count=A60=A00=A09 comment_count=A5l media_repost_count=A63 reshare_count=A6D like_and_view_counts_disabled=A48 share_count_disabled=A4G
 ```
 
-## PARTIAL — ProfileSpoofHook
+## OK — ProfileSpoofHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.ProfileSpoofHook().install(dexKitBridge, hostClassLoader)` (1020 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.ProfileSpoofHook().install(dexKitBridge, hostClassLoader)` (1138 ms)
 
-Hooked (12):
+Hooked (13):
 - `com.instagram.user.model.User#A5z()java.lang.Integer`
 - `com.instagram.user.model.User#A60()java.lang.Integer`
 - `com.instagram.user.model.User#A66()java.lang.Integer`
 - `com.instagram.user.model.User#A5d()java.lang.Boolean`
 - `androidx.fragment.app.Fragment#performResume()void`
+- `android.widget.TextView#setText(java.lang.CharSequence)void`
 - `android.widget.TextView#setText(java.lang.CharSequence,android.widget.TextView$BufferType)void`
+- `android.widget.TextView#setText(int)void`
 - `android.widget.TextView#setText(int,android.widget.TextView$BufferType)void`
 - `android.widget.TextView#setText(char[],int,int)void`
-- `android.widget.TextView#setText(int)void`
-- `android.widget.TextView#setText(java.lang.CharSequence)void`
 - `android.widget.ImageView#setImageDrawable(android.graphics.drawable.Drawable)void`
 - `android.widget.ImageView#setImageBitmap(android.graphics.Bitmap)void`
+- `com.instagram.user.model.User#A6e()java.lang.String`
 
 Log:
 ```
-!! [ProfileSpoofHook.install:81] (IE|ProfileSpoof) ✅ getters hooked=4, follower_count=A5z()Integer, following_count=A60()Integer, media_count=A66()Integer, is_verified=A5d()Boolean, bio=not found, account tracking=true
+   [ProfileSpoofHook.install:81] (IE|ProfileSpoof) ✅ getters hooked=4, follower_count=A5z()Integer, following_count=A60()Integer, media_count=A66()Integer, is_verified=A5d()Boolean, biography=A6e()String, bio via User getter, account tracking=true
 ```
 
 ## OK — ShareSheetCleanupHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.ShareSheetCleanupHook().install(hostClassLoader)` (79 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.ShareSheetCleanupHook().install(hostClassLoader)` (92 ms)
 
 Hooked (2):
 - `instagram.features.direct.fragment.sharesheet.DirectShareSheetFragment#onViewCreated(android.view.View,android.os.Bundle)void`
@@ -977,7 +978,7 @@ Log:
 
 ## NO-HOOK — ExternalBrowserHook
 
-`new io.github.somilkhan.instaeclipse2.mods.misc.ExternalBrowserHook().install()` (70 ms)
+`new io.github.somilkhan.instaeclipse2.mods.misc.ExternalBrowserHook().install()` (64 ms)
 
 Log:
 ```
@@ -986,7 +987,7 @@ Log:
 
 ## OK — DisableStoryFlippingHook
 
-`new DisableStoryFlippingHook().handleStoryFlippingDisable(dexKitBridge)` (128 ms)
+`new DisableStoryFlippingHook().handleStoryFlippingDisable(dexKitBridge)` (120 ms)
 
 Hooked (1):
 - `instagram.features.stories.fragment.ReelViewerFragment#A1h(com.instagram.model.reels.ReelItem)void`
@@ -998,7 +999,7 @@ Log:
 
 ## OK — StoryMentionHook
 
-`new StoryMentionHook().install(dexKitBridge, lpparam.classLoader)` (732 ms)
+`new StoryMentionHook().install(dexKitBridge, lpparam.classLoader)` (563 ms)
 
 Hooked (9):
 - `X.0NnR#A0x(X.00I2,X.0NnR,X.0BT1,boolean)java.lang.CharSequence[]`
@@ -1020,7 +1021,7 @@ Log:
 
 ## OK — StoryLinksHook
 
-`new io.github.somilkhan.instaeclipse2.mods.misc.StoryLinksHook().install(dexKitBridge, lpparam.classLoader)` (443 ms)
+`new io.github.somilkhan.instaeclipse2.mods.misc.StoryLinksHook().install(dexKitBridge, lpparam.classLoader)` (406 ms)
 
 Hooked (9):
 - `X.0NnR#A0x(X.00I2,X.0NnR,X.0BT1,boolean)java.lang.CharSequence[]`
@@ -1041,7 +1042,7 @@ Log:
 
 ## OK — StoryInfoHook
 
-`new io.github.somilkhan.instaeclipse2.mods.misc.StoryInfoHook().install(dexKitBridge, lpparam.classLoader)` (2005 ms)
+`new io.github.somilkhan.instaeclipse2.mods.misc.StoryInfoHook().install(dexKitBridge, lpparam.classLoader)` (1908 ms)
 
 Hooked (9):
 - `X.0NnR#A0x(X.00I2,X.0NnR,X.0BT1,boolean)java.lang.CharSequence[]`
@@ -1063,7 +1064,7 @@ Log:
 
 ## OK — CommentCopyHook
 
-`new CommentCopyHook().install(dexKitBridge, lpparam.classLoader)` (288 ms)
+`new CommentCopyHook().install(dexKitBridge, lpparam.classLoader)` (325 ms)
 
 Hooked (4):
 - `X.0M5A#onViewCreated(android.view.View,android.os.Bundle)void`
@@ -1078,7 +1079,7 @@ Log:
 
 ## OK — CaptionCopyContextMenuHook
 
-`new CaptionCopyContextMenuHook().install(dexKitBridge, lpparam.classLoader)` (1345 ms)
+`new CaptionCopyContextMenuHook().install(dexKitBridge, lpparam.classLoader)` (1214 ms)
 
 Hooked (11):
 - `android.app.Activity#onResume()void`
@@ -1103,7 +1104,7 @@ Log:
 
 ## OK — DisableDoubleTapLikeHook
 
-`new DisableDoubleTapLikeHook().install(dexKitBridge, lpparam.classLoader)` (667 ms)
+`new DisableDoubleTapLikeHook().install(dexKitBridge, lpparam.classLoader)` (677 ms)
 
 Hooked (3):
 - `X.0Dao#A01(android.app.Activity,X.03yW,com.instagram.common.session.UserSession,com.instagram.feed.media.Media,X.01Yz,X.0Kel,com.instagram.search.common.analytics.SearchContext,X.0WgF,java.lang.Double,java.lang.Integer,java.lang.Long,java.lang.String,java.lang.String,int,int,int,boolean)void`
@@ -1119,7 +1120,7 @@ Log:
 
 ## OK — DoubleTapExtrasHook
 
-`new io.github.somilkhan.instaeclipse2.mods.misc.DoubleTapExtrasHook().install(dexKitBridge, lpparam.classLoader)` (350 ms)
+`new io.github.somilkhan.instaeclipse2.mods.misc.DoubleTapExtrasHook().install(dexKitBridge, lpparam.classLoader)` (304 ms)
 
 Hooked (6):
 - `X.0EcE#onDoubleTap(android.view.MotionEvent)boolean`
@@ -1136,7 +1137,7 @@ Log:
 
 ## OK — FeedPhotoZoomHook
 
-`new FeedPhotoZoomHook().install(lpparam.classLoader)` (79 ms)
+`new FeedPhotoZoomHook().install(lpparam.classLoader)` (117 ms)
 
 Hooked (1):
 - `com.instagram.common.ui.widget.imageview.IgProgressImageView#onAttachedToWindow()void`
@@ -1148,16 +1149,16 @@ Log:
 
 ## FAIL — LocationSpoofHook
 
-`new LocationSpoofHook().install(lpparam.classLoader)` (61 ms)
+`new LocationSpoofHook().install(lpparam.classLoader)` (86 ms)
 
 Log:
 ```
-!! [LocationSpoofHook.install:56] (InstaEclipse | SpoofLocation): ❌ Install failed: Cannot invoke "android.os.Parcelable$Creator.getClass()" because "android.location.Location.CREATOR" is null
+!! [LocationSpoofHook.install:56] (InstaEclipse | SpoofLocation): ❌ Install failed: Cannot invoke "Object.getClass()" because "android.location.Location.CREATOR" is null
 ```
 
 ## OK — IgThemeHook
 
-`new IgThemeHook().install(hostClassLoader)` (171 ms)
+`new IgThemeHook().install(hostClassLoader)` (191 ms)
 
 Hooked (21):
 - `android.content.res.Resources$Theme#resolveAttribute(int,android.util.TypedValue,boolean)boolean`
@@ -1190,7 +1191,7 @@ Log:
 
 ## OK — ForceReelQualityHook
 
-`new ForceReelQualityHook().install(dexKitBridge, lpparam.classLoader)` (234 ms)
+`new ForceReelQualityHook().install(dexKitBridge, lpparam.classLoader)` (167 ms)
 
 Hooked (1):
 - `com.instagram.feed.media.Media#AAM()java.util.List`
@@ -1202,7 +1203,7 @@ Log:
 
 ## OK — MaxUploadQualityHook
 
-`new io.github.somilkhan.instaeclipse2.mods.media.MaxUploadQualityHook().install(dexKitBridge, lpparam.classLoader)` (706 ms)
+`new io.github.somilkhan.instaeclipse2.mods.media.MaxUploadQualityHook().install(dexKitBridge, lpparam.classLoader)` (428 ms)
 
 Hooked (1):
 - `X.0BWS#A00(X.02nf)boolean`
@@ -1214,7 +1215,7 @@ Log:
 
 ## OK — DisableVideoAutoPlayHook
 
-`new DisableVideoAutoPlayHook().handleAutoPlayDisable(dexKitBridge)` (278 ms)
+`new DisableVideoAutoPlayHook().handleAutoPlayDisable(dexKitBridge)` (231 ms)
 
 Hooked (9):
 - `android.content.res.Resources#getDrawable(int)android.graphics.drawable.Drawable`
@@ -1235,7 +1236,7 @@ Log:
 
 ## OK — BuildExpiredPopupHook
 
-`new BuildExpiredPopupHook().install(dexKitBridge, lpparam.classLoader)` (377 ms)
+`new BuildExpiredPopupHook().install(dexKitBridge, lpparam.classLoader)` (261 ms)
 
 Hooked (2):
 - `X.02zV#A02(androidx.fragment.app.FragmentActivity,X.0mlb)void`
@@ -1249,7 +1250,7 @@ Log:
 
 ## NO-HOOK — FeedVideoDownloadHook
 
-`new FeedVideoDownloadHook().install(lpparam.classLoader)` (130 ms)
+`new FeedVideoDownloadHook().install(lpparam.classLoader)` (171 ms)
 
 Log:
 ```
@@ -1259,7 +1260,7 @@ Log:
 
 ## OK — FeedVideoDownloadHook
 
-`FeedVideoDownloadHook.installVideoUrlCaptureHook(dexKitBridge, lpparam.classLoader)` (5036 ms)
+`FeedVideoDownloadHook.installVideoUrlCaptureHook(dexKitBridge, lpparam.classLoader)` (2605 ms)
 
 Hooked (2):
 - `com.instagram.api.schemas.ImmutablePandoVideoVersion#getUrl()java.lang.String`
@@ -1267,7 +1268,7 @@ Hooked (2):
 
 Log:
 ```
-   [SelectedMediaAdapter.install:96] (IE|MediaAdapter) resolved properties=13 manifest=true direct=true story=true hashed=true searched=18 absent=[has_audio, frame_rate, codecs, bitrate] in 2592 ms
+   [SelectedMediaAdapter.install:96] (IE|MediaAdapter) resolved properties=13 manifest=true direct=true story=true hashed=true searched=18 absent=[has_audio, frame_rate, codecs, bitrate] in 1678 ms
    [FeedVideoDownloadHook.discoverDynamicMediaModel:1310] (IE|DL|DexKit) dynamic media dict=X.09AK
    [FeedVideoDownloadHook.resolveVideoVersionsGetters:1366] (IE|DL|DexKit) video_versions getters=1
    [FeedVideoDownloadHook.resolveCarouselGetter:1411] (IE|DL|DexKit) carousel getter=com.instagram.feed.media.Media.A8U
@@ -1287,7 +1288,7 @@ Log:
 
 ## OK — PostDownloadContextMenuHook
 
-`new PostDownloadContextMenuHook().install(dexKitBridge, lpparam.classLoader)` (719 ms)
+`new PostDownloadContextMenuHook().install(dexKitBridge, lpparam.classLoader)` (400 ms)
 
 Hooked (5):
 - `X.0diz#A00(X.03bC,com.instagram.feed.media.mediaoption.MediaOption$Option,X.0diz,X.0VWq,java.lang.CharSequence,java.util.ArrayList,boolean)void`
@@ -1305,7 +1306,7 @@ Log:
 
 ## OK — InstantSaveHook
 
-`new io.github.somilkhan.instaeclipse2.mods.media.InstantSaveHook().install(lpparam.classLoader)` (86 ms)
+`new io.github.somilkhan.instaeclipse2.mods.media.InstantSaveHook().install(lpparam.classLoader)` (82 ms)
 
 Hooked (2):
 - `com.instagram.quicksnap.viewer.compose.QuickSnapMediaViewerScreenKt$QuickSnapMediaViewerScreen$30$1$1$21$1#<init>(androidx.compose.runtime.MutableState,androidx.compose.runtime.MutableState,androidx.compose.runtime.MutableState,X.0X94,com.instagram.common.session.UserSession,com.instagram.compose.ui.emitter.AnimatedParticleEffectState,X.03Et,java.util.List,java.util.List,X.0UAG,int,boolean)`
@@ -1319,7 +1320,7 @@ Log:
 
 ## OK — InstantUploadHook
 
-`new io.github.somilkhan.instaeclipse2.mods.media.InstantUploadHook().install(lpparam.classLoader)` (102 ms)
+`new io.github.somilkhan.instaeclipse2.mods.media.InstantUploadHook().install(lpparam.classLoader)` (117 ms)
 
 Hooked (10):
 - `com.instagram.quicksnap.camera.domain.QuickSnapCameraViewModel#A1C(android.content.Context,android.graphics.Bitmap,X.07aN,X.0SYs,X.0TL7,X.0ZCd,java.lang.Long,java.lang.String,java.lang.String,X.0UAG,X.02oc,X.0mym,float,long,boolean)java.lang.Object`
@@ -1342,7 +1343,7 @@ Log:
 
 ## OK — GhostEphemeralKeepHook
 
-`new GhostEphemeralKeepHook().install(dexKitBridge, lpparam.classLoader)` (777 ms)
+`new GhostEphemeralKeepHook().install(dexKitBridge, lpparam.classLoader)` (418 ms)
 
 Hooked (6):
 - `X.03GI#A0b(boolean)boolean`
@@ -1364,7 +1365,7 @@ Log:
 
 ## OK — GhostPermanentViewHook
 
-`new GhostPermanentViewHook().install(dexKitBridge, lpparam.classLoader)` (231 ms)
+`new GhostPermanentViewHook().install(dexKitBridge, lpparam.classLoader)` (180 ms)
 
 Hooked (1):
 - `X.0000#A00(int)java.lang.String`
@@ -1377,7 +1378,7 @@ Log:
 
 ## OK — ViewOnceBadgeHook
 
-`new ViewOnceBadgeHook().install(dexKitBridge, lpparam.classLoader)` (110 ms)
+`new ViewOnceBadgeHook().install(dexKitBridge, lpparam.classLoader)` (122 ms)
 
 Hooked (1):
 - `X.08XG#<init>(X.02HI,X.02GX,X.08XF,com.instagram.direct.thread.analytics.DirectThreadAnalyticsParams,com.instagram.direct.wellbeing.harmfulcontent.ondevicenudity.view.data.PrivacyMediaOverlayViewModel,X.0AHT,java.lang.String,java.lang.String,boolean,boolean,boolean,boolean)`
@@ -1389,7 +1390,7 @@ Log:
 
 ## OK — LockedCollectionsHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.LockedCollectionsHook().install(hostClassLoader)` (68 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.LockedCollectionsHook().install(hostClassLoader)` (88 ms)
 
 Hooked (1):
 - `androidx.fragment.app.Fragment#onResume()void`
@@ -1401,7 +1402,7 @@ Log:
 
 ## OK — SavedOnProfileHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.SavedOnProfileHook().install(dexKitBridge, hostClassLoader)` (91 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.SavedOnProfileHook().install(dexKitBridge, hostClassLoader)` (105 ms)
 
 Hooked (1):
 - `androidx.fragment.app.Fragment#onResume()void`
@@ -1413,7 +1414,7 @@ Log:
 
 ## OK — HideHeaderButtonsHook
 
-`new io.github.somilkhan.instaeclipse2.mods.ui.HideHeaderButtonsHook().install(hostClassLoader)` (59 ms)
+`new io.github.somilkhan.instaeclipse2.mods.ui.HideHeaderButtonsHook().install(hostClassLoader)` (81 ms)
 
 Hooked (1):
 - `android.app.Activity#onResume()void`
@@ -1425,7 +1426,7 @@ Log:
 
 ## OK — ShareLinkDownloadHook
 
-`new io.github.somilkhan.instaeclipse2.mods.media.ShareLinkDownloadHook().install(hostClassLoader)` (64 ms)
+`new io.github.somilkhan.instaeclipse2.mods.media.ShareLinkDownloadHook().install(hostClassLoader)` (98 ms)
 
 Hooked (3):
 - `com.instagram.common.session.UserSession#<init>(X.08Jf,java.lang.String,X.02as,boolean,boolean)`
@@ -1439,7 +1440,7 @@ Log:
 
 ## OK — CallConfirmHook
 
-`io.github.somilkhan.instaeclipse2.mods.ghost.CallConfirmHook.install()` (71 ms)
+`io.github.somilkhan.instaeclipse2.mods.ghost.CallConfirmHook.install()` (105 ms)
 
 Hooked (1):
 - `android.view.View#performClick()boolean`
@@ -1451,7 +1452,7 @@ Log:
 
 ## OK — SearchHistoryHook
 
-`io.github.somilkhan.instaeclipse2.mods.ghost.SearchHistoryHook.install(dexKitBridge, hostClassLoader)` (249 ms)
+`io.github.somilkhan.instaeclipse2.mods.ghost.SearchHistoryHook.install(dexKitBridge, hostClassLoader)` (179 ms)
 
 Hooked (1):
 - `X.0C1a#A04(java.lang.Object)void`
@@ -1463,7 +1464,7 @@ Log:
 
 ## OK — FeedRefreshConfirmHook
 
-`io.github.somilkhan.instaeclipse2.mods.feed.FeedRefreshConfirmHook.install(hostClassLoader)` (61 ms)
+`io.github.somilkhan.instaeclipse2.mods.feed.FeedRefreshConfirmHook.install(hostClassLoader)` (97 ms)
 
 Hooked (1):
 - `com.instagram.ui.widget.refresh.RefreshableNestedScrollingParent#onNestedScrollAccepted(android.view.View,android.view.View,int)void`
@@ -1475,7 +1476,7 @@ Log:
 
 ## OK — RoundedFeedPostsHook
 
-`io.github.somilkhan.instaeclipse2.mods.feed.RoundedFeedPostsHook.install(hostClassLoader)` (64 ms)
+`io.github.somilkhan.instaeclipse2.mods.feed.RoundedFeedPostsHook.install(hostClassLoader)` (80 ms)
 
 Hooked (4):
 - `com.instagram.ui.widget.framelayout.MediaFrameLayout#<init>(android.content.Context,android.util.AttributeSet,int,int,kotlin.jvm.internal.DefaultConstructorMarker)`
@@ -1490,7 +1491,7 @@ Log:
 
 ## OK — StoryTrayHook
 
-`io.github.somilkhan.instaeclipse2.mods.ui.StoryTrayHook.install(hostClassLoader)` (69 ms)
+`io.github.somilkhan.instaeclipse2.mods.ui.StoryTrayHook.install(hostClassLoader)` (85 ms)
 
 Hooked (1):
 - `com.instagram.ui.widget.gradientspinner.GradientSpinner#A00(float[],float[],float[],int[],int,int)android.graphics.LinearGradient`
@@ -1502,7 +1503,7 @@ Log:
 
 ## OK — StoryDownloadHook
 
-`new StoryDownloadHook().install(dexKitBridge, lpparam.classLoader)` (1059 ms)
+`new StoryDownloadHook().install(dexKitBridge, lpparam.classLoader)` (933 ms)
 
 Hooked (14):
 - `X.0NnR#A0x(X.00I2,X.0NnR,X.0BT1,boolean)java.lang.CharSequence[]`
@@ -1532,7 +1533,7 @@ Log:
 
 ## OK — ReelDownloadHook
 
-`new ReelDownloadHook().install(dexKitBridge, lpparam.classLoader)` (932 ms)
+`new ReelDownloadHook().install(dexKitBridge, lpparam.classLoader)` (807 ms)
 
 Hooked (6):
 - `X.0Ckr#A06(X.0BX4,X.075A,X.0Ckr)java.util.ArrayList`
@@ -1554,7 +1555,7 @@ Log:
 
 ## OK — ProfilePicDownloadHook
 
-`ProfilePicDownloadHook.install(dexKitBridge, hostClassLoader)` (100 ms)
+`ProfilePicDownloadHook.install(dexKitBridge, hostClassLoader)` (123 ms)
 
 Hooked (2):
 - `androidx.fragment.app.Fragment#onResume()void`
@@ -1567,7 +1568,7 @@ Log:
 
 ## OK — interceptor
 
-`interceptor.handleInterceptor(toCompatParam(lpparam))` (100 ms)
+`interceptor.handleInterceptor(toCompatParam(lpparam))` (129 ms)
 
 Hooked (2):
 - `com.instagram.api.tigon.TigonServiceLayer#startRequest(X.03wd,X.03wu,X.04kA)X.0A0F`
@@ -1580,7 +1581,7 @@ Log:
 
 ## OK — TerminatedExecutorGuard
 
-`new io.github.somilkhan.instaeclipse2.mods.core.TerminatedExecutorGuard().install(lpparam.classLoader)` (61 ms)
+`new io.github.somilkhan.instaeclipse2.mods.core.TerminatedExecutorGuard().install(lpparam.classLoader)` (64 ms)
 
 Hooked (1):
 - `java.util.concurrent.ThreadPoolExecutor$AbortPolicy#rejectedExecution(java.lang.Runnable,java.util.concurrent.ThreadPoolExecutor)void`
