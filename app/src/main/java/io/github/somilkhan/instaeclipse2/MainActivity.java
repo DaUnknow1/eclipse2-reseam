@@ -615,35 +615,33 @@ public class MainActivity extends AppCompatActivity {
      * read as a single sequence, not two screens. Absolute safety removal
      * covers stalls.
      */
-    private void fadeSplashProviderDuringMorph(View splash) {
-        androidx.core.splashscreen.SplashScreenViewProvider provider = splashProvider;
-        if (provider == null || splashProviderRemoved) return;
-        android.view.View providerView = null;
-        try {
-            providerView = provider.getView();
-        } catch (Throwable ignored) { }
-        if (providerView != null) {
-            final android.view.View pv = providerView;
-            // Crossfade at handoff: system glyph fades out over the identical
-            // in-app glyph while the wavy loader fades in below it.
-            pv.animate().alpha(0f)
-                    .setInterpolator(Motion.FAST_OUT_SLOW_IN)
-                    .setDuration(Motion.scaledDuration(300))
-                    .withEndAction(() -> {
-                        try {
-                            provider.remove();
-                        } catch (Throwable ignored) { }
-                        if (splashProvider == provider) splashProvider = null;
-                        splashProviderRemoved = true;
-                    }).start();
+    /**
+     * Handoff removal: the captured system splash is removed two frames
+     * after begin has applied the captured glyph transform, so the cut is
+     * invisible. Decor-anchored safeties guarantee it can never stick
+     * (a stuck system splash is a permanent black screen).
+     */
+    private void removeSplashProviderAtHandoff(View splash) {
+        View decor = getWindow() != null ? getWindow().getDecorView() : splash;
+        ensureSplashProviderRemoved(decor);
+        if (decor != null) {
+            decor.postDelayed(() -> ensureSplashProviderRemoved(decor), 2000);
         }
-        splash.postDelayed(() -> ensureSplashProviderRemoved(splash), 2500);
+        if (splash != null && splash != decor) {
+            splash.postDelayed(() -> ensureSplashProviderRemoved(decor), 2500);
+        }
     }
 
     /** Idempotently removes the captured system splash provider after two frames. */
     private void ensureSplashProviderRemoved(View anchor) {
         androidx.core.splashscreen.SplashScreenViewProvider provider = splashProvider;
-        if (provider == null || anchor == null || splashProviderRemoved) return;
+        if (provider == null || splashProviderRemoved) return;
+        if (anchor == null || !anchor.isAttachedToWindow()) {
+            View decor = getWindow() != null ? getWindow().getDecorView() : null;
+            if (decor == null || decor == anchor) return;
+            ensureSplashProviderRemoved(decor);
+            return;
+        }
         splashProviderRemoved = true;
         anchor.postOnAnimation(() -> anchor.postOnAnimation(() -> {
             try {
@@ -695,7 +693,10 @@ public class MainActivity extends AppCompatActivity {
                     startTx = splashCaptureCx - bcx;
                     startTy = splashCaptureCy - bcy;
                     float glyphPx = 96f * badge.getResources().getDisplayMetrics().density;
-                    if (glyphPx > 0) startScale = splashCaptureSize / glyphPx;
+                    if (glyphPx > 0) {
+                        startScale = Math.max(0.4f,
+                                Math.min(4f, splashCaptureSize / glyphPx));
+                    }
                 }
                 if (canLand && headerTile != null && headerTile.getWidth() > 0) {
                     int[] hLoc = new int[2];
@@ -719,16 +720,19 @@ public class MainActivity extends AppCompatActivity {
                         .setInterpolator(Motion.EMPHASIZED)
                         .setDuration(Motion.scaledDuration(300)).start();
             }
-            fadeSplashProviderDuringMorph(splash);
+            removeSplashProviderAtHandoff(splash);
             final float fStartTx = startTx, fStartTy = startTy, fStartScale = startScale;
             final float fTotalDx = totalDx, fTotalDy = totalDy, fScaleTo = scaleTo;
             final boolean fCanLand = canLand;
+            // Real-time brand hold (450ms): long enough to read as one
+            // continuous splash with the system phase, short enough that a
+            // ready app never feels gated by decoration.
             splash.postDelayed(() -> {
                 if (!splashShowing || isFinishing() || isDestroyed()) return;
                 runLaunchTimeline(splash, splashBg, badge, blob, glyph, wavy,
                         tintFrom, tintTo, headerTile, fCanLand,
                         fStartTx, fStartTy, fStartScale, fTotalDx, fTotalDy, fScaleTo);
-            }, 750);
+            }, 450);
         };
         launchBegin = begin;
         View decor = getWindow() != null ? getWindow().getDecorView() : splash;
@@ -812,6 +816,13 @@ public class MainActivity extends AppCompatActivity {
             public void onAnimationEnd(android.animation.Animator animation) {
                 launchAnimator = null;
                 launchBegin = null;
+                if (splashProvider != null) {
+                    try {
+                        splashProvider.remove();
+                    } catch (Throwable ignored) { }
+                    splashProvider = null;
+                    splashProviderRemoved = true;
+                }
                 if (headerTile != null) headerTile.setAlpha(1f);
                 launchHeaderTile = null;
                 splashShowing = false;
