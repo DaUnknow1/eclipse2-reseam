@@ -48,6 +48,7 @@ public class MainActivity extends AppCompatActivity {
     private BottomNavigationView materialNav;
     private boolean materialStyle;
     private String appliedSignature;
+    private boolean hostStarted;
     private View topBar;
     private io.github.somilkhan.instaeclipse2.ui.glass.ScrollEdgeEffect edge;
     private TextView topTitle;
@@ -90,14 +91,15 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         View splash = findViewById(R.id.splash_overlay);
         if (splash != null) {
-            if (Motion.reduceMotion() || !Appearance.screenAnimations(this)) {
+            if (savedInstanceState != null || Motion.reduceMotion()
+                    || !Appearance.screenAnimations(this)) {
+                // Loading screen only on cold start: on recreate (returning
+                // from Appearance, theme changes) it must never replay.
                 splash.setVisibility(View.GONE);
             } else {
-                // Loading screen exit: 340ms settle with emphasized easing
-                // (M3 Expressive motion tokens), subtle scale-out.
-                splash.setScaleX(1.04f);
-                splash.setScaleY(1.04f);
-                splash.postDelayed(() -> splash.animate().alpha(0f).scaleX(1f).scaleY(1f)
+                // Loading screen exit: 340ms settle, emphasized easing,
+                // pure fade (scaling a full-screen overlay shows its edges).
+                splash.postDelayed(() -> splash.animate().alpha(0f)
                                 .setInterpolator(Motion.EMPHASIZED)
                                 .setDuration(Motion.scaledDuration(340))
                         .withEndAction(() -> splash.setVisibility(View.GONE)).start(), 380);
@@ -125,6 +127,7 @@ public class MainActivity extends AppCompatActivity {
                     return false;
                 }
                 showTab(item.getItemId(), true);
+                bounceNavIcon(item.getItemId());
                 return true;
             });
         } else {
@@ -272,11 +275,25 @@ public class MainActivity extends AppCompatActivity {
                 && navId != currentTab && !Motion.reduceMotion()
                 && currentRoot != null && currentRoot.getWidth() > 0;
         android.widget.ImageView snapshot = wave ? snapshotPage(currentRoot) : null;
+        // Material crossfade: keep the outgoing page visible underneath while
+        // the incoming page fades in (no blink to background).
+        final Fragment outgoing = fm.findFragmentByTag(tagFor(currentTab));
+        final int outgoingTab = currentTab;
+        final boolean crossfade = animate && materialStyle && Appearance.screenAnimations(this)
+                && !Motion.reduceMotion() && outgoing != null && outgoing != target
+                && outgoing.getView() != null;
+        if (crossfade) {
+            View pv = outgoing.getView();
+            pv.animate().cancel();
+            pv.setAlpha(1f);
+            pv.setScaleX(1f);
+            pv.setScaleY(1f);
+        }
         currentTab = navId;
         androidx.fragment.app.FragmentTransaction tx = fm.beginTransaction().setReorderingAllowed(true);
         for (Fragment f : fm.getFragments()) {
             if (f == target || f.getId() != R.id.fragment_container) continue;
-            if (!f.isHidden()) tx.hide(f);
+            if (!f.isHidden() && !(crossfade && f == outgoing)) tx.hide(f);
             tx.setMaxLifecycle(f, androidx.lifecycle.Lifecycle.State.STARTED);
         }
         if (created) tx.add(R.id.fragment_container, target, tag);
@@ -288,13 +305,29 @@ public class MainActivity extends AppCompatActivity {
         if (!created) onContentView(v);
         v.animate().cancel();
         if (materialStyle && animate && Appearance.screenAnimations(this) && !Motion.reduceMotion()) {
-            // Material 3 Expressive tab change: 200ms emphasized fade + settle scale.
+            // Material 3 Expressive tab change: 200ms emphasized crossfade
+            // + settle scale (outgoing page stays underneath, see above).
+            v.bringToFront();
             v.setAlpha(0f);
             v.setScaleX(0.985f);
             v.setScaleY(0.985f);
             v.animate().alpha(1f).scaleX(1f).scaleY(1f)
                     .setInterpolator(Motion.EMPHASIZED)
                     .setDuration(Motion.scaledDuration(200)).start();
+            if (crossfade) {
+                View pv = outgoing.getView();
+                pv.animate().alpha(0f)
+                        .setInterpolator(Motion.EMPHASIZED)
+                        .setDuration(Motion.scaledDuration(200))
+                        .withEndAction(() -> {
+                            pv.setAlpha(1f);
+                            pv.setScaleX(1f);
+                            pv.setScaleY(1f);
+                            if (currentTab != outgoingTab && !fm.isStateSaved()) {
+                                fm.beginTransaction().hide(outgoing).commitNow();
+                            }
+                        }).start();
+            }
         } else {
             v.setAlpha(1f);
         }
@@ -382,11 +415,13 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        hostStarted = true;
         if (nav != null && !materialStyle) nav.onHostStart();
     }
 
     @Override
     protected void onStop() {
+        hostStarted = false;
         entrance.finish();
         tabReveal.finish();
         if (nav != null && !materialStyle) nav.onHostStop();
@@ -425,6 +460,47 @@ public class MainActivity extends AppCompatActivity {
         tabReveal.finish();
         super.onSaveInstanceState(out);
         out.putInt(STATE_TAB, currentTab);
+    }
+
+    /** Material nav icon animation: quick dip + emphasized settle on selection. */
+    private void bounceNavIcon(int navId) {
+        if (!hostStarted || materialNav == null || !Appearance.screenAnimations(this)
+                || Motion.reduceMotion()) return;
+        int index = -1;
+        for (int i = 0; i < TABS.length; i++) {
+            if (TABS[i] == navId) { index = i; break; }
+        }
+        if (index < 0 || !(materialNav.getChildAt(0) instanceof ViewGroup)) return;
+        ViewGroup menu = (ViewGroup) materialNav.getChildAt(0);
+        if (index >= menu.getChildCount()) return;
+        android.widget.ImageView icon = findIcon(menu.getChildAt(index));
+        if (icon == null) return;
+        if (icon.getWidth() > 0) {
+            icon.setPivotX(icon.getWidth() / 2f);
+            icon.setPivotY(icon.getHeight() / 2f);
+        }
+        icon.animate().cancel();
+        icon.setScaleX(1f);
+        icon.setScaleY(1f);
+        icon.animate().scaleX(0.72f).scaleY(0.72f)
+                .setInterpolator(Motion.EMPHASIZED)
+                .setDuration(Motion.scaledDuration(90))
+                .withEndAction(() -> icon.animate().scaleX(1f).scaleY(1f)
+                        .setInterpolator(Motion.EMPHASIZED)
+                        .setDuration(Motion.scaledDuration(220)).start())
+                .start();
+    }
+
+    private static android.widget.ImageView findIcon(View v) {
+        if (v instanceof android.widget.ImageView) return (android.widget.ImageView) v;
+        if (v instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) v;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                android.widget.ImageView found = findIcon(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     /** Selects a tab exactly like a user tap would (used by tests and deep links). */

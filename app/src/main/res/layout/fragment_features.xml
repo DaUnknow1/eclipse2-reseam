@@ -44,7 +44,7 @@
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:text="@string/features"
-                android:textAppearance="@style/TextAppearance.IE.LargeTitle" />
+                android:textAppearance="?attr/textAppearanceHeadlineLarge" />
         </LinearLayout>
 
         <!-- Search across every toggle of every sub-menu (main menu only): glass capsule,
@@ -90,7 +90,7 @@
                 android:maxLines="1"
                 android:paddingTop="14dp"
                 android:paddingBottom="14dp"
-                android:textAppearance="@style/TextAppearance.IE.Body" />
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <ImageButton

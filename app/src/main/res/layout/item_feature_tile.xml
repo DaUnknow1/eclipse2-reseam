@@ -32,7 +32,7 @@
             android:id="@+id/tv_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.IE.Body"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnSurface" />
 
         <TextView
@@ -42,7 +42,7 @@
             android:layout_marginTop="4dp"
             android:ellipsize="end"
             android:maxLines="3"
-            android:textAppearance="@style/TextAppearance.IE.Footnote"
+            android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone" />
 
@@ -53,7 +53,7 @@
             android:layout_marginTop="8dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="@style/TextAppearance.IE.Footnote"
+            android:textAppearance="?attr/textAppearanceBodySmall"
             android:visibility="gone" />
 
         <io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch

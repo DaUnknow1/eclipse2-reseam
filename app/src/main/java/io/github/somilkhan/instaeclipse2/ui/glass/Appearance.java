@@ -47,7 +47,16 @@ public final class Appearance {
         PORCELAIN(R.style.ThemeOverlay_IE_Palette_Porcelain, R.style.ThemeOverlay_IE_Palette_PorcelainLight, R.color.ie_porcelain_primary, R.string.appearance_palette_porcelain),
         AMBER(R.style.ThemeOverlay_IE_Palette_Amber, R.style.ThemeOverlay_IE_Palette_AmberLight, R.color.ie_amber_primary, R.string.appearance_palette_amber),
         SLATE(R.style.ThemeOverlay_IE_Palette_Slate, R.style.ThemeOverlay_IE_Palette_SlateLight, R.color.ie_slate_primary, R.string.appearance_palette_slate),
-        PASTEL(R.style.ThemeOverlay_IE_Palette_Pastel, R.style.ThemeOverlay_IE_Palette_PastelLight, R.color.ie_pastel_primary, R.string.appearance_palette_pastel);
+        PASTEL(R.style.ThemeOverlay_IE_Palette_Pastel, R.style.ThemeOverlay_IE_Palette_PastelLight, R.color.ie_pastel_primary, R.string.appearance_palette_pastel),
+        // Seed palettes from the Material 3 Expressive picker seeds.
+        VERDANT(R.style.ThemeOverlay_IE_Palette_Verdant, R.style.ThemeOverlay_IE_Palette_VerdantLight, R.color.ie_verdant_primary, R.string.appearance_palette_verdant),
+        VIOLET(R.style.ThemeOverlay_IE_Palette_Violet, R.style.ThemeOverlay_IE_Palette_VioletLight, R.color.ie_violet_primary, R.string.appearance_palette_violet),
+        AZURE(R.style.ThemeOverlay_IE_Palette_Azure, R.style.ThemeOverlay_IE_Palette_AzureLight, R.color.ie_azure_primary, R.string.appearance_palette_azure),
+        EMERALD(R.style.ThemeOverlay_IE_Palette_Emerald, R.style.ThemeOverlay_IE_Palette_EmeraldLight, R.color.ie_emerald_primary, R.string.appearance_palette_emerald),
+        CRIMSON(R.style.ThemeOverlay_IE_Palette_Crimson, R.style.ThemeOverlay_IE_Palette_CrimsonLight, R.color.ie_crimson_primary, R.string.appearance_palette_crimson),
+        ROSE(R.style.ThemeOverlay_IE_Palette_Rose, R.style.ThemeOverlay_IE_Palette_RoseLight, R.color.ie_rose_primary, R.string.appearance_palette_rose),
+        MAUVE(R.style.ThemeOverlay_IE_Palette_Mauve, R.style.ThemeOverlay_IE_Palette_MauveLight, R.color.ie_mauve_primary, R.string.appearance_palette_mauve),
+        TEAL(R.style.ThemeOverlay_IE_Palette_Teal, R.style.ThemeOverlay_IE_Palette_TealLight, R.color.ie_teal_primary, R.string.appearance_palette_teal);
 
         /** Dark overlay (0 = base theme). */
         public final int overlay;

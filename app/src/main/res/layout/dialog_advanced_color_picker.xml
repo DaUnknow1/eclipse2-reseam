@@ -47,7 +47,7 @@
             android:paddingTop="10dp"
             android:paddingBottom="10dp"
             android:singleLine="true"
-            android:textAppearance="@style/TextAppearance.IE.Body"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnSurface"
             android:textColorHint="?attr/colorOnSurfaceVariant"
             android:textDirection="ltr" />
@@ -63,7 +63,7 @@
         android:paddingEnd="4dp"
         android:fontFamily="monospace"
         android:textAlignment="viewStart"
-        android:textAppearance="@style/TextAppearance.IE.Footnote"
+        android:textAppearance="?attr/textAppearanceBodySmall"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:textDirection="ltr" />
 
@@ -79,7 +79,7 @@
             android:layout_height="wrap_content"
             android:importantForAccessibility="no"
             android:text="R"
-            android:textAppearance="@style/TextAppearance.IE.Subhead.Emphasized"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
         <SeekBar
@@ -104,7 +104,7 @@
             android:layout_height="wrap_content"
             android:importantForAccessibility="no"
             android:text="G"
-            android:textAppearance="@style/TextAppearance.IE.Subhead.Emphasized"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
         <SeekBar
@@ -129,7 +129,7 @@
             android:layout_height="wrap_content"
             android:importantForAccessibility="no"
             android:text="B"
-            android:textAppearance="@style/TextAppearance.IE.Subhead.Emphasized"
+            android:textAppearance="?attr/textAppearanceTitleSmall"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
         <SeekBar
@@ -149,7 +149,7 @@
         android:layout_marginTop="8dp"
         android:paddingStart="4dp"
         android:paddingEnd="4dp"
-        android:textAppearance="@style/TextAppearance.IE.Subhead.Emphasized"
+        android:textAppearance="?attr/textAppearanceTitleSmall"
         android:textColor="?attr/colorOnSurfaceVariant" />
 
     <SeekBar

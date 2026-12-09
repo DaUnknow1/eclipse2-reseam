@@ -37,7 +37,7 @@
                 android:paddingEnd="4dp"
                 android:accessibilityHeading="true"
                 android:text="@string/theme_title"
-                android:textAppearance="@style/TextAppearance.IE.LargeTitle" />
+                android:textAppearance="?attr/textAppearanceHeadlineLarge" />
 
             <TextView
                 android:id="@+id/theme_subtitle"
@@ -46,7 +46,7 @@
                 android:layout_marginTop="2dp"
                 android:paddingStart="4dp"
                 android:paddingEnd="4dp"
-                android:textAppearance="@style/TextAppearance.IE.Subhead"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
             <!-- Master enable switch -->
@@ -81,7 +81,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/theme_enable"
-                        android:textAppearance="@style/TextAppearance.IE.Body"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
                         android:textColor="?attr/colorOnSurface" />
 
                     <io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch
@@ -231,7 +231,7 @@
             android:gravity="center"
             android:maxLines="1"
             android:text="@string/theme_title"
-            android:textAppearance="@style/TextAppearance.IE.Headline" />
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
 
         <View
             android:layout_width="match_parent"

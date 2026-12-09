@@ -18,6 +18,14 @@
     <string name="appearance_palette_amber">Amber</string>
     <string name="appearance_palette_slate">Slate</string>
     <string name="appearance_palette_pastel">Pastel Dark</string>
+    <string name="appearance_palette_verdant">Verdant</string>
+    <string name="appearance_palette_violet">Violet</string>
+    <string name="appearance_palette_azure">Azure</string>
+    <string name="appearance_palette_emerald">Emerald</string>
+    <string name="appearance_palette_crimson">Crimson</string>
+    <string name="appearance_palette_rose">Rose</string>
+    <string name="appearance_palette_mauve">Mauve</string>
+    <string name="appearance_palette_teal">Teal</string>
     <string name="appearance_palette_wallpaper">Wallpaper</string>
     <string name="appearance_glass_blur">Glass blur</string>
     <string name="appearance_nav_labels">Navigation bar labels</string>

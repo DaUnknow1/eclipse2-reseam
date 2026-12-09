@@ -27,6 +27,7 @@ PALETTES = [
 # theme itself; only its light variant needs a generated overlay.
 ECLIPSE = ("eclipse", "#000000", "#FF5F45", "#F5F5F7", "#8E8E96")
 
+
 # Base status colors (values/colors.xml); light variants are darkened copies.
 STATUS_BASE = {"ok": "#4CC38A", "warn": "#E5A84B", "error": "#FF6B60",
                "log_ok": "#4CC38A", "log_warn": "#E5A84B"}
@@ -40,6 +41,21 @@ def rgb(hex_color):
 def mix(a, b, t):
     ca, cb = rgb(a), rgb(b)
     return "#" + "".join("%02X" % round(x + (y - x) * t) for x, y in zip(ca, cb))
+
+
+def _seed_anchor(name, seed):
+    bg = mix(seed, "#000000", 0.88)
+    return (name, bg, mix(seed, "#FFFFFF", 0.35),
+            mix(bg, "#FFFFFF", 0.93), mix(bg, "#FFFFFF", 0.62))
+
+
+# Seed palettes (Material 3 Expressive Screen UI picker seeds): anchors are
+# derived from the seed with the same interpolation rules as hand palettes.
+PALETTES += [_seed_anchor(n, s) for n, s in [
+    ("verdant", "#1DB954"), ("violet", "#6750A4"), ("azure", "#0061A4"),
+    ("emerald", "#006E1C"), ("crimson", "#BA1A1A"), ("rose", "#984061"),
+    ("mauve", "#7D5260"), ("teal", "#006874"),
+]]
 
 
 def luminance(hex_color):

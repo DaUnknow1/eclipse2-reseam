@@ -21,7 +21,7 @@
         android:minHeight="44dp"
         android:gravity="center_vertical"
         android:text="@string/logging"
-        android:textAppearance="@style/TextAppearance.IE.LargeTitle" />
+        android:textAppearance="?attr/textAppearanceHeadlineLarge" />
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -98,7 +98,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="@string/logs_loading"
-                android:textAppearance="@style/TextAppearance.IE.Subhead.Emphasized"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
                 android:textColor="?attr/colorOnSurface" />
 
             <TextView
@@ -107,7 +107,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textAppearance="@style/TextAppearance.IE.Footnote"
+                android:textAppearance="?attr/textAppearanceBodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:visibility="gone" />
         </LinearLayout>
@@ -212,7 +212,7 @@
                     android:layout_marginTop="16dp"
                     android:gravity="center"
                     android:text="@string/logs_empty_title"
-                    android:textAppearance="@style/TextAppearance.IE.Title3"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
                     android:textColor="?attr/colorOnSurface" />
 
                 <TextView
@@ -223,7 +223,7 @@
                     android:gravity="center"
                     android:maxWidth="320dp"
                     android:text="@string/logs_empty_body"
-                    android:textAppearance="@style/TextAppearance.IE.Subhead"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.google.android.material.button.MaterialButton

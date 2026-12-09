@@ -33,7 +33,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:text="@string/appearance_title"
-            android:textAppearance="@style/TextAppearance.IE.Headline"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="?attr/colorOnSurface" />
     </FrameLayout>
 

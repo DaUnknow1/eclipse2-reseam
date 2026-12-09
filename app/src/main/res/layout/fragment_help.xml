@@ -31,7 +31,7 @@
             android:minHeight="52dp"
             android:tag="ie_large_title"
             android:text="@string/help"
-            android:textAppearance="@style/TextAppearance.IE.LargeTitle" />
+            android:textAppearance="?attr/textAppearanceHeadlineLarge" />
 
         <!-- ===== Appearance studio (opens its own page) ===== -->
         <TextView
@@ -81,14 +81,14 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/appearance_title"
-                        android:textAppearance="@style/TextAppearance.IE.Headline"
+                        android:textAppearance="?attr/textAppearanceTitleMedium"
                         android:textColor="?attr/colorOnSurface" />
 
                     <TextView
                         android:id="@+id/appearance_entry_sub"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.IE.Subhead"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
@@ -185,14 +185,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/help_lsposed_title"
-                            android:textAppearance="@style/TextAppearance.IE.Headline"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/help_lsposed_sub"
-                            android:textAppearance="@style/TextAppearance.IE.Subhead"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
@@ -243,14 +243,14 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/help_lspatch_title"
-                            android:textAppearance="@style/TextAppearance.IE.Headline"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/help_lspatch_sub"
-                            android:textAppearance="@style/TextAppearance.IE.Subhead"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
 
@@ -299,7 +299,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/help_get_help_title"
-                    android:textAppearance="@style/TextAppearance.IE.Headline"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface" />
 
                 <TextView
@@ -308,7 +308,7 @@
                     android:layout_marginTop="4dp"
                     android:lineSpacingMultiplier="1.15"
                     android:text="@string/help_get_help_body"
-                    android:textAppearance="@style/TextAppearance.IE.Subhead"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <LinearLayout
@@ -360,7 +360,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/community_title"
-                    android:textAppearance="@style/TextAppearance.IE.Headline"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
                     android:textColor="?attr/colorOnSurface" />
 
                 <TextView
@@ -369,7 +369,7 @@
                     android:layout_marginTop="4dp"
                     android:lineSpacingMultiplier="1.15"
                     android:text="@string/community_body"
-                    android:textAppearance="@style/TextAppearance.IE.Subhead"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <LinearLayout
@@ -453,21 +453,21 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/app_name"
-                            android:textAppearance="@style/TextAppearance.IE.Headline"
+                            android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorOnSurface" />
 
                         <TextView
                             android:id="@+id/about_version"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textAppearance="@style/TextAppearance.IE.Subhead"
+                            android:textAppearance="?attr/textAppearanceBodyMedium"
                             android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/ig_dialog_about_created_by"
-                            android:textAppearance="@style/TextAppearance.IE.Footnote"
+                            android:textAppearance="?attr/textAppearanceBodySmall"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
                 </LinearLayout>

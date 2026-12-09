@@ -89,9 +89,13 @@ public class GlassCardView extends MaterialCardView {
         segmentSize = Math.max(1, size);
         boolean first = position == 0, last = position >= segmentSize - 1;
         float r = baseRadius;
+        // Connected groups (M3 Expressive): outer corners full radius, inner
+        // corners 8dp. Glass keeps the flush iOS grouped look (0 inner).
+        float inner = Appearance.glassEffects(getContext()) ? 0f
+                : Math.min(r, 8 * getResources().getDisplayMetrics().density);
         ShapeAppearanceModel.Builder b = getShapeAppearanceModel().toBuilder()
-                .setTopLeftCornerSize(first ? r : 0).setTopRightCornerSize(first ? r : 0)
-                .setBottomLeftCornerSize(last ? r : 0).setBottomRightCornerSize(last ? r : 0);
+                .setTopLeftCornerSize(first ? r : inner).setTopRightCornerSize(first ? r : inner)
+                .setBottomLeftCornerSize(last ? r : inner).setBottomRightCornerSize(last ? r : inner);
         setShapeAppearanceModel(b.build());
         invalidate();
     }

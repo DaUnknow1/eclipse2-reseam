@@ -108,7 +108,17 @@ public class AppearanceActivity extends AppCompatActivity {
                                 toAnimate.animate().alpha(1f).scaleX(1f).scaleY(1f)
                                         .setInterpolator(Motion.EMPHASIZED)
                                         .setDuration(Motion.scaledDuration(340)).start();
-                                // Icon animation: selected check circles pop in.
+                                // Icon animation: selected check circles pop in,
+                                // and the just-picked swatch pulses at the tap point.
+                                java.util.List<View> swatches = new java.util.ArrayList<>();
+                                collectByTag(root, "appearance_selected_swatch", swatches);
+                                for (View swatch : swatches) {
+                                    swatch.setScaleX(0.85f);
+                                    swatch.setScaleY(0.85f);
+                                    swatch.animate().scaleX(1f).scaleY(1f)
+                                            .setInterpolator(Motion.EMPHASIZED)
+                                            .setDuration(Motion.scaledDuration(220)).start();
+                                }
                                 java.util.List<View> checks = new java.util.ArrayList<>();
                                 collectByTag(root, "appearance_check", checks);
                                 for (View check : checks) {
@@ -630,6 +640,7 @@ public class AppearanceActivity extends AppCompatActivity {
                 item.addView(checkWrap, new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
             }
 
+            if (isSelected) item.setTag("appearance_selected_swatch");
             item.setContentDescription(getString(palette.label) + (isSelected
                     ? ", " + getString(R.string.appearance_selected) : ""));
             item.setOnClickListener(v -> {

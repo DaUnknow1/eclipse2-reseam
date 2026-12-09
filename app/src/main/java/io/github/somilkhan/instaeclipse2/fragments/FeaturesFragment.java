@@ -810,16 +810,17 @@ public class FeaturesFragment extends Fragment {
             if (icon != null) {
                 icon = icon.mutate();
                 icon.setColorFilter(new android.graphics.PorterDuffColorFilter(material
-                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnSecondaryContainer)
+                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimaryContainer)
                         : android.graphics.Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
             }
             android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
+            // Material card media tile: primaryContainer fill, onPrimaryContainer glyph, 14dp corners.
             chipBg.setColor(material
-                    ? Appearance.color(ctx, com.google.android.material.R.attr.colorSecondaryContainer)
+                    ? Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer)
                     : accentColor != 0 ? accentColor
                     : Appearance.color(ctx, R.attr.iePrimary));
-            chipBg.setCornerRadius(iconView.getResources().getDisplayMetrics().density * 12);
+            chipBg.setCornerRadius(iconView.getResources().getDisplayMetrics().density * (material ? 14 : 12));
             iconView.setBackground(chipBg);
         }
 
@@ -845,18 +846,39 @@ public class FeaturesFragment extends Fragment {
             if (icon != null) {
                 icon = icon.mutate();
                 icon.setColorFilter(new android.graphics.PorterDuffColorFilter(material
-                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnSecondaryContainer)
+                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimaryContainer)
                         : Appearance.color(ctx, R.attr.ieOnAccentTile),
                         android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
             }
             // One-accent system: every row tile is the same soft accent tint (no per-category rainbow).
-            // Material 3: secondary-container tile with on-secondary-container glyph.
+            // Material 3 list item (repo spec): 40dp circle, primaryContainer fill,
+            // onPrimaryContainer 22dp glyph.
+            float d = ctx.getResources().getDisplayMetrics().density;
             android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
-            chipBg.setColor(material
-                    ? Appearance.color(ctx, com.google.android.material.R.attr.colorSecondaryContainer)
-                    : Appearance.color(ctx, R.attr.ieIconTile));
-            chipBg.setCornerRadius(iconView.getResources().getDisplayMetrics().density * 8);
+            ViewGroup.LayoutParams lp = iconView.getLayoutParams();
+            if (material) {
+                chipBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                chipBg.setColor(Appearance.color(ctx,
+                        com.google.android.material.R.attr.colorPrimaryContainer));
+                if (lp != null) {
+                    lp.width = Math.round(40 * d);
+                    lp.height = Math.round(40 * d);
+                    iconView.setLayoutParams(lp);
+                }
+                int pad = Math.round(9 * d);
+                iconView.setPadding(pad, pad, pad, pad);
+            } else {
+                chipBg.setColor(Appearance.color(ctx, R.attr.ieIconTile));
+                chipBg.setCornerRadius(d * 8);
+                if (lp != null) {
+                    lp.width = Math.round(30 * d);
+                    lp.height = Math.round(30 * d);
+                    iconView.setLayoutParams(lp);
+                }
+                int pad = Math.round(6 * d);
+                iconView.setPadding(pad, pad, pad, pad);
+            }
             iconView.setBackground(chipBg);
         }
     }

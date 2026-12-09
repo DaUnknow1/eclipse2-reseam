@@ -779,9 +779,25 @@ public class HomeFragment extends Fragment {
     private void applyTonalSquare(View container, ImageView icon, int accent) {
         if (container == null) return;
         GradientDrawable bg = new GradientDrawable();
-        boolean night = (getResources().getConfiguration().uiMode
-                & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-        bg.setColor((accent & 0x00FFFFFF) | (night ? 0x29000000 : 0x1A000000));
+        android.content.Context ctx = container.getContext();
+        if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(ctx)) {
+            // Material 3 card media tile: primaryContainer + onPrimaryContainer
+            // glyph for the primary accent; semantic accents keep a tonal blend.
+            if (accent == primary()) {
+                bg.setColor(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
+                        ctx, com.google.android.material.R.attr.colorPrimaryContainer));
+                accent = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
+                        ctx, com.google.android.material.R.attr.colorOnPrimaryContainer);
+            } else {
+                int surface = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
+                        ctx, com.google.android.material.R.attr.colorSurfaceContainer);
+                bg.setColor(androidx.core.graphics.ColorUtils.blendARGB(surface, accent, 0.18f));
+            }
+        } else {
+            boolean night = (getResources().getConfiguration().uiMode
+                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            bg.setColor((accent & 0x00FFFFFF) | (night ? 0x29000000 : 0x1A000000));
+        }
         int w = container.getLayoutParams() != null ? container.getLayoutParams().width : dp(30);
         bg.setCornerRadius(w > 0 ? w * 0.27f : dp(10));
         container.setBackground(bg);
