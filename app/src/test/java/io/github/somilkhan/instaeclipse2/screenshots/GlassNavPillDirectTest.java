@@ -156,6 +156,13 @@ public class GlassNavPillDirectTest {
         pill.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(270, View.MeasureSpec.EXACTLY));
         pill.layout(0, 0, 1080, 270);
+        // Absorb one-time startup traversals (splash dismiss, tab prewarm,
+        // async status bind) so the measured round below is travel alone.
+        pill.setSelectedItemId(R.id.nav_features);
+        pill.setSelectedItemId(R.id.nav_logs);
+        pill.setSelectedItemId(R.id.nav_help);
+        pill.setSelectedItemId(R.id.nav_home);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2300));
         pill.resetCounters();
         pill.setOnItemSelectedListener(null);
         pill.setSelectedItemId(R.id.nav_features);

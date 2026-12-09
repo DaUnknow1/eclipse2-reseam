@@ -50,11 +50,19 @@
 
     <!-- Combined loading screen: LastWave-style logo morph + flight into the
          Home header, with an M3 Expressive wavy loader during the hold.
-         Cold start only; see MainActivity splash timeline. -->
+         Cold start only; see MainActivity splash timeline.
+         Elevation (M3 level5 = 12dp) must exceed the Material nav bar's
+         elevation (m3 level2 = 3dp; legacy Design style 8dp): ViewGroup
+         draws elevated children above non-elevated ones regardless of
+         child index, so bringToFront() alone cannot cover the nav.
+         Clickable so touches cannot fall through to the nav underneath
+         while the splash is showing (LastWave consumes all pointers). -->
     <FrameLayout
         android:id="@+id/splash_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clickable="true"
+        android:elevation="@dimen/m3_sys_elevation_level5"
         android:importantForAccessibility="no">
 
         <FrameLayout

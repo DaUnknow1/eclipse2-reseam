@@ -130,7 +130,12 @@ public class MainActivity extends AppCompatActivity {
         splashOverlay = splash;
         if (splash != null) {
             // The overlay must cover the nav chrome too, otherwise the pill /
-            // material bar sits visibly on top of the loading screen.
+            // material bar sits visibly on top of the loading screen. Child
+            // index alone is not enough: the Material bar carries its own
+            // elevation (M3 level2 = 3dp), and elevated children draw above
+            // the splash regardless of index, so the layout also lifts the
+            // overlay above it (level5 = 12dp). bringToFront is re-asserted
+            // at begin/onResume while the splash shows (ensureSplashOnTop).
             splash.bringToFront();
             if (savedInstanceState != null) {
                 // Loading screen only on cold start: on recreate (returning
@@ -588,6 +593,12 @@ public class MainActivity extends AppCompatActivity {
         splashShowing = false;
     }
 
+    /** Re-asserts overlay index order while showing; XML elevation carries Z-order. */
+    private void ensureSplashOnTop() {
+        if (!splashShowing || splashOverlay == null || splashOverlay.getParent() == null) return;
+        splashOverlay.bringToFront();
+    }
+
     /**
      * Removes the (cold-start-only) overlay from the hierarchy instead of
      * just hiding it: a GONE wavy loader would keep its animator ticking
@@ -617,6 +628,7 @@ public class MainActivity extends AppCompatActivity {
         Runnable begin = () -> {
             if (started[0] || !splashShowing || isFinishing() || isDestroyed()) return;
             started[0] = true;
+            ensureSplashOnTop();
             // Match the captured system-splash glyph bounds first (LastWave
             // handoff), remove the provider after two frames, then hold a
             // real-time 750ms (visible even with system animations off)
@@ -821,6 +833,7 @@ public class MainActivity extends AppCompatActivity {
             recreate();
             return;
         }
+        ensureSplashOnTop();
         enforceSingleShownTab();
     }
 

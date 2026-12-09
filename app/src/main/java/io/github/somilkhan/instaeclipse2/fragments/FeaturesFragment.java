@@ -693,7 +693,13 @@ public class FeaturesFragment extends Fragment {
                 // Inset grouped list: rows of one group share a rounded container with inset
                 // separators (aligned with the title when the row has an icon).
                 float dp = getResources().getDisplayMetrics().density;
-                itemHolder.cardView.setSeparatorInset((item.iconRes != 0 ? 60 : 16) * dp);
+                // Separator aligns with the title text: row paddingStart (20dp) plus,
+                // for icon rows, the icon box and its 14dp end margin (Material 40dp
+                // box, Glass 30dp box — see bindIcon; tile rows never draw one).
+                float separatorInset = item.iconRes != 0
+                        ? (20 + (material3 ? 40 : 30) + 14) * dp
+                        : 20 * dp;
+                itemHolder.cardView.setSeparatorInset(separatorInset);
                 if (itemHolder.tvCount != null) itemHolder.cardView.setSegment(0, 1); // tiles are standalone cards
                 else itemHolder.cardView.setSegment(item.segmentPosition, Math.max(1, item.segmentSize));
 
@@ -844,9 +850,19 @@ public class FeaturesFragment extends Fragment {
                 iconView.setVisibility(View.GONE);
                 iconView.setBackground(null);
                 iconView.setPadding(0, 0, 0, 0);
+                iconView.setImageDrawable(null);
+                iconView.setColorFilter(null);
+                ViewGroup.LayoutParams resetLp = iconView.getLayoutParams();
+                if (resetLp != null) {
+                    float rd = iconView.getResources().getDisplayMetrics().density;
+                    resetLp.width = Math.round(42 * rd);
+                    resetLp.height = Math.round(42 * rd);
+                    iconView.setLayoutParams(resetLp);
+                }
                 return;
             }
             iconView.setVisibility(View.VISIBLE);
+            iconView.setColorFilter(null);
             android.content.Context ctx = iconView.getContext();
             boolean material = Appearance.isMaterial3(ctx);
             float td = ctx.getResources().getDisplayMetrics().density;
@@ -868,6 +884,8 @@ public class FeaturesFragment extends Fragment {
                         ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimary)
                         : android.graphics.Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
+            } else {
+                iconView.setImageDrawable(null);
             }
             if (material) {
                 // Material card media tile: expressive blob badge in primaryContainer.
@@ -877,6 +895,12 @@ public class FeaturesFragment extends Fragment {
                     blob.setTint(Appearance.color(ctx,
                             com.google.android.material.R.attr.colorPrimary));
                     iconView.setBackground(blob);
+                } else {
+                    android.graphics.drawable.GradientDrawable fallbackBg = new android.graphics.drawable.GradientDrawable();
+                    fallbackBg.setColor(Appearance.color(ctx,
+                            com.google.android.material.R.attr.colorPrimaryContainer));
+                    fallbackBg.setCornerRadius(21 * td);
+                    iconView.setBackground(fallbackBg);
                 }
             } else {
                 android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
@@ -892,16 +916,38 @@ public class FeaturesFragment extends Fragment {
             iconView.setBackground(null);
             iconView.setColorFilter(null);
             iconView.setPadding(0, 0, 0, 0);
+            // Tile icon box is 42dp (see bindTileGlyph): restate it so a holder
+            // recycled from any earlier bind can never show a wrong-sized sticker.
+            ViewGroup.LayoutParams stickerLp = iconView.getLayoutParams();
+            if (stickerLp != null) {
+                float sd = iconView.getResources().getDisplayMetrics().density;
+                stickerLp.width = Math.round(42 * sd);
+                stickerLp.height = Math.round(42 * sd);
+                iconView.setLayoutParams(stickerLp);
+            }
             iconView.setImageResource(stickerRes);
         }
 
         private void bindIcon(ImageView iconView, int iconRes, int accentColor) {
             if (iconRes == 0) {
+                // Fully reset like bindTileGlyph: a recycled row must never leak the
+                // previous row's glyph, tint, padding or enlarged (Material) box.
                 iconView.setVisibility(View.GONE);
                 iconView.setBackground(null);
+                iconView.setPadding(0, 0, 0, 0);
+                iconView.setImageDrawable(null);
+                iconView.setColorFilter(null);
+                ViewGroup.LayoutParams resetLp = iconView.getLayoutParams();
+                if (resetLp != null) {
+                    float rd = iconView.getResources().getDisplayMetrics().density;
+                    resetLp.width = Math.round(30 * rd);
+                    resetLp.height = Math.round(30 * rd);
+                    iconView.setLayoutParams(resetLp);
+                }
                 return;
             }
             iconView.setVisibility(View.VISIBLE);
+            iconView.setColorFilter(null);
             // Settings-style tinted squircle with an accent glyph.
             android.content.Context ctx = iconView.getContext();
             boolean material = Appearance.isMaterial3(ctx);
@@ -914,6 +960,8 @@ public class FeaturesFragment extends Fragment {
                         : Appearance.color(ctx, R.attr.ieOnAccentTile),
                         android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
+            } else {
+                iconView.setImageDrawable(null);
             }
             // One-accent system: every row tile is the same soft accent tint (no per-category rainbow).
             // Material 3 list item (repo spec): 40dp circle, primaryContainer fill,
@@ -929,6 +977,12 @@ public class FeaturesFragment extends Fragment {
                     blob.setTint(Appearance.color(ctx,
                             com.google.android.material.R.attr.colorPrimary));
                     iconView.setBackground(blob);
+                } else {
+                    // Never leave a recycled holder's previous background in place.
+                    chipBg.setColor(Appearance.color(ctx,
+                            com.google.android.material.R.attr.colorPrimaryContainer));
+                    chipBg.setCornerRadius(20 * d);
+                    iconView.setBackground(chipBg);
                 }
                 if (lp != null) {
                     lp.width = Math.round(40 * d);
