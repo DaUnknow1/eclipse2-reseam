@@ -52,7 +52,7 @@ public final class StoryTrayHook {
             Class<?> spinner = cl.loadClass(SPINNER);
             int hooked = 0;
             for (Method m : io.github.somilkhan.instaeclipse2.utils.core.SafeReflect.methods(spinner)) {
-                if (!Modifier.isStatic(m.getModifiers()) || m.getReturnType() != android.graphics.LinearGradient.class) continue;
+                if (m.getReturnType() != android.graphics.LinearGradient.class) continue;
                 int colorsArg = -1;
                 Class<?>[] p = m.getParameterTypes();
                 for (int i = 0; i < p.length; i++) if (p[i] == int[].class) colorsArg = i;
@@ -71,6 +71,7 @@ public final class StoryTrayHook {
             }
             ModuleLog.line(TAG + "ring gradient hooks=" + hooked);
             if (hooked > 0) FeatureStatusTracker.setHooked("StoryRingColor");
+            else ModuleLog.line(TAG + "❌ ring gradient factory not found");
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ ring: " + t);
         }

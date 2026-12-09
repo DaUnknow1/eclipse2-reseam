@@ -853,15 +853,8 @@ public class Module {
                     }
 
                     // Network Interceptor (Eclipse2 interceptor expects the compat param type)
-                    io.github.somilkhan.instaeclipse2.compat.callbacks.XC_LoadPackage.LoadPackageParam compatParam =
-                            new io.github.somilkhan.instaeclipse2.compat.callbacks.XC_LoadPackage.LoadPackageParam();
-                    compatParam.packageName = lpparam.packageName;
-                    compatParam.processName = lpparam.processName;
-                    compatParam.classLoader = lpparam.classLoader;
-                    compatParam.appInfo = lpparam.appInfo;
-                    compatParam.isFirstApplication = lpparam.isFirstApplication;
                     try {
-                        if (!skip("interceptor")) interceptor.handleInterceptor(compatParam);
+                        if (!skip("interceptor")) interceptor.handleInterceptor(toCompatParam(lpparam));
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | Interceptor): ❌ Failed to hook");
                     }
@@ -922,6 +915,19 @@ public class Module {
                 + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE + "), "
                 + context.getPackageName() + " " + ig
                 + " build=" + io.github.somilkhan.instaeclipse2.BuildConfig.GIT_SHA);
+    }
+
+    /** Bridge the dual-backend load param to the compat type the interceptor expects. */
+    private static io.github.somilkhan.instaeclipse2.compat.callbacks.XC_LoadPackage.LoadPackageParam toCompatParam(
+            io.github.somilkhan.instaeclipse2.xposedcompat.XC_LoadPackage.LoadPackageParam lp) {
+        io.github.somilkhan.instaeclipse2.compat.callbacks.XC_LoadPackage.LoadPackageParam out =
+                new io.github.somilkhan.instaeclipse2.compat.callbacks.XC_LoadPackage.LoadPackageParam();
+        out.packageName = lp.packageName;
+        out.processName = lp.processName;
+        out.classLoader = lp.classLoader;
+        out.appInfo = lp.appInfo;
+        out.isFirstApplication = lp.isFirstApplication;
+        return out;
     }
 
     /** Companion-requested diagnostics report (Eclipse2 port of the same receiver action). */

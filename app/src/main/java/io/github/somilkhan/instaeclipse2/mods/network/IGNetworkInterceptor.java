@@ -203,6 +203,12 @@ public class IGNetworkInterceptor {
                                                 || uri.getPath().contains("/discover/topical_explore_stream")
                                                 || (host != null && host.contains("i.instagram.com") && uri.getPath().contains("/api/v1/fbsearch/top_serp/"));
                                     }
+                                    // Suggested accounts under the DM inbox: the inbox's
+                                    // "empty state" unit carries them; the chat list is unaffected.
+                                    if (FeatureFlags.hideDmSuggestions) {
+                                        shouldDrop |= uri.getPath().contains("/dynamic_onboarding/get_direct_empty_state/");
+                                        io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("HideDmSuggestions");
+                                    }
                                     if (FeatureFlags.disableComments) {
                                         shouldDrop |= uri.getPath().contains("/api/v1/media/") && uri.getPath().contains("comments/");
                                     }

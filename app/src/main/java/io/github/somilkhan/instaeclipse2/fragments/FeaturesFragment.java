@@ -2194,95 +2194,19 @@ public class FeaturesFragment extends Fragment {
 
     // ── Piko ports (batch 2): pickers ──────────────────────────────────────────
 
-    private String countOrNone(String csv) {
-        int n = io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilter.parseCsv(csv).size();
-        return n == 0 ? getString(R.string.ig_feat_any) : String.valueOf(n);
-    }
 
-    private FeatureItem likeAnimationItem() {
-        String v = localCache.getString("likeAnimation", io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.RANDOM);
-        String label = io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.RANDOM.equals(v)
-                ? getString(R.string.ig_feat_like_animation_random) : io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.label(v);
-        FeatureItem item = createClickable(R.drawable.ic_ui_sparkle, "#64D2FF", getString(R.string.ig_feat_like_animation_pick) + "  ·  " + label,
-                this::pickLikeAnimation);
-        item.requiresAnyOf = Arrays.asList("customLikeAnimation");
-        return item;
-    }
 
-    private void pickLikeAnimation() {
-        String[] known = io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.KNOWN;
-        String[] values = new String[known.length + 1];
-        String[] labels = new String[known.length + 1];
-        values[0] = io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.RANDOM;
-        labels[0] = getString(R.string.ig_feat_like_animation_random);
-        for (int i = 0; i < known.length; i++) {
-            values[i + 1] = known[i];
-            labels[i + 1] = io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.label(known[i]);
-        }
-        int sel = Math.max(0, Arrays.asList(values).indexOf(localCache.getString("likeAnimation", values[0])));
-        GlassDialogs.builder(requireContext())
-                .setTitle(R.string.ig_feat_like_animation_pick)
-                .setSingleChoiceItems(labels, sel, (d, which) -> {
-                    putStringPref("likeAnimation", values[which]);
-                    d.dismiss();
-                    loadFeedMenu();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
 
-    private void pickStoryFilterTypes() {
-        pickCsvSet(R.string.ig_feat_story_filter_types, io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilter.REEL_TYPES, "storyFilterTypes");
-    }
 
-    private void pickCsvSet(int titleRes, String[] choices, String key) {
-        java.util.Set<String> current = io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilter.parseCsv(localCache.getString(key, ""));
-        boolean[] checked = new boolean[choices.length];
-        for (int i = 0; i < choices.length; i++) checked[i] = current.contains(choices[i]);
-        GlassDialogs.builder(requireContext())
-                .setTitle(titleRes)
-                .setMultiChoiceItems(choices, checked, (d, which, on) -> checked[which] = on)
-                .setPositiveButton(android.R.string.ok, (d, w) -> {
-                    List<String> picked = new ArrayList<>();
-                    for (int i = 0; i < choices.length; i++) if (checked[i]) picked.add(choices[i]);
-                    putStringPref(key, io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilter.toCsv(picked));
-                    loadStoriesMenu();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
 
-    private void pickStoryRingSize() {
-        final int[] values = {40, 60, 80, 100, 120, 140, 160};
-        int current = io.github.somilkhan.instaeclipse2.mods.piko.StoryRingSize.clamp(localCache.getInt("storyRingSizeDp",
-                io.github.somilkhan.instaeclipse2.mods.piko.StoryRingSize.DEFAULT_DP));
-        String[] labels = new String[values.length];
-        int sel = 3;
-        for (int i = 0; i < values.length; i++) {
-            labels[i] = values[i] + "%";
-            if (values[i] == current) sel = i;
-        }
-        GlassDialogs.builder(requireContext())
-                .setTitle(R.string.ig_feat_story_ring_size_value)
-                .setMessage(R.string.ig_feat_restart_needed)
-                .setSingleChoiceItems(labels, sel, (d, which) -> {
-                    putIntPref("storyRingSizeDp", values[which]);
-                    d.dismiss();
-                    loadStoriesMenu();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
 
-    private FeatureItem externalPackageItem() {
-        String pkg = localCache.getString("externalDownloaderPackage", "");
-        FeatureItem item = createClickable(R.drawable.ic_ui_download, "#FF9F0A", getString(R.string.ig_feat_external_downloader_pkg) + "  ·  "
-                + (pkg.isEmpty() ? getString(R.string.ig_feat_any) : pkg),
-                () -> editStringPref(R.string.ig_feat_external_downloader_pkg, R.string.ig_feat_external_downloader_pkg_hint,
-                        "externalDownloaderPackage", this::loadPostMenuMenu));
-        item.requiresAnyOf = Arrays.asList("externalDownloader");
-        return item;
-    }
+
+
+
+
+
+
+
 
     /** One-line text setting (usernames list or package name). */
     private void editStringPref(int titleRes, int hintRes, String key, Runnable reload) {

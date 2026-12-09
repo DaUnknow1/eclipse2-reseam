@@ -126,15 +126,6 @@ public class PostDownloadContextMenuHook {
                     speedOptionValue = v;
                 }
             }
-            for (String carrier : io.github.somilkhan.instaeclipse2.mods.piko.ExternalDownloader.CARRIERS) {
-                for (Object v : values) if (v != null && enumName(v).equals(carrier)) { externalOptionValue = v; break; }
-                if (externalOptionValue != null) { externalCarrier = carrier; break; }
-            }
-            if (externalCarrier != null) {
-                io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.EXTRA_REEL_LABELS.put(externalCarrier, R.string.ig_external_downloader_title);
-                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("ExternalDownloader");
-            }
-            else ModuleLog.line("(IE|Post) ⚠️ no carrier for External downloader on this build");
             io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.EXTRA_REEL_LABELS.put(MEDIA_INFO_CARRIER, R.string.ig_media_info_title);
             io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.EXTRA_REEL_LABELS.put(SPEED_CARRIER, R.string.ig_playback_speed_title);
             for (Object v : values) {
@@ -664,7 +655,6 @@ public class PostDownloadContextMenuHook {
             }
 
             if (isInfo) { MediaInfo.show(ctx, media, thisObj); return; }
-            if (isExternal) { io.github.somilkhan.instaeclipse2.mods.piko.ExternalDownloader.open(ctx, media); return; }
             if (isCopyLink)       triggerCopyLink(ctx, media, thisObj);
             else if (isCopyImage) triggerCopyImage(ctx, media, thisObj);
             else                  triggerDownload(ctx, media, thisObj);

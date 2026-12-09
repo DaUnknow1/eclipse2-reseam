@@ -30,6 +30,12 @@ extra_hooks:
       evidence: Module.java skip("HideChatsHook"); HideChatsHook class comment
 
 # Features with no on/off flag (always available) and so no FeatureManager registration.
+  SpoofDevice:
+    - class: DeviceSpoofHook
+      reason: Installed directly from Application.attach before Instagram reads device info, so it cannot be a skip-gated sweep step
+      evidence: Module.java attach.beforeHookedMethod calls DeviceSpoofHook.apply + syncOverrides
+      verified_via_step: Module.attach
+
 always_on:
   - id: ShareLinkDownload
     name: Download from a shared link

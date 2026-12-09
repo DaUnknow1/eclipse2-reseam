@@ -8,6 +8,8 @@ import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
 import org.luckypray.dexkit.query.matchers.ClassMatcher;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
+import org.luckypray.dexkit.query.matchers.ParameterMatcher;
+import org.luckypray.dexkit.query.matchers.ParametersMatcher;
 import org.luckypray.dexkit.result.MethodData;
 
 import java.lang.reflect.Constructor;
@@ -82,6 +84,33 @@ public class FollowConfirmHook {
                     } else if (statusSetter == null && p.length == 3 && p[0].isEnum()
                             && p[1].getName().equals(USER) && p[2] == boolean.class) {
                         statusSetter = m;
+                    }
+                }
+                if (sender == null) {
+                    // 457+: the anchor strings no longer share one class. Derive both from
+                    // shapes instead: the (enum, User, boolean) setter is unique, and the
+                    // sender is its class's static void (manager, User, enum, ...) method.
+                    if (statusSetter == null) {
+                        for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                                .returnType("void")
+                                .params(ParametersMatcher.create().count(3)
+                                        .add(ParameterMatcher.create().type(ClassMatcher.create().superClass("java.lang.Enum")))
+                                        .add(ParameterMatcher.create().type(USER))
+                                        .add(ParameterMatcher.create().type("boolean")))))) {
+                            if (!md.isMethod()) continue;
+                            Method m = md.getMethodInstance(Module.hostClassLoader);
+                            if (Modifier.isStatic(m.getModifiers())) continue;
+                            statusSetter = m;
+                            break;
+                        }
+                    }
+                    if (statusSetter != null) {
+                        Class<?> manager = statusSetter.getDeclaringClass();
+                        for (Method cand : SafeReflect.methods(manager)) {
+                            Class<?>[] p = cand.getParameterTypes();
+                            if (Modifier.isStatic(cand.getModifiers()) && cand.getReturnType() == void.class
+                                    && has(p, manager) && hasUser(p) && hasEnum(p)) { sender = cand; break; }
+                        }
                     }
                 }
                 if (sender == null) {

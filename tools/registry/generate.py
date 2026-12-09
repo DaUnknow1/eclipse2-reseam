@@ -277,6 +277,7 @@ def build():
     classes = mods_classes()
     ov = overrides()
     extra = ov.get("extra_hooks", {}) or {}
+    _ov_extra = {h["class"]: h for hs in extra.values() for h in hs}
     ids = ids + [(a["id"], [], None) for a in ov.get("always_on", []) or []]
     always = {a["id"]: a for a in ov.get("always_on", []) or []}
     inv = set(verify_inventory())
@@ -305,7 +306,9 @@ def build():
             "source": "UNKNOWN",
             "flags": flags,
             "hooks": [dict({"class": c, "file": p, "in_verify_inventory": c in inv},
-                           **({"verified_via_step": via[c]} if c not in inv and c in via else {}),
+                           **({"verified_via_step": via[c]} if c not in inv and c in via
+                               else {"verified_via_step": _ov_extra.get(c, {}).get("verified_via_step")}
+                               if c not in inv and _ov_extra.get(c, {}).get("verified_via_step") else {}),
                            target_457="UNKNOWN") for c, p in hooks] or "UNKNOWN",
             "api102_status": {
                 "status": "NOT_STARTED",

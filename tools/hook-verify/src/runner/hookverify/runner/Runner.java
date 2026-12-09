@@ -40,7 +40,7 @@ public final class Runner {
     /** Any line that gates an install on a skip key; used to catch install forms the parser misses. */
     private static final Pattern INSTALL_LINE = Pattern.compile("(if \\(!skip\\(\"|^(?:pikoInstall|isolatedInstall)\\(\")");
     private static final Pattern NEW_CALL = Pattern.compile("^new ([\\w.]+)\\(([^)]*)\\)\\.(\\w+)\\(([^)]*)\\)$");
-    private static final Pattern CALL = Pattern.compile("^([\\w.]+)\\.(\\w+)\\(([^)]*)\\)$");
+    private static final Pattern CALL = Pattern.compile("^([\\w.]+)\\.(\\w+)\\((.*)\\)$");
 
     private final ClassLoader moduleLoader;
     private final ClassLoader igLoader;
@@ -49,6 +49,49 @@ public final class Runner {
     private final String moduleSource;
     private final Map<String, String> imports = new HashMap<>();
     private final Map<String, String> varTypes = new HashMap<>();
+
+    /**
+     * Hooks that go through the dual-backend layer (xposedcompat.XposedBridge) need a backend
+     * installed or they throw "no Xposed backend installed" before recording anything. Install
+     * a recording no-op backend (dynamic proxy over the module-loaded interface) so those steps
+     * count like the compat-bridge steps do.
+     */
+    private static void installRecordingBackend() {
+        try {
+            ClassLoader cl = Runner.class.getClassLoader();
+            Class<?> bridgeCls = Class.forName(
+                    "io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge", true, cl);
+            Class<?> backendCls = Class.forName(
+                    "io.github.somilkhan.instaeclipse2.xposedcompat.HookBackend", false, cl);
+            Class<?> unhookCls = Class.forName(
+                    "io.github.somilkhan.instaeclipse2.xposedcompat.XC_MethodHook$Unhook", false, cl);
+            Object backend = java.lang.reflect.Proxy.newProxyInstance(cl, new Class<?>[]{backendCls},
+                    (proxy, method, args) -> {
+                        if (method.getName().equals("hashCode")) return System.identityHashCode(proxy);
+                        if (method.getName().equals("equals")) return proxy == args[0];
+                        if (method.getName().equals("toString")) return "hook-verify-backend";
+                        switch (method.getName()) {
+                            case "hook": {
+                                java.lang.reflect.Member m = (java.lang.reflect.Member) args[0];
+                                Recorder.hook(m);
+                                return java.lang.reflect.Proxy.newProxyInstance(cl,
+                                        new Class<?>[]{unhookCls},
+                                        (p2, m2, a2) -> {
+                                            if (m2.getName().equals("hashCode")) return System.identityHashCode(p2);
+                                            if (m2.getName().equals("equals")) return p2 == a2[0];
+                                            if (m2.getName().equals("toString")) return "hook-verify-unhook";
+                                            return m2.getName().equals("getHookedMethod") ? m : null;
+                                        });
+                            }
+                            case "name":
+                                return "hook-verify";
+                            default:
+                                return null; // invokeOriginal / companionPrefs / log
+                        }
+                    });
+            bridgeCls.getMethod("setBackend", backendCls).invoke(null, backend);
+        } catch (Throwable ignored) { }
+    }
 
     private Runner(ClassLoader igLoader, Object bridge, String apk, String moduleSource) {
         this.moduleLoader = Runner.class.getClassLoader();
@@ -62,6 +105,7 @@ public final class Runner {
     public static List<Recorder.Step> run(ClassLoader igLoader, String apk, String dexkitLib, String moduleJava,
                                           String moduleApk, String filter, long timeoutSec) throws Exception {
         System.load(dexkitLib); // must be called from the loader that owns DexKitBridge
+        installRecordingBackend();
         long t0 = System.currentTimeMillis();
         Class<?> bridgeCls = Class.forName("org.luckypray.dexkit.DexKitBridge");
         Object bridge = bridgeCls.getMethod("create", String.class).invoke(null, apk);
@@ -187,6 +231,23 @@ public final class Runner {
         return "io.github.somilkhan.instaeclipse2.Xposed." + q;
     }
 
+    /** Supplies an argument for a helper's declared parameter type (nested-call args). */
+    private Object supplyForParam(Class<?> type, String inner) {
+        if ("lpparam".equals(inner) && type.getName().contains("xposedcompat")) {
+            try {
+                Object p = type.getDeclaredConstructor().newInstance();
+                type.getField("packageName").set(p, "com.instagram.android");
+                type.getField("processName").set(p, "com.instagram.android");
+                type.getField("classLoader").set(p, igLoader);
+                try { type.getField("isFirstApplication").setBoolean(p, true); } catch (NoSuchFieldException ignored) { }
+                return p;
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("cannot build " + type.getName(), e);
+            }
+        }
+        return arg(inner);
+    }
+
     private Object arg(String a) {
         a = a.trim();
         switch (a) {
@@ -221,7 +282,26 @@ public final class Runner {
                 p.isFirstApplication = true;
                 return p;
             }
-            default: throw new IllegalArgumentException("hook-verify: don't know how to supply argument '" + a + "'");
+            default:
+                if (a.endsWith(")") && a.contains("(")) {
+                    String fn = a.substring(0, a.indexOf('(')).trim();
+                    String inner = a.substring(a.indexOf('(') + 1, a.lastIndexOf(')')).trim();
+                    try {
+                        Class<?> moduleCls = Class.forName(
+                                "io.github.somilkhan.instaeclipse2.Xposed.Module", true, moduleLoader);
+                        for (Method cand : moduleCls.getDeclaredMethods()) {
+                            if (!Modifier.isStatic(cand.getModifiers()) || !cand.getName().equals(fn)
+                                    || cand.getParameterCount() != 1) continue;
+                            cand.setAccessible(true);
+                            return cand.invoke(null, supplyForParam(cand.getParameterTypes()[0], inner));
+                        }
+                    } catch (IllegalArgumentException e) {
+                        throw e;
+                    } catch (Exception e) {
+                        throw new IllegalStateException("hook-verify: helper call failed: " + a, e);
+                    }
+                }
+                throw new IllegalArgumentException("hook-verify: don't know how to supply argument '" + a + "'");
         }
     }
 

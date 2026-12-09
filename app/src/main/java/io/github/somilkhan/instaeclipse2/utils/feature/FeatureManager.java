@@ -150,8 +150,6 @@ public class FeatureManager {
             FeatureStatusTracker.setDisabled("ProfileFollowsYou");
         }
 
-        reg(FeatureFlags.copyProfileUsername, "CopyProfileUsername", R.string.ig_dialog_copy_profile_username);
-        reg(FeatureFlags.confirmFollow || FeatureFlags.confirmUnfollow, "ConfirmFollow", R.string.ig_dialog_confirm_follow);
 
         if (FeatureFlags.likeUndo) {
             FeatureStatusTracker.setEnabled("LikeUndo", R.string.ig_dialog_misc_like_undo);
@@ -310,24 +308,6 @@ public class FeatureManager {
         reg(FeatureFlags.savedOnProfile,       "SavedOnProfile",       R.string.ig_feat_saved_on_profile);
         reg(FeatureFlags.hideNotesTray,        "HideNotesTray",        R.string.ig_feat_hide_notes);
         reg(FeatureFlags.hideDmBlend,          "HideDmBlend",          R.string.ig_feat_hide_blend);
-        reg(FeatureFlags.hideFeedShareButton, "HideFeedShareButton", R.string.ig_feat_hide_feed_share);
-        reg(FeatureFlags.hideFeedSaveButton, "HideFeedSaveButton", R.string.ig_feat_hide_feed_save);
-        reg(FeatureFlags.hideFeedRepostButton, "HideFeedRepostButton", R.string.ig_feat_hide_feed_repost);
-        reg(FeatureFlags.hideFeedLikeCount, "HideFeedLikeCount", R.string.ig_feat_hide_feed_like_count);
-        reg(FeatureFlags.disableHighlights, "DisableHighlights", R.string.ig_feat_disable_highlights);
-        reg(FeatureFlags.hideHiddenRequests, "HideHiddenRequests", R.string.ig_feat_hide_hidden_requests);
-        reg(FeatureFlags.removeEmptyBottomSpace, "RemoveEmptyBottomSpace", R.string.ig_feat_remove_bottom_space);
-        reg(FeatureFlags.hideStoryFollowButton, "HideStoryFollowButton", R.string.ig_feat_hide_story_follow);
-        reg(FeatureFlags.hideReelsFollowButton, "HideReelsFollowButton", R.string.ig_feat_hide_reels_follow);
-        reg(FeatureFlags.loopStories, "LoopStories", R.string.ig_feat_loop_stories);
-        reg(FeatureFlags.disableDisappearingSwipe, "DisableDisappearingSwipe", R.string.ig_feat_disable_disappearing_swipe);
-        reg(FeatureFlags.hideChatCallButtons, "HideChatCallButtons", R.string.ig_feat_hide_chat_call_buttons);
-        reg(FeatureFlags.filterStoryTray, "FilterStoryTray", R.string.ig_feat_filter_story_tray);
-        reg(FeatureFlags.customLikeAnimation, "CustomLikeAnimation", R.string.ig_feat_custom_like_animation);
-        reg(FeatureFlags.customStoryRingSize, "CustomStoryRingSize", R.string.ig_feat_story_ring_size);
-        reg(FeatureFlags.resumeReels, "ResumeReels", R.string.ig_feat_resume_reels);
-        reg(FeatureFlags.externalDownloader, "ExternalDownloader", R.string.ig_feat_external_downloader);
-        reg(FeatureFlags.markReadAfterReply, "MarkReadAfterReply", R.string.ig_feat_mark_read_after_reply);
         reg(FeatureFlags.readReceiptChats,     "ReadReceiptChats",     R.string.ig_feat_read_receipt_chats);
         reg(FeatureFlags.hideThreadsButton,    "HideThreadsButton",    R.string.ig_feat_hide_threads);
         reg(FeatureFlags.offerPlaybackSpeed,   "PlaybackSpeed",        R.string.ig_playback_speed_title);
@@ -338,6 +318,24 @@ public class FeatureManager {
         reg(FeatureFlags.enableCaptionCopy,    "CaptionCopy",          R.string.ig_caption_copy_title);
         reg(FeatureFlags.enableCopyComment,    "CopyComment",          R.string.ig_dialog_misc_copy_comment);
         reg(FeatureFlags.enablePhotoZoom,      "PhotoZoom",            R.string.ig_feat_photo_zoom);
+        // Ported legacy features (tracker ids set by their hooks)
+        reg(FeatureFlags.confirmCalls,       "ConfirmCalls",       R.string.ig_call_confirm);
+        reg(FeatureFlags.confirmLikes,       "ConfirmLikes",       R.string.ig_confirm_likes);
+        reg(FeatureFlags.confirmFollows,     "ConfirmFollows",     R.string.ig_confirm_follows);
+        reg(FeatureFlags.confirmFeedRefresh, "ConfirmFeedRefresh", R.string.ig_confirm_refresh);
+        reg(FeatureFlags.backLeavesHome,     "BackLeavesHome",     R.string.ig_back_leaves_home);
+        reg(FeatureFlags.disableSearchHistory, "DisableSearchHistory", R.string.ig_disable_search_history);
+        reg(FeatureFlags.hideInstants,       "HideInstants",       R.string.ig_hide_instants);
+        reg(FeatureFlags.hideDmSuggestions,  "HideDmSuggestions",  R.string.ig_hide_dm_suggestions);
+        reg(FeatureFlags.enableStickerDownload, "StickerDownload", R.string.ig_feat_sticker_download);
+        reg(FeatureFlags.profileMenuTools,   "ProfileMenuTools",   R.string.ig_profile_menu_tools);
+        reg(FeatureFlags.postCountSpoof,     "PostCountSpoof",     R.string.ig_post_counts_feature);
+        reg(FeatureFlags.profileSpoofer,     "ProfileSpoofer",     R.string.ig_profile_spoofer);
+        reg(FeatureFlags.profileAnalyzer,    "ProfileAnalyzer",    R.string.ig_profile_analyzer);
+        reg(!FeatureFlags.spoofDevice.isEmpty(), "SpoofDevice",    R.string.ig_spoof_device);
+        reg(!FeatureFlags.storyRingColor.isEmpty(), "StoryRingColor", R.string.ig_story_ring_color);
+        reg(FeatureFlags.storyTrayScale != 100, "StoryTraySize",   R.string.ig_story_tray_size);
+        reg(FeatureFlags.feedCornerRadius > 0, "RoundedFeedPosts", R.string.ig_feed_corner_radius);
 
         if (!FeatureFlags.startupTab.isEmpty()) {
             FeatureStatusTracker.setEnabled("StartupTab", R.string.ig_dialog_extras_startup_tab);
@@ -365,8 +363,6 @@ public class FeatureManager {
         // A feature switched on since startup may need its on-demand hook now.
         io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.refresh();
 
-        // Models built with a custom like animation follow the switch (off -> Instagram's own).
-        io.github.somilkhan.instaeclipse2.mods.piko.LikeMetadataTracker.onFlagsChanged();
     }
 
     /** Register a feature in the load toast when enabled, or drop it when off. */

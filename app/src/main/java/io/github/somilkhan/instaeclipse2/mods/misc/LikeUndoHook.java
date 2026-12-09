@@ -115,20 +115,149 @@ public class LikeUndoHook {
         XposedBridge.hookMethod(sender, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                if (!FeatureFlags.likeUndo || REPLAYING.get() == Boolean.TRUE) return;
+                if (!(FeatureFlags.likeUndo || FeatureFlags.confirmLikes) || REPLAYING.get() == Boolean.TRUE) return;
                 Object media = null;
                 for (Object a : param.args) {
                     if (a != null && a.getClass().getName().equals("com.instagram.feed.media.Media")) { media = a; break; }
                 }
                 if (media == null || !HideSuggestedFeedItemsHook.isLiked(media)) return; // unlike → send now
+                boolean confirmed = !FeatureFlags.confirmLikes || System.currentTimeMillis() <= confirmedUntil;
+                if (confirmed && !FeatureFlags.likeUndo) return;
                 Activity act = UIHookManager.getCurrentActivity();
                 if (act == null) return;
                 param.setResult(null);
-                hold(act, param.method, param.thisObject, param.args.clone());
+                Member method = param.method;
+                Object self = param.thisObject;
+                Object[] args = param.args.clone();
+                if (!confirmed) MAIN.post(() -> confirm(act, () -> {
+                    confirmedUntil = System.currentTimeMillis() + 3000;
+                    if (FeatureFlags.likeUndo) hold(act, method, self, args);
+                    else send(method, self, args);
+                }));
+                else hold(act, method, self, args);
             }
         });
         ModuleLog.line(TAG + "✅ Hooked " + sender.getDeclaringClass().getName() + "." + sender.getName());
         FeatureStatusTracker.setHooked("LikeUndo");
+        hookHeartButtons();
+        hookLikeEntry(sender);
+        FeatureStatusTracker.setHooked("ConfirmLikes");
+    }
+
+    private static volatile long confirmedUntil;
+    private static boolean replayingTap;
+
+    /** Post like buttons (feed, carousel slide, reels): their heart shows "selected" once liked. */
+    private static final String[] HEARTS = {"row_feed_button_like", "row_feed_media_per_media_like_button", "clips_ufi_like_button"};
+    private static final java.util.Set<Integer> heartIds = new java.util.HashSet<>();
+
+    private static void hookHeartButtons() {
+        XposedBridge.hookAllMethods(View.class, "performClick", new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) {
+                if (!FeatureFlags.confirmLikes || replayingTap) return;
+                View v = (View) param.thisObject;
+                if (heartIds.isEmpty()) {
+                    for (String name : HEARTS) {
+                        int id = v.getResources().getIdentifier(name, "id", v.getContext().getPackageName());
+                        if (id != 0) heartIds.add(id);
+                    }
+                    if (heartIds.isEmpty()) heartIds.add(-1);
+                }
+                // The heart itself, or the unnamed touch area that wraps it (feed).
+                View heart = heartIds.contains(v.getId()) ? v : null;
+                if (heart == null && v instanceof ViewGroup g)
+                    for (int i = 0; i < g.getChildCount() && heart == null; i++)
+                        if (heartIds.contains(g.getChildAt(i).getId())) heart = g.getChildAt(i);
+                if (heart == null || heart.isSelected()) return; // a filled heart: this is an unlike
+                io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                Activity act = activityOf(v.getContext());
+                if (act == null) return;
+                param.setResult(true);
+                MAIN.post(() -> confirm(act, () -> {
+                    confirmedUntil = System.currentTimeMillis() + 3000;
+                    replayingTap = true;
+                    try { v.performClick(); } finally { replayingTap = false; }
+                }));
+            }
+        });
+    }
+
+    private static void hookLikeEntry(Method sender) {
+        int hooked = 0;
+        for (Method m : sender.getDeclaringClass().getDeclaredMethods()) {
+            if (m.equals(sender) || m.getReturnType() != void.class
+                    || java.lang.reflect.Modifier.isStatic(m.getModifiers())) continue;
+            boolean activity = false, media = false;
+            for (Class<?> p : m.getParameterTypes()) {
+                if (p == Activity.class) activity = true;
+                if (p.getName().equals("com.instagram.feed.media.Media")) media = true;
+            }
+            if (!activity || !media) continue;
+            XposedBridge.hookMethod(m, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                    if (!FeatureFlags.confirmLikes || REPLAYING.get() == Boolean.TRUE
+                            || System.currentTimeMillis() <= confirmedUntil) return;
+                    Object media = null;
+                    for (Object a : param.args) {
+                        if (a != null && a.getClass().getName().equals("com.instagram.feed.media.Media")) { media = a; break; }
+                    }
+                    if (media == null || HideSuggestedFeedItemsHook.isLiked(media)) return; // already liked: not a new like
+                    Activity act = UIHookManager.getCurrentActivity();
+                    if (act == null) return;
+                    param.setResult(null);
+                    Member method = param.method;
+                    Object self = param.thisObject;
+                    Object[] args = param.args.clone();
+                    MAIN.post(() -> confirm(act, () -> {
+                        confirmedUntil = System.currentTimeMillis() + 3000;
+                        send(method, self, args);
+                    }));
+                }
+            });
+            hooked++;
+        }
+        ModuleLog.line(TAG + "like entry hooks=" + hooked);
+    }
+
+    private static Activity activityOf(android.content.Context c) {
+        while (c instanceof android.content.ContextWrapper w) {
+            if (c instanceof Activity a) return a;
+            c = w.getBaseContext();
+        }
+        return UIHookManager.getCurrentActivity();
+    }
+
+    private static void confirm(Activity act, Runnable onLike) {
+        try {
+            io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog dlg = new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(act)
+                    .title(I18n.t(act, R.string.ig_confirm_like_title))
+                    .message(I18n.t(act, R.string.ig_confirm_like_message));
+            final boolean[] answered = {false};
+            dlg.secondary(act.getString(android.R.string.cancel), () -> answered[0] = true);
+            dlg.primary(I18n.t(act, R.string.ig_confirm_like_yes), () -> { answered[0] = true; onLike.run(); });
+            dlg.onDismiss(() -> { if (!answered[0]) ModuleLog.line(TAG + "like not confirmed"); });
+            dlg.show();
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ confirm: " + t);
+        }
+    }
+
+    private static void send(Member method, Object self, Object[] args) {
+        try {
+            // Called through the hook (which lets it pass while replaying): invoking the original
+            // directly isn't supported the same way on every framework (LSPatch).
+            REPLAYING.set(Boolean.TRUE);
+            Method m = (Method) method;
+            m.setAccessible(true);
+            m.invoke(self, args);
+            ModuleLog.line(TAG + "like sent");
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ send failed: " + t);
+        } finally {
+            REPLAYING.remove();
+        }
     }
 
     private static void hold(Activity act, Member method, Object self, Object[] args) {

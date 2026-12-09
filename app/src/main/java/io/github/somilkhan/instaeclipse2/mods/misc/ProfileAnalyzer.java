@@ -97,6 +97,7 @@ public final class ProfileAnalyzer {
         Context app = a.getApplicationContext();
         String self = WatchlistStore.self(app);
         if (self != null) new Thread(() -> WatchlistStore.add(app, self, id, username)).start();
+        io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("ProfileAnalyzer");
         Session s = begin(a, id, username, true);
         if (!openFollowers(a)) {
             ModuleLog.line(TAG + "followers count not found / not tappable on @" + username);

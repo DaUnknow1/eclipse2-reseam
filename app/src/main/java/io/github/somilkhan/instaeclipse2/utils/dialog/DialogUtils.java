@@ -2941,95 +2941,18 @@ public class DialogUtils {
 
     // ── Piko ports (batch 2): pickers ──────────────────────────────────────────
 
-    private static String likeAnimationLabel(Context context) {
-        String v = FeatureFlags.likeAnimation;
-        String name = v == null || io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.RANDOM.equals(v)
-                ? I18n.t(context, R.string.ig_feat_like_animation_random)
-                : io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.label(v);
-        return I18n.t(context, R.string.ig_feat_like_animation_pick) + "  ·  " + name;
-    }
 
-    private static void showLikeAnimationDialog(Context context, TextView label) {
-        try {
-            String[] known = io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.KNOWN;
-            String[] values = new String[known.length + 1];
-            CharSequence[] labels = new CharSequence[known.length + 1];
-            values[0] = io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.RANDOM;
-            labels[0] = I18n.t(context, R.string.ig_feat_like_animation_random);
-            for (int i = 0; i < known.length; i++) {
-                values[i + 1] = known[i];
-                labels[i + 1] = io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.label(known[i]);
-            }
-            int sel = java.util.Arrays.asList(values).indexOf(FeatureFlags.likeAnimation);
-            new IeDialog(context).title(I18n.t(context, R.string.ig_feat_like_animation_pick))
-                    .choices(labels, Math.max(sel, 0), idx -> {
-                        FeatureFlags.likeAnimation = values[idx];
-                        SettingsManager.saveAllFlags();
-                        if (label != null) label.setText(likeAnimationLabel(context));
-                    }).show();
-        } catch (Throwable ignored) {}
-    }
 
-    private static String csvLabel(Context context, int titleRes, String csv) {
-        int n = io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilter.parseCsv(csv).size();
-        return I18n.t(context, titleRes) + "  ·  " + (n == 0 ? I18n.t(context, R.string.ig_feat_any) : String.valueOf(n));
-    }
+
+
+
 
     /** Multi-select over {@code choices}, saved as CSV in storyFilterTypes or storyFilterUsers. */
-    private static void showCsvSetDialog(Context context, TextView label, int titleRes, String[] choices, boolean types) {
-        try {
-            java.util.Set<String> current = io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilter.parseCsv(
-                    types ? FeatureFlags.storyFilterTypes : FeatureFlags.storyFilterUsers);
-            LinearLayout list = new LinearLayout(context);
-            list.setOrientation(LinearLayout.VERTICAL);
-            ToggleRow[] rows = new ToggleRow[choices.length];
-            for (int i = 0; i < choices.length; i++) {
-                rows[i] = createSwitch(context, choices[i], current.contains(choices[i]));
-                list.addView(rows[i]);
-            }
-            android.widget.ScrollView scroll = new android.widget.ScrollView(context);
-            scroll.addView(list);
-            int max = (int) (context.getResources().getDisplayMetrics().heightPixels * 0.55f);
-            scroll.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
-                    choices.length > 6 ? max : LinearLayout.LayoutParams.WRAP_CONTENT));
-            IeDialog dlg = new IeDialog(context).title(I18n.t(context, titleRes)).view(scroll);
-            dlg.secondary(context.getString(android.R.string.cancel), null);
-            dlg.primary(context.getString(android.R.string.ok), () -> {
-                java.util.List<String> picked = new java.util.ArrayList<>();
-                for (int i = 0; i < choices.length; i++) if (rows[i].isChecked()) picked.add(choices[i]);
-                String csv = io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilter.toCsv(picked);
-                if (types) FeatureFlags.storyFilterTypes = csv; else FeatureFlags.storyFilterUsers = csv;
-                SettingsManager.saveAllFlags();
-                if (label != null) label.setText(csvLabel(context, titleRes, csv));
-            });
-            dlg.show();
-        } catch (Throwable ignored) {}
-    }
 
-    private static String ringLabel(Context context) {
-        return I18n.t(context, R.string.ig_feat_story_ring_size_value) + "  ·  "
-                + io.github.somilkhan.instaeclipse2.mods.piko.StoryRingSize.clamp(FeatureFlags.storyRingSizeDp) + "%";
-    }
 
-    private static void showRingSizeDialog(Context context, TextView label) {
-        try {
-            final int[] values = {40, 60, 80, 100, 120, 140, 160};
-            CharSequence[] labels = new CharSequence[values.length];
-            int sel = 3;
-            int current = io.github.somilkhan.instaeclipse2.mods.piko.StoryRingSize.clamp(FeatureFlags.storyRingSizeDp);
-            for (int i = 0; i < values.length; i++) {
-                labels[i] = values[i] + "%";
-                if (values[i] == current) sel = i;
-            }
-            new IeDialog(context).title(I18n.t(context, R.string.ig_feat_story_ring_size_value))
-                    .message(I18n.t(context, R.string.ig_feat_restart_needed))
-                    .choices(labels, sel, idx -> {
-                        FeatureFlags.storyRingSizeDp = values[idx];
-                        SettingsManager.saveAllFlags();
-                        if (label != null) label.setText(ringLabel(context));
-                    }).show();
-        } catch (Throwable ignored) {}
-    }
+
+
+
 
     private static String externalPackageLabel(Context context) {
         String p = FeatureFlags.externalDownloaderPackage == null ? "" : FeatureFlags.externalDownloaderPackage;

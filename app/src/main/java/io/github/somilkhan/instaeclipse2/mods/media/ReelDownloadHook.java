@@ -181,8 +181,6 @@ public class ReelDownloadHook {
                 opts[1] = mediaOption(classLoader, "COPY_LINK");   // #117 — clicks handled by PostDownloadContextMenuHook
                 opts[2] = mediaOption(classLoader, PostDownloadContextMenuHook.MEDIA_INFO_CARRIER); // #231
                 opts[3] = mediaOption(classLoader, PostDownloadContextMenuHook.SPEED_CARRIER);      // #247
-                for (String c : io.github.somilkhan.instaeclipse2.mods.piko.ExternalDownloader.CARRIERS)
-                    if (opts[4] == null) opts[4] = mediaOption(classLoader, c);          // Piko external downloader
                 if (opts[0] == null && opts[1] == null)
                     ModuleLog.line("(IE|Reel) ❌ DOWNLOAD/COPY_LINK enum values not found");
             };

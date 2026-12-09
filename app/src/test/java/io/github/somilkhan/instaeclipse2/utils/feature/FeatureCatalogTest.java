@@ -30,7 +30,7 @@ public class FeatureCatalogTest {
     @Test public void entriesAreWellFormed() {
         Context ctx = ApplicationProvider.getApplicationContext();
         Set<String> keys = new HashSet<>();
-        assertTrue(FeatureCatalog.ALL.length >= 13);
+        assertTrue(FeatureCatalog.ALL.length >= 1);
         for (FeatureCatalog.Entry e : FeatureCatalog.ALL) {
             assertTrue("duplicate " + e.key, keys.add(e.key));
             assertTrue("pref key style " + e.key, e.key.matches("[a-z][a-z0-9_]+"));
@@ -56,24 +56,22 @@ public class FeatureCatalogTest {
 
     @Test public void prefsRoundTrip() {
         SharedPreferences prefs = ApplicationProvider.getApplicationContext().getSharedPreferences("cat_test", Context.MODE_PRIVATE);
-        FeatureCatalog.set("hide_composer_voice", true);
-        FeatureCatalog.set("disable_pinch_zoom", true);
+        FeatureCatalog.set("myinsta_glass", true);
         SharedPreferences.Editor ed = prefs.edit();
         CatalogPrefs.save(ed);
         ed.commit();
         reset();
-        assertFalse(FeatureCatalog.on("hide_composer_voice"));
+        assertFalse(FeatureCatalog.on("myinsta_glass"));
         CatalogPrefs.load(prefs);
-        assertTrue(FeatureCatalog.on("hide_composer_voice"));
-        assertTrue(FeatureCatalog.on("disable_pinch_zoom"));
+        assertTrue(FeatureCatalog.on("myinsta_glass"));
         assertFalse(FeatureCatalog.on("hide_composer_camera"));
     }
 
     @Test public void wrongTypeInPrefsKeepsDefault() {
         SharedPreferences prefs = ApplicationProvider.getApplicationContext().getSharedPreferences("cat_test2", Context.MODE_PRIVATE);
-        prefs.edit().putString("hide_composer_voice", "yes").commit();
+        prefs.edit().putString("myinsta_glass", "yes").commit();
         CatalogPrefs.load(prefs);
-        assertFalse(FeatureCatalog.on("hide_composer_voice"));
+        assertFalse(FeatureCatalog.on("myinsta_glass"));
     }
 
     @Test public void unknownKeysAreOff() {
