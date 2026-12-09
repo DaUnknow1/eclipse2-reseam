@@ -34,4 +34,8 @@
     <string name="ig_toast_no_app_to_open">No app found to open this</string>
     <string name="home_update_row">Check for updates</string>
     <string name="home_update_row_sub">Latest release, notes and download</string>
+    <string name="home_status_module_active_short">Active</string>
+    <string name="home_status_module_unconfirmed_short">Unconfirmed</string>
+    <string name="home_status_not_installed_short">Not installed</string>
+    <string name="home_compat_value_short">%1$s</string>
 </resources>

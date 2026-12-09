@@ -233,7 +233,7 @@ public class HomeFragment extends Fragment {
         shortcutsContainer = view.findViewById(R.id.home_shortcuts_container);
         shortcutsEmpty = view.findViewById(R.id.home_shortcuts_empty);
         shortcutsHint = view.findViewById(R.id.home_shortcuts_hint);
-        ((TextView) view.findViewById(R.id.home_app_version)).setText(getString(R.string.home_status_version, io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME));
+        ((TextView) view.findViewById(R.id.home_app_version)).setText("v" + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME.split(" ")[0]);
 
         int primary = primary();
         applyTonalSquare(view.findViewById(R.id.home_features_icon_container),
@@ -351,9 +351,9 @@ public class HomeFragment extends Fragment {
                 : installedPackages.get(0);
 
         // Hero identity is just the app name; the install/module state lives in the status row below.
-        instagramStatusText.setText(getString(R.string.logging_instagram));
+        instagramStatusText.setText(getString(R.string.installed_instagram_version));
         instagramStatusText.setContentDescription(getString(R.string.installed_instagram_version));
-        instagramLogo.setImageResource(R.drawable.ic_app_mark);
+        instagramLogo.setImageResource(R.drawable.ic_ui_instagram);
         applyTonalSquare(logoContainer, instagramLogo, primary());
         instagramVariantText.setVisibility(View.VISIBLE);
         instagramInfoIcon.setVisibility(View.VISIBLE);
@@ -439,7 +439,7 @@ public class HomeFragment extends Fragment {
         compatText.setText(label);
         boolean ok = io.github.somilkhan.instaeclipse2.utils.core.IgCompat.isVerified(st);
         // Tested: the version is already in the hero, so no trailing value. Otherwise show the target.
-        compatValue.setText(ok ? "" : getString(R.string.home_compat_value, tested));
+        compatValue.setText(ok ? "" : getString(R.string.home_compat_value_short, tested));
         compatValue.setVisibility(ok ? View.GONE : View.VISIBLE);
         String shown = versionName == null ? "?" : versionName;
         compatRow.setContentDescription(getString(label) + ". " + (ok ? "" : getString(R.string.home_compat_value, tested)));
@@ -463,15 +463,15 @@ public class HomeFragment extends Fragment {
         int chipBg;
         if (installedPackages == null || installedPackages.isEmpty()) {
             color = colorRes(R.color.ie_error);
-            label = getString(R.string.home_status_not_installed);
+            label = getString(R.string.home_status_not_installed_short);
             chipBg = R.drawable.bg_chip_error;
         } else if (moduleConfirmed) {
             color = colorRes(R.color.ie_ok);
-            label = getString(R.string.home_status_module_active);
+            label = getString(R.string.home_status_module_active_short);
             chipBg = R.drawable.bg_chip_installed;
         } else {
             color = colorRes(R.color.ie_warn);
-            label = getString(R.string.home_status_module_unconfirmed);
+            label = getString(R.string.home_status_module_unconfirmed_short);
             chipBg = R.drawable.bg_chip_warn;
         }
         if (statusPill != null) statusPill.setBackgroundResource(chipBg);

@@ -110,7 +110,7 @@
                             android:layout_height="30dp"
                             android:layout_gravity="center"
                             android:contentDescription="@string/instagram_logo"
-                            android:src="@drawable/ic_app_mark" />
+                            android:src="@drawable/ic_ui_instagram" />
                     </FrameLayout>
 
                     <LinearLayout
@@ -145,10 +145,10 @@
                         android:layout_height="48dp"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@string/instagram_info"
-                        android:padding="12dp"
+                        android:padding="10dp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_ui_info"
-                        app:tint="?attr/colorPrimary" />
+                        app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
                 <!-- Status chips: module state + install variant -->
@@ -219,11 +219,9 @@
                     android:layout_marginBottom="4dp"
                     android:text="@string/multiple_versions_detected"
                     android:textAppearance="@style/TextAppearance.IE.Footnote"
-                    android:textColor="#D8CCFF"
+                    android:textColor="@color/ie_warn"
                     android:visibility="gone"
-                    app:backgroundTint="#2E2A4A"
-                    app:icon="@drawable/ic_ui_error"
-                    app:iconTint="#D8CCFF" />
+                    app:backgroundTint="@color/ie_surface_high" />
 
                 <View
                     android:id="@+id/home_compat_divider"
@@ -245,8 +243,8 @@
                     android:visibility="gone">
 
                     <FrameLayout
-                        android:layout_width="30dp"
-                        android:layout_height="30dp">
+                        android:layout_width="16dp"
+                        android:layout_height="16dp">
 
                         <ImageView
                             android:id="@+id/home_compat_dot"
@@ -264,7 +262,7 @@
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:ellipsize="end"
-                        android:maxLines="2"
+                        android:maxLines="1"
                         android:textAlignment="viewStart"
                         android:textAppearance="@style/TextAppearance.IE.Body"
                         android:textColor="?attr/colorOnSurface" />
@@ -276,7 +274,7 @@
                         android:layout_marginStart="8dp"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:textAppearance="@style/TextAppearance.IE.Body"
+                        android:textAppearance="@style/TextAppearance.IE.Footnote"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <ImageView
@@ -358,7 +356,9 @@
                 android:text="@string/home_action_launch"
                 app:cornerRadius="20dp"
                 app:icon="@drawable/ic_ui_external"
-                app:iconGravity="top" />
+                app:iconGravity="top"
+                app:strokeColor="@color/ie_outline_variant"
+                app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/restart_instagram_button"
@@ -370,7 +370,9 @@
                 android:text="@string/home_action_restart"
                 app:cornerRadius="20dp"
                 app:icon="@drawable/ic_ui_restart"
-                app:iconGravity="top" />
+                app:iconGravity="top"
+                app:strokeColor="@color/ie_outline_variant"
+                app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/download_instagram_button"
@@ -382,7 +384,9 @@
                 android:text="@string/home_action_download"
                 app:cornerRadius="20dp"
                 app:icon="@drawable/ic_ui_download"
-                app:iconGravity="top" />
+                app:iconGravity="top"
+                app:strokeColor="@color/ie_outline_variant"
+                app:strokeWidth="1dp" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -399,7 +403,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="12dp"
             android:gravity="bottom"
             android:orientation="horizontal"
             android:paddingStart="16dp">
