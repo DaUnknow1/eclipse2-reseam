@@ -439,7 +439,7 @@ public class HomeFragment extends Fragment {
         compatRow.setOnClickListener(v -> {
             if (!isAdded()) return;
             com.google.android.material.dialog.MaterialAlertDialogBuilder b =
-                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                    GlassDialogs.builder(requireContext())
                             .setTitle(getString(R.string.home_compat_dialog_title, shown))
                             .setMessage(getString(msg, shown, tested, io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME))
                             .setPositiveButton(android.R.string.ok, null);
@@ -1075,7 +1075,7 @@ public class HomeFragment extends Fragment {
         int currentIndex = installedPackages.indexOf(activePackage);
         final int[] selectedIndex = {currentIndex};
 
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+        GlassDialogs.builder(requireContext())
                 .setTitle("Detected versions")
                 .setSingleChoiceItems(labels, currentIndex, (dialog, which) -> selectedIndex[0] = which)
                 .setPositiveButton("Use this", (dialog, which) -> {
