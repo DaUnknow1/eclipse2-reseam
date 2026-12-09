@@ -153,8 +153,9 @@ public class HomeFragment extends Fragment {
     private SharedPreferences localCache;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    private MaterialButton launchInstagramButton;
-    private MaterialButton restartInstagramButton;
+    private View launchInstagramButton;
+    private View restartInstagramButton;
+    private android.animation.ObjectAnimator launchBlobAnimator;
     private MaterialCardView instagramStatusCard;
     private TextView instagramStatusText;
     private TextView versionText;
@@ -211,7 +212,8 @@ public class HomeFragment extends Fragment {
 
         launchInstagramButton = view.findViewById(R.id.launch_instagram_button);
         restartInstagramButton = view.findViewById(R.id.restart_instagram_button);
-        MaterialButton downloadButton = view.findViewById(R.id.download_instagram_button);
+        View downloadButton = view.findViewById(R.id.download_instagram_button);
+        startLaunchBlobRotation(view);
 
         instagramStatusCard = view.findViewById(R.id.instagram_status_card);
         if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
@@ -307,6 +309,10 @@ public class HomeFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (launchBlobAnimator != null) {
+            launchBlobAnimator.cancel();
+            launchBlobAnimator = null;
+        }
         super.onDestroyView();
         if (contributorsScroller != null) contributorsScroller.stop();
         if (specialThanksScroller != null) specialThanksScroller.stop();
@@ -338,8 +344,8 @@ public class HomeFragment extends Fragment {
             instagramVariantText.setVisibility(View.GONE);
             instagramMultiButton.setVisibility(View.GONE);
             instagramInfoIcon.setVisibility(View.GONE);
-            launchInstagramButton.setEnabled(false);
-            restartInstagramButton.setEnabled(false);
+            setActionEnabled(launchInstagramButton, false);
+            setActionEnabled(restartInstagramButton, false);
             bindCompat(null, false);
             updateStatusPill();
             return;
@@ -529,12 +535,12 @@ public class HomeFragment extends Fragment {
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.not_installed_instagram), Toast.LENGTH_SHORT).show();
             return;
         }
-        restartInstagramButton.setEnabled(false);
+        setActionEnabled(restartInstagramButton, false);
         // The module is not confirmed in the new process until it answers the next ping.
         moduleConfirmed = false;
         updateStatusPill();
         io.github.somilkhan.instaeclipse2.utils.root.RootUi.restartInstagram(this, pkg, () -> {
-            if (isAdded() && getView() != null) restartInstagramButton.setEnabled(true);
+            if (isAdded() && getView() != null) setActionEnabled(restartInstagramButton, true);
         });
     }
 
@@ -781,6 +787,27 @@ public class HomeFragment extends Fragment {
     // =========================================================
     // STYLE HELPERS
     // =========================================================
+
+    /** Pill action rows are plain layouts: dim visually when disabled. */
+    private static void setActionEnabled(View row, boolean enabled) {
+        if (row == null) return;
+        row.setEnabled(enabled);
+        row.setAlpha(enabled ? 1f : 0.38f);
+    }
+
+    /** Running icon animation: the Launch badge blob slowly rotates (M3E shape motion). */
+    private void startLaunchBlobRotation(View root) {
+        View blob = root.findViewById(R.id.home_launch_blob);
+        if (blob == null || launchBlobAnimator != null) return;
+        if (!io.github.somilkhan.instaeclipse2.ui.glass.Appearance.screenAnimations(requireContext())
+                || io.github.somilkhan.instaeclipse2.ui.glass.Motion.reduceMotion()) return;
+        launchBlobAnimator = android.animation.ObjectAnimator.ofFloat(blob, View.ROTATION, 0f, 360f);
+        launchBlobAnimator.setDuration(14000);
+        launchBlobAnimator.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        launchBlobAnimator.setRepeatMode(android.animation.ValueAnimator.RESTART);
+        launchBlobAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
+        launchBlobAnimator.start();
+    }
 
     /** Settings-style icon tile: soft tint of one accent (or a semantic colour) with a glyph in that colour. */
     private void applyTonalSquare(View container, ImageView icon, int accent) {

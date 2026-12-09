@@ -24,6 +24,9 @@
     <string name="home_action_launch_instagram">Launch Instagram</string>
     <string name="home_action_restart">Restart</string>
     <string name="home_action_download">Get APK</string>
+    <string name="home_action_launch_eyebrow">Quick action</string>
+    <string name="home_action_restart_eyebrow">Instagram</string>
+    <string name="home_action_download_eyebrow">Package</string>
     <string name="home_restart_done">Instagram restarted</string>
 
     <string name="home_shortcuts_edit">Edit shortcuts</string>

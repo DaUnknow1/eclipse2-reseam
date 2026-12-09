@@ -298,6 +298,26 @@ public class AppearanceActivity extends AppCompatActivity {
         return label;
     }
 
+    /** Repo-style icon badge: tinted circle container with centered glyph. */
+    private View iconBadge(Context ctx, @DrawableRes int iconRes, int badgeColor, int glyphColor) {
+        FrameLayout badge = new FrameLayout(ctx);
+        // Scalloped blob badge (repo expressive icon-background design).
+        android.graphics.drawable.Drawable blob =
+                androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.ic_blob);
+        if (blob != null) {
+            blob = blob.mutate();
+            blob.setTint(badgeColor);
+            badge.setBackground(blob);
+        }
+        ImageView icon = new ImageView(ctx);
+        icon.setImageResource(iconRes);
+        icon.setImageTintList(ColorStateList.valueOf(glyphColor));
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        badge.addView(icon, new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER));
+        badge.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return badge;
+    }
+
     private View radioRow(Context ctx, @DrawableRes int iconRes, String title, String sub,
                           boolean selected, Runnable onClick) {
         LinearLayout row = new LinearLayout(ctx);
@@ -309,12 +329,11 @@ public class AppearanceActivity extends AppCompatActivity {
         row.setClickable(true);
         row.setFocusable(true);
 
-        ImageView icon = new ImageView(ctx);
-        icon.setImageResource(iconRes);
-        icon.setImageTintList(ColorStateList.valueOf(
-                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant)));
-        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        View badge = iconBadge(ctx, iconRes,
+                Appearance.color(ctx, selected ? R.attr.iePrimaryContainer : R.attr.ieSurfaceVariant),
+                Appearance.color(ctx, selected ? R.attr.iePrimary
+                        : com.google.android.material.R.attr.colorOnSurfaceVariant));
+        row.addView(badge, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
         LinearLayout texts = new LinearLayout(ctx);
         texts.setOrientation(LinearLayout.VERTICAL);
@@ -368,12 +387,10 @@ public class AppearanceActivity extends AppCompatActivity {
         row.setMinimumHeight(dp(52));
         row.setPadding(dp(16), dp(8), dp(16), dp(8));
 
-        ImageView icon = new ImageView(ctx);
-        icon.setImageResource(iconRes);
-        icon.setImageTintList(ColorStateList.valueOf(
-                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant)));
-        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        View badge = iconBadge(ctx, iconRes,
+                Appearance.color(ctx, R.attr.ieSurfaceVariant),
+                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        row.addView(badge, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
         LinearLayout texts = new LinearLayout(ctx);
         texts.setOrientation(LinearLayout.VERTICAL);

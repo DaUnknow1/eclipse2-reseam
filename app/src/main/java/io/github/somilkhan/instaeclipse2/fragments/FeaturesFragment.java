@@ -814,14 +814,22 @@ public class FeaturesFragment extends Fragment {
                         : android.graphics.Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
             }
-            android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
-            // Material card media tile: primaryContainer fill, onPrimaryContainer glyph, 14dp corners.
-            chipBg.setColor(material
-                    ? Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer)
-                    : accentColor != 0 ? accentColor
-                    : Appearance.color(ctx, R.attr.iePrimary));
-            chipBg.setCornerRadius(iconView.getResources().getDisplayMetrics().density * (material ? 14 : 12));
-            iconView.setBackground(chipBg);
+            if (material) {
+                // Material card media tile: expressive blob badge in primaryContainer.
+                android.graphics.drawable.Drawable blob = ContextCompat.getDrawable(ctx, R.drawable.ic_blob);
+                if (blob != null) {
+                    blob = blob.mutate();
+                    blob.setTint(Appearance.color(ctx,
+                            com.google.android.material.R.attr.colorPrimaryContainer));
+                    iconView.setBackground(blob);
+                }
+            } else {
+                android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
+                chipBg.setColor(accentColor != 0 ? accentColor
+                        : Appearance.color(ctx, R.attr.iePrimary));
+                chipBg.setCornerRadius(iconView.getResources().getDisplayMetrics().density * 12);
+                iconView.setBackground(chipBg);
+            }
         }
 
         private void bindSticker(ImageView iconView, int stickerRes) {
@@ -858,9 +866,14 @@ public class FeaturesFragment extends Fragment {
             android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
             ViewGroup.LayoutParams lp = iconView.getLayoutParams();
             if (material) {
-                chipBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                chipBg.setColor(Appearance.color(ctx,
-                        com.google.android.material.R.attr.colorPrimaryContainer));
+                // Expressive blob badge (repo icon-background design) in primaryContainer.
+                android.graphics.drawable.Drawable blob = ContextCompat.getDrawable(ctx, R.drawable.ic_blob);
+                if (blob != null) {
+                    blob = blob.mutate();
+                    blob.setTint(Appearance.color(ctx,
+                            com.google.android.material.R.attr.colorPrimaryContainer));
+                    iconView.setBackground(blob);
+                }
                 if (lp != null) {
                     lp.width = Math.round(40 * d);
                     lp.height = Math.round(40 * d);
@@ -868,6 +881,7 @@ public class FeaturesFragment extends Fragment {
                 }
                 int pad = Math.round(9 * d);
                 iconView.setPadding(pad, pad, pad, pad);
+                return;
             } else {
                 chipBg.setColor(Appearance.color(ctx, R.attr.ieIconTile));
                 chipBg.setCornerRadius(d * 8);
