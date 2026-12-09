@@ -36,7 +36,8 @@
             <FrameLayout
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:background="@drawable/bg_home_logo_tile">
+                android:background="@drawable/ic_blob"
+                android:backgroundTint="?attr/iePrimary">
 
                 <ImageView
                     android:layout_width="24dp"
@@ -44,7 +45,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_app_mark"
-                    app:tint="?attr/colorPrimary" />
+                    app:tint="?attr/colorOnPrimary" />
             </FrameLayout>
 
             <TextView
@@ -141,11 +142,13 @@
 
                     <ImageButton
                         android:id="@+id/instagram_info_icon"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="center_vertical"
+                        android:background="@drawable/ic_blob"
+                        android:backgroundTint="?attr/colorSurfaceVariant"
                         android:contentDescription="@string/instagram_info"
-                        android:padding="10dp"
+                        android:padding="9dp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_ui_info"
                         app:tint="?attr/colorOnSurfaceVariant" />
@@ -434,7 +437,7 @@
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_blob"
-                        app:tint="?attr/colorSecondaryContainer" />
+                        app:tint="?attr/ieSecondary" />
 
                     <ImageView
                         android:layout_width="18dp"
@@ -443,7 +446,7 @@
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_ui_restart"
-                        app:tint="?attr/colorOnSecondaryContainer" />
+                        app:tint="?attr/ieOnSecondary" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -493,7 +496,7 @@
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_blob"
-                        app:tint="?attr/colorTertiaryContainer" />
+                        app:tint="?attr/ieTertiary" />
 
                     <ImageView
                         android:layout_width="18dp"
@@ -502,7 +505,7 @@
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_ui_download"
-                        app:tint="?attr/colorOnTertiaryContainer" />
+                        app:tint="?attr/ieOnTertiary" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -532,14 +535,14 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/home_update_row"
-            style="?attr/borderlessButtonStyle"
+            style="@style/Widget.IE.Button.Tonal"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginTop="4dp"
-            android:gravity="start|center_vertical"
+            android:layout_marginTop="8dp"
             android:text="@string/home_update_row"
             app:icon="@drawable/ic_ui_refresh"
-            app:iconGravity="textStart" />
+            app:iconGravity="textStart"
+            app:iconPadding="8dp" />
 
         <!-- ============ QUICK SHORTCUTS ============ -->
         <LinearLayout
@@ -559,15 +562,26 @@
                 android:text="@string/home_section_shortcuts"
                 android:textAppearance="@style/IeSectionLabel" />
 
-            <com.google.android.material.button.MaterialButton
+            <FrameLayout
                 android:id="@+id/home_shortcuts_edit"
-                style="@style/Widget.IE.Button.PlainIcon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/ic_blob"
+                android:backgroundTint="?attr/iePrimaryContainer"
+                android:clickable="true"
                 android:contentDescription="@string/home_shortcuts_edit"
-                android:tooltipText="@string/home_shortcuts_edit"
-                app:icon="@drawable/ic_ui_edit"
-                tools:ignore="SpeakableTextPresentCheck" />
+                android:focusable="true"
+                android:tooltipText="@string/home_shortcuts_edit">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_ui_edit"
+                    app:tint="?attr/iePrimary" />
+            </FrameLayout>
         </LinearLayout>
 
         <io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView

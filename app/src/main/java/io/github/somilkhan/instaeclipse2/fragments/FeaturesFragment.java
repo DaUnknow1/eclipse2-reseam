@@ -83,6 +83,9 @@ public class FeaturesFragment extends Fragment {
     /** Main menu as two-per-row tiles (UI-only pref shared in name with the in-Instagram menu). */
     private boolean gridView;
     private ImageButton btnViewList, btnViewGrid;
+    /** Blob badge next to the header title while a category sub-menu is open (Material). */
+    private ImageView ivHeaderBlob;
+    private android.animation.ObjectAnimator headerBlobAnimator;
     private TextInputEditText etSearch;
     /** True while the search text is being changed programmatically (skip re-filtering). */
     private boolean suppressSearchWatcher = false;
@@ -348,6 +351,7 @@ public class FeaturesFragment extends Fragment {
         installTopEdge();
 
         tvHeaderTitle = fragmentView.findViewById(R.id.tv_header_title);
+        ivHeaderBlob = fragmentView.findViewById(R.id.iv_header_blob);
         btnBack = fragmentView.findViewById(R.id.btn_back);
         fabSave = fragmentView.findViewById(R.id.fab_save);
 
@@ -490,6 +494,8 @@ public class FeaturesFragment extends Fragment {
 
     static class ItemViewHolder extends RecyclerView.ViewHolder {
         TextView tvTitle;
+        /** Material-mode "New" pill next to the title (Glass mode uses the in-text badge span). */
+        TextView tvNewPill;
         TextView tvSubtitle;
         /** Grid tile only: the count line (null on list rows). */
         TextView tvCount;
@@ -501,6 +507,7 @@ public class FeaturesFragment extends Fragment {
         ItemViewHolder(View v) {
             super(v);
             tvTitle = v.findViewById(R.id.tv_title);
+            tvNewPill = v.findViewById(R.id.tv_new_pill);
             tvSubtitle = v.findViewById(R.id.tv_subtitle);
             tvCount = v.findViewById(R.id.tv_count);
             ivChevron = v.findViewById(R.id.iv_chevron);
@@ -580,10 +587,31 @@ public class FeaturesFragment extends Fragment {
             } else if (holder instanceof ItemViewHolder) {
                 ItemViewHolder itemHolder = (ItemViewHolder) holder;
 
-                itemHolder.tvTitle.setText(item.isNew
+                android.content.Context bindCtx = itemHolder.itemView.getContext();
+                boolean material3 = Appearance.isMaterial3(bindCtx);
+                // Material: "New" is a separate dot pill beside the title; Glass keeps the in-text span.
+                boolean showNewPill = material3 && item.isNew;
+                itemHolder.tvTitle.setText(item.isNew && !showNewPill
                         ? io.github.somilkhan.instaeclipse2.utils.ui.NewBadge.append(item.title, getString(R.string.badge_new),
                                 itemHolder.itemView.getResources().getDisplayMetrics().density)
                         : item.title);
+                if (itemHolder.tvNewPill != null) {
+                    itemHolder.tvNewPill.setVisibility(showNewPill ? View.VISIBLE : View.GONE);
+                    if (showNewPill) {
+                        float pillD = bindCtx.getResources().getDisplayMetrics().density;
+                        android.graphics.drawable.GradientDrawable pillBg = new android.graphics.drawable.GradientDrawable();
+                        pillBg.setColor(Appearance.color(bindCtx,
+                                com.google.android.material.R.attr.colorPrimaryContainer));
+                        pillBg.setCornerRadius(16 * pillD);
+                        itemHolder.tvNewPill.setBackground(pillBg);
+                        itemHolder.tvNewPill.setTextColor(Appearance.color(bindCtx,
+                                com.google.android.material.R.attr.colorOnPrimaryContainer));
+                        itemHolder.tvNewPill.setText("\u25CF " + getString(R.string.badge_new));
+                        int pillPx = Math.round(8 * pillD);
+                        int pillPy = Math.round(3 * pillD);
+                        itemHolder.tvNewPill.setPadding(pillPx, pillPy, pillPx, pillPy);
+                    }
+                }
                 if (itemHolder.tvCount != null) {
                     // Grid tile: colorful sticker (categories) or accent tile (switch rows).
                     int sticker = item.isCategory && item.category != null
@@ -596,7 +624,11 @@ public class FeaturesFragment extends Fragment {
 
                 // Glass grouped rows: master switches stand out with accent bold text.
                 boolean isMaster = item.type == FeatureItem.TYPE_MASTER_SWITCH;
-                itemHolder.cardView.setCardBackgroundColor(Appearance.color(itemHolder.itemView.getContext(), R.attr.ieGlassFill));
+                // Material rows sit on surfaceContainerLow (HomeFragment's filled status-card pattern);
+                // Glass keeps its translucent fill.
+                itemHolder.cardView.setCardBackgroundColor(material3
+                        ? Appearance.color(bindCtx, com.google.android.material.R.attr.colorSurfaceContainerLow)
+                        : Appearance.color(bindCtx, R.attr.ieGlassFill));
                 if (isMaster) {
                     itemHolder.tvTitle.setTextColor(MaterialColors.getColor(itemHolder.itemView, com.google.android.material.R.attr.colorOnSurface));
                     itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(), 600));
@@ -810,7 +842,7 @@ public class FeaturesFragment extends Fragment {
             if (icon != null) {
                 icon = icon.mutate();
                 icon.setColorFilter(new android.graphics.PorterDuffColorFilter(material
-                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimaryContainer)
+                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimary)
                         : android.graphics.Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
             }
@@ -820,7 +852,7 @@ public class FeaturesFragment extends Fragment {
                 if (blob != null) {
                     blob = blob.mutate();
                     blob.setTint(Appearance.color(ctx,
-                            com.google.android.material.R.attr.colorPrimaryContainer));
+                            com.google.android.material.R.attr.colorPrimary));
                     iconView.setBackground(blob);
                 }
             } else {
@@ -854,7 +886,7 @@ public class FeaturesFragment extends Fragment {
             if (icon != null) {
                 icon = icon.mutate();
                 icon.setColorFilter(new android.graphics.PorterDuffColorFilter(material
-                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimaryContainer)
+                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimary)
                         : Appearance.color(ctx, R.attr.ieOnAccentTile),
                         android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
@@ -871,7 +903,7 @@ public class FeaturesFragment extends Fragment {
                 if (blob != null) {
                     blob = blob.mutate();
                     blob.setTint(Appearance.color(ctx,
-                            com.google.android.material.R.attr.colorPrimaryContainer));
+                            com.google.android.material.R.attr.colorPrimary));
                     iconView.setBackground(blob);
                 }
                 if (lp != null) {
@@ -1008,6 +1040,7 @@ public class FeaturesFragment extends Fragment {
         }
 
         tvHeaderTitle.setText(title);
+        updateHeaderCategoryPill(!isMain);
         btnBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
         ((View) tilSearch.getParent()).setVisibility(isMain ? View.VISIBLE : View.GONE);
         if (!isMain) clearSearchSilently();
@@ -1423,12 +1456,109 @@ public class FeaturesFragment extends Fragment {
     }
 
     private void tintViewToggles() {
+        if (btnViewList == null || btnViewGrid == null) return;
+        android.content.Context ctx = btnViewList.getContext();
         int on = MaterialColors.getColor(btnViewGrid, androidx.appcompat.R.attr.colorPrimary);
         int off = MaterialColors.getColor(btnViewGrid, com.google.android.material.R.attr.colorOnSurfaceVariant);
-        btnViewList.setColorFilter(gridView ? off : on);
-        btnViewGrid.setColorFilter(gridView ? on : off);
+        if (Appearance.isMaterial3(ctx)) {
+            // Segmented pair: selected = primaryContainer pill, unselected = surfaceVariant pill.
+            int selectedFill = Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer);
+            int unselectedFill = Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceVariant);
+            int onGlyph = Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimaryContainer);
+            btnViewList.setBackground(segmentPillBackground(btnViewList, gridView ? unselectedFill : selectedFill));
+            btnViewGrid.setBackground(segmentPillBackground(btnViewGrid, gridView ? selectedFill : unselectedFill));
+            btnViewList.setColorFilter(gridView ? off : onGlyph);
+            btnViewGrid.setColorFilter(gridView ? onGlyph : off);
+        } else {
+            btnViewList.setColorFilter(gridView ? off : on);
+            btnViewGrid.setColorFilter(gridView ? on : off);
+            restoreBorderlessBackground(btnViewList);
+            restoreBorderlessBackground(btnViewGrid);
+        }
         btnViewList.setSelected(!gridView);
         btnViewGrid.setSelected(gridView);
+    }
+
+    /** Pill/oval background with a Material ripple so the segmented toggles keep touch feedback. */
+    private static android.graphics.drawable.Drawable segmentPillBackground(View view, int fill) {
+        float d = view.getResources().getDisplayMetrics().density;
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setColor(fill);
+        shape.setCornerRadius(24 * d);
+        int ripple = MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurface);
+        return new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(
+                        androidx.core.graphics.ColorUtils.setAlphaComponent(ripple, 0x29)),
+                shape, null);
+    }
+
+    private static void restoreBorderlessBackground(View view) {
+        TypedValue tv = new TypedValue();
+        if (view.getContext().getTheme().resolveAttribute(
+                androidx.appcompat.R.attr.selectableItemBackgroundBorderless, tv, true) && tv.resourceId != 0) {
+            view.setBackgroundResource(tv.resourceId);
+        } else {
+            view.setBackground(null);
+        }
+    }
+
+    /**
+     * Selected-category header (Material sub-menus): the title becomes a primaryContainer pill
+     * with a primary blob badge beside it, so the open category is unmistakable. The main menu
+     * (and Glass mode) restores the plain title and stops the blob.
+     */
+    private void updateHeaderCategoryPill(boolean inCategory) {
+        if (tvHeaderTitle == null || ivHeaderBlob == null) return;
+        android.content.Context ctx = tvHeaderTitle.getContext();
+        boolean showPill = inCategory && Appearance.isMaterial3(ctx);
+        float d = tvHeaderTitle.getResources().getDisplayMetrics().density;
+        ivHeaderBlob.setVisibility(showPill ? View.VISIBLE : View.GONE);
+        if (tvHeaderTitle.getLayoutParams() instanceof ViewGroup.MarginLayoutParams mlp) {
+            mlp.setMarginStart(showPill ? 0 : Math.round(8 * d));
+            tvHeaderTitle.setLayoutParams(mlp);
+        }
+        if (showPill) {
+            android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+            pill.setColor(Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer));
+            pill.setCornerRadius(24 * d);
+            tvHeaderTitle.setBackground(pill);
+            tvHeaderTitle.setTextColor(Appearance.color(ctx,
+                    com.google.android.material.R.attr.colorOnPrimaryContainer));
+            int px = Math.round(14 * d);
+            int py = Math.round(6 * d);
+            tvHeaderTitle.setPadding(px, py, px, py);
+            startHeaderBlobRotation();
+        } else {
+            stopHeaderBlobRotation();
+            tvHeaderTitle.setBackground(null);
+            tvHeaderTitle.setPadding(0, 0, 0, 0);
+            tvHeaderTitle.setTextColor(MaterialColors.getColor(tvHeaderTitle,
+                    com.google.android.material.R.attr.colorOnSurface));
+        }
+    }
+
+    /** Running icon animation: the open category's header blob slowly rotates (HomeFragment pattern). */
+    private void startHeaderBlobRotation() {
+        stopHeaderBlobRotation();
+        android.content.Context ctx = getContext();
+        if (ivHeaderBlob == null || ctx == null || !Appearance.isMaterial3(ctx)
+                || !Appearance.screenAnimations(ctx)
+                || io.github.somilkhan.instaeclipse2.ui.glass.Motion.reduceMotion()) return;
+        ivHeaderBlob.setRotation(0f);
+        headerBlobAnimator = android.animation.ObjectAnimator.ofFloat(ivHeaderBlob, View.ROTATION, 0f, 360f);
+        headerBlobAnimator.setDuration(io.github.somilkhan.instaeclipse2.ui.glass.Motion.scaledDuration(14000));
+        headerBlobAnimator.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        headerBlobAnimator.setRepeatMode(android.animation.ValueAnimator.RESTART);
+        headerBlobAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
+        headerBlobAnimator.start();
+    }
+
+    private void stopHeaderBlobRotation() {
+        if (headerBlobAnimator != null) {
+            headerBlobAnimator.cancel();
+            headerBlobAnimator = null;
+        }
+        if (ivHeaderBlob != null) ivHeaderBlob.setRotation(0f);
     }
 
     /** Recomputes the category counts when the main menu is showing, then rebinds the visible rows. */
@@ -3499,6 +3629,23 @@ public class FeaturesFragment extends Fragment {
                             Context.MODE_PRIVATE)
                     .getBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, false);
             if (wantGrid != gridView) setGridView(wantGrid);
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        stopHeaderBlobRotation();
+        super.onDestroyView();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (hidden) {
+            stopHeaderBlobRotation();
+        } else if (!"main".equals(currentMenu) && ivHeaderBlob != null
+                && ivHeaderBlob.getVisibility() == View.VISIBLE) {
+            startHeaderBlobRotation();
         }
     }
 

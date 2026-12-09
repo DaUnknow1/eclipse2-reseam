@@ -83,10 +83,16 @@ public class MainActivity extends AppCompatActivity {
         appliedSignature = appearanceSignature();
         coldStart = savedInstanceState == null;
         Logging.init(this, "instaeclipse_companion.log");
-        io.github.somilkhan.instaeclipse2.mods.media.FrameSessionCache.cleanupOrphans(getCacheDir());
+        // Frame-cache cleanup is disk IO: keep it off the startup frame path.
+        new Thread(() -> io.github.somilkhan.instaeclipse2.mods.media.FrameSessionCache
+                .cleanupOrphans(getCacheDir()), "ie-startup-cleanup").start();
         // Update checks run from onPostResume, after the window is ready. This avoids trying
         // to show a dialog before the Activity has entered the foreground.
-        if (savedInstanceState == null) warnIfLegacyModuleInstalled();
+        if (savedInstanceState == null) {
+            findViewById(android.R.id.content).postDelayed(() -> {
+                if (!isFinishing() && !isDestroyed()) warnIfLegacyModuleInstalled();
+            }, 900);
+        }
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
@@ -98,12 +104,30 @@ public class MainActivity extends AppCompatActivity {
                 // from Appearance, theme changes) it must never replay.
                 splash.setVisibility(View.GONE);
             } else {
-                // Loading screen exit: 340ms settle, emphasized easing,
-                // pure fade (scaling a full-screen overlay shows its edges).
+                // Loading screen: mark settles in, brief hold, then a relaxed
+                // 450ms emphasized fade-out (pure fade: scaling a full-screen
+                // overlay would show its edges against the window).
+                View splashMark = splash.findViewById(R.id.splash_mark);
+                View splashSpinner = splash.findViewById(R.id.splash_spinner);
+                if (splashMark != null) {
+                    splashMark.setAlpha(0f);
+                    splashMark.setScaleX(0.92f);
+                    splashMark.setScaleY(0.92f);
+                    splashMark.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                            .setInterpolator(Motion.EMPHASIZED)
+                            .setDuration(Motion.scaledDuration(450)).start();
+                }
+                if (splashSpinner != null) {
+                    splashSpinner.setAlpha(0f);
+                    splashSpinner.animate().alpha(1f)
+                            .setStartDelay(Motion.scaledDuration(150))
+                            .setInterpolator(Motion.EMPHASIZED)
+                            .setDuration(Motion.scaledDuration(300)).start();
+                }
                 splash.postDelayed(() -> splash.animate().alpha(0f)
                                 .setInterpolator(Motion.EMPHASIZED)
-                                .setDuration(Motion.scaledDuration(340))
-                        .withEndAction(() -> splash.setVisibility(View.GONE)).start(), 380);
+                                .setDuration(Motion.scaledDuration(450))
+                        .withEndAction(() -> splash.setVisibility(View.GONE)).start(), 550);
             }
         }
 
@@ -306,7 +330,7 @@ public class MainActivity extends AppCompatActivity {
         if (!created) onContentView(v);
         v.animate().cancel();
         if (materialStyle && animate && Appearance.screenAnimations(this) && !Motion.reduceMotion()) {
-            // Material 3 Expressive tab change: 200ms emphasized crossfade
+            // Material 3 Expressive tab change: 260ms emphasized crossfade
             // + settle scale (outgoing page stays underneath, see above).
             v.bringToFront();
             v.setAlpha(0f);
@@ -314,12 +338,12 @@ public class MainActivity extends AppCompatActivity {
             v.setScaleY(0.985f);
             v.animate().alpha(1f).scaleX(1f).scaleY(1f)
                     .setInterpolator(Motion.EMPHASIZED)
-                    .setDuration(Motion.scaledDuration(200)).start();
+                    .setDuration(Motion.scaledDuration(260)).start();
             if (crossfade) {
                 View pv = outgoing.getView();
                 pv.animate().alpha(0f)
                         .setInterpolator(Motion.EMPHASIZED)
-                        .setDuration(Motion.scaledDuration(200))
+                        .setDuration(Motion.scaledDuration(260))
                         .withEndAction(() -> {
                             pv.setAlpha(1f);
                             pv.setScaleX(1f);
@@ -424,6 +448,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onStop() {
         hostStarted = false;
         entrance.finish();
+        finishMaterialEntrance();
         tabReveal.finish();
         if (nav != null && !materialStyle) nav.onHostStop();
         super.onStop();
@@ -594,12 +619,74 @@ public class MainActivity extends AppCompatActivity {
             s.setTag(R.id.ie_scroll_sink, sink);
         }
         if (sink != null) sink.syncChrome(scrollY(s));
-        if (startupEntranceEnabled && !materialStyle && Appearance.screenAnimations(this)
+        if (startupEntranceEnabled && Appearance.screenAnimations(this)
                 && coldStart && !entranceStarted && currentTab == R.id.nav_home
                 && title != null && !Boolean.getBoolean("instaeclipse.screenshotDir")) {
             entranceStarted = true;
-            entrance.play(findViewById(R.id.main), view, nav);
+            if (materialStyle) {
+                playMaterialEntrance(view);
+            } else {
+                entrance.play(findViewById(R.id.main), view, nav);
+            }
         }
+    }
+
+    private final java.util.List<View> materialEntranceViews = new java.util.ArrayList<>();
+
+    /**
+     * Material cold-start entrance: sections rise + fade in with a gentle
+     * stagger (450ms emphasized each, 50ms apart), then the nav bar follows.
+     * Relaxed counterpart to the Glass wave entrance.
+     */
+    private void playMaterialEntrance(View page) {
+        if (Motion.reduceMotion() || !(page instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) page;
+        ViewGroup list = group.getChildAt(0) instanceof ViewGroup
+                ? (ViewGroup) group.getChildAt(0) : group;
+        list.post(() -> {
+            if (!isAdded(list)) return;
+            materialEntranceViews.clear();
+            float dy = Motion.dp(this, 28);
+            long delay = 0;
+            for (int i = 0; i < list.getChildCount(); i++) {
+                View child = list.getChildAt(i);
+                if (child.getVisibility() != View.VISIBLE) continue;
+                animateEntrance(child, dy, delay);
+                delay += Motion.scaledDuration(50);
+            }
+            if (materialNav != null) {
+                animateEntrance(materialNav, Motion.dp(this, 24), delay);
+            }
+        });
+    }
+
+    private static boolean isAdded(View v) {
+        return v.isAttachedToWindow();
+    }
+
+    private void animateEntrance(View v, float dy, long delayMs) {
+        materialEntranceViews.add(v);
+        v.setAlpha(0f);
+        v.setTranslationY(dy);
+        v.animate().alpha(1f).translationY(0f)
+                .setInterpolator(Motion.EMPHASIZED)
+                .setDuration(Motion.scaledDuration(450))
+                .setStartDelay(delayMs)
+                .withEndAction(() -> {
+                    materialEntranceViews.remove(v);
+                    v.setAlpha(1f);
+                    v.setTranslationY(0f);
+                })
+                .start();
+    }
+
+    private void finishMaterialEntrance() {
+        for (View v : materialEntranceViews) {
+            v.animate().cancel();
+            v.setAlpha(1f);
+            v.setTranslationY(0f);
+        }
+        materialEntranceViews.clear();
     }
 
     private static int scrollY(View s) {

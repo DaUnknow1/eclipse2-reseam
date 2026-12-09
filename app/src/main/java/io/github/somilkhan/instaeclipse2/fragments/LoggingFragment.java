@@ -2,6 +2,8 @@ package io.github.somilkhan.instaeclipse2.fragments;
 
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -10,17 +12,20 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.graphics.Color;
-import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.LinearInterpolator;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -37,6 +42,7 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.color.MaterialColors;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.BufferedReader;
@@ -147,6 +153,8 @@ public class LoggingFragment extends Fragment {
     private TextView countView;
     private TextView statusView;
     private View progressView;
+    private View refreshButton;
+    private ObjectAnimator refreshAnimator;
     private Chip chipAll, chipHooked, chipErrors, chipWarnings;
 
     private final LogAdapter adapter = new LogAdapter();
@@ -224,6 +232,20 @@ public class LoggingFragment extends Fragment {
         adapter.colorError = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorError);
         adapter.colorWarn = Appearance.color(requireContext(), R.attr.ieLogWarn);
         adapter.colorOk = Appearance.color(requireContext(), R.attr.ieLogOk);
+        // Level pill containers: error uses the M3 error-container tone; ok/warn/info are
+        // blends of the level color over the surface container so they follow every palette.
+        Context ctx = requireContext();
+        int surfaceContainer = Appearance.color(ctx,
+                com.google.android.material.R.attr.colorSurfaceContainer);
+        adapter.containerInfo = Appearance.color(ctx,
+                com.google.android.material.R.attr.colorSecondaryContainer);
+        adapter.containerOk = blendColors(surfaceContainer, adapter.colorOk, 0.30f);
+        adapter.containerWarn = blendColors(surfaceContainer, adapter.colorWarn, 0.30f);
+        adapter.containerError = Appearance.color(ctx,
+                com.google.android.material.R.attr.colorErrorContainer);
+        adapter.rowMaterialColor = Appearance.color(ctx,
+                com.google.android.material.R.attr.colorSurfaceContainerLow);
+        adapter.materialRows = Appearance.isMaterial3(ctx);
 
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
         listView.setLayoutManager(lm);
@@ -240,7 +262,8 @@ public class LoggingFragment extends Fragment {
             applyFilter();
         });
 
-        view.findViewById(R.id.logs_refresh).setOnClickListener(v -> loadLogs());
+        refreshButton = view.findViewById(R.id.logs_refresh);
+        refreshButton.setOnClickListener(v -> loadLogs());
         emptyRefresh.setOnClickListener(v -> loadLogs());
         view.findViewById(R.id.logs_copy).setOnClickListener(v -> copyLogs());
         view.findViewById(R.id.logs_save).setOnClickListener(v -> saveLogs());
@@ -259,6 +282,9 @@ public class LoggingFragment extends Fragment {
         resumed = true;
         loadLogs();
         scheduleLivePoll();
+        if (progressView != null && progressView.getVisibility() == View.VISIBLE) {
+            startRefreshSpin();
+        }
     }
 
     @Override
@@ -266,6 +292,7 @@ public class LoggingFragment extends Fragment {
         super.onPause();
         resumed = false;
         mainHandler.removeCallbacks(livePoll);
+        stopRefreshSpin();
     }
 
     @Override
@@ -278,6 +305,8 @@ public class LoggingFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        stopRefreshSpin();
+        refreshButton = null;
         super.onDestroyView();
         cancelInstagramTimeout();
         listView = null;
@@ -688,6 +717,41 @@ public class LoggingFragment extends Fragment {
 
     private void setProgress(boolean on) {
         if (progressView != null) progressView.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on) startRefreshSpin();
+        else stopRefreshSpin();
+    }
+
+    /** While a load runs, the circular refresh button's icon spins (the button fill is a
+     *  circle, so only the glyph appears to move). Cancelled with the load, on pause and
+     *  when the view goes away; never starts with screen animations off / reduced motion. */
+    private void startRefreshSpin() {
+        if (refreshButton == null || refreshAnimator != null) return;
+        Context ctx = getContext();
+        if (ctx == null) return;
+        if (!Appearance.screenAnimations(ctx) || Motion.reduceMotion()) return;
+        refreshAnimator = ObjectAnimator.ofFloat(refreshButton, View.ROTATION, 0f, 360f);
+        refreshAnimator.setDuration(Motion.scaledDuration(1000));
+        refreshAnimator.setRepeatCount(ValueAnimator.INFINITE);
+        refreshAnimator.setRepeatMode(ValueAnimator.RESTART);
+        refreshAnimator.setInterpolator(new LinearInterpolator());
+        refreshAnimator.start();
+    }
+
+    private void stopRefreshSpin() {
+        if (refreshAnimator != null) {
+            refreshAnimator.cancel();
+            refreshAnimator = null;
+        }
+        if (refreshButton != null) refreshButton.setRotation(0f);
+    }
+
+    /** Level-pill container tone: {@code accent} blended into {@code base} (palette-derived). */
+    private static int blendColors(int base, int accent, float t) {
+        float f = Math.max(0f, Math.min(1f, t));
+        int r = Math.round(Color.red(base) + (Color.red(accent) - Color.red(base)) * f);
+        int g = Math.round(Color.green(base) + (Color.green(accent) - Color.green(base)) * f);
+        int b = Math.round(Color.blue(base) + (Color.blue(accent) - Color.blue(base)) * f);
+        return Color.rgb(r, g, b);
     }
 
     private void cancelInstagramTimeout() {
@@ -894,6 +958,9 @@ public class LoggingFragment extends Fragment {
     private final class LogAdapter extends RecyclerView.Adapter<LogAdapter.VH> {
         List<Entry> items = new ArrayList<>();
         int colorInfo, colorOk, colorWarn, colorError;
+        int containerInfo, containerOk, containerWarn, containerError;
+        int rowMaterialColor;
+        boolean materialRows;
 
         @SuppressWarnings("NotifyDataSetChanged")
         void setItems(List<Entry> list) {
@@ -911,41 +978,54 @@ public class LoggingFragment extends Fragment {
         @NonNull
         @Override
         public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            TextView tv = new TextView(parent.getContext());
-            tv.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            tv.setTypeface(Typeface.MONOSPACE);
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-            android.util.DisplayMetrics dm = parent.getResources().getDisplayMetrics();
-            int padV = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 6, dm));
-            int padH = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4, dm));
-            tv.setPadding(padH, padV, padH, padV);
-            tv.setLineSpacing(0, 1.15f);
-            // Log lines are code: keep them left-to-right even in Arabic / Hebrew.
-            tv.setTextDirection(View.TEXT_DIRECTION_LTR);
-            tv.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
-            return new VH(tv);
+            View row = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_log_entry, parent, false);
+            VH holder = new VH(row);
+            if (materialRows) {
+                // Material mode: each entry is its own surfaceContainerLow card.
+                row.setBackground(holder.rowBg);
+                if (row.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                    ViewGroup.MarginLayoutParams lp =
+                            (ViewGroup.MarginLayoutParams) row.getLayoutParams();
+                    float d = parent.getResources().getDisplayMetrics().density;
+                    lp.setMarginStart(Math.round(2 * d));
+                    lp.setMarginEnd(Math.round(2 * d));
+                    lp.bottomMargin = Math.round(6 * d);
+                }
+            }
+            return holder;
         }
 
         @Override
         public void onBindViewHolder(@NonNull VH holder, int position) {
             Entry e = items.get(position);
             holder.text.setText(e.display);
-            int c;
+            int fg;
+            int container;
+            String label;
             switch (e.kind) {
-                case KIND_ERROR: c = colorError; break;
-                case KIND_WARN: c = colorWarn; break;
-                case KIND_OK: c = colorOk; break;
-                default: c = colorInfo;
+                case KIND_ERROR: fg = colorError; container = containerError; label = "ERROR"; break;
+                case KIND_WARN: fg = colorWarn; container = containerWarn; label = "WARN"; break;
+                case KIND_OK: fg = colorOk; container = containerOk; label = "OK"; break;
+                default: fg = colorInfo; container = containerInfo; label = "INFO"; break;
             }
-            holder.text.setTextColor(c);
-            holder.text.setOnLongClickListener(v -> {
+            holder.text.setTextColor(fg);
+            holder.levelLabel.setText(label);
+            holder.levelLabel.setTextColor(fg);
+            holder.levelDot.setImageTintList(ColorStateList.valueOf(fg));
+            holder.pillBg.setColor(container);
+            if (materialRows) holder.rowBg.setColor(rowMaterialColor);
+            View.OnLongClickListener copyEntry = v -> {
                 ClipboardManager cm = (ClipboardManager) v.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
                     cm.setPrimaryClip(ClipData.newPlainText("InstaEclipse log entry", e.full));
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(v.getContext(), R.string.logs_entry_copied, Toast.LENGTH_SHORT).show();
                 }
                 return true;
-            });
+            };
+            holder.itemView.setOnLongClickListener(copyEntry);
+            holder.text.setOnLongClickListener(copyEntry);
+            holder.pill.setOnLongClickListener(copyEntry);
         }
 
         @Override
@@ -954,11 +1034,25 @@ public class LoggingFragment extends Fragment {
         }
 
         final class VH extends RecyclerView.ViewHolder {
+            final GradientDrawable rowBg;
+            final GradientDrawable pillBg;
+            final LinearLayout pill;
+            final ImageView levelDot;
+            final TextView levelLabel;
             final TextView text;
 
-            VH(TextView tv) {
-                super(tv);
-                text = tv;
+            VH(View row) {
+                super(row);
+                float d = row.getResources().getDisplayMetrics().density;
+                rowBg = new GradientDrawable();
+                rowBg.setCornerRadius(12 * d);
+                pillBg = new GradientDrawable();
+                pillBg.setCornerRadius(12 * d);
+                pill = row.findViewById(R.id.log_level_pill);
+                pill.setBackground(pillBg);
+                levelDot = row.findViewById(R.id.log_level_dot);
+                levelLabel = row.findViewById(R.id.log_level_label);
+                text = row.findViewById(R.id.log_text);
             }
         }
     }

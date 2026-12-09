@@ -35,6 +35,18 @@
                 android:visibility="gone"
                 app:tint="?attr/colorOnSurfaceVariant" />
 
+            <!-- Selected-category blob (Material sub-menus only; slowly rotates, see FeaturesFragment). -->
+            <ImageView
+                android:id="@+id/iv_header_blob"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_blob"
+                android:visibility="gone"
+                app:tint="?attr/colorPrimary" />
+
             <TextView
                 android:id="@+id/tv_header_title"
                 android:layout_width="wrap_content"

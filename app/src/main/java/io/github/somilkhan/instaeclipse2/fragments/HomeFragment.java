@@ -281,6 +281,7 @@ public class HomeFragment extends Fragment {
         view.findViewById(R.id.home_shortcuts_edit).setOnClickListener(v -> showEditShortcutsDialog());
 
         setupContributorsAndSpecialThanks(view);
+        view.post(() -> addDashboardDecor(view));
 
         return view;
     }
@@ -809,23 +810,76 @@ public class HomeFragment extends Fragment {
         launchBlobAnimator.start();
     }
 
+    /**
+     * Dashboard background decor: two soft expressive blobs fixed behind the
+     * scrolling content (repo preview backdrop pattern), palette-tinted.
+     */
+    private void addDashboardDecor(View root) {
+        // Decor lives on the content stage behind the (transparent) fragment
+        // container, so fragment-container child invariants stay intact.
+        if (!(root.getParent() instanceof ViewGroup)
+                || !(root.getParent().getParent() instanceof ViewGroup)) return;
+        ViewGroup parent = (ViewGroup) root.getParent().getParent();
+        if (parent.findViewWithTag("dashboard_blob") != null) return;
+        android.content.Context ctx = requireContext();
+        boolean night = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isNight(ctx);
+        parent.addView(dashboardBlob(ctx, dp(260),
+                        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx,
+                                com.google.android.material.R.attr.colorPrimaryContainer),
+                        night ? 0.55f : 0.8f,
+                        android.view.Gravity.TOP | android.view.Gravity.END, -dp(70), -dp(90), 0),
+                0);
+        parent.addView(dashboardBlob(ctx, dp(200),
+                        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx,
+                                com.google.android.material.R.attr.colorSecondaryContainer),
+                        night ? 0.4f : 0.65f,
+                        android.view.Gravity.BOTTOM | android.view.Gravity.START, -dp(60), 0, -dp(40)),
+                0);
+    }
+
+    private View dashboardBlob(android.content.Context ctx, int size, int color, float alpha,
+                               int gravity, int marginStart, int marginEnd, int marginBottom) {
+        ImageView blob = new ImageView(ctx);
+        blob.setImageResource(R.drawable.ic_blob);
+        blob.setImageTintList(ColorStateList.valueOf(color));
+        blob.setAlpha(alpha);
+        blob.setTag("dashboard_blob");
+        blob.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size, gravity);
+        lp.topMargin = marginStart;
+        lp.rightMargin = marginEnd;
+        lp.bottomMargin = marginBottom;
+        lp.leftMargin = gravity == (android.view.Gravity.BOTTOM | android.view.Gravity.START)
+                ? marginStart : 0;
+        blob.setLayoutParams(lp);
+        return blob;
+    }
+
     /** Settings-style icon tile: soft tint of one accent (or a semantic colour) with a glyph in that colour. */
     private void applyTonalSquare(View container, ImageView icon, int accent) {
         if (container == null) return;
         GradientDrawable bg = new GradientDrawable();
         android.content.Context ctx = container.getContext();
         if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(ctx)) {
-            // Material 3 card media tile: primaryContainer + onPrimaryContainer
-            // glyph for the primary accent; semantic accents keep a tonal blend.
-            if (accent == primary()) {
-                bg.setColor(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
-                        ctx, com.google.android.material.R.attr.colorPrimaryContainer));
-                accent = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
-                        ctx, com.google.android.material.R.attr.colorOnPrimaryContainer);
-            } else {
-                int surface = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
-                        ctx, com.google.android.material.R.attr.colorSurfaceContainer);
-                bg.setColor(androidx.core.graphics.ColorUtils.blendARGB(surface, accent, 0.18f));
+            // Material 3 media tile: saturated blob badge. Primary accent gets
+            // primary fill + onPrimary glyph; semantics keep a tonal blend.
+            android.graphics.drawable.Drawable blob =
+                    androidx.core.content.ContextCompat.getDrawable(ctx, R.drawable.ic_blob);
+            if (blob != null) {
+                blob = blob.mutate();
+                if (accent == primary()) {
+                    blob.setTint(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
+                            ctx, com.google.android.material.R.attr.colorPrimary));
+                    accent = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
+                            ctx, com.google.android.material.R.attr.colorOnPrimary);
+                } else {
+                    int surface = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
+                            ctx, com.google.android.material.R.attr.colorSurfaceContainer);
+                    blob.setTint(androidx.core.graphics.ColorUtils.blendARGB(surface, accent, 0.18f));
+                }
+                container.setBackground(blob);
+                if (icon != null) icon.setImageTintList(ColorStateList.valueOf(accent));
+                return;
             }
         } else {
             boolean night = (getResources().getConfiguration().uiMode

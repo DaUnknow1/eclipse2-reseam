@@ -1,11 +1,18 @@
 package io.github.somilkhan.instaeclipse2.fragments;
 
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Html;
@@ -15,17 +22,21 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.LinearInterpolator;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.AttrRes;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.transition.AutoTransition;
 import androidx.transition.TransitionManager;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 
 import io.github.somilkhan.instaeclipse2.R;
@@ -35,6 +46,8 @@ import io.github.somilkhan.instaeclipse2.utils.core.ExportBrand;
 import io.github.somilkhan.instaeclipse2.utils.core.RepoLinks;
 
 public class HelpFragment extends Fragment {
+
+    private ObjectAnimator aboutBlobAnimator;
 
     private static final String LSPOSED_URL = "https://github.com/JingMatrix/LSPosed/releases/latest";
     private static final String LSPATCH_URL = "https://github.com/JingMatrix/LSPatch/releases/latest";
@@ -80,16 +93,12 @@ public class HelpFragment extends Fragment {
         view.findViewById(R.id.lsposed_row).setOnClickListener(v -> openUrl(LSPOSED_URL));
         view.findViewById(R.id.lspatch_row).setOnClickListener(v -> openUrl(LSPATCH_URL));
         view.findViewById(R.id.lspatch_guide_button).setOnClickListener(v -> openUrl(LSPATCH_GUIDE_URL));
-        for (int id : new int[]{R.id.lsposed_logo, R.id.lspatch_logo}) {
-            View logo = view.findViewById(id);
-            logo.setOutlineProvider(new android.view.ViewOutlineProvider() {
-                @Override
-                public void getOutline(View v, android.graphics.Outline o) {
-                    o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(12));
-                }
-            });
-            logo.setClipToOutline(true);
-        }
+
+        // Community buttons keep their text; only the icon becomes a blob badge.
+        applyBlobBadgeIcon((MaterialButton) view.findViewById(R.id.github_button), R.drawable.ic_github_logo);
+        applyBlobBadgeIcon((MaterialButton) view.findViewById(R.id.star_button), R.drawable.ic_ui_star);
+        applyBlobBadgeIcon((MaterialButton) view.findViewById(R.id.telegram_button), R.drawable.ic_telegram_logo);
+        startAboutBlobRotation(view);
 
         view.findViewById(R.id.github_button).setOnClickListener(v -> openUrl(RepoLinks.ISSUES_URL));
         view.findViewById(R.id.telegram_button).setOnClickListener(v -> openUrl(RepoLinks.TELEGRAM_URL));
@@ -102,6 +111,42 @@ public class HelpFragment extends Fragment {
         version.setText(getString(R.string.help_version, readVersionName(requireContext())));
 
         return view;
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (aboutBlobAnimator != null) {
+            aboutBlobAnimator.cancel();
+            aboutBlobAnimator = null;
+        }
+        super.onDestroyView();
+    }
+
+    // ---- Blob badges / rotation -----------------------------------------------------------
+
+    /**
+     * Community buttons keep their glyph icons at the larger repo size.
+     * (A layered blob+glyph drawable here would be multiplied by the button
+     * style's icon tint, which has no programmatic clear in Material 1.12,
+     * so the blob badge look is reserved for layout tiles who don't fight it.)
+     */
+    private void applyBlobBadgeIcon(MaterialButton button, @DrawableRes int glyphRes) {
+        if (button == null) return;
+        button.setIconResource(glyphRes);
+        button.setIconSize(dp(22));
+    }
+
+    /** About-card blob slowly rotates behind the (still) app icon, like Home's launch blob. */
+    private void startAboutBlobRotation(View root) {
+        View blob = root.findViewById(R.id.about_blob);
+        if (blob == null || aboutBlobAnimator != null) return;
+        if (!Appearance.screenAnimations(requireContext()) || Motion.reduceMotion()) return;
+        aboutBlobAnimator = ObjectAnimator.ofFloat(blob, View.ROTATION, 0f, 360f);
+        aboutBlobAnimator.setDuration(Motion.scaledDuration(14000));
+        aboutBlobAnimator.setRepeatCount(ValueAnimator.INFINITE);
+        aboutBlobAnimator.setRepeatMode(ValueAnimator.RESTART);
+        aboutBlobAnimator.setInterpolator(new LinearInterpolator());
+        aboutBlobAnimator.start();
     }
 
     // ---- FAQ ------------------------------------------------------------------------------

@@ -9,17 +9,20 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Everything glass may refract. Opaque so lenses never sample "nothing" (renders black). -->
+    <!-- Everything glass may refract. Opaque so lenses never sample "nothing" (renders black).
+         The mesh base lives on the stage so dashboard decor blobs can sit
+         behind the transparent fragment container. -->
     <FrameLayout
         android:id="@+id/content_stage"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="?attr/ieMeshBase">
 
         <FrameLayout
             android:id="@+id/fragment_container"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="?attr/ieMeshBase" />
+            android:background="@android:color/transparent" />
     </FrameLayout>
 
     <!-- Compact title: invisible over the large title, fades in once it scrolls underneath. -->
@@ -45,19 +48,46 @@
             android:textAppearance="?attr/textAppearanceTitleMedium" />
     </FrameLayout>
 
-    <!-- In-app loading splash (brief bridge on every API): fades out on the first frame. -->
+    <!-- In-app loading screen: mark + name + spinner, settles in then fades
+         out on cold start only (see MainActivity). Same mark size/position
+         as the system splash so the handoff is seamless. -->
     <FrameLayout
         android:id="@+id/splash_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/bg_splash"
+        android:background="?attr/ieBackground"
         android:importantForAccessibility="no">
 
-        <ProgressBar
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:indeterminateTint="?attr/iePrimary" />
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/splash_mark"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_app_mark"
+                app:tint="?attr/iePrimary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/app_name"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="?attr/colorOnSurface" />
+
+            <ProgressBar
+                android:id="@+id/splash_spinner"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="28dp"
+                android:indeterminateTint="?attr/iePrimary" />
+        </LinearLayout>
     </FrameLayout>
 
     <io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill

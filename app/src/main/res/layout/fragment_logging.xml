@@ -173,9 +173,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
-                android:paddingStart="16dp"
+                android:paddingStart="10dp"
                 android:paddingTop="12dp"
-                android:paddingEnd="16dp"
+                android:paddingEnd="10dp"
                 android:paddingBottom="12dp"
                 android:scrollbarStyle="outsideOverlay"
                 android:scrollbars="vertical" />

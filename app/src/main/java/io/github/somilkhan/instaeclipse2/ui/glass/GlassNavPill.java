@@ -865,9 +865,13 @@ public class GlassNavPill extends View {
             float centerX = bar.left + segment * (i + 0.5f);
             HyperSpringIcons icon = tabs.get(i).icon;
             icon.setColor(color);
-            int left = Math.round(centerX - iconSize / 2f);
-            int top = Math.round(iconTop);
-            icon.setBounds(left, top, Math.round(centerX + iconSize / 2f), Math.round(iconTop + iconSize));
+            // Tab icon motion: glyph grows + lifts as the pill travels onto it.
+            float iconScale = 1f + 0.22f * proximity;
+            float scaledSize = iconSize * iconScale;
+            float scaledTop = bar.centerY() - scaledSize / 2f - 8f * density
+                    - proximity * 2f * density;
+            icon.setBounds(Math.round(centerX - scaledSize / 2f), Math.round(scaledTop),
+                    Math.round(centerX + scaledSize / 2f), Math.round(scaledTop + scaledSize));
             icon.draw(canvas);
             textPaint.setColor(color);
             String label = tabs.get(i).label;

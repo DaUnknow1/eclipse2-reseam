@@ -330,8 +330,8 @@ public class AppearanceActivity extends AppCompatActivity {
         row.setFocusable(true);
 
         View badge = iconBadge(ctx, iconRes,
-                Appearance.color(ctx, selected ? R.attr.iePrimaryContainer : R.attr.ieSurfaceVariant),
-                Appearance.color(ctx, selected ? R.attr.iePrimary
+                Appearance.color(ctx, selected ? R.attr.iePrimary : R.attr.ieSurfaceVariant),
+                Appearance.color(ctx, selected ? R.attr.ieOnPrimary
                         : com.google.android.material.R.attr.colorOnSurfaceVariant));
         row.addView(badge, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
