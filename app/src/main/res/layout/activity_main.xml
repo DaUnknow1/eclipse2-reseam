@@ -57,11 +57,34 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no">
 
-        <View
+        <FrameLayout
             android:id="@+id/splash_bg"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="?attr/ieBackground" />
+            android:background="?attr/ieBackground">
+
+            <ImageView
+                android:layout_width="220dp"
+                android:layout_height="220dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="-70dp"
+                android:layout_marginEnd="-90dp"
+                android:alpha="0.5"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_blob"
+                app:tint="?attr/colorPrimaryContainer" />
+
+            <ImageView
+                android:layout_width="160dp"
+                android:layout_height="160dp"
+                android:layout_gravity="bottom|start"
+                android:layout_marginBottom="-50dp"
+                android:layout_marginStart="-70dp"
+                android:alpha="0.45"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_blob"
+                app:tint="?attr/colorSecondaryContainer" />
+        </FrameLayout>
 
         <!-- Badge centered exactly like the system splash icon, so the
              handoff does not jump; the wavy loader sits below it instead of
@@ -107,10 +130,19 @@
                 android:gravity="center_horizontal"
                 android:orientation="vertical">
 
+                <TextView
+                    android:id="@+id/splash_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="?attr/colorOnSurface" />
+
                 <io.github.somilkhan.instaeclipse2.ui.glass.WavyProgressView
                     android:id="@+id/splash_spinner"
                     android:layout_width="160dp"
-                    android:layout_height="12dp" />
+                    android:layout_height="12dp"
+                    android:layout_marginTop="24dp" />
             </LinearLayout>
         </RelativeLayout>
     </FrameLayout>

@@ -180,6 +180,15 @@ public class MainActivity extends AppCompatActivity {
                     splashBlob.setScaleY(0.8f);
                 }
                 if (splashWavy != null) splashWavy.setAlpha(0f);
+                View splashName = splash.findViewById(R.id.splash_name);
+                if (splashName != null) {
+                    splashName.setAlpha(0f);
+                    splashName.setTranslationY(Motion.dp(this, 12));
+                    splashName.animate().alpha(1f).translationY(0f)
+                            .setStartDelay(Motion.scaledDuration(150))
+                            .setInterpolator(Motion.EMPHASIZED)
+                            .setDuration(Motion.scaledDuration(400)).start();
+                }
                 // Glyph starts as the white system-splash glyph, morphs to the
                 // header glyph tint (LastWave iconForeground -> headerForeground).
                 final int tintFrom = androidx.core.content.ContextCompat.getColor(this, R.color.white);

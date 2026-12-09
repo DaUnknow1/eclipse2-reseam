@@ -15,11 +15,13 @@
         <item name="buttonBarNeutralButtonStyle">@style/Widget.IE.Button.DialogText</item>
     </style>
 
+    <!-- System splash is intentionally invisible (transparent): the single
+         loading screen is the in-app overlay in activity_main.xml. -->
     <style name="Theme.IE.Splash" parent="Theme.InstaEclipse">
-        <item name="android:windowBackground">@drawable/bg_splash</item>
-        <item name="android:windowSplashScreenBackground">?attr/ieBackground</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">?attr/ieBackground</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground">@android:color/transparent</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_empty_transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
         <item name="android:windowSplashScreenAnimationDuration">120</item>
     </style>
 

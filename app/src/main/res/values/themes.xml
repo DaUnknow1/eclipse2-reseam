@@ -161,9 +161,10 @@
         <item name="buttonBarNeutralButtonStyle">@style/Widget.IE.Button.DialogText</item>
     </style>
 
-    <!-- Launch theme: shows the Eclipse mark on the OLED background until the first frame. -->
+    <!-- Launch theme: plain background only; the single loading screen is the
+         in-app overlay (activity_main.xml), which draws the mark itself. -->
     <style name="Theme.IE.Splash" parent="Theme.InstaEclipse">
-        <item name="android:windowBackground">@drawable/bg_splash</item>
+        <item name="android:windowBackground">?attr/ieBackground</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 
