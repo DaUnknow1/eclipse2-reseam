@@ -21,6 +21,8 @@ import androidx.dynamicanimation.animation.SpringForce;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 
+import com.google.android.material.color.MaterialColors;
+
 import io.github.somilkhan.instaeclipse2.R;
 
 /**
@@ -44,6 +46,8 @@ public class IosSwitch extends MaterialSwitch {
     private final float density;
     private final int touchSlop;
     private int offColor, onColor;
+    /** Material 3 style: stock SwitchMaterial drawing/touch, no glass lens. */
+    private final boolean material;
 
     /** 0 = off, 1 = on (logical; mirrored for RTL at draw time). */
     private float pos;
@@ -74,6 +78,16 @@ public class IosSwitch extends MaterialSwitch {
         super(context, attrs, defStyleAttr);
         density = context.getResources().getDisplayMetrics().density;
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
+        material = !Appearance.glassEffects(context);
+        offColor = Appearance.color(context, R.attr.ieSwitchTrackOff);
+        onColor = Appearance.color(context, R.attr.ieSwitchOn);
+        pos = isChecked() ? 1f : 0f;
+        if (material) {
+            // Stock Material 3 switch: keep the style's thumb/track drawables,
+            // measuring, drawing and touch handling entirely to MaterialSwitch.
+            ready = true;
+            return;
+        }
         // Kill every Material drawable so nothing of SwitchCompat ever paints.
         setThumbDrawable(null);
         setTrackDrawable(null);
@@ -87,12 +101,9 @@ public class IosSwitch extends MaterialSwitch {
         setMinimumWidth(0);
         setPadding(0, 0, 0, 0);
         setLayerType(View.LAYER_TYPE_NONE, null);
-        offColor = ContextCompat.getColor(context, R.color.ie_switch_track_off);
-        onColor = ContextCompat.getColor(context, R.color.ie_switch_on);
         knobPaint.setColor(Color.WHITE);
         rimPaint.setStyle(Paint.Style.STROKE);
         rimPaint.setStrokeWidth(density);
-        pos = isChecked() ? 1f : 0f;
         posSpring = new SpringAnimation(this, POS).setSpring(new SpringForce()
                 .setStiffness(700f).setDampingRatio(0.72f));
         pressSpring = new SpringAnimation(this, PRESS).setSpring(new SpringForce()
@@ -104,12 +115,16 @@ public class IosSwitch extends MaterialSwitch {
 
     /** Override the "on" colour (e.g. theme customizer accent). 0 resets to systemGreen. */
     public void setOnColor(int color) {
-        onColor = color != 0 ? color : ContextCompat.getColor(getContext(), R.color.ie_switch_on);
+        onColor = color != 0 ? color : Appearance.color(getContext(), R.attr.ieSwitchOn);
         invalidate();
     }
 
     @Override
     public void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (material) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            return;
+        }
         int w = Math.round(TRACK_W * density) + getPaddingLeft() + getPaddingRight();
         // Keep a 44dp-ish touch target vertically when the parent allows it, track stays 31dp.
         int h = Math.round(TRACK_H * density) + getPaddingTop() + getPaddingBottom();
@@ -127,6 +142,11 @@ public class IosSwitch extends MaterialSwitch {
     }
 
     private void animateTo(float target) {
+        if (material) {
+            pos = target;
+            invalidate();
+            return;
+        }
         if (Motion.reduceMotion() || !isAttachedToWindow() || getWindowVisibility() != VISIBLE) {
             posSpring.cancel();
             pos = target;
@@ -139,7 +159,7 @@ public class IosSwitch extends MaterialSwitch {
     @Override
     public void jumpDrawablesToCurrentState() {
         super.jumpDrawablesToCurrentState();
-        if (!ready) return;
+        if (!ready || material) return;
         posSpring.cancel();
         pressSpring.cancel();
         pos = isChecked() ? 1f : 0f;
@@ -148,6 +168,7 @@ public class IosSwitch extends MaterialSwitch {
     }
 
     private void setPressedVisual(boolean down) {
+        if (material) return;
         if (Motion.reduceMotion()) {
             pressSpring.cancel();
             press = down ? 1f : 0f;
@@ -161,6 +182,7 @@ public class IosSwitch extends MaterialSwitch {
 
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
+        if (material) return super.onTouchEvent(ev);
         if (!isEnabled()) return false;
         float travel = (TRACK_W - KNOB - 2 * INSET) * density;
         switch (ev.getActionMasked()) {
@@ -227,6 +249,10 @@ public class IosSwitch extends MaterialSwitch {
 
     @Override
     protected void onDraw(@NonNull Canvas c) {
+        if (material) {
+            super.onDraw(c);
+            return;
+        }
         final float d = density;
         float w = TRACK_W * d, h = TRACK_H * d;
         float left = (getWidth() - w) / 2f, top = (getHeight() - h) / 2f;

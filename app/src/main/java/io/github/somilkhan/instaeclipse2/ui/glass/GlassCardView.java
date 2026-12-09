@@ -16,6 +16,8 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.shape.ShapeAppearanceModel;
 
+import com.google.android.material.color.MaterialColors;
+
 import io.github.somilkhan.instaeclipse2.R;
 
 /**
@@ -59,13 +61,23 @@ public class GlassCardView extends MaterialCardView {
         float hair = Math.max(1f, 0.75f * d);
         outlinePaint.setStyle(Paint.Style.STROKE);
         outlinePaint.setStrokeWidth(hair);
-        outlinePaint.setColor(ContextCompat.getColor(context, R.color.ie_glass_outline));
+        outlinePaint.setColor(Appearance.color(context, R.attr.ieGlassOutline));
         specularPaint.setStyle(Paint.Style.STROKE);
         specularPaint.setStrokeWidth(Math.max(1f, d));
-        specularColor = ContextCompat.getColor(context, R.color.ie_glass_specular);
-        sheenColor = ContextCompat.getColor(context, R.color.ie_glass_sheen);
-        separatorPaint.setColor(ContextCompat.getColor(context, R.color.ie_separator));
+        specularColor = Appearance.color(context, R.attr.ieGlassSpecular);
+        sheenColor = Appearance.color(context, R.attr.ieGlassSheen);
+        separatorPaint.setColor(Appearance.color(context, R.attr.ieSeparator));
         separatorPaint.setStrokeWidth(Math.max(1f, Math.round(0.5f * d)));
+        // Material 3 style: stock elevated card, no glass rim/specular/sheen.
+        // Glass style with outlines off: keep the fill, drop rim + specular.
+        if (!Appearance.glassEffects(context)) {
+            outlinePaint.setAlpha(0);
+            specularColor = android.graphics.Color.TRANSPARENT;
+            sheenColor = android.graphics.Color.TRANSPARENT;
+        } else if (!Appearance.glassOutlines(context)) {
+            outlinePaint.setAlpha(0);
+            specularColor = android.graphics.Color.TRANSPARENT;
+        }
         baseRadius = getRadius();
         setWillNotDraw(false);
     }

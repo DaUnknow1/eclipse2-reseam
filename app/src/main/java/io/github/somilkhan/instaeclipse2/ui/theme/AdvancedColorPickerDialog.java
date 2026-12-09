@@ -17,6 +17,9 @@ import androidx.fragment.app.DialogFragment;
 
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 
+import com.google.android.material.color.MaterialColors;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+
 import io.github.somilkhan.instaeclipse2.R;
 
 /** Full color editor: HSV picker, per-channel RGBA sliders, and a hex text field, all kept in sync. */
@@ -157,7 +160,7 @@ public class AdvancedColorPickerDialog extends DialogFragment {
             sw.setShape(android.graphics.drawable.GradientDrawable.OVAL);
             sw.setColor(color);
             sw.setStroke(Math.max(1, Math.round(getResources().getDisplayMetrics().density)),
-                    androidx.core.content.ContextCompat.getColor(requireContext(), R.color.ie_separator));
+                    Appearance.color(requireContext(), R.attr.ieSeparator));
             previewSwatch.setBackground(sw);
         }
         if (rgbLabel != null) {

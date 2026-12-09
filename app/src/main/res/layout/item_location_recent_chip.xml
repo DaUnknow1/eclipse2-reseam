@@ -7,6 +7,6 @@
     android:layout_height="wrap_content"
     android:checkable="false"
     android:elevation="2dp"
-    app:chipBackgroundColor="@color/ie_glass_chrome_fallback"
+    app:chipBackgroundColor="?attr/ieGlassChromeFallback"
     app:chipIconTint="?attr/colorPrimary"
     app:chipIconSize="18dp" />

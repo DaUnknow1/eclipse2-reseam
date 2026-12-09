@@ -36,6 +36,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.color.MaterialColors;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.BufferedReader;
@@ -221,8 +222,8 @@ public class LoggingFragment extends Fragment {
 
         adapter.colorInfo = MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurfaceVariant);
         adapter.colorError = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorError);
-        adapter.colorWarn = ContextCompat.getColor(requireContext(), R.color.ie_log_warn);
-        adapter.colorOk = ContextCompat.getColor(requireContext(), R.color.ie_log_ok);
+        adapter.colorWarn = Appearance.color(requireContext(), R.attr.ieLogWarn);
+        adapter.colorOk = Appearance.color(requireContext(), R.attr.ieLogOk);
 
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
         listView.setLayoutManager(lm);

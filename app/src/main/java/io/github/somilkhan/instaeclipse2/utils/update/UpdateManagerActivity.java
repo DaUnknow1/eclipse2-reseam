@@ -42,6 +42,7 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_update_manager);
         installed = findViewById(R.id.update_installed);

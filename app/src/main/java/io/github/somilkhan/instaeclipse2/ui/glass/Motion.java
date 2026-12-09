@@ -20,6 +20,11 @@ public final class Motion {
     public static final PathInterpolator BACK_OUT =
             new PathInterpolator(0.34f, 1.56f, 0.64f, 1f);
 
+    /** Scales a duration by the Appearance animation-speed setting (50–150%). */
+    public static long scaledDuration(long ms) {
+        return Math.max(1L, Math.round(ms / Appearance.motionSpeed()));
+    }
+
     /** True when the user turned animations off (Settings › Accessibility › Remove animations). */
     public static boolean reduceMotion() {
         return !ValueAnimator.areAnimatorsEnabled();

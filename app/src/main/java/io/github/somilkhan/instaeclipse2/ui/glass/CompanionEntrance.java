@@ -132,7 +132,7 @@ public final class CompanionEntrance {
         host.addView(skip, new FrameLayout.LayoutParams(-1, -1));
 
         clock = ValueAnimator.ofFloat(0f, 1f);
-        clock.setDuration(DURATION_MS);
+        clock.setDuration(Motion.scaledDuration(DURATION_MS));
         clock.setInterpolator(null);
         clock.addUpdateListener(a -> frame((Float) a.getAnimatedValue(), maxRadius, density));
         clock.addListener(new AnimatorListenerAdapter() {
@@ -233,7 +233,7 @@ public final class CompanionEntrance {
             this.cy = cy;
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(1.5f * density);
-            paint.setColor(0xFFFF5F45);
+            paint.setColor(Appearance.color(context, io.github.somilkhan.instaeclipse2.R.attr.iePrimary));
             setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 

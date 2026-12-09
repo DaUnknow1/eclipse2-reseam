@@ -81,7 +81,7 @@
             android:id="@+id/instagram_status_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/ie_glass_fill"
+            app:cardBackgroundColor="?attr/ieGlassFill"
             app:cardCornerRadius="18dp">
 
             <LinearLayout
@@ -219,11 +219,11 @@
                     android:layout_marginBottom="4dp"
                     android:text="@string/multiple_versions_detected"
                     android:textAppearance="@style/TextAppearance.IE.Footnote"
-                    android:textColor="@color/ie_warn"
+                    android:textColor="?attr/ieWarn"
                     android:visibility="gone"
-                    app:backgroundTint="@color/ie_surface_high"
+                    app:backgroundTint="?attr/ieSurfaceHigh"
                     app:icon="@drawable/ic_ui_error"
-                    app:iconTint="@color/ie_warn" />
+                    app:iconTint="?attr/ieWarn" />
 
                 <View
                     android:id="@+id/home_compat_divider"
@@ -363,7 +363,7 @@
                 app:cornerRadius="18dp"
                 app:icon="@drawable/ic_ui_restart"
                 app:iconGravity="top"
-                app:strokeColor="@color/ie_outline_variant"
+                app:strokeColor="?attr/ieOutlineVariant"
                 app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -377,7 +377,7 @@
                 app:cornerRadius="18dp"
                 app:icon="@drawable/ic_ui_download"
                 app:iconGravity="top"
-                app:strokeColor="@color/ie_outline_variant"
+                app:strokeColor="?attr/ieOutlineVariant"
                 app:strokeWidth="1dp" />
         </LinearLayout>
 

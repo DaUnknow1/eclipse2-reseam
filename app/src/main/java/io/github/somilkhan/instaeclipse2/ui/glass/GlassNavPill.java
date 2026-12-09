@@ -48,6 +48,8 @@ import androidx.core.content.ContextCompat;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.google.android.material.color.MaterialColors;
+
 import io.github.somilkhan.instaeclipse2.R;
 
 /**
@@ -63,8 +65,8 @@ public class GlassNavPill extends View {
     private static final float LENS_DP = 28f;
     private static final float CHROMA = 0.6f;
     private static final float SATURATION = 1.5f;
-    private static final int CAPSULE_TINT = 0x66121212;
-    private static final int FLAT_CAPSULE = 0xF0121212;
+    // Capsule tints are derived from the palette mesh base at construction
+    // (alpha 0x66 / 0xF0 over ieMeshBase), so every palette tints correctly.
     private static final float EDGE_ALPHA = 0.12f;
     private static final float RIM_ALPHA = 0.5f;
     private static final float GLOW_ALPHA = 0.25f;
@@ -218,11 +220,18 @@ public class GlassNavPill extends View {
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
-        textColor = ContextCompat.getColor(context, R.color.ie_nav_item);
-        selectedColor = ContextCompat.getColor(context, R.color.ie_primary);
-        baseColor = ContextCompat.getColor(context, R.color.ie_mesh_base);
-        tintPaint.setColor(CAPSULE_TINT);
-        flatPaint.setColor(FLAT_CAPSULE);
+        textColor = Appearance.color(context, R.attr.ieNavItem);
+        selectedColor = Appearance.color(context, R.attr.iePrimary);
+        baseColor = Appearance.color(context, R.attr.ieMeshBase);
+        // Mesh base lifted 7% toward white reproduces the original #121212 tint
+        // on Eclipse OLED and tints correctly under other palettes.
+        int tintRgb = 0;
+        for (int shift : new int[]{16, 8, 0}) {
+            int ch = (baseColor >> shift) & 0xFF;
+            tintRgb |= (Math.round(ch + (255 - ch) * 0.07f) << shift);
+        }
+        tintPaint.setColor(tintRgb | (0x66 << 24));
+        flatPaint.setColor(tintRgb | (0xF0 << 24));
         float stroke = (float) Math.ceil(0.5f * density) * 2f;
         edgePaint.setStyle(Paint.Style.STROKE);
         edgePaint.setStrokeWidth(stroke);
@@ -243,7 +252,8 @@ public class GlassNavPill extends View {
                 rimPaint.setStrokeWidth(stroke);
                 rimPaint.setBlendMode(BlendMode.PLUS);
                 rimPaint.setShader(rimShader);
-                rimPaint.setAlpha(Math.round(255 * RIM_ALPHA));
+                rimPaint.setAlpha(Appearance.glassOutlines(context)
+                        ? Math.round(255 * RIM_ALPHA) : 0);
                 rimPaint.setMaskFilter(new BlurMaskFilter(0.25f * density, BlurMaskFilter.Blur.NORMAL));
             } catch (Throwable ignored) {
                 lensShader = null;

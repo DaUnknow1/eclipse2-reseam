@@ -1,5 +1,6 @@
 package io.github.somilkhan.instaeclipse2;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,6 +22,9 @@ import io.github.somilkhan.instaeclipse2.fragments.FeaturesFragment;
 import io.github.somilkhan.instaeclipse2.fragments.HelpFragment;
 import io.github.somilkhan.instaeclipse2.fragments.HomeFragment;
 import io.github.somilkhan.instaeclipse2.fragments.LoggingFragment;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 import io.github.somilkhan.instaeclipse2.utils.log.Logging;
@@ -41,6 +45,8 @@ import io.github.somilkhan.instaeclipse2.utils.log.Logging;
 public class MainActivity extends AppCompatActivity {
 
     private GlassNavPill nav;
+    private BottomNavigationView materialNav;
+    private boolean materialStyle;
     private View topBar;
     private io.github.somilkhan.instaeclipse2.ui.glass.ScrollEdgeEffect edge;
     private TextView topTitle;
@@ -54,6 +60,12 @@ public class MainActivity extends AppCompatActivity {
     private boolean entranceStarted;
 
     @Override
+    protected void attachBaseContext(Context base) {
+        // Appearance interface size scales the font scale for this activity only.
+        super.attachBaseContext(Appearance.withInterfaceSize(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         // HyperSpring's current companion uses a fixed OLED palette, not wallpaper Monet.
         // Local mode only: never change the Instagram process's theme/night configuration.
@@ -61,6 +73,9 @@ public class MainActivity extends AppCompatActivity {
         // Launch theme is the splash; switch to the real theme before inflating.
         setTheme(R.style.Theme_InstaEclipse);
         super.onCreate(savedInstanceState);
+        // Appearance overlays (palette / Material 3 / AMOLED) on top of the base theme.
+        Appearance.apply(this);
+        materialStyle = Appearance.isMaterial3(this);
         coldStart = savedInstanceState == null;
         Logging.init(this, "instaeclipse_companion.log");
         io.github.somilkhan.instaeclipse2.mods.media.FrameSessionCache.cleanupOrphans(getCacheDir());
@@ -75,16 +90,31 @@ public class MainActivity extends AppCompatActivity {
             if (Motion.reduceMotion()) {
                 splash.setVisibility(View.GONE);
             } else {
-                splash.postDelayed(() -> splash.animate().alpha(0f).setDuration(220)
+                splash.postDelayed(() -> splash.animate().alpha(0f)
+                                .setDuration(Motion.scaledDuration(220))
                         .withEndAction(() -> splash.setVisibility(View.GONE)).start(), 380);
             }
         }
 
         FrameLayout fragmentContainer = findViewById(R.id.fragment_container);
         nav = findViewById(R.id.bottom_navigation);
+        materialNav = findViewById(R.id.material_navigation);
         topBar = findViewById(R.id.top_app_bar);
         topTitle = findViewById(R.id.toolbar_title_name);
-        nav.setBlurSource(fragmentContainer);
+        if (materialStyle) {
+            nav.setVisibility(View.GONE);
+            materialNav.setVisibility(View.VISIBLE);
+            materialNav.setOnItemSelectedListener(item -> {
+                if (getSupportFragmentManager().isStateSaved()) {
+                    materialNav.setSelectedItemId(currentTab);
+                    return false;
+                }
+                showTab(item.getItemId(), true);
+                return true;
+            });
+        } else {
+            nav.setBlurSource(fragmentContainer);
+        }
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(false);
         edge = io.github.somilkhan.instaeclipse2.ui.glass.ScrollEdgeEffect.install(
@@ -100,6 +130,9 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
         nav.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (b - t != ob - ot && currentRoot != null) applyContentInsets(currentRoot);
+        });
+        materialNav.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (b - t != ob - ot && currentRoot != null) applyContentInsets(currentRoot);
         });
 
@@ -132,7 +165,10 @@ public class MainActivity extends AppCompatActivity {
         // Select Home only on a fresh launch. After recreation the pill restores its own
         // selection (saved state), matching the fragment the FragmentManager restored.
         // Re-tapping the current tab is a no-op inside the pill (keeps scroll/search state).
-        if (savedInstanceState == null) nav.setSelectedItemId(R.id.nav_home);
+        if (savedInstanceState == null) {
+            if (materialStyle) materialNav.setSelectedItemId(R.id.nav_home);
+            else nav.setSelectedItemId(R.id.nav_home);
+        }
 
         nav.setOnItemSelectedListener(id -> {
             if (getSupportFragmentManager().isStateSaved()) {
@@ -212,7 +248,7 @@ public class MainActivity extends AppCompatActivity {
             target = newTab(navId);
             if (target == null) return;
         }
-        boolean wave = animate && navId != currentTab && !Motion.reduceMotion()
+        boolean wave = animate && !materialStyle && navId != currentTab && !Motion.reduceMotion()
                 && currentRoot != null && currentRoot.getWidth() > 0;
         android.widget.ImageView snapshot = wave ? snapshotPage(currentRoot) : null;
         currentTab = navId;
@@ -230,7 +266,13 @@ public class MainActivity extends AppCompatActivity {
         if (v == null) return; // first launch: the lifecycle callback wires it once the view exists
         if (!created) onContentView(v);
         v.animate().cancel();
-        v.setAlpha(1f);
+        if (materialStyle && animate && !Motion.reduceMotion()) {
+            // Material 3 tab change: plain fade (no glass wave).
+            v.setAlpha(0f);
+            v.animate().alpha(1f).setDuration(Motion.scaledDuration(180)).start();
+        } else {
+            v.setAlpha(1f);
+        }
         v.setTranslationY(0f);
         ViewGroup container = findViewById(R.id.fragment_container);
         if (snapshot != null && !v.isLaidOut() && container.getWidth() > 0 && container.getHeight() > 0) {
@@ -288,14 +330,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        if (nav != null) nav.onHostStart();
+        if (nav != null && !materialStyle) nav.onHostStart();
     }
 
     @Override
     protected void onStop() {
         entrance.finish();
         tabReveal.finish();
-        if (nav != null) nav.onHostStop();
+        if (nav != null && !materialStyle) nav.onHostStop();
         super.onStop();
     }
 
@@ -303,7 +345,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         entrance.finish();
         tabReveal.finish();
-        if (nav != null) nav.onHostStop();
+        if (nav != null && !materialStyle) nav.onHostStop();
         super.onDestroy();
     }
 
@@ -335,28 +377,45 @@ public class MainActivity extends AppCompatActivity {
 
     /** Selects a tab exactly like a user tap would (used by tests and deep links). */
     public void selectTab(int navId) {
-        nav.setSelectedItemId(navId);
+        if (materialStyle) materialNav.setSelectedItemId(navId);
+        else nav.setSelectedItemId(navId);
+    }
+
+    /** The visible bottom chrome: glass pill or stock Material navigation bar. */
+    private View navHost() {
+        return materialStyle ? materialNav : nav;
     }
 
     private void applyChromeInsets() {
         int gap = Math.round(Motion.dp(this, 12));
-        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) nav.getLayoutParams();
-        int side = Math.round(Motion.dp(this, 22));
-        // Keep the pill a comfortable thumb width on tablets / landscape.
-        int maxW = Math.round(Motion.dp(this, 440));
-        int w = getResources().getDisplayMetrics().widthPixels - bars.left - bars.right;
-        int extra = Math.max(0, (w - 2 * side - maxW) / 2);
-        lp.leftMargin = bars.left + side + extra;
-        lp.rightMargin = bars.right + side + extra;
-        lp.bottomMargin = bars.bottom + gap;
-        nav.setLayoutParams(lp);
+        View host = navHost();
+        if (host == null) return;
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) host.getLayoutParams();
+        if (materialStyle) {
+            // Full-width bar pinned to the bottom edge (system gesture inset only).
+            lp.leftMargin = bars.left;
+            lp.rightMargin = bars.right;
+            lp.bottomMargin = bars.bottom;
+        } else {
+            int side = Math.round(Motion.dp(this, 22));
+            // Keep the pill a comfortable thumb width on tablets / landscape.
+            int maxW = Math.round(Motion.dp(this, 440));
+            int w = getResources().getDisplayMetrics().widthPixels - bars.left - bars.right;
+            int extra = Math.max(0, (w - 2 * side - maxW) / 2);
+            lp.leftMargin = bars.left + side + extra;
+            lp.rightMargin = bars.right + side + extra;
+            lp.bottomMargin = bars.bottom + gap;
+        }
+        host.setLayoutParams(lp);
         topBar.setPadding(bars.left, bars.top, bars.right, 0);
         edge.setHeight(bars.top + Math.round(Motion.dp(this, 44 + 26)));
     }
 
-    /** Space content must keep free at the bottom so its last row clears the floating pill. */
+    /** Space content must keep free at the bottom so its last row clears the bottom chrome. */
     private int bottomClearance() {
-        int navH = nav.getHeight() > 0 ? nav.getHeight() : Math.round(Motion.dp(this, 66));
+        View host = navHost();
+        int navH = host != null && host.getHeight() > 0 ? host.getHeight()
+                : Math.round(Motion.dp(this, materialStyle ? 80 : 66));
         return bars.bottom + Math.round(Motion.dp(this, 12)) + navH + Math.round(Motion.dp(this, 16));
     }
 
@@ -369,7 +428,7 @@ public class MainActivity extends AppCompatActivity {
     /** Syncs pill/edge to a scroller offset without a scroll callback (Features menu changes;
      *  that tab has no large title, so the compact bar stays clear). */
     public void syncChromeTo(int y) {
-        if (nav != null) nav.setMinimized(y >= Motion.dp(this, 24));
+        if (nav != null && !materialStyle) nav.setMinimized(y >= Motion.dp(this, 24));
         if (topBar != null) topBar.setAlpha(0f);
         if (edge != null) edge.setProgress(Math.min(1f, Math.max(0f, y / Motion.dp(this, 12))));
     }
@@ -377,7 +436,7 @@ public class MainActivity extends AppCompatActivity {
     private void onContentView(View view) {
         currentRoot = view;
         // New screen: show the pill, reset the compact title.
-        nav.setMinimized(false);
+        if (!materialStyle) nav.setMinimized(false);
         topBar.setAlpha(0f);
         edge.setProgress(0f);
         View title = view.findViewWithTag("ie_large_title");
@@ -483,7 +542,7 @@ public class MainActivity extends AppCompatActivity {
                 travel = 0;
                 // A retained tab may be restored at a non-zero scroll position. Sync the chrome
                 // immediately instead of waiting for a later scroll callback.
-                nav.setMinimized(y >= minimizeAt);
+                if (!materialStyle) nav.setMinimized(y >= minimizeAt);
             }
 
             @Override
@@ -504,10 +563,10 @@ public class MainActivity extends AppCompatActivity {
                 // HyperSpring shrinks the whole bar after 24dp down, restores after 12dp up.
                 // Direction accumulation also works with slow, sub-touch-slop scroll frames.
                 if (y <= restoreAt || travel <= -restoreAt) {
-                    nav.setMinimized(false);
+                    if (!materialStyle) nav.setMinimized(false);
                     travel = 0;
                 } else if (travel >= minimizeAt) {
-                    nav.setMinimized(true);
+                    if (!materialStyle) nav.setMinimized(true);
                     travel = 0;
                 }
             }

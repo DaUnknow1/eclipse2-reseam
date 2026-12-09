@@ -2,7 +2,7 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/ie_background" />
+            <solid android:color="?attr/ieBackground" />
         </shape>
     </item>
     <item
@@ -10,5 +10,5 @@
         android:height="96dp"
         android:gravity="center"
         android:drawable="@drawable/ic_app_mark"
-        android:tint="@color/ie_primary" />
+        android:tint="?attr/iePrimary" />
 </layer-list>

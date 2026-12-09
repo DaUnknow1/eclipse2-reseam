@@ -43,6 +43,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.color.MaterialColors;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.shape.ShapeAppearanceModel;
@@ -595,8 +596,7 @@ public class FeaturesFragment extends Fragment {
 
                 // Glass grouped rows: master switches stand out with accent bold text.
                 boolean isMaster = item.type == FeatureItem.TYPE_MASTER_SWITCH;
-                itemHolder.cardView.setCardBackgroundColor(ContextCompat.getColor(
-                        itemHolder.itemView.getContext(), R.color.ie_glass_fill));
+                itemHolder.cardView.setCardBackgroundColor(Appearance.color(itemHolder.itemView.getContext(), R.attr.ieGlassFill));
                 if (isMaster) {
                     itemHolder.tvTitle.setTextColor(MaterialColors.getColor(itemHolder.itemView, com.google.android.material.R.attr.colorOnSurface));
                     itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(), 600));
@@ -813,7 +813,7 @@ public class FeaturesFragment extends Fragment {
             }
             android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
             chipBg.setColor(accentColor != 0 ? accentColor
-                    : ContextCompat.getColor(iconView.getContext(), R.color.ie_primary));
+                    : Appearance.color(iconView.getContext(), R.attr.iePrimary));
             chipBg.setCornerRadius(iconView.getResources().getDisplayMetrics().density * 12);
             iconView.setBackground(chipBg);
         }
@@ -838,13 +838,13 @@ public class FeaturesFragment extends Fragment {
             if (icon != null) {
                 icon = icon.mutate();
                 icon.setColorFilter(new android.graphics.PorterDuffColorFilter(
-                        ContextCompat.getColor(iconView.getContext(), R.color.ie_on_accent_tile),
+                        Appearance.color(iconView.getContext(), R.attr.ieOnAccentTile),
                         android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
             }
             // One-accent system: every row tile is the same soft accent tint (no per-category rainbow).
             android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
-            chipBg.setColor(ContextCompat.getColor(iconView.getContext(), R.color.ie_icon_tile));
+            chipBg.setColor(Appearance.color(iconView.getContext(), R.attr.ieIconTile));
             chipBg.setCornerRadius(iconView.getResources().getDisplayMetrics().density * 8);
             iconView.setBackground(chipBg);
         }

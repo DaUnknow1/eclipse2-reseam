@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Empty roots: dotted overlay names get an explicit parent (no dot-chain). -->
+    <style name="IERoot" />
+    <style name="IEPaletteRoot" />
+    <style name="IEStyleRoot" />
+
+    <!-- Material 3 interface style (Appearance studio): stock Material components,
+         no glass effects. Glass views check ieGlassEffects and draw stock. -->
+    <style name="ThemeOverlay.IE.Style.Material3" parent="IEStyleRoot">
+        <item name="ieGlassEffects">false</item>
+        <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Elevated</item>
+        <item name="materialButtonStyle">@style/Widget.Material3.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.Material3.Button.OutlinedButton</item>
+        <item name="borderlessButtonStyle">@style/Widget.Material3.Button.TextButton</item>
+        <item name="chipStyle">@style/Widget.Material3.Chip.Filter</item>
+        <item name="materialSwitchStyle">@style/Widget.Material3.CompoundButton.MaterialSwitch</item>
+        <item name="elevationOverlayEnabled">true</item>
+    </style>
+
+    <!-- AMOLED: pure-black window/surface base under any palette. -->
+    <style name="ThemeOverlay.IE.Amoled" parent="IERoot">
+        <item name="ieBackground">@color/ie_amoled_black</item>
+        <item name="ieSurface">@color/ie_amoled_black</item>
+        <item name="ieSurfaceLowest">@color/ie_amoled_black</item>
+        <item name="ieMeshBase">@color/ie_amoled_black</item>
+        <item name="ieGlassChrome">@color/ie_amoled_black</item>
+        <item name="ieGlassChromeFallback">@color/ie_amoled_black</item>
+        <item name="ieDialogBg">@color/ie_amoled_black</item>
+        <item name="android:colorBackground">@color/ie_amoled_black</item>
+        <item name="colorSurface">@color/ie_amoled_black</item>
+        <item name="colorSurfaceContainerLowest">@color/ie_amoled_black</item>
+        <item name="android:windowBackground">@color/ie_amoled_black</item>
+    </style>
+</resources>

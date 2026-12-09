@@ -13,7 +13,7 @@
     </style>
     <style name="SpinnerPopup" parent="Theme.AppCompat.Light">
         <item name="android:textAppearance">@style/SpinnerTextAppearance</item>
-        <item name="android:background">@color/ie_glass_fill</item>
+        <item name="android:background">?attr/ieGlassFill</item>
     </style>
     <style name="SpinnerTextAppearance" parent="TextAppearance.AppCompat.Body1">
         <item name="android:autoSizeTextType">uniform</item>
@@ -22,7 +22,7 @@
         <item name="android:autoSizeStepGranularity">1sp</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="fontFamily">sans-serif</item>
-        <item name="android:textColor">@color/ie_on_surface</item>
+        <item name="android:textColor">?attr/ieOnSurface</item>
     </style>
 
     <!-- Compact grouped rows retain their existing layout/style contracts. -->
@@ -39,15 +39,15 @@
     <style name="MenuDivider">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
-        <item name="android:background">@color/ie_separator</item>
+        <item name="android:background">?attr/ieSeparator</item>
     </style>
     <style name="SubmenuCard">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="cardBackgroundColor">@color/ie_glass_fill</item>
+        <item name="cardBackgroundColor">?attr/ieGlassFill</item>
         <item name="cardCornerRadius">18dp</item>
         <item name="cardElevation">0dp</item>
-        <item name="strokeColor">@color/ie_glass_outline</item>
+        <item name="strokeColor">?attr/ieGlassOutline</item>
         <item name="strokeWidth">1dp</item>
     </style>
 
@@ -65,7 +65,7 @@
     <style name="IeHairline">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
-        <item name="android:background">@color/ie_separator</item>
+        <item name="android:background">?attr/ieSeparator</item>
     </style>
     <style name="SubmenuSwitch">
         <item name="android:layout_width">match_parent</item>
@@ -281,7 +281,7 @@
     </style>
     <style name="ShapeAppearance.IE.Dialog.Glass" parent="ShapeAppearance.IE.Dialog">
         <item name="cornerSize">24dp</item>
-        <item name="strokeColor">@color/ie_glass_rim</item>
+        <item name="strokeColor">?attr/ieGlassRim</item>
         <item name="strokeWidth">1dp</item>
     </style>
     <style name="ShapeAppearance.IE.Full" parent="">
@@ -292,7 +292,7 @@
     <!-- GlassCardView already draws its own 0.75dp hairline from ie_glass_outline;
          leave Material stroke off to avoid drawing the fine edge twice. -->
     <style name="Widget.IE.Card" parent="Widget.Material3.CardView.Filled">
-        <item name="cardBackgroundColor">@color/ie_glass_fill</item>
+        <item name="cardBackgroundColor">?attr/ieGlassFill</item>
         <item name="cardCornerRadius">18dp</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeWidth">0dp</item>
@@ -310,7 +310,7 @@
         <item name="backgroundTint">@color/ie_tonal_button_bg</item>
         <item name="android:textColor">@color/ie_tonal_button_fg</item>
         <item name="iconTint">@color/ie_tonal_button_fg</item>
-        <item name="strokeColor">@color/ie_glass_outline</item>
+        <item name="strokeColor">?attr/ieGlassOutline</item>
         <item name="strokeWidth">1dp</item>
     </style>
     <style name="Widget.IE.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
@@ -319,7 +319,7 @@
         <item name="shapeAppearance">@style/ShapeAppearance.IE.Full</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="iconTint">?attr/colorOnSurface</item>
-        <item name="strokeColor">@color/ie_separator</item>
+        <item name="strokeColor">?attr/ieSeparator</item>
     </style>
     <style name="Widget.IE.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="android:minHeight">48dp</item>
@@ -345,7 +345,7 @@
         <item name="autoSizeMaxTextSize">15sp</item>
         <item name="android:textAppearance">@style/TextAppearance.IE.Subhead.Emphasized</item>
         <item name="android:textColor">@color/ie_capsule_fg</item>
-        <item name="backgroundTint">@color/ie_fill_capsule</item>
+        <item name="backgroundTint">?attr/ieFillCapsule</item>
         <item name="iconTint">@color/ie_capsule_fg</item>
         <item name="iconSize">17dp</item>
         <item name="iconPadding">6dp</item>
@@ -374,10 +374,10 @@
         <item name="android:minHeight">48dp</item>
         <item name="android:insetTop">4dp</item>
         <item name="android:insetBottom">4dp</item>
-        <item name="backgroundTint">@color/ie_glass_fill_raised</item>
+        <item name="backgroundTint">?attr/ieGlassFillRaised</item>
         <item name="iconTint">?attr/colorOnSurface</item>
         <item name="iconSize">20dp</item>
-        <item name="strokeColor">@color/ie_glass_outline</item>
+        <item name="strokeColor">?attr/ieGlassOutline</item>
         <item name="strokeWidth">1dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.IE.Full</item>
     </style>
@@ -385,7 +385,7 @@
         <item name="chipBackgroundColor">@color/ie_chip_bg</item>
         <item name="android:textColor">@color/ie_chip_fg</item>
         <item name="checkedIconTint">@color/ie_chip_fg</item>
-        <item name="chipStrokeColor">@color/ie_glass_outline</item>
+        <item name="chipStrokeColor">?attr/ieGlassOutline</item>
         <item name="chipStrokeWidth">1dp</item>
         <item name="chipMinHeight">36dp</item>
         <item name="android:textAppearance">@style/TextAppearance.IE.Subhead.Emphasized</item>

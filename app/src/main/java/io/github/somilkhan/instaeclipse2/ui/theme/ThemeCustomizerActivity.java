@@ -24,6 +24,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.io.File;
@@ -74,6 +75,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_theme_customizer);
 
@@ -235,7 +237,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
 
     /** Hairline around preview swatches so near-white / near-black colours stay visible on glass. */
     private void outlineSwatches(ViewGroup container) {
-        int outline = androidx.core.content.ContextCompat.getColor(this, R.color.ie_separator);
+        int outline = Appearance.color(this, R.attr.ieSeparator);
         for (int i = 0; i < container.getChildCount(); i++) {
             if (container.getChildAt(i).getBackground() instanceof GradientDrawable) {
                 ((GradientDrawable) container.getChildAt(i).getBackground()).setStroke(Math.max(1, dp(1) / 2 + 1), outline);
@@ -419,7 +421,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
             swatch.setCornerRadius(dp(10));
             swatch.setColor(color);
             swatch.setStroke(Math.max(1, dp(1) / 2 + 1),
-                    androidx.core.content.ContextCompat.getColor(holder.itemView.getContext(), R.color.ie_separator));
+                    Appearance.color(holder.itemView.getContext(), R.attr.ieSeparator));
             holder.swatch.setBackground(swatch);
             holder.divider.setVisibility(position == getItemCount() - 1 ? View.GONE : View.VISIBLE);
             holder.itemView.setOnClickListener(v -> {

@@ -90,6 +90,7 @@ public class LocationPickerActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
 
         try {
             SharedPreferences prefs = getApplicationContext()

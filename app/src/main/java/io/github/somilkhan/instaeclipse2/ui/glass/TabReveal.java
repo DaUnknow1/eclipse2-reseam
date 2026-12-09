@@ -154,7 +154,7 @@ public final class TabReveal {
         root.addView(ring, root.indexOfChild(stack) + 1, new ViewGroup.LayoutParams(-1, -1));
 
         final ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(900);
+        a.setDuration(Motion.scaledDuration(900));
         a.setInterpolator(WAVE);
         a.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override
@@ -247,8 +247,7 @@ public final class TabReveal {
             setFocusable(false);
             this.cx = cx;
             this.cy = cy;
-            int accent = androidx.core.content.ContextCompat.getColor(c,
-                    io.github.somilkhan.instaeclipse2.R.color.ie_primary);
+            int accent = Appearance.color(c, io.github.somilkhan.instaeclipse2.R.attr.iePrimary);
             int[] b = {accent, accent, accent};
             sweep = new SweepGradient(cx, cy, new int[]{b[0], b[1], b[2], b[1], b[0]}, null);
             glow.setStyle(Paint.Style.STROKE);

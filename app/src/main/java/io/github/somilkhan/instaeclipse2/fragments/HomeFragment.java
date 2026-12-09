@@ -327,7 +327,7 @@ public class HomeFragment extends Fragment {
             instagramStatusText.setText(getString(R.string.not_installed_instagram));
             versionText.setText(getString(R.string.home_status_no_version));
             instagramLogo.setImageResource(R.drawable.ic_ui_cancel);
-            applyTonalSquare(logoContainer, instagramLogo, colorRes(R.color.ie_error));
+            applyTonalSquare(logoContainer, instagramLogo, colorAttr(R.attr.ieError));
             instagramVariantText.setVisibility(View.GONE);
             instagramMultiButton.setVisibility(View.GONE);
             instagramInfoIcon.setVisibility(View.GONE);
@@ -420,13 +420,13 @@ public class HomeFragment extends Fragment {
         String tested = io.github.somilkhan.instaeclipse2.utils.core.IgCompat.recommendedFor(versionName);
         int label, msg, color;
         switch (st) {
-            case TESTED:         label = R.string.home_compat_tested;         msg = R.string.home_compat_msg_tested;         color = colorRes(R.color.ie_ok); break;
-            case CHECKED_OFFLINE: label = R.string.home_compat_checked_offline; msg = R.string.home_compat_msg_checked_offline; color = colorRes(R.color.ie_ok); break;
-            case UNTESTED_BUILD: label = R.string.home_compat_untested_build; msg = R.string.home_compat_msg_untested_build; color = colorRes(R.color.ie_warn); break;
-            case NEWER:          label = R.string.home_compat_newer;          msg = R.string.home_compat_msg_newer;          color = colorRes(R.color.ie_warn); break;
-            case NEWER_ALPHA:    label = R.string.home_compat_newer_alpha;    msg = R.string.home_compat_msg_newer_alpha;    color = colorRes(R.color.ie_warn); break;
-            case OLDER:          label = R.string.home_compat_older;          msg = R.string.home_compat_msg_older;          color = colorRes(R.color.ie_warn); break;
-            default:             label = R.string.home_compat_unknown;        msg = R.string.home_compat_msg_unknown;        color = colorRes(R.color.ie_warn); break;
+            case TESTED:         label = R.string.home_compat_tested;         msg = R.string.home_compat_msg_tested;         color = colorAttr(R.attr.ieOk); break;
+            case CHECKED_OFFLINE: label = R.string.home_compat_checked_offline; msg = R.string.home_compat_msg_checked_offline; color = colorAttr(R.attr.ieOk); break;
+            case UNTESTED_BUILD: label = R.string.home_compat_untested_build; msg = R.string.home_compat_msg_untested_build; color = colorAttr(R.attr.ieWarn); break;
+            case NEWER:          label = R.string.home_compat_newer;          msg = R.string.home_compat_msg_newer;          color = colorAttr(R.attr.ieWarn); break;
+            case NEWER_ALPHA:    label = R.string.home_compat_newer_alpha;    msg = R.string.home_compat_msg_newer_alpha;    color = colorAttr(R.attr.ieWarn); break;
+            case OLDER:          label = R.string.home_compat_older;          msg = R.string.home_compat_msg_older;          color = colorAttr(R.attr.ieWarn); break;
+            default:             label = R.string.home_compat_unknown;        msg = R.string.home_compat_msg_unknown;        color = colorAttr(R.attr.ieWarn); break;
         }
         compatDot.setImageTintList(ColorStateList.valueOf(color));
         compatText.setText(label);
@@ -455,15 +455,15 @@ public class HomeFragment extends Fragment {
         String label;
         int chipBg;
         if (installedPackages == null || installedPackages.isEmpty()) {
-            color = colorRes(R.color.ie_error);
+            color = colorAttr(R.attr.ieError);
             label = getString(R.string.home_status_not_installed_short);
             chipBg = R.drawable.bg_chip_error;
         } else if (moduleConfirmed) {
-            color = colorRes(R.color.ie_ok);
+            color = colorAttr(R.attr.ieOk);
             label = getString(R.string.home_status_module_active_short);
             chipBg = R.drawable.bg_chip_installed;
         } else {
-            color = colorRes(R.color.ie_warn);
+            color = colorAttr(R.attr.ieWarn);
             label = getString(R.string.home_status_module_unconfirmed_short);
             chipBg = R.drawable.bg_chip_warn;
         }
@@ -567,7 +567,7 @@ public class HomeFragment extends Fragment {
             if (shortcutsContainer.getChildCount() > 0) {
                 // Inset hairline aligned with the row titles (grouped-list rhythm).
                 View sep = new View(requireContext());
-                sep.setBackgroundColor(colorRes(R.color.ie_separator));
+                sep.setBackgroundColor(colorAttr(R.attr.ieSeparator));
                 LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(dp(1) / 2f)));
                 slp.setMarginStart(dp(60));
@@ -796,6 +796,10 @@ public class HomeFragment extends Fragment {
         return androidx.core.content.ContextCompat.getColor(requireContext(), res);
     }
 
+    private int colorAttr(int attr) {
+        return io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(requireContext(), attr);
+    }
+
     private int resolveStyle(int attr) {
         TypedValue tv = new TypedValue();
         requireContext().getTheme().resolveAttribute(attr, tv, true);
@@ -1015,8 +1019,8 @@ public class HomeFragment extends Fragment {
                 if (Character.isLetterOrDigit(ch)) { initial = String.valueOf(Character.toUpperCase(ch)); break; }
             }
             // Neutral monogram (one-accent palette): tertiary fill + secondary-label initial.
-            int color = colorRes(R.color.ie_fill_tertiary);
-            avatar.setTextColor(colorRes(R.color.ie_on_surface_variant));
+            int color = colorAttr(R.attr.ieFillTertiary);
+            avatar.setTextColor(colorAttr(R.attr.ieOnSurfaceVariant));
             android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
             circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
             circle.setColor(color);

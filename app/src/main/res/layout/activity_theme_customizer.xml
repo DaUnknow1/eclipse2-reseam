@@ -74,7 +74,7 @@
                         android:contentDescription="@null"
                         android:padding="6dp"
                         android:src="@drawable/ic_ui_palette"
-                        app:tint="@color/ie_on_accent_tile" />
+                        app:tint="?attr/ieOnAccentTile" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -237,7 +237,7 @@
             android:layout_width="match_parent"
             android:layout_height="0.5dp"
             android:layout_gravity="bottom"
-            android:background="@color/ie_separator" />
+            android:background="?attr/ieSeparator" />
     </io.github.somilkhan.instaeclipse2.ui.glass.BackdropBlurLayout>
 
     <!-- Toolbar only hosts the back button (always visible, glass circle). -->

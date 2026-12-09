@@ -19,7 +19,7 @@
             android:id="@+id/fragment_container"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/ie_mesh_base" />
+            android:background="?attr/ieMeshBase" />
     </FrameLayout>
 
     <!-- Compact title: invisible over the large title, fades in once it scrolls underneath. -->
@@ -58,7 +58,7 @@
             android:layout_height="28dp"
             android:layout_gravity="center"
             android:layout_marginTop="128dp"
-            android:indeterminateTint="@color/ie_primary" />
+            android:indeterminateTint="?attr/iePrimary" />
     </FrameLayout>
 
     <io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill
@@ -70,5 +70,15 @@
         android:layout_marginBottom="12dp"
         android:maxWidth="480dp"
         app:ieMenu="@menu/bottom_navigation_menu" />
+
+    <!-- Material 3 style navigation (Appearance studio); shown instead of the pill. -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/material_navigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="?attr/colorSurfaceContainer"
+        android:visibility="gone"
+        app:menu="@menu/bottom_navigation_menu" />
 
 </FrameLayout>
