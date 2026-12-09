@@ -39,28 +39,35 @@ public final class Appearance {
     private static final String PREFS = "ie_appearance";
 
     public enum Palette {
-        // Eclipse OLED is the base theme itself: no overlay.
-        ECLIPSE(0, R.color.ie_primary, R.string.appearance_palette_eclipse),
-        MIDNIGHT(R.style.ThemeOverlay_IE_Palette_Midnight, R.color.ie_midnight_primary, R.string.appearance_palette_midnight),
-        FOREST(R.style.ThemeOverlay_IE_Palette_Forest, R.color.ie_forest_primary, R.string.appearance_palette_forest),
-        OCEAN(R.style.ThemeOverlay_IE_Palette_Ocean, R.color.ie_ocean_primary, R.string.appearance_palette_ocean),
-        PORCELAIN(R.style.ThemeOverlay_IE_Palette_Porcelain, R.color.ie_porcelain_primary, R.string.appearance_palette_porcelain),
-        AMBER(R.style.ThemeOverlay_IE_Palette_Amber, R.color.ie_amber_primary, R.string.appearance_palette_amber),
-        SLATE(R.style.ThemeOverlay_IE_Palette_Slate, R.color.ie_slate_primary, R.string.appearance_palette_slate),
-        PASTEL(R.style.ThemeOverlay_IE_Palette_Pastel, R.color.ie_pastel_primary, R.string.appearance_palette_pastel);
+        // Eclipse OLED dark is the base theme itself: no overlay. Light needs one.
+        ECLIPSE(0, R.style.ThemeOverlay_IE_Palette_EclipseLight, R.color.ie_primary, R.string.appearance_palette_eclipse),
+        MIDNIGHT(R.style.ThemeOverlay_IE_Palette_Midnight, R.style.ThemeOverlay_IE_Palette_MidnightLight, R.color.ie_midnight_primary, R.string.appearance_palette_midnight),
+        FOREST(R.style.ThemeOverlay_IE_Palette_Forest, R.style.ThemeOverlay_IE_Palette_ForestLight, R.color.ie_forest_primary, R.string.appearance_palette_forest),
+        OCEAN(R.style.ThemeOverlay_IE_Palette_Ocean, R.style.ThemeOverlay_IE_Palette_OceanLight, R.color.ie_ocean_primary, R.string.appearance_palette_ocean),
+        PORCELAIN(R.style.ThemeOverlay_IE_Palette_Porcelain, R.style.ThemeOverlay_IE_Palette_PorcelainLight, R.color.ie_porcelain_primary, R.string.appearance_palette_porcelain),
+        AMBER(R.style.ThemeOverlay_IE_Palette_Amber, R.style.ThemeOverlay_IE_Palette_AmberLight, R.color.ie_amber_primary, R.string.appearance_palette_amber),
+        SLATE(R.style.ThemeOverlay_IE_Palette_Slate, R.style.ThemeOverlay_IE_Palette_SlateLight, R.color.ie_slate_primary, R.string.appearance_palette_slate),
+        PASTEL(R.style.ThemeOverlay_IE_Palette_Pastel, R.style.ThemeOverlay_IE_Palette_PastelLight, R.color.ie_pastel_primary, R.string.appearance_palette_pastel);
 
+        /** Dark overlay (0 = base theme). */
         public final int overlay;
+        /** Light overlay. */
+        public final int lightOverlay;
         public final @ColorRes int swatch;
         public final @StringRes int label;
 
-        Palette(int overlay, int swatch, int label) {
+        Palette(int overlay, int lightOverlay, int swatch, int label) {
             this.overlay = overlay;
+            this.lightOverlay = lightOverlay;
             this.swatch = swatch;
             this.label = label;
         }
     }
 
     public enum Style { GLASS, MATERIAL3 }
+
+    /** Light/dark mode (Mornye-style segmented control). Default Dark preserves prior behavior. */
+    public enum ThemeMode { SYSTEM, LIGHT, DARK }
 
     private static volatile float motionSpeed = 1f;
 
@@ -96,6 +103,51 @@ public final class Appearance {
 
     public static void setStyle(Context ctx, Style style) {
         prefs(ctx).edit().putString("style", style.name()).apply();
+    }
+
+    @NonNull
+    public static ThemeMode themeMode(Context ctx) {
+        String name = prefs(ctx).getString("theme_mode", ThemeMode.DARK.name());
+        try {
+            return ThemeMode.valueOf(name);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            return ThemeMode.DARK;
+        }
+    }
+
+    public static void setThemeMode(Context ctx, ThemeMode mode) {
+        prefs(ctx).edit().putString("theme_mode", mode.name()).apply();
+    }
+
+    /** Effective night for this context under the theme-mode choice. */
+    public static boolean isNight(@NonNull Context ctx) {
+        ThemeMode mode = themeMode(ctx);
+        if (mode == ThemeMode.LIGHT) return false;
+        if (mode == ThemeMode.DARK) return true;
+        return (ctx.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** AppCompat delegate value for the stored theme mode. */
+    public static int nightModeValue(@NonNull Context ctx) {
+        switch (themeMode(ctx)) {
+            case LIGHT:
+                return androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO;
+            case SYSTEM:
+                return androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+            case DARK:
+            default:
+                return androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
+        }
+    }
+
+    /** Entrance/tab/splash animations master switch (Mornye "Hero animations"). */
+    public static boolean screenAnimations(Context ctx) {
+        return prefs(ctx).getBoolean("screen_animations", true);
+    }
+
+    public static void setScreenAnimations(Context ctx, boolean on) {
+        prefs(ctx).edit().putBoolean("screen_animations", on).apply();
     }
 
     public static boolean glassOutlines(Context ctx) {
@@ -175,17 +227,46 @@ public final class Appearance {
         prefs(ctx).edit().putBoolean("filled_icons", on).apply();
     }
 
-    /** Glass only: backdrop blur radius multiplier, 50..150 percent. */
-    public static int glassBlur(Context ctx) {
-        return clamp(prefs(ctx).getInt("glass_blur", 100), 50, 150);
+    /**
+     * Glass only: clarity 0 (Tinted) .. 100 (Clear), Mornye-style. Default 50
+     * keeps the previous blur factor of exactly 1.0.
+     */
+    public static int glassClarity(Context ctx) {
+        return clamp(prefs(ctx).getInt("glass_clarity", 50), 0, 100);
     }
 
-    public static void setGlassBlur(Context ctx, int percent) {
-        prefs(ctx).edit().putInt("glass_blur", clamp(percent, 50, 150)).apply();
+    public static void setGlassClarity(Context ctx, int percent) {
+        prefs(ctx).edit().putInt("glass_clarity", clamp(percent, 0, 100)).apply();
     }
 
+    /** Backdrop blur radius multiplier derived from clarity (50 -> 1.0). */
     public static float glassBlurFactor(Context ctx) {
-        return glassEffects(ctx) ? glassBlur(ctx) / 100f : 1f;
+        return glassEffects(ctx) ? 1.5f - glassClarity(ctx) / 100f : 1f;
+    }
+
+    /** Layout: hide the Android status bar inside the companion. */
+    public static boolean hideStatusBar(Context ctx) {
+        return prefs(ctx).getBoolean("hide_status_bar", false);
+    }
+
+    public static void setHideStatusBar(Context ctx, boolean on) {
+        prefs(ctx).edit().putBoolean("hide_status_bar", on).apply();
+    }
+
+    /** Applies the hide-status-bar choice to an activity window (posted till attached). */
+    public static void applyStatusBarVisibility(@NonNull Activity activity) {
+        activity.getWindow().getDecorView().post(() -> {
+            androidx.core.view.WindowInsetsControllerCompat controller =
+                    new androidx.core.view.WindowInsetsControllerCompat(
+                            activity.getWindow(), activity.getWindow().getDecorView());
+            if (hideStatusBar(activity)) {
+                controller.setSystemBarsBehavior(
+                        androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                controller.hide(androidx.core.view.WindowInsetsCompat.Type.statusBars());
+            } else {
+                controller.show(androidx.core.view.WindowInsetsCompat.Type.statusBars());
+            }
+        });
     }
 
     // ---- theme application -------------------------------------------------
@@ -200,8 +281,12 @@ public final class Appearance {
         motionSpeed = animationSpeed(ctx) / 100f;
         Palette palette = palette(ctx);
         boolean dyn = dynamicColor(ctx);
-        if (!dyn && palette.overlay != 0) {
-            activity.getTheme().applyStyle(palette.overlay, true);
+        boolean night = isNight(ctx);
+        if (!dyn) {
+            int overlay = night ? palette.overlay : palette.lightOverlay;
+            if (overlay != 0) {
+                activity.getTheme().applyStyle(overlay, true);
+            }
         }
         if (dyn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Official dynamic-color path for standard Material attrs in layouts.
@@ -212,7 +297,7 @@ public final class Appearance {
         if (style(ctx) == Style.MATERIAL3) {
             activity.getTheme().applyStyle(R.style.ThemeOverlay_IE_Style_Material3, true);
         }
-        if (amoled(ctx)) {
+        if (amoled(ctx) && night) {
             activity.getTheme().applyStyle(R.style.ThemeOverlay_IE_Amoled, true);
         }
     }
@@ -366,6 +451,74 @@ public final class Appearance {
         return map;
     }
 
+    private static volatile Map<Integer, Integer> wallpaperGeneratedLightCache;
+
+    private static float luminance255(int color) {
+        return (0.299f * Color.red(color) + 0.587f * Color.green(color)
+                + 0.114f * Color.blue(color)) / 255f;
+    }
+
+    /** Light twin of the generated palette; mirrors light_slots() in the generator. */
+    private static Map<Integer, Integer> wallpaperGeneratedLight(@NonNull Context ctx) {
+        Map<Integer, Integer> cached = wallpaperGeneratedLightCache;
+        if (cached != null) return cached;
+        final int W = 0xFFFFFFFF, B = 0xFF000000;
+        int anchor = wallpaperGenerated(ctx).get(R.attr.iePrimary);
+        int bg = mix(W, anchor, 0.05f);
+        int on = mix(0xFF101014, anchor, 0.12f);
+        int variant = mix(on, bg, 0.42f);
+        int primaryL = mix(anchor, B, 0.38f);
+        int variantSurf = mix(bg, on, 0.06f);
+        int secondary = mix(primaryL, on, 0.25f);
+        int line = mix(bg, on, 0.13f);
+        Map<Integer, Integer> map = new HashMap<>();
+        map.put(R.attr.iePrimary, primaryL);
+        map.put(R.attr.ieOnPrimary, luminance255(primaryL) < 0.45f ? W : B);
+        map.put(R.attr.iePrimaryContainer, mix(anchor, W, 0.75f));
+        map.put(R.attr.ieOnPrimaryContainer, mix(anchor, B, 0.50f));
+        map.put(R.attr.ieSecondary, secondary);
+        map.put(R.attr.ieOnSecondary, luminance255(secondary) < 0.45f ? W : B);
+        map.put(R.attr.ieSecondaryContainer, mix(secondary, W, 0.78f));
+        map.put(R.attr.ieOnSecondaryContainer, mix(secondary, B, 0.40f));
+        map.put(R.attr.ieBackground, bg);
+        map.put(R.attr.ieSurface, mix(bg, on, 0.012f));
+        map.put(R.attr.ieSurfaceLowest, bg);
+        map.put(R.attr.ieSurfaceLow, mix(bg, on, 0.025f));
+        map.put(R.attr.ieSurfaceContainer, mix(bg, on, 0.04f));
+        map.put(R.attr.ieSurfaceVariant, variantSurf);
+        map.put(R.attr.ieSurfaceHigh, mix(bg, on, 0.08f));
+        map.put(R.attr.ieSurfaceHighest, mix(bg, on, 0.105f));
+        map.put(R.attr.ieOnSurface, on);
+        map.put(R.attr.ieOnSurfaceVariant, variant);
+        map.put(R.attr.ieOutline, mix(on, bg, 0.35f));
+        map.put(R.attr.ieOutlineVariant, line);
+        map.put(R.attr.ieGlassFill, mix(bg, on, 0.04f));
+        map.put(R.attr.ieGlassFillRaised, variantSurf);
+        map.put(R.attr.ieGlassOutline, line);
+        map.put(R.attr.ieGlassChrome, mix(bg, on, 0.04f));
+        map.put(R.attr.ieGlassChromeFallback, mix(bg, on, 0.04f));
+        map.put(R.attr.ieGlassIndicator, mix(bg, on, 0.08f));
+        map.put(R.attr.ieSeparator, mix(bg, on, 0.11f));
+        map.put(R.attr.ieMeshBase, bg);
+        map.put(R.attr.ieDialogBg, mix(bg, on, 0.04f));
+        map.put(R.attr.ieDialogGlass, 0xD9000000 | (mix(bg, on, 0.05f) & 0x00FFFFFF));
+        map.put(R.attr.ieIconTile, variantSurf);
+        map.put(R.attr.ieFillTertiary, variantSurf);
+        map.put(R.attr.ieFillCapsule, variantSurf);
+        map.put(R.attr.ieSwitchTrackOff, mix(bg, on, 0.17f));
+        map.put(R.attr.ieSwitchOn, primaryL);
+        map.put(R.attr.ieOnAccentTile, primaryL);
+        map.put(R.attr.ieGlassRim, line);
+        map.put(R.attr.ieNavItem, variant);
+        map.put(R.attr.ieOk, mix(0xFF4CC38A, B, 0.45f));
+        map.put(R.attr.ieWarn, mix(0xFFE5A84B, B, 0.45f));
+        map.put(R.attr.ieError, mix(0xFFFF6B60, B, 0.40f));
+        map.put(R.attr.ieLogOk, mix(0xFF4CC38A, B, 0.45f));
+        map.put(R.attr.ieLogWarn, mix(0xFFE5A84B, B, 0.45f));
+        wallpaperGeneratedLightCache = map;
+        return map;
+    }
+
     /**
      * Resolves a (palette) theme color attribute for a context. Mirrors
      * {@code MaterialColors.getColor(View, attr)} for Context call sites and
@@ -375,13 +528,14 @@ public final class Appearance {
         // Dynamic color without the system-scheme resource override:
         // generated seed palette (same math as the static palettes).
         if (dynamicColor(ctx)) {
-            if (amoled(ctx) && (attr == R.attr.ieBackground || attr == R.attr.ieSurface
+            boolean night = isNight(ctx);
+            if (night && amoled(ctx) && (attr == R.attr.ieBackground || attr == R.attr.ieSurface
                     || attr == R.attr.ieSurfaceLowest || attr == R.attr.ieMeshBase
                     || attr == R.attr.ieGlassChrome || attr == R.attr.ieGlassChromeFallback
                     || attr == R.attr.ieDialogBg)) {
                 return 0xFF000000;
             }
-            Integer generated = wallpaperGenerated(ctx).get(attr);
+            Integer generated = (night ? wallpaperGenerated(ctx) : wallpaperGeneratedLight(ctx)).get(attr);
             if (generated != null) return generated;
         }
         android.content.res.TypedArray a = ctx.obtainStyledAttributes(new int[]{attr});

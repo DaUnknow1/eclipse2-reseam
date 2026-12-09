@@ -64,13 +64,16 @@ public class MainActivity extends AppCompatActivity {
     protected void attachBaseContext(Context base) {
         // Appearance: wallpaper scheme override + interface-size font scale.
         super.attachBaseContext(Appearance.wrapBase(base));
+        // Light/Dark/System choice drives the real night configuration so
+        // stock Material components pick their light/dark variants.
+        getDelegate().setLocalNightMode(Appearance.nightModeValue(this));
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // HyperSpring's current companion uses a fixed OLED palette, not wallpaper Monet.
         // Local mode only: never change the Instagram process's theme/night configuration.
-        getDelegate().setLocalNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
+        // Night mode already set in attachBaseContext from Appearance prefs.
         // Launch theme is the splash; switch to the real theme before inflating.
         setTheme(R.style.Theme_InstaEclipse);
         super.onCreate(savedInstanceState);
@@ -89,7 +92,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         View splash = findViewById(R.id.splash_overlay);
         if (splash != null) {
-            if (Motion.reduceMotion()) {
+            if (Motion.reduceMotion() || !Appearance.screenAnimations(this)) {
                 splash.setVisibility(View.GONE);
             } else {
                 splash.postDelayed(() -> splash.animate().alpha(0f)
@@ -124,8 +127,10 @@ public class MainActivity extends AppCompatActivity {
         } else {
             nav.setBlurSource(fragmentContainer);
         }
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(false);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(false);
+        boolean night = Appearance.isNight(this);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!night);
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(!night);
+        Appearance.applyStatusBarVisibility(this);
         edge = io.github.somilkhan.instaeclipse2.ui.glass.ScrollEdgeEffect.install(
                 findViewById(R.id.content_stage), fragmentContainer);
         edge.setProgress(0f);
@@ -260,7 +265,8 @@ public class MainActivity extends AppCompatActivity {
             target = newTab(navId);
             if (target == null) return;
         }
-        boolean wave = animate && !materialStyle && navId != currentTab && !Motion.reduceMotion()
+        boolean wave = animate && !materialStyle && Appearance.screenAnimations(this)
+                && navId != currentTab && !Motion.reduceMotion()
                 && currentRoot != null && currentRoot.getWidth() > 0;
         android.widget.ImageView snapshot = wave ? snapshotPage(currentRoot) : null;
         currentTab = navId;
@@ -278,7 +284,7 @@ public class MainActivity extends AppCompatActivity {
         if (v == null) return; // first launch: the lifecycle callback wires it once the view exists
         if (!created) onContentView(v);
         v.animate().cancel();
-        if (materialStyle && animate && !Motion.reduceMotion()) {
+        if (materialStyle && animate && Appearance.screenAnimations(this) && !Motion.reduceMotion()) {
             // Material 3 tab change: plain fade (no glass wave).
             v.setAlpha(0f);
             v.animate().alpha(1f).setDuration(Motion.scaledDuration(180)).start();
@@ -340,7 +346,9 @@ public class MainActivity extends AppCompatActivity {
         return Appearance.palette(this).name() + '|' + Appearance.style(this).name()
                 + '|' + Appearance.amoled(this) + '|' + Appearance.interfaceSize(this)
                 + '|' + Appearance.navLabels(this) + '|' + Appearance.filledIcons(this)
-                + '|' + Appearance.glassBlur(this) + '|' + Appearance.glassOutlines(this)
+                + '|' + Appearance.glassClarity(this) + '|' + Appearance.glassOutlines(this)
+                + '|' + Appearance.themeMode(this).name() + '|' + Appearance.screenAnimations(this)
+                + '|' + Appearance.hideStatusBar(this)
                 + '|' + Appearance.dynamicColor(this) + '|' + grid;
     }
 
@@ -502,7 +510,8 @@ public class MainActivity extends AppCompatActivity {
             s.setTag(R.id.ie_scroll_sink, sink);
         }
         if (sink != null) sink.syncChrome(scrollY(s));
-        if (startupEntranceEnabled && !materialStyle && coldStart && !entranceStarted && currentTab == R.id.nav_home
+        if (startupEntranceEnabled && !materialStyle && Appearance.screenAnimations(this)
+                && coldStart && !entranceStarted && currentTab == R.id.nav_home
                 && title != null && !Boolean.getBoolean("instaeclipse.screenshotDir")) {
             entranceStarted = true;
             entrance.play(findViewById(R.id.main), view, nav);

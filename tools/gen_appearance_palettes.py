@@ -23,6 +23,14 @@ PALETTES = [
     ("pastel",    "#151221", "#C4A8F5", "#F3EEFA", "#B4A6C9"),
 ]
 
+# Eclipse OLED anchors (from values/colors.xml). Dark Eclipse is the base
+# theme itself; only its light variant needs a generated overlay.
+ECLIPSE = ("eclipse", "#000000", "#FF5F45", "#F5F5F7", "#8E8E96")
+
+# Base status colors (values/colors.xml); light variants are darkened copies.
+STATUS_BASE = {"ok": "#4CC38A", "warn": "#E5A84B", "error": "#FF6B60",
+               "log_ok": "#4CC38A", "log_warn": "#E5A84B"}
+
 
 def rgb(hex_color):
     h = hex_color.lstrip("#")
@@ -32,6 +40,68 @@ def rgb(hex_color):
 def mix(a, b, t):
     ca, cb = rgb(a), rgb(b)
     return "#" + "".join("%02X" % round(x + (y - x) * t) for x, y in zip(ca, cb))
+
+
+def luminance(hex_color):
+    r, g, b = rgb(hex_color)
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+
+
+def light_slots(p):
+    """Light-mode slots derived from the same anchors: tinted near-white
+    surfaces darkening with elevation, dark tinted text, and a primary dark
+    enough for 4.5:1 text on the light background."""
+    _, _bgd, primary, _ond, _vard = p
+    W, B = "#FFFFFF", "#000000"
+    bg = mix(W, primary, 0.05)
+    on = mix("#101014", primary, 0.12)
+    variant = mix(on, bg, 0.42)
+    primary_l = mix(primary, B, 0.38)
+    variant_surf = mix(bg, on, 0.06)
+    secondary = mix(primary_l, on, 0.25)
+    line = mix(bg, on, 0.13)
+    return {
+        "primary": primary_l,
+        "on_primary": W if luminance(primary_l) < 0.45 else B,
+        "primary_container": mix(primary, W, 0.75),
+        "on_primary_container": mix(primary, B, 0.50),
+        "secondary": secondary,
+        "on_secondary": W if luminance(secondary) < 0.45 else B,
+        "secondary_container": mix(secondary, W, 0.78),
+        "on_secondary_container": mix(secondary, B, 0.40),
+        "background": bg,
+        "surface": mix(bg, on, 0.012),
+        "on_surface": on,
+        "surface_variant": variant_surf,
+        "on_surface_variant": variant,
+        "surface_lowest": bg,
+        "surface_low": mix(bg, on, 0.025),
+        "surface_container": mix(bg, on, 0.04),
+        "surface_high": mix(bg, on, 0.08),
+        "surface_highest": mix(bg, on, 0.105),
+        "outline": mix(on, bg, 0.35),
+        "outline_variant": line,
+        "glass_fill": mix(bg, on, 0.04),
+        "glass_fill_raised": variant_surf,
+        "glass_outline": line,
+        "glass_chrome": mix(bg, on, 0.04),
+        "glass_chrome_fallback": mix(bg, on, 0.04),
+        "glass_indicator": mix(bg, on, 0.08),
+        "separator": mix(bg, on, 0.11),
+        "mesh_base": bg,
+        "dialog_bg": mix(bg, on, 0.04),
+        "dialog_glass": "#D9" + mix(bg, on, 0.05)[1:],
+        "icon_tile": variant_surf,
+        "fill_tertiary": variant_surf,
+        "fill_capsule": variant_surf,
+        "switch_track_off": mix(bg, on, 0.17),
+        "nav_item": variant,
+        "ok": mix(STATUS_BASE["ok"], B, 0.45),
+        "warn": mix(STATUS_BASE["warn"], B, 0.45),
+        "error": mix(STATUS_BASE["error"], B, 0.40),
+        "log_ok": mix(STATUS_BASE["log_ok"], B, 0.45),
+        "log_warn": mix(STATUS_BASE["log_warn"], B, 0.45),
+    }
 
 
 def slots(p):
@@ -100,6 +170,9 @@ ATTR_FOR_SLOT = {
     "dialog_glass": "ieDialogGlass", "icon_tile": "ieIconTile",
     "fill_tertiary": "ieFillTertiary", "fill_capsule": "ieFillCapsule",
     "switch_track_off": "ieSwitchTrackOff", "nav_item": "ieNavItem",
+    # Light overlays only: darkened status colors for light backgrounds.
+    "ok": "ieOk", "warn": "ieWarn", "error": "ieError",
+    "log_ok": "ieLogOk", "log_warn": "ieLogWarn",
 }
 
 
@@ -125,6 +198,21 @@ def main():
         # Accent-linked tokens always follow the palette primary.
         themes.append(f'        <item name="ieSwitchOn">@color/ie_{name}_primary</item>')
         themes.append(f'        <item name="ieOnAccentTile">@color/ie_{name}_primary</item>')
+        themes.append("    </style>")
+    # Light variants for every palette (incl. Eclipse, whose dark form is the base theme).
+    for p in [ECLIPSE] + PALETTES:
+        name = p[0]
+        s = light_slots(p)
+        colors.append(f'    <!-- {name} light -->')
+        for slot in sorted(s):
+            colors.append(f'    <color name="ie_{name}_light_{slot}">{s[slot]}</color>')
+        themes.append(f'    <style name="{style_name(name)}Light" parent="IEPaletteRoot">')
+        for slot in sorted(s):
+            themes.append(f'        <item name="{ATTR_FOR_SLOT[slot]}">@color/ie_{name}_light_{slot}</item>')
+        themes.append(f'        <item name="ieSwitchOn">@color/ie_{name}_light_primary</item>')
+        themes.append(f'        <item name="ieOnAccentTile">@color/ie_{name}_light_primary</item>')
+        themes.append('        <item name="android:windowLightStatusBar">true</item>')
+        themes.append('        <item name="android:windowLightNavigationBar">true</item>')
         themes.append("    </style>")
     colors.append("</resources>")
     themes.append("</resources>")

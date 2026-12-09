@@ -58,6 +58,10 @@ public class AppearanceThemeTest {
         assertEquals(Appearance.Palette.ECLIPSE, Appearance.palette(base));
         assertEquals(Appearance.Style.GLASS, Appearance.style(base));
         assertTrue(Appearance.glassOutlines(base));
+        assertEquals(Appearance.ThemeMode.DARK, Appearance.themeMode(base));
+        assertTrue(Appearance.screenAnimations(base));
+        assertEquals(50, Appearance.glassClarity(base));
+        assertEquals(1.0f, Appearance.glassBlurFactor(base), 0.001f);
         assertFalse(Appearance.amoled(base));
         assertEquals(100, Appearance.animationSpeed(base));
         assertEquals(100, Appearance.interfaceSize(base));
@@ -173,29 +177,44 @@ public class AppearanceThemeTest {
                         io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity.class);
         io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity activity =
                 controller.create().start().resume().get();
-        java.util.List<com.google.android.material.radiobutton.MaterialRadioButton> radios =
+        // Mornye-style page: two Material segmented groups (Theme mode, Features view).
+        java.util.List<com.google.android.material.button.MaterialButtonToggleGroup> groups =
                 new java.util.ArrayList<>();
-        collectRadios(activity.findViewById(android.R.id.content), radios);
-        // Style radios (Glass off, Material 3 on) + features-view radios (List on, Grid off).
-        assertEquals(4, radios.size());
-        assertFalse(radios.get(0).isChecked());
-        assertTrue(radios.get(1).isChecked());
-        assertTrue(radios.get(2).isChecked());
-        assertFalse(radios.get(3).isChecked());
+        collectGroups(activity.findViewById(android.R.id.content), groups);
+        assertEquals(2, groups.size());
+        // Theme segmented defaults to Dark (third button checked).
+        assertTrue(groups.get(0).getCheckedButtonIds().contains(groups.get(0).getChildAt(2).getId()));
+        // Features segmented defaults to List (first button checked).
+        assertTrue(groups.get(1).getCheckedButtonIds().contains(groups.get(1).getChildAt(0).getId()));
         controller.pause().stop().destroy();
     }
 
-    private static void collectRadios(android.view.View v,
-            java.util.List<com.google.android.material.radiobutton.MaterialRadioButton> out) {
-        if (v instanceof com.google.android.material.radiobutton.MaterialRadioButton) {
-            out.add((com.google.android.material.radiobutton.MaterialRadioButton) v);
+    private static void collectGroups(android.view.View v,
+            java.util.List<com.google.android.material.button.MaterialButtonToggleGroup> out) {
+        if (v instanceof com.google.android.material.button.MaterialButtonToggleGroup) {
+            out.add((com.google.android.material.button.MaterialButtonToggleGroup) v);
         }
         if (v instanceof android.view.ViewGroup) {
             android.view.ViewGroup group = (android.view.ViewGroup) v;
             for (int i = 0; i < group.getChildCount(); i++) {
-                collectRadios(group.getChildAt(i), out);
+                collectGroups(group.getChildAt(i), out);
             }
         }
+    }
+
+    @Test
+    public void lightModeUsesLightPaletteOverlay() {
+        Appearance.setThemeMode(base, Appearance.ThemeMode.LIGHT);
+        assertFalse(Appearance.isNight(base));
+        Context ctx = new android.view.ContextThemeWrapper(base, R.style.Theme_InstaEclipse);
+        ctx.getTheme().applyStyle(Appearance.Palette.ECLIPSE.lightOverlay, true);
+        assertEquals(ContextCompat.getColor(base, R.color.ie_eclipse_light_background),
+                Appearance.color(ctx, R.attr.ieBackground));
+        assertEquals(ContextCompat.getColor(base, R.color.ie_eclipse_light_on_surface),
+                Appearance.color(ctx, R.attr.ieOnSurface));
+        // Status colors are the darkened light variants, not the dark-theme ones.
+        assertEquals(ContextCompat.getColor(base, R.color.ie_eclipse_light_warn),
+                Appearance.color(ctx, R.attr.ieWarn));
     }
 
     @Test

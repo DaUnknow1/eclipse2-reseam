@@ -1,279 +1,261 @@
 package io.github.somilkhan.instaeclipse2.ui.glass;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.AttrRes;
+import androidx.annotation.DrawableRes;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.slider.Slider;
+
+import java.util.Locale;
 
 import io.github.somilkhan.instaeclipse2.R;
 
 /**
- * Appearance studio page (opened from the Help tab entry row). Companion-only:
- * choices live in {@link Appearance} prefs and are never synced to Instagram.
- * Palette/style/AMOLED/size/view changes recreate this activity and report
- * RESULT_OK so MainActivity underneath re-themes itself on return.
+ * Appearance studio page (opened from the Help tab entry row), structured like
+ * Mornye's appearance settings: App Style choices, a live preview card, then
+ * style-specific color options, Theme (System/Light/Dark + AMOLED), motion and
+ * layout. Companion-only: choices live in {@link Appearance} prefs and are
+ * never synced to Instagram. Changes refresh this page in place (no window
+ * recreation flash) and report RESULT_OK so MainActivity re-themes on return.
  */
 public class AppearanceActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(Appearance.wrapBase(base));
+        getDelegate().setLocalNightMode(Appearance.nightModeValue(this));
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Appearance.apply(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        inflateContent();
+    }
+
+    /** (Re)builds the page under the current Appearance choices, in place. */
+    private void inflateContent() {
+        setTheme(R.style.Theme_InstaEclipse);
+        Appearance.apply(this);
+        boolean night = Appearance.isNight(this);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                .setAppearanceLightStatusBars(false);
+                .setAppearanceLightStatusBars(!night);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                .setAppearanceLightNavigationBars(false);
+                .setAppearanceLightNavigationBars(!night);
         setContentView(R.layout.activity_appearance);
 
-        MaterialToolbar toolbar = findViewById(R.id.appearance_toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
-
+        findViewById(R.id.appearance_back).setOnClickListener(v -> finish());
         View root = findViewById(R.id.appearance_root);
+        View header = findViewById(R.id.appearance_header);
         View scroll = findViewById(R.id.appearance_scroll);
+        int headerBaseTop = header.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             int top = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top;
             int bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
-            toolbar.setPadding(0, top, 0, 0);
+            header.setPadding(0, headerBaseTop + top, 0, 0);
             scroll.setPadding(scroll.getPaddingLeft(), scroll.getPaddingTop(),
                     scroll.getPaddingRight(), bottom);
             return insets;
         });
 
         buildAppearance(findViewById(R.id.appearance_container));
+        Appearance.applyStatusBarVisibility(this);
     }
 
-    // ---- Appearance studio ---------------------------------------------------------------
-    // Companion-only choices (Appearance prefs). Palette/style/AMOLED/size/view changes
-    // recreate the activity so every surface re-themes at once; the motion slider is
-    // live. Defaults reproduce the original look, so nothing changes until opted in.
+    /** Stores a choice and refreshes the page in place (Mornye-style live apply). */
+    private void applyAppearance(Runnable change) {
+        change.run();
+        setResult(RESULT_OK);
+        inflateContent();
+    }
+
+    /** Stores a choice that needs a fresh base context (interface size). */
+    private void recreateWithResult(Runnable change) {
+        change.run();
+        setResult(RESULT_OK);
+        recreate();
+    }
+
+    // ---- page ----------------------------------------------------------------
 
     private void buildAppearance(LinearLayout container) {
         Context ctx = container.getContext();
         Appearance.Palette palette = Appearance.palette(ctx);
         Appearance.Style style = Appearance.style(ctx);
         boolean material = style == Appearance.Style.MATERIAL3;
+        boolean night = Appearance.isNight(ctx);
 
-        container.addView(preview(ctx, palette, style));
-        container.addView(hairline(ctx));
-
+        // App Style ------------------------------------------------------------
         container.addView(sectionLabel(ctx, getString(R.string.appearance_style)));
-        container.addView(radioRow(ctx, getString(R.string.appearance_style_glass),
-                getString(R.string.appearance_style_glass_sub), !material,
-                () -> applyAppearance(() -> Appearance.setStyle(ctx, Appearance.Style.GLASS))));
-        container.addView(radioRow(ctx, getString(R.string.appearance_style_material),
+        LinearLayout styleCard = addSectionCard(container);
+        addRow(styleCard, radioRow(ctx, R.drawable.ic_ui_palette,
+                getString(R.string.appearance_style_material),
                 getString(R.string.appearance_style_material_sub), material,
                 () -> applyAppearance(() -> Appearance.setStyle(ctx, Appearance.Style.MATERIAL3))));
+        addRow(styleCard, radioRow(ctx, R.drawable.ic_ui_sparkle,
+                getString(R.string.appearance_style_glass),
+                getString(R.string.appearance_style_glass_sub), !material,
+                () -> applyAppearance(() -> Appearance.setStyle(ctx, Appearance.Style.GLASS))));
 
-        // Style-specific options: Glass gets glass controls, Material 3 gets
-        // Material controls. Selecting a style recreates this page, so the
-        // relevant section (and only that one) is shown.
-        container.addView(hairline(ctx));
+        // Live preview ----------------------------------------------------------
+        View preview = material ? previewMaterial(ctx) : previewGlass(ctx);
+        LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        previewLp.topMargin = dp(8);
+        previewLp.bottomMargin = dp(8);
+        preview.setLayoutParams(previewLp);
+        container.addView(preview);
+
+        // Color (style-specific, like Mornye) -----------------------------------
+        container.addView(sectionLabel(ctx, getString(R.string.appearance_color)));
         if (!material) {
-            container.addView(sectionLabel(ctx, getString(R.string.appearance_style_glass)));
-            container.addView(toggleRow(ctx, getString(R.string.appearance_glass_outlines),
+            // Glass: palettes + clarity + outlines.
+            LinearLayout colorCard = addSectionCard(container);
+            addRow(colorCard, palettePicker(ctx, palette));
+            addRow(colorCard, clarityBlock(ctx));
+            addRow(colorCard, toggleRow(ctx, R.drawable.ic_ui_layers_tray,
+                    getString(R.string.appearance_glass_outlines),
                     getString(R.string.appearance_glass_outlines_sub),
                     Appearance.glassOutlines(ctx), true,
                     on -> applyAppearance(() -> Appearance.setGlassOutlines(ctx, on))));
-            container.addView(sliderRow(ctx, getString(R.string.appearance_glass_blur),
-                    50f, 150f, 10f, Appearance.glassBlur(ctx), percent ->
-                            Appearance.setGlassBlur(ctx, percent)));
         } else {
-            container.addView(sectionLabel(ctx, getString(R.string.appearance_style_material)));
-            container.addView(toggleRow(ctx, getString(R.string.appearance_nav_labels),
-                    getString(R.string.appearance_nav_labels_sub),
-                    Appearance.navLabels(ctx), true,
-                    on -> applyAppearance(() -> Appearance.setNavLabels(ctx, on))));
-            container.addView(toggleRow(ctx, getString(R.string.appearance_filled_icons),
-                    getString(R.string.appearance_filled_icons_sub),
-                    Appearance.filledIcons(ctx), true,
-                    on -> applyAppearance(() -> Appearance.setFilledIcons(ctx, on))));
+            // Material: dynamic-color switch; palettes only while it is off.
+            LinearLayout colorCard = addSectionCard(container);
+            addRow(colorCard, toggleRow(ctx, R.drawable.ic_ui_sparkle,
+                    getString(R.string.appearance_dynamic_color),
+                    getString(R.string.appearance_dynamic_color_sub),
+                    Appearance.dynamicColor(ctx), true,
+                    on -> applyAppearance(() -> Appearance.setDynamicColor(ctx, on))));
+            if (!Appearance.dynamicColor(ctx)) {
+                View picker = palettePicker(ctx, palette);
+                LinearLayout.LayoutParams pickerLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                pickerLp.topMargin = dp(12);
+                picker.setLayoutParams(pickerLp);
+                container.addView(picker);
+            }
         }
 
-        container.addView(hairline(ctx));
-        container.addView(sectionLabel(ctx, getString(R.string.appearance_color)));
-        container.addView(swatchRow(ctx, palette));
-        // Wallpaper dynamic color is a separate on/off switch, not a palette:
-        // when on it overrides the swatches above.
-        container.addView(toggleRow(ctx, getString(R.string.appearance_dynamic_color),
-                getString(R.string.appearance_dynamic_color_sub),
-                Appearance.dynamicColor(ctx), true,
-                on -> applyAppearance(() -> Appearance.setDynamicColor(ctx, on))));
-
-        container.addView(hairline(ctx));
-        container.addView(toggleRow(ctx, getString(R.string.appearance_amoled),
-                getString(R.string.appearance_amoled_sub),
-                Appearance.amoled(ctx), true,
-                on -> applyAppearance(() -> Appearance.setAmoled(ctx, on))));
-
-        container.addView(hairline(ctx));
-        container.addView(sectionLabel(ctx, getString(R.string.appearance_interface)));
-        container.addView(sliderRow(ctx, getString(R.string.appearance_animation_speed),
-                50f, 150f, 10f, Appearance.animationSpeed(ctx), percent ->
-                        Appearance.setAnimationSpeed(ctx, percent)));
-        container.addView(sliderRow(ctx, getString(R.string.appearance_interface_size),
-                85f, 115f, 5f, Appearance.interfaceSize(ctx), percent ->
-                        applyAppearance(() -> Appearance.setInterfaceSize(ctx, percent))));
-
-        container.addView(hairline(ctx));
-        container.addView(sectionLabel(ctx, getString(R.string.appearance_features_view)));
-        boolean grid = ctx.getSharedPreferences(
-                io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS,
-                Context.MODE_PRIVATE)
-                .getBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, false);
-        container.addView(radioRow(ctx, getString(R.string.appearance_view_list),
-                getString(R.string.appearance_view_list_sub), !grid,
-                () -> applyAppearance(() -> setFeaturesGrid(ctx, false))));
-        container.addView(radioRow(ctx, getString(R.string.appearance_view_grid),
-                getString(R.string.appearance_view_grid_sub), grid,
-                () -> applyAppearance(() -> setFeaturesGrid(ctx, true))));
-    }
-
-    private void applyAppearance(Runnable change) {
-        change.run();
-        // MainActivity (underneath) re-themes itself when it sees RESULT_OK.
-        setResult(RESULT_OK);
-        recreate();
-    }
-
-    private static void setFeaturesGrid(Context ctx, boolean grid) {
-        ctx.getSharedPreferences(
-                        io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS,
-                        Context.MODE_PRIVATE)
-                .edit().putBoolean(
-                        io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, grid)
-                .apply();
-    }
-
-    /** Miniature of the companion shell, themed with the active palette/style. */
-    private View preview(Context ctx, Appearance.Palette palette, Appearance.Style style) {
-        LinearLayout box = new LinearLayout(ctx);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(14), dp(12), dp(14), dp(12));
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-        bg.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
-        bg.setCornerRadius(dp(16));
-        bg.setColor(Appearance.color(ctx, R.attr.ieSurfaceHigh));
-        if (Appearance.glassOutlinesVisible(ctx)) {
-            bg.setStroke(Math.max(1, dp(1) / 2),
-                    Appearance.color(ctx, R.attr.ieSeparator));
+        // Theme -----------------------------------------------------------------
+        container.addView(sectionLabel(ctx, getString(R.string.appearance_theme_section)));
+        LinearLayout themeCard = addSectionCard(container);
+        addRow(themeCard, themeModeSegmented(ctx));
+        if (material && night) {
+            addRow(themeCard, toggleRow(ctx, R.drawable.ic_ui_moon,
+                    getString(R.string.appearance_amoled),
+                    getString(R.string.appearance_amoled_sub),
+                    Appearance.amoled(ctx), true,
+                    on -> applyAppearance(() -> Appearance.setAmoled(ctx, on))));
         }
-        box.setBackground(bg);
-        box.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        LinearLayout.LayoutParams boxLp = new LinearLayout.LayoutParams(
+
+        // Motion (connected group, no section title like Mornye) ----------------
+        LinearLayout motionCard = addSectionCard(container);
+        View motionCardView = (View) motionCard.getParent();
+        LinearLayout.LayoutParams motionLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        boxLp.setMargins(dp(16), dp(12), dp(16), dp(14));
-        box.setLayoutParams(boxLp);
+        motionLp.topMargin = dp(16);
+        motionCardView.setLayoutParams(motionLp);
+        addRow(motionCard, toggleRow(ctx, R.drawable.ic_ui_star,
+                getString(R.string.appearance_hero_animations),
+                getString(R.string.appearance_hero_animations_sub),
+                Appearance.screenAnimations(ctx), true,
+                on -> {
+                    Appearance.setScreenAnimations(ctx, on);
+                    setResult(RESULT_OK);
+                }));
+        addRow(motionCard, sliderRow(ctx, getString(R.string.appearance_animation_speed),
+                50f, 150f, 10f, Appearance.animationSpeed(ctx),
+                R.string.appearance_animation_slower, R.string.appearance_animation_faster,
+                R.string.appearance_animation_speed_sub,
+                percent -> {
+                    Appearance.setAnimationSpeed(ctx, percent);
+                    setResult(RESULT_OK);
+                }));
 
-        LinearLayout header = new LinearLayout(ctx);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        View dot = new View(ctx);
-        android.graphics.drawable.GradientDrawable dotBg = new android.graphics.drawable.GradientDrawable();
-        dotBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        dotBg.setColor(Appearance.color(ctx, R.attr.iePrimary));
-        dot.setBackground(dotBg);
-        header.addView(dot, new LinearLayout.LayoutParams(dp(28), dp(28)));
+        // Layout ------------------------------------------------------------------
+        container.addView(sectionLabel(ctx, getString(R.string.appearance_layout_section)));
+        LinearLayout layoutCard = addSectionCard(container);
+        addRow(layoutCard, sliderRow(ctx, getString(R.string.appearance_interface_size),
+                85f, 115f, 5f, Appearance.interfaceSize(ctx),
+                R.string.appearance_interface_smaller, R.string.appearance_interface_larger,
+                R.string.appearance_interface_size_sub,
+                percent -> recreateWithResult(() -> Appearance.setInterfaceSize(ctx, percent))));
+        addRow(layoutCard, toggleRow(ctx, R.drawable.ic_ui_eye_off,
+                getString(R.string.appearance_hide_status_bar),
+                getString(R.string.appearance_hide_status_bar_sub),
+                Appearance.hideStatusBar(ctx), true,
+                on -> applyAppearance(() -> Appearance.setHideStatusBar(ctx, on))));
+        addRow(layoutCard, featuresViewSegmented(ctx));
+    }
 
-        LinearLayout texts = new LinearLayout(ctx);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        TextView name = new TextView(ctx);
-        name.setTextAppearance(R.style.TextAppearance_IE_Headline);
-        name.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurface));
-        name.setText(getString(R.string.app_name));
-        TextView sub = new TextView(ctx);
-        sub.setTextAppearance(R.style.TextAppearance_IE_Footnote);
-        sub.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant));
-        sub.setText(getString(Appearance.dynamicColor(ctx)
-                        ? R.string.appearance_palette_wallpaper : palette.label) + " \u00B7 "
-                + getString(style == Appearance.Style.MATERIAL3
-                        ? R.string.appearance_style_material : R.string.appearance_style_glass));
-        texts.addView(name);
-        texts.addView(sub);
-        LinearLayout.LayoutParams textsLp = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        textsLp.setMarginStart(dp(10));
-        header.addView(texts, textsLp);
+    // ---- section/card helpers --------------------------------------------------
 
-        io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch miniSwitch =
-                new io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch(ctx);
-        miniSwitch.setChecked(true);
-        // Non-interactive but enabled-looking: disabled Material switches
-        // render with washed-out colors that read as broken.
-        miniSwitch.setClickable(false);
-        miniSwitch.setFocusable(false);
-        header.addView(miniSwitch);
-        box.addView(header);
+    private LinearLayout addSectionCard(LinearLayout parent) {
+        Context ctx = parent.getContext();
+        GlassCardView card = new GlassCardView(ctx);
+        card.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        LinearLayout inner = new LinearLayout(ctx);
+        inner.setOrientation(LinearLayout.VERTICAL);
+        inner.setPadding(0, dp(4), 0, dp(4));
+        card.addView(inner, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        parent.addView(card);
+        return inner;
+    }
 
-        // Mini navigation preview: the four tab icons, first one active.
-        LinearLayout navDots = new LinearLayout(ctx);
-        navDots.setGravity(Gravity.CENTER);
-        navDots.setOrientation(LinearLayout.HORIZONTAL);
-        int[] navIcons = {R.drawable.ic_ui_home_fill, R.drawable.ic_ui_features_fill,
-                R.drawable.ic_ui_logs_fill, R.drawable.ic_ui_help_fill};
-        boolean filled = style == Appearance.Style.MATERIAL3 && Appearance.filledIcons(ctx);
-        int[] navIconsOutline = {R.drawable.ic_ui_home, R.drawable.ic_ui_features,
-                R.drawable.ic_ui_logs, R.drawable.ic_ui_help};
-        for (int i = 0; i < 4; i++) {
-            ImageView d = new ImageView(ctx);
-            d.setImageResource(filled ? navIcons[i] : navIconsOutline[i]);
-            d.setImageTintList(android.content.res.ColorStateList.valueOf(i == 0
-                    ? Appearance.color(ctx, R.attr.iePrimary)
-                    : Appearance.color(ctx, R.attr.ieOnSurfaceVariant)));
-            d.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(20), dp(20));
-            if (i > 0) dlp.setMarginStart(dp(28));
-            navDots.addView(d, dlp);
-        }
-        LinearLayout.LayoutParams navLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        navLp.topMargin = dp(14);
-        navDots.setLayoutParams(navLp);
-        box.addView(navDots);
-        return box;
+    private void addRow(LinearLayout cardRows, View row) {
+        if (cardRows.getChildCount() > 0) cardRows.addView(hairline(cardRows.getContext()));
+        cardRows.addView(row);
     }
 
     private TextView sectionLabel(Context ctx, String text) {
         TextView label = new TextView(ctx);
         label.setTextAppearance(R.style.TextAppearance_IE_Footnote);
-        label.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant));
-        label.setText(text.toUpperCase(java.util.Locale.ROOT));
-        label.setPadding(dp(20), dp(14), dp(20), dp(4));
+        label.setTextColor(Appearance.color(ctx, R.attr.iePrimary));
+        label.setText(text.toUpperCase(Locale.ROOT));
+        label.setPadding(dp(8), dp(14), dp(8), dp(6));
         return label;
     }
 
-    private interface BoolChange { void onChange(boolean on); }
-    private interface IntChange { void onChange(int percent); }
-
-    private View radioRow(Context ctx, String title, String sub, boolean selected, Runnable onClick) {
+    private View radioRow(Context ctx, @DrawableRes int iconRes, String title, String sub,
+                          boolean selected, Runnable onClick) {
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(dp(52));
-        row.setPadding(dp(20), dp(8), dp(16), dp(8));
+        row.setPadding(dp(16), dp(8), dp(16), dp(8));
         row.setBackgroundResource(resolveResId(ctx, android.R.attr.selectableItemBackground));
         row.setClickable(true);
         row.setFocusable(true);
+
+        ImageView icon = new ImageView(ctx);
+        icon.setImageResource(iconRes);
+        icon.setImageTintList(ColorStateList.valueOf(
+                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant)));
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
 
         LinearLayout texts = new LinearLayout(ctx);
         texts.setOrientation(LinearLayout.VERTICAL);
@@ -287,26 +269,26 @@ public class AppearanceActivity extends AppCompatActivity {
         s.setText(sub);
         texts.addView(t);
         texts.addView(s);
-        row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams textsLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        textsLp.setMarginStart(dp(16));
+        row.addView(texts, textsLp);
 
-        if (Appearance.isMaterial3(ctx)) {
-            // Proper Material 3 component: stock radio button, tinted by the theme.
-            com.google.android.material.radiobutton.MaterialRadioButton radio =
-                    new com.google.android.material.radiobutton.MaterialRadioButton(ctx);
-            radio.setChecked(selected);
-            radio.setClickable(false);
-            radio.setFocusable(false);
-            radio.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            row.addView(radio);
-        } else {
-            ImageView check = new ImageView(ctx);
-            check.setImageResource(R.drawable.ic_ui_check);
-            check.setImageTintList(ColorStateList.valueOf(
-                    Appearance.color(ctx, R.attr.iePrimary)));
-            check.setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
-            check.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            row.addView(check, new LinearLayout.LayoutParams(dp(24), dp(24)));
-        }
+        // Filled check circle (Mornye SettingsChoiceMark).
+        FrameLayout checkWrap = new FrameLayout(ctx);
+        GradientDrawable checkBg = new GradientDrawable();
+        checkBg.setShape(GradientDrawable.OVAL);
+        checkBg.setColor(Appearance.color(ctx, R.attr.iePrimary));
+        checkWrap.setBackground(checkBg);
+        checkWrap.setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
+        ImageView check = new ImageView(ctx);
+        check.setImageResource(R.drawable.ic_ui_check);
+        check.setImageTintList(ColorStateList.valueOf(
+                Appearance.color(ctx, R.attr.ieOnPrimary)));
+        checkWrap.addView(check, new FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER));
+        checkWrap.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(checkWrap, new LinearLayout.LayoutParams(dp(24), dp(24)));
+
         row.setContentDescription(title + (selected
                 ? ", " + getString(R.string.appearance_selected) : ""));
         row.setOnClickListener(v -> {
@@ -315,68 +297,23 @@ public class AppearanceActivity extends AppCompatActivity {
         return row;
     }
 
-    private View swatchRow(Context ctx, Appearance.Palette selected) {
-        android.widget.HorizontalScrollView scroller = new android.widget.HorizontalScrollView(ctx);
-        scroller.setHorizontalScrollBarEnabled(false);
-        LinearLayout row = new LinearLayout(ctx);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(dp(12), dp(8), dp(12), dp(10));
-        boolean dynamicOn = Appearance.dynamicColor(ctx);
-        for (Appearance.Palette palette : Appearance.Palette.values()) {
-            boolean isSelected = palette == selected && !dynamicOn;
-            LinearLayout item = new LinearLayout(ctx);
-            item.setOrientation(LinearLayout.VERTICAL);
-            item.setGravity(Gravity.CENTER_HORIZONTAL);
-            item.setPadding(dp(4), dp(4), dp(4), dp(4));
-            item.setMinimumWidth(dp(64));
-            item.setClickable(!dynamicOn);
-            item.setFocusable(!dynamicOn);
-            item.setAlpha(dynamicOn ? 0.38f : 1f);
+    private interface BoolChange { void onChange(boolean on); }
+    private interface IntChange { void onChange(int percent); }
 
-            View circle = new View(ctx);
-            android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable();
-            fill.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            fill.setColor(androidx.core.content.ContextCompat.getColor(ctx, palette.swatch));
-            fill.setStroke(dp(2), isSelected
-                    ? Appearance.color(ctx, R.attr.ieOnSurface)
-                    : android.graphics.Color.TRANSPARENT);
-            circle.setBackground(fill);
-            item.addView(circle, new LinearLayout.LayoutParams(dp(40), dp(40)));
-
-            TextView name = new TextView(ctx);
-            name.setTextAppearance(R.style.TextAppearance_IE_Caption2);
-            name.setTextColor(Appearance.color(ctx, isSelected
-                    ? com.google.android.material.R.attr.colorOnSurface
-                    : com.google.android.material.R.attr.colorOnSurfaceVariant));
-            name.setText(getString(palette.label));
-            name.setSingleLine(true);
-            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            nameLp.topMargin = dp(6);
-            name.setLayoutParams(nameLp);
-            item.addView(name);
-
-            item.setContentDescription(getString(palette.label) + (isSelected
-                    ? ", " + getString(R.string.appearance_selected) : ""));
-            item.setOnClickListener(v -> {
-                if (!dynamicOn && !isSelected) {
-                    applyAppearance(() -> Appearance.setPalette(ctx, palette));
-                }
-            });
-            row.addView(item);
-        }
-        scroller.addView(row);
-        return scroller;
-    }
-
-    private View toggleRow(Context ctx, String title, String sub, boolean checked,
-                           boolean enabled, BoolChange onChange) {
+    private View toggleRow(Context ctx, @DrawableRes int iconRes, String title, String sub,
+                           boolean checked, boolean enabled, BoolChange onChange) {
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(dp(52));
-        row.setPadding(dp(20), dp(8), dp(16), dp(8));
+        row.setPadding(dp(16), dp(8), dp(16), dp(8));
+
+        ImageView icon = new ImageView(ctx);
+        icon.setImageResource(iconRes);
+        icon.setImageTintList(ColorStateList.valueOf(
+                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant)));
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
 
         LinearLayout texts = new LinearLayout(ctx);
         texts.setOrientation(LinearLayout.VERTICAL);
@@ -390,10 +327,12 @@ public class AppearanceActivity extends AppCompatActivity {
         s.setText(sub);
         texts.addView(t);
         texts.addView(s);
-        row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams textsLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        textsLp.setMarginStart(dp(16));
+        row.addView(texts, textsLp);
 
-        io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch toggle =
-                new io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch(ctx);
+        IosSwitch toggle = new IosSwitch(ctx);
         toggle.setChecked(checked);
         toggle.setEnabled(enabled);
         toggle.setAlpha(enabled ? 1f : 0.38f);
@@ -403,10 +342,11 @@ public class AppearanceActivity extends AppCompatActivity {
     }
 
     private View sliderRow(Context ctx, String title, float from, float to, float step,
-                           int initial, IntChange onStop) {
+                           int initial, int lowLabelRes, int highLabelRes, int descRes,
+                           IntChange onStop) {
         LinearLayout column = new LinearLayout(ctx);
         column.setOrientation(LinearLayout.VERTICAL);
-        column.setPadding(dp(20), dp(8), dp(20), dp(10));
+        column.setPadding(dp(16), dp(8), dp(16), dp(10));
 
         LinearLayout header = new LinearLayout(ctx);
         header.setOrientation(LinearLayout.HORIZONTAL);
@@ -422,8 +362,7 @@ public class AppearanceActivity extends AppCompatActivity {
         header.addView(value);
         column.addView(header);
 
-        com.google.android.material.slider.Slider slider =
-                new com.google.android.material.slider.Slider(ctx);
+        Slider slider = new Slider(ctx);
         slider.setValueFrom(from);
         slider.setValueTo(to);
         slider.setStepSize(step);
@@ -432,15 +371,600 @@ public class AppearanceActivity extends AppCompatActivity {
         slider.addOnChangeListener((s, v, fromUser) -> {
             if (fromUser) value.setText(Math.round(v) + "%");
         });
-        slider.addOnSliderTouchListener(new com.google.android.material.slider.Slider.OnSliderTouchListener() {
-            @Override public void onStartTrackingTouch(com.google.android.material.slider.Slider s) { }
-            @Override public void onStopTrackingTouch(com.google.android.material.slider.Slider s) {
+        slider.addOnSliderTouchListener(new Slider.OnSliderTouchListener() {
+            @Override public void onStartTrackingTouch(Slider s) { }
+            @Override public void onStopTrackingTouch(Slider s) {
                 onStop.onChange(Math.round(s.getValue()));
             }
         });
         column.addView(slider);
+
+        if (lowLabelRes != 0 || highLabelRes != 0) {
+            LinearLayout captions = new LinearLayout(ctx);
+            captions.setOrientation(LinearLayout.HORIZONTAL);
+            TextView low = caption(ctx, lowLabelRes);
+            captions.addView(low, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView high = caption(ctx, highLabelRes);
+            high.setGravity(Gravity.END);
+            captions.addView(high, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            column.addView(captions);
+        }
+        if (descRes != 0) {
+            TextView desc = caption(ctx, descRes);
+            desc.setPadding(0, dp(2), 0, 0);
+            column.addView(desc);
+        }
         return column;
     }
+
+    private TextView caption(Context ctx, int stringRes) {
+        TextView t = new TextView(ctx);
+        t.setTextAppearance(R.style.TextAppearance_IE_Footnote);
+        t.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        if (stringRes != 0) t.setText(stringRes);
+        return t;
+    }
+
+    // ---- segmented controls ------------------------------------------------------
+
+    private View themeModeSegmented(Context ctx) {
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(12), dp(12), dp(12), dp(12));
+
+        MaterialButtonToggleGroup group = new MaterialButtonToggleGroup(ctx);
+        group.setSingleSelection(true);
+        group.setSelectionRequired(true);
+        Appearance.ThemeMode[] modes = Appearance.ThemeMode.values();
+        int[] labels = {R.string.appearance_theme_system, R.string.appearance_theme_light,
+                R.string.appearance_theme_dark};
+        int[] ids = new int[modes.length];
+        for (int i = 0; i < modes.length; i++) {
+            MaterialButton button = new MaterialButton(ctx);
+            button.setId(View.generateViewId());
+            ids[i] = button.getId();
+            button.setText(labels[i]);
+            button.setSingleLine(true);
+            group.addView(button, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        int current = indexOfMode(modes, Appearance.themeMode(ctx));
+        group.check(ids[current]);
+        group.addOnButtonCheckedListener((g, checkedId, isChecked) -> {
+            if (!isChecked) return;
+            for (int i = 0; i < ids.length; i++) {
+                if (ids[i] == checkedId && modes[i] != Appearance.themeMode(ctx)) {
+                    Appearance.setThemeMode(ctx, modes[i]);
+                    setResult(RESULT_OK);
+                    // Real night-configuration change: the delegate recreates us.
+                    getDelegate().setLocalNightMode(Appearance.nightModeValue(ctx));
+                    break;
+                }
+            }
+        });
+        box.addView(group);
+        return box;
+    }
+
+    private static int indexOfMode(Appearance.ThemeMode[] modes, Appearance.ThemeMode mode) {
+        for (int i = 0; i < modes.length; i++) if (modes[i] == mode) return i;
+        return 0;
+    }
+
+    private View featuresViewSegmented(Context ctx) {
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(16), dp(8), dp(16), dp(12));
+
+        TextView label = new TextView(ctx);
+        label.setTextAppearance(R.style.TextAppearance_IE_Subhead);
+        label.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant));
+        label.setText(getString(R.string.appearance_features_view));
+        label.setPadding(dp(4), 0, 0, dp(8));
+        box.addView(label);
+
+        boolean grid = ctx.getSharedPreferences(
+                        io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS,
+                        Context.MODE_PRIVATE)
+                .getBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, false);
+        MaterialButtonToggleGroup group = new MaterialButtonToggleGroup(ctx);
+        group.setSingleSelection(true);
+        group.setSelectionRequired(true);
+        int listId = View.generateViewId();
+        int gridId = View.generateViewId();
+        MaterialButton listButton = new MaterialButton(ctx);
+        listButton.setId(listId);
+        listButton.setText(getString(R.string.appearance_view_list));
+        MaterialButton gridButton = new MaterialButton(ctx);
+        gridButton.setId(gridId);
+        gridButton.setText(getString(R.string.appearance_view_grid));
+        group.addView(listButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        group.addView(gridButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        group.check(grid ? gridId : listId);
+        group.addOnButtonCheckedListener((g, checkedId, isChecked) -> {
+            if (!isChecked) return;
+            setFeaturesGrid(ctx, checkedId == gridId);
+            setResult(RESULT_OK);
+        });
+        box.addView(group);
+        return box;
+    }
+
+    private static void setFeaturesGrid(Context ctx, boolean grid) {
+        ctx.getSharedPreferences(
+                        io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS,
+                        Context.MODE_PRIVATE)
+                .edit().putBoolean(
+                        io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, grid)
+                .apply();
+    }
+
+    // ---- palette picker (Mornye _ColorPalettePicker) ------------------------------
+
+    private static int paletteColorRes(Context ctx, Appearance.Palette palette, String slot, boolean night) {
+        String name;
+        if (palette == Appearance.Palette.ECLIPSE && night) {
+            name = "ie_" + slot;
+        } else {
+            name = "ie_" + palette.name().toLowerCase(Locale.ROOT)
+                    + (night ? "_" : "_light_") + slot;
+        }
+        return ctx.getResources().getIdentifier(name, "color", ctx.getPackageName());
+    }
+
+    private int paletteColor(Context ctx, Appearance.Palette palette, String slot, boolean night) {
+        int res = paletteColorRes(ctx, palette, slot, night);
+        return res != 0 ? ContextCompat.getColor(ctx, res) : 0xFF8E8E96;
+    }
+
+    private View palettePicker(Context ctx, Appearance.Palette selected) {
+        boolean night = Appearance.isNight(ctx);
+        HorizontalScrollView scroller = new HorizontalScrollView(ctx);
+        scroller.setHorizontalScrollBarEnabled(false);
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dp(12), 0, dp(12));
+        boolean dynamicOn = Appearance.dynamicColor(ctx);
+
+        for (Appearance.Palette palette : Appearance.Palette.values()) {
+            boolean isSelected = palette == selected && !dynamicOn;
+            FrameLayout item = new FrameLayout(ctx);
+            int size = dp(64);
+            LinearLayout.LayoutParams itemLp = new LinearLayout.LayoutParams(size, size);
+            itemLp.setMarginEnd(dp(12));
+            item.setLayoutParams(itemLp);
+            item.setClickable(true);
+            item.setFocusable(true);
+
+            GradientDrawable clipBg = new GradientDrawable();
+            clipBg.setShape(GradientDrawable.RECTANGLE);
+            clipBg.setCornerRadius(dp(20));
+            clipBg.setColor(ContextCompat.getColor(ctx, R.color.ie_surface_variant));
+            item.setBackground(clipBg);
+            item.setClipToOutline(true);
+            item.setOutlineProvider(new android.view.ViewOutlineProvider() {
+                @Override public void getOutline(View v, android.graphics.Outline o) {
+                    o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(20));
+                }
+            });
+
+            LinearLayout mosaic = new LinearLayout(ctx);
+            mosaic.setOrientation(LinearLayout.VERTICAL);
+            String[] slots = {"primary_container", "secondary_container",
+                    "surface_container", "surface_variant"};
+            for (int r = 0; r < 2; r++) {
+                LinearLayout half = new LinearLayout(ctx);
+                half.setOrientation(LinearLayout.HORIZONTAL);
+                half.setLayoutParams(new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+                for (int c = 0; c < 2; c++) {
+                    View cell = new View(ctx);
+                    cell.setBackgroundColor(paletteColor(ctx, palette, slots[r * 2 + c], night));
+                    half.addView(cell, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+                }
+                mosaic.addView(half);
+            }
+            item.addView(mosaic, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+            if (isSelected) {
+                FrameLayout checkWrap = new FrameLayout(ctx);
+                GradientDrawable circle = new GradientDrawable();
+                circle.setShape(GradientDrawable.OVAL);
+                circle.setColor(Color.WHITE);
+                checkWrap.setBackground(circle);
+                ImageView check = new ImageView(ctx);
+                check.setImageResource(R.drawable.ic_ui_check);
+                check.setImageTintList(ColorStateList.valueOf(
+                        paletteColor(ctx, palette, "primary", night)));
+                checkWrap.addView(check, new FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER));
+                item.addView(checkWrap, new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
+            }
+
+            item.setContentDescription(getString(palette.label) + (isSelected
+                    ? ", " + getString(R.string.appearance_selected) : ""));
+            item.setOnClickListener(v -> {
+                if (!isSelected) {
+                    applyAppearance(() -> Appearance.setPalette(ctx, palette));
+                }
+            });
+            row.addView(item);
+        }
+        scroller.addView(row);
+        return scroller;
+    }
+
+    // ---- glass clarity (Mornye _MornyeGlassClaritySlider) --------------------------
+
+    private View clarityBlock(Context ctx) {
+        LinearLayout column = new LinearLayout(ctx);
+        column.setOrientation(LinearLayout.VERTICAL);
+        column.setPadding(dp(16), dp(8), dp(16), dp(16));
+
+        TextView title = new TextView(ctx);
+        title.setTextAppearance(R.style.TextAppearance_IE_Headline);
+        title.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurface));
+        title.setText(getString(R.string.appearance_glass_clarity));
+        column.addView(title);
+
+        TextView sub = caption(ctx, R.string.appearance_glass_clarity_sub);
+        sub.setPadding(0, dp(4), 0, 0);
+        column.addView(sub);
+
+        boolean night = Appearance.isNight(ctx);
+        int[] gradientColors = {
+                Appearance.color(ctx, R.attr.iePrimary), 0xFF277F94, 0xFFC69756};
+        if (!night) {
+            for (int i = 0; i < gradientColors.length; i++) {
+                gradientColors[i] = mixWhite(gradientColors[i], 0.4f);
+            }
+        }
+        GradientDrawable gradient = new GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT, gradientColors);
+        gradient.setCornerRadius(dp(20));
+
+        LinearLayout panel = new LinearLayout(ctx);
+        panel.setOrientation(LinearLayout.HORIZONTAL);
+        panel.setGravity(Gravity.CENTER_VERTICAL);
+        panel.setPadding(dp(18), dp(14), dp(18), dp(14));
+        GradientDrawable panelBg = new GradientDrawable();
+        panelBg.setCornerRadius(dp(22));
+        updateClarityPanel(ctx, panelBg, Appearance.glassClarity(ctx));
+        panel.setBackground(panelBg);
+
+        ImageView icon = new ImageView(ctx);
+        icon.setImageResource(R.drawable.ic_ui_home_fill);
+        icon.setImageTintList(ColorStateList.valueOf(
+                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurface)));
+        panel.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        TextView name = new TextView(ctx);
+        name.setTextAppearance(R.style.TextAppearance_IE_Headline);
+        name.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurface));
+        name.setText(getString(R.string.app_name));
+        LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        nameLp.setMarginStart(dp(12));
+        name.setLayoutParams(nameLp);
+        panel.addView(name);
+        ImageView tail = new ImageView(ctx);
+        tail.setImageResource(R.drawable.ic_ui_chevron_right);
+        tail.setImageTintList(ColorStateList.valueOf(
+                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurface)));
+        panel.addView(tail, new LinearLayout.LayoutParams(dp(24), dp(24)));
+
+        LinearLayout gradientBox = new LinearLayout(ctx);
+        gradientBox.setOrientation(LinearLayout.VERTICAL);
+        gradientBox.setPadding(dp(18), dp(18), dp(18), dp(18));
+        gradientBox.setBackground(gradient);
+        gradientBox.addView(panel);
+        LinearLayout.LayoutParams gradientLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        gradientLp.topMargin = dp(16);
+        gradientBox.setLayoutParams(gradientLp);
+        column.addView(gradientBox);
+
+        Slider slider = new Slider(ctx);
+        slider.setValueFrom(0f);
+        slider.setValueTo(100f);
+        slider.setStepSize(5f);
+        slider.setValue(Appearance.glassClarity(ctx));
+        slider.setLabelFormatter(v -> Math.round(v) + "%");
+        slider.addOnChangeListener((s, v, fromUser) -> {
+            if (fromUser) {
+                Appearance.setGlassClarity(ctx, Math.round(v));
+                updateClarityPanel(ctx, panelBg, Math.round(v));
+            }
+        });
+        slider.addOnSliderTouchListener(new Slider.OnSliderTouchListener() {
+            @Override public void onStartTrackingTouch(Slider s) { }
+            @Override public void onStopTrackingTouch(Slider s) {
+                Appearance.setGlassClarity(ctx, Math.round(s.getValue()));
+                setResult(RESULT_OK);
+            }
+        });
+        column.addView(slider);
+
+        LinearLayout captions = new LinearLayout(ctx);
+        captions.setOrientation(LinearLayout.HORIZONTAL);
+        TextView tinted = caption(ctx, R.string.appearance_glass_tinted);
+        captions.addView(tinted, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView clear = caption(ctx, R.string.appearance_glass_clear);
+        clear.setGravity(Gravity.END);
+        captions.addView(clear, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        column.addView(captions);
+        return column;
+    }
+
+    private void updateClarityPanel(Context ctx, GradientDrawable panelBg, int clarity) {
+        int base = Appearance.color(ctx, R.attr.ieDialogGlass);
+        int alpha = Math.round(235f + (95f - 235f) * (clarity / 100f));
+        panelBg.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(base, alpha));
+        if (Appearance.glassOutlinesVisible(ctx)) {
+            panelBg.setStroke(Math.max(1, dp(1) / 2),
+                    Appearance.color(ctx, R.attr.ieSeparator));
+        } else {
+            panelBg.setStroke(0, 0);
+        }
+    }
+
+    private static int mixWhite(int color, float t) {
+        int r = Math.round(Color.red(color) + (255 - Color.red(color)) * t);
+        int g = Math.round(Color.green(color) + (255 - Color.green(color)) * t);
+        int b = Math.round(Color.blue(color) + (255 - Color.blue(color)) * t);
+        return Color.rgb(r, g, b);
+    }
+
+    // ---- previews ------------------------------------------------------------------
+
+    /** Mornye Material preview: blob backdrop + inner card + Dark/Light badge. */
+    private View previewMaterial(Context ctx) {
+        FrameLayout outer = new FrameLayout(ctx);
+        outer.setClipChildren(true);
+        outer.setClipToPadding(true);
+        int height = dp(190);
+        outer.setMinimumHeight(height);
+        outer.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        GradientDrawable outerBg = new GradientDrawable();
+        outerBg.setShape(GradientDrawable.RECTANGLE);
+        outerBg.setCornerRadius(dp(28));
+        outerBg.setColor(Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceContainerHighest));
+        outer.setBackground(outerBg);
+        outer.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View v, android.graphics.Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), dp(28));
+            }
+        });
+        outer.setClipToOutline(true);
+
+        View blobTr = circleBlob(ctx,
+                androidx.core.graphics.ColorUtils.setAlphaComponent(
+                        Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer), 128));
+        FrameLayout.LayoutParams blobTrLp = new FrameLayout.LayoutParams(height, height, Gravity.TOP | Gravity.END);
+        blobTrLp.topMargin = -height / 4;
+        blobTrLp.rightMargin = -height / 4;
+        blobTr.setLayoutParams(blobTrLp);
+        outer.addView(blobTr);
+
+        View blobBl = circleBlob(ctx,
+                androidx.core.graphics.ColorUtils.setAlphaComponent(
+                        Appearance.color(ctx, com.google.android.material.R.attr.colorSecondaryContainer), 128));
+        int blobSize = height * 3 / 4;
+        FrameLayout.LayoutParams blobBlLp = new FrameLayout.LayoutParams(blobSize, blobSize, Gravity.BOTTOM | Gravity.START);
+        blobBlLp.bottomMargin = -height * 15 / 100;
+        blobBlLp.leftMargin = -height * 15 / 100;
+        blobBl.setLayoutParams(blobBlLp);
+        outer.addView(blobBl);
+
+        // Inner card (elevated in Material style via GlassCardView's stock branch).
+        GlassCardView inner = new GlassCardView(ctx);
+        inner.setLayoutParams(new FrameLayout.LayoutParams(dp(280), dp(140), Gravity.CENTER));
+        LinearLayout innerRow = new LinearLayout(ctx);
+        innerRow.setOrientation(LinearLayout.HORIZONTAL);
+        innerRow.setGravity(Gravity.CENTER_VERTICAL);
+        innerRow.setPadding(dp(14), dp(14), dp(14), dp(14));
+
+        FrameLayout artwork = new FrameLayout(ctx);
+        GradientDrawable artworkBg = new GradientDrawable();
+        artworkBg.setShape(GradientDrawable.RECTANGLE);
+        artworkBg.setCornerRadius(dp(16));
+        artworkBg.setColor(Appearance.color(ctx, com.google.android.material.R.attr.colorPrimary));
+        artwork.setBackground(artworkBg);
+        ImageView glyph = new ImageView(ctx);
+        glyph.setImageResource(R.drawable.ic_ui_home_fill);
+        glyph.setImageTintList(ColorStateList.valueOf(
+                Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimary)));
+        artwork.addView(glyph, new FrameLayout.LayoutParams(dp(40), dp(40), Gravity.CENTER));
+        innerRow.addView(artwork, new LinearLayout.LayoutParams(dp(92), dp(92)));
+
+        LinearLayout texts = new LinearLayout(ctx);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setGravity(Gravity.CENTER_VERTICAL);
+        View bar1 = skeletonBar(ctx,
+                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurface), dp(14));
+        texts.addView(bar1);
+        View bar2 = skeletonBar(ctx,
+                Appearance.color(ctx, com.google.android.material.R.attr.colorPrimary), dp(10));
+        LinearLayout.LayoutParams bar2Lp = new LinearLayout.LayoutParams(dp(80), dp(10));
+        bar2Lp.topMargin = dp(8);
+        bar2.setLayoutParams(bar2Lp);
+        texts.addView(bar2);
+        LinearLayout controls = new LinearLayout(ctx);
+        controls.setOrientation(LinearLayout.HORIZONTAL);
+        controls.setGravity(Gravity.CENTER_VERTICAL);
+        View c1 = skeletonBar(ctx,
+                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant), dp(10));
+        c1.setLayoutParams(new LinearLayout.LayoutParams(dp(28), dp(10)));
+        View c2 = skeletonBar(ctx,
+                Appearance.color(ctx, com.google.android.material.R.attr.colorPrimary), dp(14));
+        LinearLayout.LayoutParams c2Lp = new LinearLayout.LayoutParams(dp(36), dp(14));
+        c2Lp.setMarginStart(dp(12));
+        c2.setLayoutParams(c2Lp);
+        View c3 = skeletonBar(ctx,
+                Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant), dp(10));
+        LinearLayout.LayoutParams c3Lp = new LinearLayout.LayoutParams(dp(28), dp(10));
+        c3Lp.setMarginStart(dp(12));
+        c3.setLayoutParams(c3Lp);
+        controls.addView(c1);
+        controls.addView(c2);
+        controls.addView(c3);
+        LinearLayout.LayoutParams controlsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        controlsLp.topMargin = dp(24);
+        controls.setLayoutParams(controlsLp);
+        texts.addView(controls);
+        LinearLayout.LayoutParams textsLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        textsLp.setMarginStart(dp(16));
+        texts.setLayoutParams(textsLp);
+        innerRow.addView(texts);
+        inner.addView(innerRow, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        outer.addView(inner);
+
+        TextView badge = new TextView(ctx);
+        badge.setText(Appearance.isNight(ctx)
+                ? getString(R.string.appearance_theme_dark)
+                : getString(R.string.appearance_theme_light));
+        badge.setTextColor(Color.WHITE);
+        badge.setTextSize(11f);
+        badge.getPaint().setFakeBoldText(true);
+        badge.setPadding(dp(10), dp(4), dp(10), dp(4));
+        GradientDrawable badgeBg = new GradientDrawable();
+        badgeBg.setShape(GradientDrawable.RECTANGLE);
+        badgeBg.setCornerRadius(dp(20));
+        badgeBg.setColor(0x99000000);
+        badge.setBackground(badgeBg);
+        FrameLayout.LayoutParams badgeLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.END);
+        badgeLp.bottomMargin = dp(12);
+        badgeLp.rightMargin = dp(12);
+        badge.setLayoutParams(badgeLp);
+        outer.addView(badge);
+        outer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return outer;
+    }
+
+    /** Mornye glass preview: large title + destination row + glass tab strip. */
+    private View previewGlass(Context ctx) {
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(20), dp(20), dp(20));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.RECTANGLE);
+        bg.setCornerRadius(dp(20));
+        bg.setColor(Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceContainer));
+        box.setBackground(bg);
+
+        TextView title = new TextView(ctx);
+        title.setTextAppearance(R.style.TextAppearance_IE_LargeTitle);
+        title.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurface));
+        title.setText(getString(R.string.app_name));
+        box.addView(title);
+
+        LinearLayout dest = new LinearLayout(ctx);
+        dest.setOrientation(LinearLayout.HORIZONTAL);
+        dest.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams destLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        destLp.topMargin = dp(16);
+        dest.setLayoutParams(destLp);
+        ImageView destIcon = new ImageView(ctx);
+        destIcon.setImageResource(R.drawable.ic_ui_home);
+        destIcon.setImageTintList(ColorStateList.valueOf(
+                Appearance.color(ctx, R.attr.iePrimary)));
+        dest.addView(destIcon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        TextView destText = new TextView(ctx);
+        destText.setTextAppearance(R.style.TextAppearance_IE_Body);
+        destText.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurface));
+        destText.setText(getString(R.string.home));
+        LinearLayout.LayoutParams destTextLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        destTextLp.setMarginStart(dp(16));
+        destText.setLayoutParams(destTextLp);
+        dest.addView(destText);
+        box.addView(dest);
+
+        LinearLayout strip = new LinearLayout(ctx);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        strip.setPadding(dp(6), dp(6), dp(6), dp(6));
+        GradientDrawable stripBg = new GradientDrawable();
+        stripBg.setShape(GradientDrawable.RECTANGLE);
+        stripBg.setCornerRadius(dp(28));
+        stripBg.setColor(Appearance.color(ctx, R.attr.ieSurfaceVariant));
+        strip.setBackground(stripBg);
+        LinearLayout.LayoutParams stripLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        stripLp.topMargin = dp(20);
+        strip.setLayoutParams(stripLp);
+
+        int[] icons = {R.drawable.ic_ui_home, R.drawable.ic_ui_features,
+                R.drawable.ic_ui_logs, R.drawable.ic_ui_help};
+        int[] filledIcons = {R.drawable.ic_ui_home_fill, R.drawable.ic_ui_features_fill,
+                R.drawable.ic_ui_logs_fill, R.drawable.ic_ui_help_fill};
+        boolean filled = Appearance.filledIcons(ctx);
+        int[] labels = {R.string.home, R.string.features, R.string.logging, R.string.help};
+        int selectedIndex = 1;
+        for (int i = 0; i < icons.length; i++) {
+            boolean selected = i == selectedIndex;
+            LinearLayout item = new LinearLayout(ctx);
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setGravity(Gravity.CENTER_HORIZONTAL);
+            item.setPadding(0, dp(6), 0, dp(6));
+            if (selected) {
+                GradientDrawable pill = new GradientDrawable();
+                pill.setShape(GradientDrawable.RECTANGLE);
+                pill.setCornerRadius(dp(20));
+                pill.setColor(Appearance.color(ctx, R.attr.iePrimaryContainer));
+                item.setBackground(pill);
+            }
+            int tint = selected
+                    ? Appearance.color(ctx, R.attr.iePrimary)
+                    : Appearance.color(ctx, R.attr.ieOnSurfaceVariant);
+            ImageView icon = new ImageView(ctx);
+            icon.setImageResource(selected && filled ? filledIcons[i] : icons[i]);
+            icon.setImageTintList(ColorStateList.valueOf(tint));
+            item.addView(icon, new LinearLayout.LayoutParams(dp(20), dp(20)));
+            TextView label = new TextView(ctx);
+            label.setTextSize(10f);
+            label.setTextColor(tint);
+            label.setText(getString(labels[i]));
+            LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            labelLp.topMargin = dp(2);
+            label.setLayoutParams(labelLp);
+            item.addView(label);
+            strip.addView(item, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        }
+        box.addView(strip);
+        box.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return box;
+    }
+
+    private View circleBlob(Context ctx, int color) {
+        View blob = new View(ctx);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(color);
+        blob.setBackground(bg);
+        blob.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return blob;
+    }
+
+    private View skeletonBar(Context ctx, int color, int heightPx) {
+        View bar = new View(ctx);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.RECTANGLE);
+        bg.setCornerRadius(Math.max(2, heightPx / 2));
+        bg.setColor(color);
+        bar.setBackground(bg);
+        bar.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, heightPx));
+        return bar;
+    }
+
+    // ---- shared helpers -------------------------------------------------------------
 
     private View hairline(Context ctx) {
         View v = new View(ctx);
