@@ -87,6 +87,16 @@ public class WavyProgressView extends View {
         }
     }
 
+    /** Stops the wave animator (faded out): keeps drawing one static frame. */
+    public void stopAnimation() {
+        if (animator != null) {
+            animator.cancel();
+            animator = null;
+        }
+        animating = false;
+        invalidate();
+    }
+
     @Override
     protected void onDetachedFromWindow() {
         if (animator != null) {

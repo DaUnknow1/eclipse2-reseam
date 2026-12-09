@@ -180,14 +180,11 @@ public class MainActivity extends AppCompatActivity {
                     splashBlob.setScaleY(0.8f);
                 }
                 if (splashWavy != null) splashWavy.setAlpha(0f);
+                if (splashBadge != null) splashBadge.setAlpha(0f);
                 View splashName = splash.findViewById(R.id.splash_name);
                 if (splashName != null) {
                     splashName.setAlpha(0f);
                     splashName.setTranslationY(Motion.dp(this, 12));
-                    splashName.animate().alpha(1f).translationY(0f)
-                            .setStartDelay(Motion.scaledDuration(150))
-                            .setInterpolator(Motion.EMPHASIZED)
-                            .setDuration(Motion.scaledDuration(400)).start();
                 }
                 // Glyph starts as the white system-splash glyph, morphs to the
                 // header glyph tint (LastWave iconForeground -> headerForeground).
@@ -291,7 +288,8 @@ public class MainActivity extends AppCompatActivity {
             showTab(R.id.nav_home, false);
             // Inflate the other tabs (hidden, paused) once the first frame is on screen, so the
             // first tap on a tab never pays for inflating a 2000-line screen mid-animation.
-            if (prewarmTabs) nav.postDelayed(this::prewarmNextTab, PREWARM_DELAY_MS);
+            if (prewarmTabs) nav.postDelayed(this::prewarmNextTab,
+                    launchFlight ? Motion.scaledDuration(1900) : PREWARM_DELAY_MS);
         }
 
         // Select Home only on a fresh launch. After recreation the pill restores its own
@@ -659,6 +657,23 @@ public class MainActivity extends AppCompatActivity {
                 badge.setScaleX(startScale);
                 badge.setScaleY(startScale);
             }
+            // Settle-in starts at the first drawn frame (this pre-draw), not
+            // during onCreate inflation — that is what made the start jerky.
+            if (badge != null) {
+                badge.setAlpha(0f);
+                badge.setScaleX(startScale * 0.92f);
+                badge.setScaleY(startScale * 0.92f);
+                badge.animate().alpha(1f).scaleX(startScale).scaleY(startScale)
+                        .setInterpolator(Motion.EMPHASIZED)
+                        .setDuration(Motion.scaledDuration(450)).start();
+            }
+            View splashName = splash.findViewById(R.id.splash_name);
+            if (splashName != null) {
+                splashName.animate().alpha(1f).translationY(0f)
+                        .setStartDelay(Motion.scaledDuration(150))
+                        .setInterpolator(Motion.EMPHASIZED)
+                        .setDuration(Motion.scaledDuration(400)).start();
+            }
             if (wavy != null) {
                 wavy.animate().alpha(1f)
                         .setInterpolator(Motion.EMPHASIZED)
@@ -739,6 +754,9 @@ public class MainActivity extends AppCompatActivity {
             }
             if (wavy != null) {
                 wavy.setAlpha(1f - morphRaw);
+                if (morphRaw >= 1f && wavy instanceof io.github.somilkhan.instaeclipse2.ui.glass.WavyProgressView) {
+                    ((io.github.somilkhan.instaeclipse2.ui.glass.WavyProgressView) wavy).stopAnimation();
+                }
             }
             if (badge != null) {
                 badge.setTranslationX(fStartTx + (fDx - fStartTx) * flight);
