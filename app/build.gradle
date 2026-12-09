@@ -80,6 +80,13 @@ android {
         // Robolectric screenshot tests (ScreenshotTest) need merged resources + assets.
         unitTests.includeAndroidResources = true
         unitTests.all {
+            if (System.getProperty("os.arch").toLowerCase().contains("aarch64")) {
+                // Robolectric's native graphics runtime has no linux-aarch64 build, so the
+                // screenshot tests cannot run on ARM. Skip them here (they run on x86_64 CI);
+                // every other test still runs.
+                exclude '**/screenshots/**'
+                logger.warn("Skipping Robolectric screenshot tests: no linux-aarch64 native runtime")
+            }
             // Pass -Pie.screenshots=true to write PNGs to docs/screenshots/0.8.4/, or
             // -Pie.screenshotSet=final to write them to docs/screenshots/0.8.4/final/.
             if (project.hasProperty('ie.screenshots') || project.hasProperty('ie.screenshotSet')) {
@@ -127,6 +134,9 @@ dependencies {
     testImplementation libs.junit
     // Test-only: Robolectric native-graphics renders of the companion screens (docs/screenshots).
     testImplementation 'org.robolectric:robolectric:4.14.1'
+    // Robolectric's pinned conscrypt (2.5.2) ships no linux-aarch_64 native; 2.6.0 does.
+    // Forcing one consistent version keeps Java classes and JNI natives matched.
+    testImplementation 'org.conscrypt:conscrypt-openjdk-uber:2.6.0'
     testImplementation 'androidx.test:core:1.6.1'
     testImplementation 'androidx.test.ext:junit:1.2.1'
     androidTestImplementation libs.ext.junit
