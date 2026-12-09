@@ -68,7 +68,9 @@ public class HelpFragment extends Fragment {
                 appearanceLauncher.launch(new Intent(requireContext(),
                         io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity.class)));
         TextView appearanceEntrySub = view.findViewById(R.id.appearance_entry_sub);
-        appearanceEntrySub.setText(getString(Appearance.palette(requireContext()).label)
+        appearanceEntrySub.setText(getString(Appearance.dynamicColor(requireContext())
+                        ? R.string.appearance_palette_wallpaper
+                        : Appearance.palette(requireContext()).label)
                 + " \u00B7 " + getString(
                         Appearance.style(requireContext()) == Appearance.Style.MATERIAL3
                                 ? R.string.appearance_style_material

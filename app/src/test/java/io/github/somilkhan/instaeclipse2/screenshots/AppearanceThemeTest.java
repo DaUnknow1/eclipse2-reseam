@@ -97,7 +97,10 @@ public class AppearanceThemeTest {
 
     @Test
     public void wallpaperPaletteGeneratesDarkScheme() {
-        Context ctx = themed(Appearance.Palette.WALLPAPER, Appearance.Style.MATERIAL3, false);
+        // Dynamic color is a separate switch now, not a palette swatch.
+        Appearance.setDynamicColor(base, true);
+        Context ctx = themed(Appearance.Palette.ECLIPSE, Appearance.Style.MATERIAL3, false);
+        assertTrue(Appearance.dynamicColor(base));
         int primary = Appearance.color(ctx, R.attr.iePrimary);
         int background = Appearance.color(ctx, R.attr.ieBackground);
         int eclipse = ContextCompat.getColor(base, R.color.ie_primary);

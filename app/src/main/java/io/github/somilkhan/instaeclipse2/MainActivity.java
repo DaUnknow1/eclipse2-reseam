@@ -341,7 +341,7 @@ public class MainActivity extends AppCompatActivity {
                 + '|' + Appearance.amoled(this) + '|' + Appearance.interfaceSize(this)
                 + '|' + Appearance.navLabels(this) + '|' + Appearance.filledIcons(this)
                 + '|' + Appearance.glassBlur(this) + '|' + Appearance.glassOutlines(this)
-                + '|' + grid;
+                + '|' + Appearance.dynamicColor(this) + '|' + grid;
     }
 
     @Override

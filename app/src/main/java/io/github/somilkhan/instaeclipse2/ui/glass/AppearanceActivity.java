@@ -108,18 +108,22 @@ public class AppearanceActivity extends AppCompatActivity {
                     getString(R.string.appearance_filled_icons_sub),
                     Appearance.filledIcons(ctx), true,
                     on -> applyAppearance(() -> Appearance.setFilledIcons(ctx, on))));
-            TextView hint = new TextView(ctx);
-            hint.setTextAppearance(R.style.TextAppearance_IE_Footnote);
-            hint.setTextColor(Appearance.color(ctx,
-                    com.google.android.material.R.attr.colorOnSurfaceVariant));
-            hint.setText(getString(R.string.appearance_material_dynamic_hint));
-            hint.setPadding(dp(20), dp(8), dp(20), dp(10));
-            container.addView(hint);
         }
 
         container.addView(hairline(ctx));
         container.addView(sectionLabel(ctx, getString(R.string.appearance_color)));
         container.addView(swatchRow(ctx, palette));
+        // Wallpaper dynamic color is a separate on/off switch, not a palette:
+        // when on it overrides the swatches above.
+        container.addView(toggleRow(ctx, getString(R.string.appearance_dynamic_color),
+                getString(R.string.appearance_dynamic_color_sub),
+                Appearance.dynamicColor(ctx), true,
+                on -> applyAppearance(() -> {
+                    Appearance.setDynamicColor(ctx, on);
+                    if (on && Appearance.palette(ctx) == Appearance.Palette.WALLPAPER) {
+                        Appearance.setPalette(ctx, Appearance.Palette.ECLIPSE);
+                    }
+                })));
 
         container.addView(hairline(ctx));
         container.addView(toggleRow(ctx, getString(R.string.appearance_amoled),
@@ -205,7 +209,8 @@ public class AppearanceActivity extends AppCompatActivity {
         TextView sub = new TextView(ctx);
         sub.setTextAppearance(R.style.TextAppearance_IE_Footnote);
         sub.setTextColor(Appearance.color(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant));
-        sub.setText(getString(palette.label) + " \u00B7 "
+        sub.setText(getString(Appearance.dynamicColor(ctx)
+                        ? R.string.appearance_palette_wallpaper : palette.label) + " \u00B7 "
                 + getString(style == Appearance.Style.MATERIAL3
                         ? R.string.appearance_style_material : R.string.appearance_style_glass));
         texts.addView(name);
@@ -321,22 +326,24 @@ public class AppearanceActivity extends AppCompatActivity {
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(dp(12), dp(8), dp(12), dp(10));
+        boolean dynamicOn = Appearance.dynamicColor(ctx);
         for (Appearance.Palette palette : Appearance.Palette.values()) {
-            boolean isSelected = palette == selected;
+            // Wallpaper is the separate dynamic-color switch, not a swatch.
+            if (palette == Appearance.Palette.WALLPAPER) continue;
+            boolean isSelected = palette == selected && !dynamicOn;
             LinearLayout item = new LinearLayout(ctx);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setGravity(Gravity.CENTER_HORIZONTAL);
             item.setPadding(dp(4), dp(4), dp(4), dp(4));
             item.setMinimumWidth(dp(64));
-            item.setClickable(true);
-            item.setFocusable(true);
+            item.setClickable(!dynamicOn);
+            item.setFocusable(!dynamicOn);
+            item.setAlpha(dynamicOn ? 0.38f : 1f);
 
             View circle = new View(ctx);
             android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable();
             fill.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            fill.setColor(palette == Appearance.Palette.WALLPAPER
-                    ? Appearance.wallpaperSeed(ctx)
-                    : androidx.core.content.ContextCompat.getColor(ctx, palette.swatch));
+            fill.setColor(androidx.core.content.ContextCompat.getColor(ctx, palette.swatch));
             fill.setStroke(dp(2), isSelected
                     ? Appearance.color(ctx, R.attr.ieOnSurface)
                     : android.graphics.Color.TRANSPARENT);
@@ -360,7 +367,7 @@ public class AppearanceActivity extends AppCompatActivity {
             item.setContentDescription(getString(palette.label) + (isSelected
                     ? ", " + getString(R.string.appearance_selected) : ""));
             item.setOnClickListener(v -> {
-                if (!isSelected) {
+                if (!dynamicOn && !isSelected) {
                     applyAppearance(() -> Appearance.setPalette(ctx, palette));
                 }
             });

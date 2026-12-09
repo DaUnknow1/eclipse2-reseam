@@ -147,6 +147,21 @@ public final class Appearance {
         return Math.max(lo, Math.min(hi, v));
     }
 
+    /**
+     * Separate wallpaper/dynamic-color switch (independent of the palette):
+     * when on, the app takes its colors from the system wallpaper scheme
+     * (Android 12+ override, generated seed palette below that) and the
+     * static palette swatches are bypassed.
+     */
+    public static boolean dynamicColor(Context ctx) {
+        return prefs(ctx).getBoolean("dynamic_color", false)
+                || palette(ctx) == Palette.WALLPAPER; // legacy stored value
+    }
+
+    public static void setDynamicColor(Context ctx, boolean on) {
+        prefs(ctx).edit().putBoolean("dynamic_color", on).apply();
+    }
+
     /** Material 3 only: always show navigation bar labels (default) vs selected only. */
     public static boolean navLabels(Context ctx) {
         return prefs(ctx).getBoolean("nav_labels", true);
@@ -219,7 +234,7 @@ public final class Appearance {
     @NonNull
     public static Context wrapBase(@NonNull Context base) {
         Context ctx = base;
-        if (palette(base) == Palette.WALLPAPER && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (dynamicColor(base) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
                 Context wrapped = com.google.android.material.color.ColorResourcesOverride
                         .getInstance().wrapContextIfPossible(base, wallpaperResourceMap());
@@ -419,9 +434,9 @@ public final class Appearance {
      * follows attr-to-attr chains via the styled-attributes path.
      */
     public static int color(@NonNull Context ctx, @androidx.annotation.AttrRes int attr) {
-        // Wallpaper palette without the system-scheme resource override:
+        // Dynamic color without the system-scheme resource override:
         // generated seed palette (same math as the static palettes).
-        if (palette(ctx) == Palette.WALLPAPER && !wallpaperOverrideOk) {
+        if (dynamicColor(ctx) && !wallpaperOverrideOk) {
             Integer generated = wallpaperGenerated(ctx).get(attr);
             if (generated != null) return generated;
         }

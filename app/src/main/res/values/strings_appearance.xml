@@ -24,7 +24,8 @@
     <string name="appearance_nav_labels_sub">Always show labels under icons</string>
     <string name="appearance_filled_icons">Filled navigation icons</string>
     <string name="appearance_filled_icons_sub">Use filled icons in the Material navigation bar</string>
-    <string name="appearance_material_dynamic_hint">Pick the Wallpaper palette above to color the whole app from your wallpaper: system dynamic colors on Android 12+, a generated match on older versions.</string>
+    <string name="appearance_dynamic_color">Dynamic color</string>
+    <string name="appearance_dynamic_color_sub">Color the app from your wallpaper (overrides palettes)</string>
     <string name="appearance_glass_outlines">Glass outlines</string>
     <string name="appearance_glass_outlines_sub">Hairline rims on cards and the navigation pill</string>
     <string name="appearance_amoled">AMOLED black</string>
