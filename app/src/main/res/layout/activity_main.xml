@@ -73,27 +73,28 @@
 
             <FrameLayout
                 android:id="@+id/splash_mark"
-                android:layout_width="104dp"
-                android:layout_height="104dp"
+                android:layout_width="192dp"
+                android:layout_height="192dp"
                 android:layout_centerInParent="true"
                 android:clipChildren="false">
 
                 <ImageView
                     android:id="@+id/splash_blob"
-                    android:layout_width="104dp"
-                    android:layout_height="104dp"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_blob"
                     app:tint="?attr/iePrimary" />
 
                 <ImageView
                     android:id="@+id/splash_glyph"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_app_mark"
-                    app:tint="?attr/iePrimary" />
+                    app:tint="@color/white" />
             </FrameLayout>
 
             <LinearLayout

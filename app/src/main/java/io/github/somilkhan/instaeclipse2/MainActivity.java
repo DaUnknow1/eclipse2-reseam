@@ -101,19 +101,17 @@ public class MainActivity extends AppCompatActivity {
                     if (icon != null && icon.getWidth() > 0) {
                         int[] loc = new int[2];
                         icon.getLocationInWindow(loc);
-                        float viewportScale = android.os.Build.VERSION.SDK_INT >= 31 ? 1.5f : 1f;
-                        float vw = icon.getWidth() * icon.getScaleX() * viewportScale;
-                        float vh = icon.getHeight() * icon.getScaleY() * viewportScale;
+                        float vw = icon.getWidth() * icon.getScaleX();
+                        float vh = icon.getHeight() * icon.getScaleY();
                         // ic_app_mark glyph fills ~60% of its viewport (path bbox).
                         splashCaptureSize = Math.min(vw, vh) * 0.6f;
                         splashCaptureCx = loc[0] + icon.getWidth() * icon.getScaleX() / 2f;
                         splashCaptureCy = loc[1] + icon.getHeight() * icon.getScaleY() / 2f;
                         splashCaptured = true;
                     }
-                    // Remove the system splash after two posted frames, once
-                    // the in-app overlay underneath it has drawn (LastWave).
-                    ensureSplashProviderRemoved(
-                            getWindow() != null ? getWindow().getDecorView() : null);
+                    // Provider removal is deferred to the morph crossfade in
+                    // begin (below), so the system glyph fades into the
+                    // in-app morph instead of cutting to a second screen.
                 });
             } catch (Throwable ignored) { }
         // Launch theme is the splash; switch to the real theme before inflating.
@@ -203,7 +201,13 @@ public class MainActivity extends AppCompatActivity {
                     splashBlob.setScaleY(0.8f);
                 }
                 if (splashWavy != null) splashWavy.setAlpha(0f);
-                final int tintFrom = Appearance.color(this, R.attr.iePrimary);
+                // Glyph starts as the white system-splash glyph, morphs to the
+                // header glyph tint (LastWave iconForeground -> headerForeground).
+                final int tintFrom = androidx.core.content.ContextCompat.getColor(this, R.color.white);
+                if (splashBg != null) {
+                    splashBg.setBackgroundColor(androidx.core.content.ContextCompat.getColor(
+                            this, R.color.ie_background));
+                }
                 final int tintTo = Appearance.color(this,
                         com.google.android.material.R.attr.colorOnPrimary);
                 splashExit = () -> startLaunchTimeline(splash, splashBg, splashBadge,
@@ -603,8 +607,37 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Removes the captured system splash after two posted frames (LastWave handoff). */
-    private void removeSplashProviderAfterFrame(View anchor) {
-        ensureSplashProviderRemoved(anchor);
+    /**
+     * Crossfade handoff (one continuous animation): the captured system
+     * splash surface fades out over the first 300ms of the hold while the
+     * identical-bounds in-app glyph underneath is revealed and the wavy
+     * loader fades in below it — system splash, loading and morph/flight
+     * read as a single sequence, not two screens. Absolute safety removal
+     * covers stalls.
+     */
+    private void fadeSplashProviderDuringMorph(View splash) {
+        androidx.core.splashscreen.SplashScreenViewProvider provider = splashProvider;
+        if (provider == null || splashProviderRemoved) return;
+        android.view.View providerView = null;
+        try {
+            providerView = provider.getView();
+        } catch (Throwable ignored) { }
+        if (providerView != null) {
+            final android.view.View pv = providerView;
+            // Crossfade at handoff: system glyph fades out over the identical
+            // in-app glyph while the wavy loader fades in below it.
+            pv.animate().alpha(0f)
+                    .setInterpolator(Motion.FAST_OUT_SLOW_IN)
+                    .setDuration(Motion.scaledDuration(300))
+                    .withEndAction(() -> {
+                        try {
+                            provider.remove();
+                        } catch (Throwable ignored) { }
+                        if (splashProvider == provider) splashProvider = null;
+                        splashProviderRemoved = true;
+                    }).start();
+        }
+        splash.postDelayed(() -> ensureSplashProviderRemoved(splash), 2500);
     }
 
     /** Idempotently removes the captured system splash provider after two frames. */
@@ -648,10 +681,20 @@ public class MainActivity extends AppCompatActivity {
                 badge.getLocationInWindow(bLoc);
                 float bcx = bLoc[0] + badge.getWidth() / 2f;
                 float bcy = bLoc[1] + badge.getHeight() / 2f;
+                if (!splashCaptured) {
+                    try {
+                        float iconPx = getResources().getDimension(
+                                androidx.core.splashscreen.R.dimen.splashscreen_icon_size_no_background);
+                        splashCaptureSize = iconPx * 0.6f;
+                        splashCaptureCx = bcx;
+                        splashCaptureCy = bcy;
+                        splashCaptured = true;
+                    } catch (Throwable ignored) { }
+                }
                 if (splashCaptured) {
                     startTx = splashCaptureCx - bcx;
                     startTy = splashCaptureCy - bcy;
-                    float glyphPx = 64f * badge.getResources().getDisplayMetrics().density;
+                    float glyphPx = 96f * badge.getResources().getDisplayMetrics().density;
                     if (glyphPx > 0) startScale = splashCaptureSize / glyphPx;
                 }
                 if (canLand && headerTile != null && headerTile.getWidth() > 0) {
@@ -676,7 +719,7 @@ public class MainActivity extends AppCompatActivity {
                         .setInterpolator(Motion.EMPHASIZED)
                         .setDuration(Motion.scaledDuration(300)).start();
             }
-            removeSplashProviderAfterFrame(splash);
+            fadeSplashProviderDuringMorph(splash);
             final float fStartTx = startTx, fStartTy = startTy, fStartScale = startScale;
             final float fTotalDx = totalDx, fTotalDy = totalDy, fScaleTo = scaleTo;
             final boolean fCanLand = canLand;
@@ -688,16 +731,18 @@ public class MainActivity extends AppCompatActivity {
             }, 750);
         };
         launchBegin = begin;
-        if (headerTile != null) {
-            headerTile.getViewTreeObserver().addOnGlobalLayoutListener(
-                    new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+        View decor = getWindow() != null ? getWindow().getDecorView() : splash;
+        if (decor != null) {
+            decor.getViewTreeObserver().addOnPreDrawListener(
+                    new android.view.ViewTreeObserver.OnPreDrawListener() {
                         @Override
-                        public void onGlobalLayout() {
-                            headerTile.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        public boolean onPreDraw() {
+                            decor.getViewTreeObserver().removeOnPreDrawListener(this);
                             begin.run();
+                            return true;
                         }
                     });
-            splash.postDelayed(begin, Motion.scaledDuration(400));
+            splash.postDelayed(begin, 500);
         } else {
             begin.run();
         }
@@ -721,6 +766,9 @@ public class MainActivity extends AppCompatActivity {
         // Morph (300ms) then flight (650ms); the 750ms hold already elapsed
         // as a real-time delay before this animator started (LastWave).
         final float morphEnd = 300f / 950f;
+        final int splashBlack = androidx.core.content.ContextCompat.getColor(
+                this, R.color.ie_background);
+        final int themeBgColor = Appearance.color(this, R.attr.ieBackground);
         android.animation.ValueAnimator anim = android.animation.ValueAnimator.ofFloat(0f, 1f);
         anim.setDuration(Motion.scaledDuration(950));
         anim.setInterpolator(new android.view.animation.LinearInterpolator());
@@ -753,7 +801,11 @@ public class MainActivity extends AppCompatActivity {
                 badge.setScaleY(s);
                 if (!canLand) badge.setAlpha(1f - flight);
             }
-            if (splashBg != null) splashBg.setAlpha(1f - flight);
+            if (splashBg != null) {
+                splashBg.setBackgroundColor((Integer) new android.animation.ArgbEvaluator().evaluate(
+                        morph, splashBlack, themeBgColor));
+                splashBg.setAlpha(1f - flight);
+            }
         });
         anim.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
