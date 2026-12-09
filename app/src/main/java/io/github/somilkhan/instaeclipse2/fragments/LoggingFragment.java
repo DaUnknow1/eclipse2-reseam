@@ -1,5 +1,7 @@
 package io.github.somilkhan.instaeclipse2.fragments;
 
+import com.example.liquidglass.LiquidGlassDialogBuilder;
+
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -851,7 +853,7 @@ public class LoggingFragment extends Fragment {
     private void clearLogs() {
         Context ctx = getContext();
         if (ctx == null) return;
-        new MaterialAlertDialogBuilder(ctx)
+        new LiquidGlassDialogBuilder(ctx)
                 .setTitle(R.string.logs_clear_confirm_title)
                 .setMessage(R.string.logs_clear_confirm_body)
                 .setNegativeButton(R.string.ig_dialog_cancel, null)

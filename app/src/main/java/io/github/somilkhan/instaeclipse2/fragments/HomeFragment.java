@@ -1,5 +1,7 @@
 package io.github.somilkhan.instaeclipse2.fragments;
 
+import com.example.liquidglass.LiquidGlassDialogBuilder;
+
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -88,10 +90,8 @@ public class HomeFragment extends Fragment {
             "disableStoryFlipping", "disableVideoAutoPlay", "spoofLastSeen", "disableRepost", "showFollowerToast",
             "showFeatureToasts", "enableStoryMentions", "disableDiscoverPeople", "enableCopyComment",
             "disableDoubleTapLike", "enableCaptionCopy", "enablePhotoZoom", "removeMetaAI",
-            "hideShareCreateGroup", "hideFeedShareButton", "hideFeedSaveButton", "hideFeedRepostButton", "hideFeedLikeCount", "disableHighlights", "hideHiddenRequests", "removeEmptyBottomSpace",
-            "hideStoryFollowButton", "hideReelsFollowButton", "loopStories", "disableDisappearingSwipe",
-            "hideChatCallButtons", "filterStoryTray", "customLikeAnimation", "customStoryRingSize", "resumeReels",
-            "externalDownloader", "markReadAfterReply",
+            "hideShareCreateGroup", "removeEmptyBottomSpace", "confirmCalls", "confirmLikes", "confirmFollows", "confirmFeedRefresh", "backLeavesHome", "disableSearchHistory", "hideInstants", "hideDmSuggestions",
+            "externalDownloader", "enableStickerDownload", "profileSpoofer", "profileMenuTools", "postCountSpoof", "profileAnalyzer",
             "exactTimestamps", "likeUndo", "profileFollowsYouLabel", "fancyBioFont", "savedOnProfile",
             "storyViewerSearch", "storyLinks", "storyInfo", "commentSearch", "followListExport", "followersHistory",
             // Lock / hide chats
@@ -143,7 +143,11 @@ public class HomeFragment extends Fragment {
             new Shortcut("disableReels", R.string.ig_dialog_distraction_disable_reels, R.drawable.ic_ui_movie, 0xFF30D158),
             new Shortcut("disableStories", R.string.ig_dialog_distraction_disable_stories, R.drawable.ic_ui_story_ring, 0xFF30D158),
             new Shortcut("disableExplore", R.string.ig_dialog_distraction_disable_explore, R.drawable.ic_ui_search, 0xFF30D158),
-            new Shortcut("maxUploadQuality", R.string.ig_dialog_max_upload_quality, R.drawable.ic_ui_upload, 0xFFFF9F0A)
+            new Shortcut("maxUploadQuality", R.string.ig_dialog_max_upload_quality, R.drawable.ic_ui_upload, 0xFFFF9F0A),
+            new Shortcut("confirmCalls", R.string.ig_call_confirm, R.drawable.ic_ui_phone_check, 0xFF5E5CE6),
+            new Shortcut("enableStickerDownload", R.string.ig_feat_sticker_download, R.drawable.ic_ui_sticker_face, 0xFFFF9F0A),
+            new Shortcut("profileAnalyzer", R.string.ig_profile_analyzer, R.drawable.ic_ui_chart_analyzer, 0xFFBF5AF2),
+            new Shortcut("confirmFeedRefresh", R.string.ig_confirm_refresh, R.drawable.ic_ui_sparkle, 0xFF64D2FF)
     );
 
     private SharedPreferences localCache;
@@ -239,6 +243,19 @@ public class HomeFragment extends Fragment {
 
         View featuresRow = view.findViewById(R.id.home_features_row);
         if (featuresRow != null) featuresRow.setOnClickListener(v -> {
+            if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
+                ((io.github.somilkhan.instaeclipse2.MainActivity) getActivity()).selectTab(R.id.nav_features);
+            }
+        });
+
+        View logsRow = view.findViewById(R.id.home_logs_row);
+        if (logsRow != null) logsRow.setOnClickListener(v -> {
+            if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
+                ((io.github.somilkhan.instaeclipse2.MainActivity) getActivity()).selectTab(R.id.nav_logs);
+            }
+        });
+        View backupRow = view.findViewById(R.id.home_backup_row);
+        if (backupRow != null) backupRow.setOnClickListener(v -> {
             if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
                 ((io.github.somilkhan.instaeclipse2.MainActivity) getActivity()).selectTab(R.id.nav_features);
             }
@@ -674,7 +691,7 @@ public class HomeFragment extends Fragment {
             checked[i] = current.contains(CATALOG.get(i).key);
         }
 
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(R.string.home_shortcuts_dialog_title)
                 .setMultiChoiceItems(labels, checked, (dialog, which, isChecked) -> {
                     if (isChecked) {

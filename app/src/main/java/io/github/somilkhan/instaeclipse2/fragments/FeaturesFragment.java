@@ -1,5 +1,7 @@
 package io.github.somilkhan.instaeclipse2.fragments;
 
+import com.example.liquidglass.LiquidGlassDialogBuilder;
+
 import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -691,7 +693,7 @@ public class FeaturesFragment extends Fragment {
                             return;
                         }
                         if (item.isExtreme && checked) {
-                            new MaterialAlertDialogBuilder(itemHolder.itemView.getContext())
+                            new LiquidGlassDialogBuilder(itemHolder.itemView.getContext())
                                     .setTitle(getString(R.string.ig_dialog_distraction_extreme_title))
                                     .setMessage(getString(R.string.ig_dialog_distraction_extreme_message))
                                     .setPositiveButton(getString(R.string.ig_dialog_yes), (dialog, which) -> {
@@ -846,10 +848,6 @@ public class FeaturesFragment extends Fragment {
     /** @param animate false for live search updates (no header transition / list slide-in per keystroke). */
     private void showMenu(String title, List<Object> definitions, boolean animate) {
         boolean isMain = title.equals(getString(R.string.features));
-        if (animate) {
-            ViewGroup topBar = fragmentView.findViewById(R.id.top_bar);
-            TransitionManager.beginDelayedTransition(topBar, new AutoTransition().setDuration(200));
-        }
 
         // Remember where the main list was, so Back from a section returns to the same spot.
         if (!isMain && "main".equals(currentMenu) && !isSearching()
@@ -899,19 +897,19 @@ public class FeaturesFragment extends Fragment {
             recyclerFeatures.setTranslationY(0f);
             adapter.setItems(displayList);
             recyclerFeatures.scrollToPosition(0);
+            syncChromeToTop();
             return;
         }
 
         recyclerFeatures.setAlpha(0f);
-        recyclerFeatures.setTranslationY(60f);
 
         adapter.setItems(displayList);
         recyclerFeatures.scrollToPosition(0);
 
+        syncChromeToTop();
         recyclerFeatures.animate()
                 .alpha(1f)
-                .translationY(0f)
-                .setDuration(250)
+                .setDuration(180)
                 .setInterpolator(new DecelerateInterpolator())
                 .start();
     }
@@ -977,7 +975,7 @@ public class FeaturesFragment extends Fragment {
             } catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
         }
         if (target == null) {
-            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+            new LiquidGlassDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
                     .setMessage(R.string.patch_diagnostics_no_instagram)
                     .setPositiveButton(android.R.string.ok, null).show();
             return;
@@ -1002,7 +1000,7 @@ public class FeaturesFragment extends Fragment {
                 io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.ACTION_DIAGNOSTICS_REPLY, diagnosticReceiver);
         pendingHolder[0] = diagnosticReply;
         if (diagnosticReply == null) {
-            new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+            new LiquidGlassDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
                     .setMessage(R.string.patch_diagnostics_no_reply)
                     .setPositiveButton(android.R.string.ok, null).show();
         } else {
@@ -1011,7 +1009,7 @@ public class FeaturesFragment extends Fragment {
                     diagnosticReply.cancel();
                     diagnosticReply = null;
                     if (isAdded()) {
-                        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
+                        new LiquidGlassDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title)
                                 .setMessage(R.string.patch_diagnostics_no_reply)
                                 .setPositiveButton(android.R.string.ok, null).show();
                     }
@@ -1030,7 +1028,7 @@ public class FeaturesFragment extends Fragment {
         ScrollView scroll = new ScrollView(requireContext());
         scroll.addView(body);
         final String finalReport = report;
-        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title).setView(scroll)
+        new LiquidGlassDialogBuilder(requireContext()).setTitle(R.string.patch_diagnostics_title).setView(scroll)
                 .setNegativeButton(R.string.logging_copy, (dialog, which) -> {
                     android.content.ClipboardManager clipboard = (android.content.ClipboardManager)
                             requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
@@ -1060,7 +1058,7 @@ public class FeaturesFragment extends Fragment {
 
     /** Switches added in this release (catalog entries carry their own "since"). */
     private static final java.util.Set<String> NEW_FLAGS = java.util.Collections.unmodifiableSet(new java.util.HashSet<>(
-            java.util.Arrays.asList("profileFollowsYouLabel", "confirmFollow", "confirmUnfollow")));
+            java.util.Arrays.asList("confirmCalls", "confirmLikes", "confirmFollows", "confirmFeedRefresh", "backLeavesHome", "disableSearchHistory", "hideInstants", "hideDmSuggestions", "enableStickerDownload", "profileSpoofer", "profileMenuTools", "postCountSpoof", "profileAnalyzer")));
 
     private FeatureItem createSwitch(int iconRes, String accentHex, String title, String prefKey) {
         FeatureItem item = createSwitch(title, prefKey);
@@ -1157,10 +1155,10 @@ public class FeaturesFragment extends Fragment {
 
         c.add(new Category("downloader", GROUP_MEDIA, R.drawable.ic_ui_download, A_MEDIA, getString(R.string.ig_dialog_menu_downloader), this::buildDownloaderDefs, this::loadDownloaderMenu));
         c.add(new Category("postmenu", GROUP_MEDIA, R.drawable.ic_ui_features, A_MEDIA, getString(R.string.menu_post_menu), this::buildPostMenuDefs, this::loadPostMenuMenu));
+        c.add(new Category("quality", GROUP_MEDIA, R.drawable.ic_ui_sparkle, A_MEDIA, getString(R.string.menu_quality), this::buildQualityDefs, this::loadQualityMenu));
 
         c.add(new Category("interactions", GROUP_SOCIAL, R.drawable.ic_ui_heart, A_SOCIAL, getString(R.string.menu_likes_comments), this::buildInteractionsDefs, this::loadInteractionsMenu));
         c.add(new Category("profiles", GROUP_SOCIAL, R.drawable.ic_ui_at, A_SOCIAL, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
-        c.add(new Category("gestures", GROUP_SOCIAL, R.drawable.ic_ui_tune, A_SOCIAL, getString(R.string.cat_section_gestures), this::buildGesturesDefs, this::loadGesturesMenu));
 
         c.add(new Category("app", GROUP_TOOLS, R.drawable.ic_ui_settings_gear, A_TOOLS, getString(R.string.menu_app), this::buildAppDefs, this::loadAppMenu));
         c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_ui_terminal, A_TOOLS, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));
@@ -1173,6 +1171,10 @@ public class FeaturesFragment extends Fragment {
     /** Scroll state of the main list, saved when a section opens and restored on Back. */
     private int[] mainListState;
 
+    private void syncChromeToTop() {
+        if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity ma) ma.syncChromeTo(0);
+    }
+
     private void loadMainMenu() {
         final boolean fromSection = !"main".equals(currentMenu);
         final int[] saved = mainListState;
@@ -1180,6 +1182,8 @@ public class FeaturesFragment extends Fragment {
         currentMenu = "main";
         if (fromSection && saved != null && recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm) {
             lm.scrollToPositionWithOffset(Math.min(saved[0], Math.max(0, adapter.getItemCount() - 1)), saved[1]);
+            if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity ma)
+                ma.syncChromeTo(recyclerFeatures.computeVerticalScrollOffset());
         }
         if (!fromSection) mainListState = null;
     }
@@ -1429,7 +1433,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createSwitch(R.drawable.ic_ui_eye, "#5E5CE6", getString(R.string.ig_dialog_ghost_read_receipt_chats), "readReceiptChats"),
                 createSwitch(R.drawable.ic_ui_timer, "#5E5CE6", getString(R.string.ig_dialog_misc_spoof_last_seen), "spoofLastSeen"),
-                createSwitch(R.drawable.ic_ui_search, "#5E5CE6", getString(R.string.ig_disable_search_history), "disableSearchHistory"),
+                createSwitch(R.drawable.ic_ui_search_off, "#5E5CE6", getString(R.string.ig_disable_search_history), "disableSearchHistory"),
                 createExtrasSwitch("#5E5CE6", "airplaneMode")
         ));
 
@@ -1469,12 +1473,11 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_block, "#5E5CE6", getString(R.string.ig_feat_hide_chat_call_buttons), "hideChatCallButtons"),
                 createSwitch(R.drawable.ic_ui_block, "#5E5CE6", getString(R.string.ig_feat_disable_disappearing_swipe), "disableDisappearingSwipe"),
                 createSwitch(R.drawable.ic_ui_chat, "#5E5CE6", getString(R.string.ig_feat_mark_read_after_reply), "markReadAfterReply"),
-                createSwitch(R.drawable.ic_ui_chat, "#5E5CE6", getString(R.string.ig_call_confirm), "confirmCalls"),
+                createSwitch(R.drawable.ic_ui_phone_check, "#5E5CE6", getString(R.string.ig_call_confirm), "confirmCalls"),
                 createSwitch(R.drawable.ic_ui_block, "#5E5CE6", getString(R.string.ig_hide_dm_suggestions), "hideDmSuggestions"),
-                createSwitch(R.drawable.ic_ui_block, "#5E5CE6", getString(R.string.ig_hide_instants), "hideInstants")
+                createSwitch(R.drawable.ic_ui_bolt_off, "#5E5CE6", getString(R.string.ig_hide_instants), "hideInstants")
         ));
 
-        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES, A_PRIVACY);
         return defs;
     }
 
@@ -1533,7 +1536,6 @@ public class FeaturesFragment extends Fragment {
                 createExtrasSwitch("#FF453A", "hideOnboardingPrompts")
         ));
 
-        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY, A_PRIVACY);
         return defs;
     }
 
@@ -1554,14 +1556,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_sparkle, "#64D2FF", getString(R.string.ig_dialog_clean_feed_hide_plus), "hidePlusUpsells"),
                 createSwitch(R.drawable.ic_ui_sparkle, "#64D2FF", getString(R.string.ig_dialog_clean_feed_following_only), "followingOnlyFeed"),
                 createExtrasSwitch("#64D2FF", "hideStoriesTray"),
-                createSwitch(R.drawable.ic_ui_block, "#64D2FF", getString(R.string.ig_dialog_misc_disable_discover_people), "disableDiscoverPeople"),
-                createSwitch(R.drawable.ic_ui_block, "#64D2FF", getString(R.string.ig_feat_hide_feed_share), "hideFeedShareButton"),
-                createSwitch(R.drawable.ic_ui_block, "#64D2FF", getString(R.string.ig_feat_hide_feed_save), "hideFeedSaveButton"),
-                createSwitch(R.drawable.ic_ui_block, "#64D2FF", getString(R.string.ig_feat_hide_feed_repost), "hideFeedRepostButton"),
-                createSwitch(R.drawable.ic_ui_block, "#64D2FF", getString(R.string.ig_feat_hide_feed_like_count), "hideFeedLikeCount"),
-                createSwitch(R.drawable.ic_ui_block, "#64D2FF", getString(R.string.ig_feat_disable_highlights), "disableHighlights"),
-                createSwitch(R.drawable.ic_ui_sparkle, "#64D2FF", getString(R.string.ig_feat_custom_like_animation), "customLikeAnimation"),
-                likeAnimationItem()
+                createSwitch(R.drawable.ic_ui_block, "#64D2FF", getString(R.string.ig_dialog_misc_disable_discover_people), "disableDiscoverPeople")
         ));
 
         defs.add(getString(R.string.feat_options));
@@ -1575,7 +1570,6 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_sparkle, "#64D2FF", getString(R.string.ig_confirm_refresh), "confirmFeedRefresh")
         ));
 
-        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED, A_APPEARANCE);
         return defs;
     }
 
@@ -1655,7 +1649,7 @@ public class FeaturesFragment extends Fragment {
         defs.add(Arrays.asList(
                 createExtrasSwitch("#30D158", "disableSwipeToCamera"),
                 createSwitch(R.drawable.ic_ui_tune, "#30D158", getString(R.string.ig_feat_remove_bottom_space), "removeEmptyBottomSpace"),
-                createSwitch(R.drawable.ic_ui_block, "#30D158", getString(R.string.ig_back_leaves_home), "backLeavesHome")
+                createSwitch(R.drawable.ic_ui_home_back, "#30D158", getString(R.string.ig_back_leaves_home), "backLeavesHome")
         ));
 
         return defs;
@@ -1715,7 +1709,7 @@ public class FeaturesFragment extends Fragment {
         box.addView(list);
         box.addView(hint);
         box.setPadding(pad, 0, pad, 0);
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(R.string.ig_nav_tab_order)
                 .setView(box)
                 .setPositiveButton(android.R.string.ok, (d, w) -> saveTabOrder(String.join(",", order)))
@@ -1741,7 +1735,7 @@ public class FeaturesFragment extends Fragment {
         android.widget.FrameLayout box = new android.widget.FrameLayout(requireContext());
         box.setPadding(pad, pad / 2, pad, 0);
         box.addView(input);
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(R.string.ig_dialog_extras_share_domain)
                 .setMessage(R.string.ig_dialog_extras_share_domain_hint)
                 .setView(box)
@@ -1802,7 +1796,7 @@ public class FeaturesFragment extends Fragment {
         rows[presets.length] = checked == presets.length
                 ? getString(R.string.ig_timestamp_format_custom) + "  ·  " + timestampFormatName(current)
                 : getString(R.string.ig_timestamp_format_custom);
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(R.string.ig_timestamp_format)
                 .setSingleChoiceItems(rows, checked, (d, which) -> {
                     d.dismiss();
@@ -1840,7 +1834,7 @@ public class FeaturesFragment extends Fragment {
             public void afterTextChanged(android.text.Editable s) { update.run(); }
         });
         update.run();
-        new MaterialAlertDialogBuilder(c)
+        new LiquidGlassDialogBuilder(c)
                 .setTitle(R.string.ig_timestamp_format_custom)
                 .setMessage(R.string.ig_timestamp_format_custom_hint)
                 .setView(box)
@@ -1876,7 +1870,7 @@ public class FeaturesFragment extends Fragment {
     private void showStartupTabDialog() {
         String[] tabs = io.github.somilkhan.instaeclipse2.mods.ui.StartupTabHook.TABS;
         int current = Math.max(Arrays.asList(tabs).indexOf(localCache.getString("startupTab", "")), 0);
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(R.string.ig_dialog_extras_startup_tab)
                 .setSingleChoiceItems(startupTabNames(), current, (d, which) -> {
                     localCache.edit().putString("startupTab", tabs[which]).commit();
@@ -1929,11 +1923,10 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_comment), "enableCopyComment"),
                 createSwitch(R.drawable.ic_ui_search, A_SOCIAL, getString(R.string.ig_dialog_misc_comment_search), "commentSearch"),
                 createSwitch(R.drawable.ic_ui_content_copy, A_SOCIAL, getString(R.string.ig_dialog_misc_copy_caption), "enableCaptionCopy"),
-                createSwitch(R.drawable.ic_ui_heart, A_SOCIAL, getString(R.string.ig_confirm_likes), "confirmLikes"),
+                createSwitch(R.drawable.ic_ui_heart_check, A_SOCIAL, getString(R.string.ig_confirm_likes), "confirmLikes"),
                 createSwitch(R.drawable.ic_ui_at, A_SOCIAL, getString(R.string.ig_confirm_follows), "confirmFollows")
         ));
 
-        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES, A_SOCIAL);
         return defs;
     }
 
@@ -1956,7 +1949,6 @@ public class FeaturesFragment extends Fragment {
 
     private List<Object> buildGesturesDefs() {
         List<Object> defs = new ArrayList<>();
-        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES, A_SOCIAL);
         return defs;
     }
 
@@ -1982,13 +1974,12 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_download, A_SOCIAL, getString(R.string.ig_dialog_misc_follow_export), "followListExport"),
                 createSwitch(R.drawable.ic_ui_eye, A_SOCIAL, getString(R.string.ig_feat_followers_history), "followersHistory"),
                 createSwitch(R.drawable.ic_ui_save, A_SOCIAL, getString(R.string.ig_saved_on_profile), "savedOnProfile"),
-                createSwitch(R.drawable.ic_ui_at, A_SOCIAL, getString(R.string.ig_profile_spoofer), "profileSpoofer"),
+                createSwitch(R.drawable.ic_ui_phone_spoof, A_SOCIAL, getString(R.string.ig_profile_spoofer), "profileSpoofer"),
                 createSwitch(R.drawable.ic_ui_at, A_SOCIAL, getString(R.string.ig_profile_menu_tools), "profileMenuTools"),
-                createSwitch(R.drawable.ic_ui_heart, A_SOCIAL, getString(R.string.ig_post_counts_feature), "postCountSpoof"),
-                createSwitch(R.drawable.ic_ui_eye, A_SOCIAL, getString(R.string.ig_profile_analyzer), "profileAnalyzer")
+                createSwitch(R.drawable.ic_ui_hash_counts, A_SOCIAL, getString(R.string.ig_post_counts_feature), "postCountSpoof"),
+                createSwitch(R.drawable.ic_ui_chart_analyzer, A_SOCIAL, getString(R.string.ig_profile_analyzer), "profileAnalyzer")
         ));
 
-        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES, A_SOCIAL);
         return defs;
     }
 
@@ -2061,7 +2052,7 @@ public class FeaturesFragment extends Fragment {
         Context ctx = requireContext();
         boolean trusted = io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.isTrusted(ctx, pkg);
         String sha = io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.signerSha256(ctx, pkg);
-        MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(ctx)
+        MaterialAlertDialogBuilder b = new LiquidGlassDialogBuilder(ctx)
                 .setTitle(appLabel(pkg))
                 .setMessage(getString(R.string.ie_clone_dialog, pkg,
                         io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust.pretty(sha)))
@@ -2152,7 +2143,7 @@ public class FeaturesFragment extends Fragment {
             labels[i + 1] = io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimations.label(known[i]);
         }
         int sel = Math.max(0, Arrays.asList(values).indexOf(localCache.getString("likeAnimation", values[0])));
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(R.string.ig_feat_like_animation_pick)
                 .setSingleChoiceItems(labels, sel, (d, which) -> {
                     putStringPref("likeAnimation", values[which]);
@@ -2171,7 +2162,7 @@ public class FeaturesFragment extends Fragment {
         java.util.Set<String> current = io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilter.parseCsv(localCache.getString(key, ""));
         boolean[] checked = new boolean[choices.length];
         for (int i = 0; i < choices.length; i++) checked[i] = current.contains(choices[i]);
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(titleRes)
                 .setMultiChoiceItems(choices, checked, (d, which, on) -> checked[which] = on)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
@@ -2194,7 +2185,7 @@ public class FeaturesFragment extends Fragment {
             labels[i] = values[i] + "%";
             if (values[i] == current) sel = i;
         }
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(R.string.ig_feat_story_ring_size_value)
                 .setMessage(R.string.ig_feat_restart_needed)
                 .setSingleChoiceItems(labels, sel, (d, which) -> {
@@ -2226,7 +2217,7 @@ public class FeaturesFragment extends Fragment {
         android.widget.FrameLayout box = new android.widget.FrameLayout(requireContext());
         box.setPadding(pad, pad / 2, pad, 0);
         box.addView(input);
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(titleRes)
                 .setView(box)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
@@ -2279,9 +2270,9 @@ public class FeaturesFragment extends Fragment {
         long[] durations = io.github.somilkhan.instaeclipse2.utils.feature.FocusLock.DURATIONS_MS;
         String[] labels = new String[durations.length];
         for (int i = 0; i < durations.length; i++) labels[i] = io.github.somilkhan.instaeclipse2.utils.feature.FocusLock.format(durations[i]);
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(R.string.ig_focus_lock_pick)
-                .setItems(labels, (d, which) -> new MaterialAlertDialogBuilder(requireContext())
+                .setItems(labels, (d, which) -> new LiquidGlassDialogBuilder(requireContext())
                         .setTitle(R.string.ig_focus_lock)
                         .setMessage(getString(R.string.ig_focus_lock_confirm, labels[which]))
                         .setPositiveButton(R.string.ig_focus_lock_start, (d2, w2) -> {
@@ -2318,7 +2309,7 @@ public class FeaturesFragment extends Fragment {
             labels[i] = values[i] + " MB";
             if (values[i] == current) sel = i;
         }
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(getString(R.string.ig_dialog_section_auto_clear_cache))
                 .setSingleChoiceItems(labels, sel, (dialog, which) -> {
                     putIntPref("autoClearCacheSizeMb", values[which]);
@@ -2494,7 +2485,7 @@ public class FeaturesFragment extends Fragment {
             labels[i] = darkModeLabel(values[i]);
             if (values[i] == current) sel = i;
         }
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(getString(R.string.theme_dark_mode))
                 .setSingleChoiceItems(labels, sel, (dialog, which) -> {
                     putIntPref("themePresetId", values[which]);
@@ -2516,7 +2507,7 @@ public class FeaturesFragment extends Fragment {
             labels[i] = lightModeLabel(values[i]);
             if (values[i] == current) sel = i;
         }
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(getString(R.string.theme_light_mode))
                 .setSingleChoiceItems(labels, sel, (dialog, which) -> {
                     int value = values[which];
@@ -2560,9 +2551,6 @@ public class FeaturesFragment extends Fragment {
         List<Object> defs = new ArrayList<>();
         int current = localCache.getInt("forceReelQuality", 0);
 
-        defs.add(getString(R.string.ig_dialog_section_quality));
-        defs.add(Arrays.asList(createClickable(R.drawable.ic_ui_movie, "#32D74B",
-                getString(R.string.ig_dialog_quality_force_reels) + ": " + qualityLabel(current), () -> pickQuality(current))));
 
         defs.add(getString(R.string.ig_nav_name_reels));
         defs.add(Arrays.asList(
@@ -2570,12 +2558,9 @@ public class FeaturesFragment extends Fragment {
                 createExtrasSwitch("#32D74B", "reelsLockScroll"),
                 createSwitch(R.drawable.ic_ui_movie, "#32D74B", getString(R.string.ig_dialog_downloader_reel_scrubber), "forceReelScrubber"),
                 createSwitch(R.drawable.ic_ui_movie, "#32D74B", getString(R.string.ig_dialog_reels_hold_left_slow), "holdLeftSlowMotion"),
-                createSwitch(R.drawable.ic_ui_block, "#32D74B", getString(R.string.ig_dialog_misc_disable_repost), "disableRepost"),
-                createSwitch(R.drawable.ic_ui_block, "#32D74B", getString(R.string.ig_feat_hide_reels_follow), "hideReelsFollowButton"),
-                createSwitch(R.drawable.ic_ui_movie, "#32D74B", getString(R.string.ig_feat_resume_reels), "resumeReels")
+                createSwitch(R.drawable.ic_ui_block, "#32D74B", getString(R.string.ig_dialog_misc_disable_repost), "disableRepost")
         ));
 
-        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS, A_APPEARANCE);
         return defs;
     }
 
@@ -2586,31 +2571,62 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_at, "#32D74B", getString(R.string.ig_dialog_misc_view_story_mentions), "enableStoryMentions"),
                 createSwitch(R.drawable.ic_ui_link, "#32D74B", getString(R.string.ig_dialog_misc_story_links), "storyLinks"),
                 createSwitch(R.drawable.ic_ui_info, "#32D74B", getString(R.string.ig_dialog_misc_story_info), "storyInfo"),
-                createSwitch(R.drawable.ic_ui_search, "#32D74B", getString(R.string.ig_dialog_misc_viewer_search), "storyViewerSearch"),
-                createSwitch(R.drawable.ic_ui_block, "#32D74B", getString(R.string.ig_feat_hide_story_follow), "hideStoryFollowButton"),
-                createSwitch(R.drawable.ic_ui_story_ring, "#32D74B", getString(R.string.ig_feat_loop_stories), "loopStories")
-        ));
-
-        FeatureItem types = createClickable(R.drawable.ic_ui_tune, "#32D74B", getString(R.string.ig_feat_story_filter_types) + "  ·  "
-                + countOrNone(localCache.getString("storyFilterTypes", "")), this::pickStoryFilterTypes);
-        types.requiresAnyOf = Arrays.asList("filterStoryTray");
-        FeatureItem users = createClickable(R.drawable.ic_ui_tune, "#32D74B", getString(R.string.ig_feat_story_filter_users) + "  ·  "
-                + countOrNone(localCache.getString("storyFilterUsers", "")), () -> pickCsvSet(R.string.ig_feat_story_filter_users,
-                io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilter.USER_CHOICES, "storyFilterUsers"));
-        users.requiresAnyOf = Arrays.asList("filterStoryTray");
-        FeatureItem ring = createClickable(R.drawable.ic_ui_story_ring, "#32D74B", getString(R.string.ig_feat_story_ring_size_value) + "  ·  "
-                + io.github.somilkhan.instaeclipse2.mods.piko.StoryRingSize.clamp(localCache.getInt("storyRingSizeDp",
-                        io.github.somilkhan.instaeclipse2.mods.piko.StoryRingSize.DEFAULT_DP)) + "%", this::pickStoryRingSize);
-        ring.requiresAnyOf = Arrays.asList("customStoryRingSize");
-        defs.add(getString(R.string.ig_feat_filter_story_tray));
-        defs.add(Arrays.asList(
-                createSwitch(R.drawable.ic_ui_block, "#32D74B", getString(R.string.ig_feat_filter_story_tray), "filterStoryTray"),
-                types, users,
-                createSwitch(R.drawable.ic_ui_story_ring, "#32D74B", getString(R.string.ig_feat_story_ring_size), "customStoryRingSize"),
-                ring
+                createSwitch(R.drawable.ic_ui_search, "#32D74B", getString(R.string.ig_dialog_misc_viewer_search), "storyViewerSearch")
         ));
 
         return defs;
+    }
+
+    private void loadQualityMenu() {
+        showMenu(getString(R.string.menu_quality), buildQualityDefs());
+        currentMenu = "quality";
+    }
+
+    private List<Object> buildQualityDefs() {
+        List<Object> defs = new ArrayList<>();
+        int current = localCache.getInt("forceReelQuality", 0);
+        defs.add(Arrays.asList(
+                createClickable(R.drawable.ic_ui_movie, "#FF9F0A",
+                        getString(R.string.ig_dialog_quality_force_reels) + ": " + qualityLabel(current), () -> pickQuality(current)),
+                createExtrasSwitch("#FF9F0A", "highResolutionImages"),
+                createSwitch(R.drawable.ic_ui_upload, "#FF9F0A", getString(R.string.ig_dialog_max_upload_quality), "maxUploadQuality"),
+                createClickable(R.drawable.ic_ui_phone_spoof, "#FF9F0A", spoofDeviceLabel(), this::showSpoofDeviceDialog)
+        ));
+        return defs;
+    }
+
+    private String[] spoofDeviceNames() {
+        String[] ids = io.github.somilkhan.instaeclipse2.mods.misc.DeviceSpoofHook.DEVICES;
+        String[] names = new String[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+            String n = io.github.somilkhan.instaeclipse2.mods.misc.DeviceSpoofHook.deviceName(ids[i]);
+            names[i] = n != null ? n : getString(R.string.ig_dialog_extras_share_domain_off);
+        }
+        return names;
+    }
+
+    private String spoofDeviceLabel() {
+        int i = Arrays.asList(io.github.somilkhan.instaeclipse2.mods.misc.DeviceSpoofHook.DEVICES).indexOf(localCache.getString("spoofDevice", ""));
+        return getString(R.string.ig_spoof_device) + "  \u00b7  " + spoofDeviceNames()[Math.max(i, 0)];
+    }
+
+    private void showSpoofDeviceDialog() {
+        String[] ids = io.github.somilkhan.instaeclipse2.mods.misc.DeviceSpoofHook.DEVICES;
+        int current = Math.max(Arrays.asList(ids).indexOf(localCache.getString("spoofDevice", "")), 0);
+        new LiquidGlassDialogBuilder(requireContext())
+                .setTitle(R.string.ig_spoof_device)
+                .setSingleChoiceItems(spoofDeviceNames(), current, (d, which) -> {
+                    localCache.edit().putString("spoofDevice", ids[which]).commit();
+                    makeLocalCacheWorldReadable();
+                    Intent b = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING");
+                    b.putExtra("key", "spoofDevice");
+                    b.putExtra("value", ids[which]);
+                    io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
+                    d.dismiss();
+                    loadQualityMenu();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void pickQuality(int current) {
@@ -2626,7 +2642,7 @@ public class FeaturesFragment extends Fragment {
             if (values[i] == current) { sel = i; break; }
         }
 
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(getString(R.string.ig_dialog_quality_force_reels))
                 .setSingleChoiceItems(labels, sel, (dialog, which) -> {
                     int value = values[which];
@@ -2641,7 +2657,7 @@ public class FeaturesFragment extends Fragment {
                     io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), b);
 
                     dialog.dismiss();
-                    loadReelsMenu();
+                    loadQualityMenu();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -2675,7 +2691,7 @@ public class FeaturesFragment extends Fragment {
                 createSwitch(R.drawable.ic_ui_download, "#FF9F0A", getString(R.string.ig_dialog_downloader_offer_audio), "offerAudioDownload"),
                 createSwitch(R.drawable.ic_ui_download, "#FF9F0A", getString(R.string.ig_dialog_misc_save_instants), "saveInstants"),
                 createSwitch(R.drawable.ic_ui_download, "#FF9F0A", getString(R.string.ig_dialog_misc_cache_stories), "cacheStories"),
-                createSwitch(R.drawable.ic_ui_download, "#FF9F0A", getString(R.string.ig_feat_sticker_download), "enableStickerDownload")
+                createSwitch(R.drawable.ic_ui_sticker_face, "#FF9F0A", getString(R.string.ig_feat_sticker_download), "enableStickerDownload")
         ));
 
         defs.add(getString(R.string.ie_downloader_mode_hint));
@@ -2697,7 +2713,6 @@ public class FeaturesFragment extends Fragment {
                 createClickable(R.drawable.ic_ui_folder, "#FF9F0A", folderTitle, this::pickDownloadFolder),
                 createClickable(R.drawable.ic_ui_delete, "#FF453A", getString(R.string.feat_downloader_reset_folder), this::resetDownloadFolder)
         ));
-        addCatalog(defs, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS, A_MEDIA);
 
         return defs;
     }
@@ -2710,7 +2725,7 @@ public class FeaturesFragment extends Fragment {
             labels[i] = values[i] == 0 ? getString(R.string.ie_download_best) : getString(R.string.ie_download_ceiling, values[i]);
             if (values[i] == current) selected = i;
         }
-        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.ie_download_quality)
+        new LiquidGlassDialogBuilder(requireContext()).setTitle(R.string.ie_download_quality)
                 .setSingleChoiceItems(labels, selected, (dialog, which) -> {
                     // Choosing an explicit quality opts into the custom downloader; the
                     // original mode has no quality ceiling to apply.
@@ -2964,7 +2979,7 @@ public class FeaturesFragment extends Fragment {
     }
 
     private void restoreDefaultConfig() {
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(getString(R.string.ig_dialog_dev_restore_default_config))
                 .setMessage(getString(R.string.ig_dialog_dev_restore_default_config_confirm))
                 .setPositiveButton(getString(R.string.ig_dialog_yes), (dialog, which) -> {
@@ -3068,7 +3083,7 @@ public class FeaturesFragment extends Fragment {
         flp.topMargin = (int) (14 * d);
         root.addView(footer, flp);
 
-        new MaterialAlertDialogBuilder(ctx)
+        new LiquidGlassDialogBuilder(ctx)
                 .setView(root)
                 .setPositiveButton(R.string.ig_dialog_close, null)
                 .show();
@@ -3162,7 +3177,7 @@ public class FeaturesFragment extends Fragment {
 
     private void requestNotificationPermission(String key) {
         pendingNotificationFeatureKey = key;
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(R.string.feat_download_notifications_title)
                 .setMessage(R.string.feat_download_notifications_body)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
@@ -3203,13 +3218,13 @@ public class FeaturesFragment extends Fragment {
             message.append("• ").append(featureLabel(entry.getKey())).append(" → ")
                     .append(getString(entry.getValue() ? R.string.feat_status_on : R.string.feat_status_off));
         }
-        new MaterialAlertDialogBuilder(requireContext())
+        new LiquidGlassDialogBuilder(requireContext())
                 .setTitle(getString(R.string.feat_staged_review_title, stagedChanges.size()))
                 .setMessage(message.toString())
                 .setPositiveButton(R.string.feat_staged_review_apply, (dialog, which) -> commitStagedChanges())
                 .setNegativeButton(R.string.feat_staged_review_keep, null)
                 .setNeutralButton(R.string.feat_staged_review_discard, (dialog, which) ->
-                        new MaterialAlertDialogBuilder(requireContext())
+                        new LiquidGlassDialogBuilder(requireContext())
                                 .setMessage(getString(R.string.feat_staged_review_discard_confirm, stagedChanges.size()))
                                 .setPositiveButton(R.string.feat_staged_review_discard, (d, w) -> {
                                     stagedChanges.clear();

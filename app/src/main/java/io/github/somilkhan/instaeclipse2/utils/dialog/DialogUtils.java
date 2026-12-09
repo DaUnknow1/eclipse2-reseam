@@ -477,13 +477,12 @@ public class DialogUtils {
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_browsing)));
         LinearLayout browsing = createGroupCard(context);
-        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_sparkle, I18n.t(context, R.string.menu_feed), A_APPEARANCE, () -> showFeedOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED), "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "hideStoriesTray", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "hideFeedShareButton", "hideFeedSaveButton", "hideFeedRepostButton", "hideFeedLikeCount", "disableHighlights", "customLikeAnimation", "confirmFeedRefresh"), "feed"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED)));;
+        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_sparkle, I18n.t(context, R.string.menu_feed), A_APPEARANCE, () -> showFeedOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED), "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "hideStoriesTray", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "confirmFeedRefresh"), "feed"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED)));;
         browsing.addView(createMenuRow(context, R.drawable.ic_tune, I18n.t(context, R.string.menu_navigation), A_APPEARANCE, () -> showNavigationOptions(context), navCount(context), "navigation"));
         browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_movie, I18n.t(context, R.string.menu_reels), A_APPEARANCE, () -> showReelsOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS), "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "hideReelsFollowButton", "resumeReels"), "reels"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS)));
-        browsing.addView(createMenuRow(context, R.drawable.ic_story_ring, I18n.t(context, R.string.menu_stories), A_APPEARANCE, () -> showStoriesOptions(context), onCount(context, "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch", "hideStoryFollowButton", "loopStories", "filterStoryTray", "customStoryRingSize"), "stories"));
-        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_at, I18n.t(context, R.string.menu_profiles), A_APPEARANCE, () -> showProfilesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES), "profileFollowsYouLabel", "fancyBioFont", "copyProfileUsername", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton", "profileSpoofer", "profileMenuTools", "postCountSpoof", "profileAnalyzer"), "profiles"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES)));
+        browsing.addView(createMenuRow(context, R.drawable.ic_story_ring, I18n.t(context, R.string.menu_stories), A_APPEARANCE, () -> showStoriesOptions(context), onCount(context, "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch"), "stories"));
+        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_at, I18n.t(context, R.string.menu_profiles), A_APPEARANCE, () -> showProfilesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES), "profileFollowsYouLabel", "fancyBioFont", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton", "profileSpoofer", "profileMenuTools", "postCountSpoof", "profileAnalyzer"), "profiles"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES)));
         browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_heart, I18n.t(context, R.string.menu_likes_comments), A_APPEARANCE, () -> showLikesCommentsOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES), "disableDoubleTapLike", "likeUndo", "enableCopyComment", "commentSearch", "enableCaptionCopy", "confirmLikes", "confirmFollows"), "interactions"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES)));
-        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_tune, I18n.t(context, R.string.cat_section_gestures), A_APPEARANCE, () -> showGesturesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES)), "gestures"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES)));
         mainLayout.addView(browsing);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_media)));
@@ -1757,7 +1756,7 @@ public class DialogUtils {
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_eye, "#5E5CE6", R.string.ig_dialog_ghost_read_receipt_chats, "readReceiptChats"),
                 flagSwitch(context, R.drawable.ic_timer, "#5E5CE6", R.string.ig_dialog_misc_spoof_last_seen, "spoofLastSeen"),
-                flagSwitch(context, R.drawable.ic_search, "#5E5CE6", R.string.ig_disable_search_history, "disableSearchHistory"),
+                flagSwitch(context, R.drawable.ic_ui_search_off, "#5E5CE6", R.string.ig_disable_search_history, "disableSearchHistory"),
                 // Airplane mode takes effect at once: stop / restart the live MQTT connection.
                 extraSwitch(context, "#5E5CE6", "airplaneMode", io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook::apply)));
 
@@ -1792,12 +1791,11 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_feat_hide_chat_call_buttons, "hideChatCallButtons"),
                 flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_feat_disable_disappearing_swipe, "disableDisappearingSwipe"),
                 flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_feat_mark_read_after_reply, "markReadAfterReply"),
-                flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_call_confirm, "confirmCalls"),
+                flagSwitch(context, R.drawable.ic_ui_phone_check, "#5E5CE6", R.string.ig_call_confirm, "confirmCalls"),
                 flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_hide_dm_suggestions, "hideDmSuggestions"),
-                flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_hide_instants, "hideInstants")));
+                flagSwitch(context, R.drawable.ic_ui_bolt_off, "#5E5CE6", R.string.ig_hide_instants, "hideInstants")));
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ig_feat_mark_read_after_reply_hint)));
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ie_keep_unsent_in_chat_hint)));
-        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES, A_PRIVACY);
         showSectionDialog(context, I18n.t(context, R.string.menu_messages), layout, () -> {});
     }
 
@@ -1820,7 +1818,6 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_sparkle, "#FF453A", R.string.ig_dialog_misc_remove_meta_ai, "removeMetaAI"),
                 extraSwitch(context, "#FF453A", "hideOnboardingPrompts")));
 
-        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY, A_PRIVACY);
         showSectionDialog(context, I18n.t(context, R.string.menu_ads_tracking), layout, () -> {});
     }
 
@@ -2189,21 +2186,8 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_sparkle, "#64D2FF", R.string.ig_dialog_clean_feed_hide_plus, "hidePlusUpsells"),
                 flagSwitch(context, R.drawable.ic_sparkle, "#64D2FF", R.string.ig_dialog_clean_feed_following_only, "followingOnlyFeed"),
                 extraSwitch(context, "#64D2FF", "hideStoriesTray"),
-                flagSwitch(context, R.drawable.ic_block, "#64D2FF", R.string.ig_dialog_misc_disable_discover_people, "disableDiscoverPeople"),
-                flagSwitch(context, R.drawable.ic_block, "#64D2FF", R.string.ig_feat_hide_feed_share, "hideFeedShareButton"),
-                flagSwitch(context, R.drawable.ic_block, "#64D2FF", R.string.ig_feat_hide_feed_save, "hideFeedSaveButton"),
-                flagSwitch(context, R.drawable.ic_block, "#64D2FF", R.string.ig_feat_hide_feed_repost, "hideFeedRepostButton"),
-                flagSwitch(context, R.drawable.ic_block, "#64D2FF", R.string.ig_feat_hide_feed_like_count, "hideFeedLikeCount"),
-                flagSwitch(context, R.drawable.ic_block, "#64D2FF", R.string.ig_feat_disable_highlights, "disableHighlights")));
+                flagSwitch(context, R.drawable.ic_block, "#64D2FF", R.string.ig_dialog_misc_disable_discover_people, "disableDiscoverPeople")));
 
-        // Like animation (Piko port)
-        View likePick = createActionRow(context, R.drawable.ic_sparkle, likeAnimationLabel(context), "#64D2FF",
-                v -> showLikeAnimationDialog(context, (TextView) findFirstText(v)));
-        setRowEnabled(likePick, FeatureFlags.customLikeAnimation);
-        layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_sparkle, "#64D2FF", R.string.ig_feat_custom_like_animation, "customLikeAnimation",
-                        () -> setRowEnabled(likePick, FeatureFlags.customLikeAnimation)),
-                likePick));
 
         // feat_options reads "Options:" (written for the companion app), so drop the colon for a header.
         layout.addView(sectionHeader(context, I18n.t(context, R.string.feat_options).replaceAll("[:：]\\s*$", "")));
@@ -2220,10 +2204,9 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_search, "#64D2FF", R.string.ig_dialog_misc_photo_zoom, "enablePhotoZoom"),
                 flagSwitch(context, R.drawable.ic_movie, "#64D2FF", R.string.ig_dialog_misc_disable_video_autoplay, "disableVideoAutoPlay"),
                 flagSwitch(context, R.drawable.ic_restart, "#64D2FF", R.string.ig_confirm_refresh, "confirmFeedRefresh"),
-                createActionRow(context, R.drawable.ic_sparkle, feedCornerLabel(context), "#64D2FF",
+                createActionRow(context, R.drawable.ic_ui_corner_radius, feedCornerLabel(context), "#64D2FF",
                         v -> showFeedCornerDialog(context, (TextView) findFirstText(v)))));
 
-        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED, A_APPEARANCE);
         showSectionDialog(context, I18n.t(context, R.string.menu_feed), layout, () -> {});
     }
 
@@ -2268,7 +2251,6 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_block, "#FF375F", R.string.ig_feat_hide_reels_follow, "hideReelsFollowButton"),
                 flagSwitch(context, R.drawable.ic_movie, "#FF375F", R.string.ig_feat_resume_reels, "resumeReels")));
 
-        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS, A_APPEARANCE);
         showSectionDialog(context, I18n.t(context, R.string.menu_reels), layout, () -> {});
     }
 
@@ -2284,35 +2266,13 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_story_ring, "#FF375F", R.string.ig_feat_loop_stories, "loopStories")));
 
         // Story tray filter and ring size (Piko ports)
-        View types = createActionRow(context, R.drawable.ic_tune, csvLabel(context, R.string.ig_feat_story_filter_types, FeatureFlags.storyFilterTypes), "#FF375F",
-                v -> showCsvSetDialog(context, (TextView) findFirstText(v), R.string.ig_feat_story_filter_types,
-                        io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilter.REEL_TYPES, true));
-        View users = createActionRow(context, R.drawable.ic_tune, csvLabel(context, R.string.ig_feat_story_filter_users, FeatureFlags.storyFilterUsers), "#FF375F",
-                v -> showCsvSetDialog(context, (TextView) findFirstText(v), R.string.ig_feat_story_filter_users,
-                        io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilter.USER_CHOICES, false));
-        View ring = createActionRow(context, R.drawable.ic_story_ring, ringLabel(context), "#FF375F",
-                v -> showRingSizeDialog(context, (TextView) findFirstText(v)));
-        Runnable syncRows = () -> {
-            setRowEnabled(types, FeatureFlags.filterStoryTray);
-            setRowEnabled(users, FeatureFlags.filterStoryTray);
-            setRowEnabled(ring, FeatureFlags.customStoryRingSize);
-        };
-        syncRows.run();
-        layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_feat_filter_story_tray)));
-        layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_block, "#FF375F", R.string.ig_feat_filter_story_tray, "filterStoryTray", syncRows),
-                types, users,
-                flagSwitch(context, R.drawable.ic_story_ring, "#FF375F", R.string.ig_feat_story_ring_size, "customStoryRingSize", syncRows),
-                ring));
-        layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ig_feat_story_ring_size) + ": "
-                + I18n.t(context, R.string.ig_feat_restart_needed)));
         // Story tray size + ring color (Ports)
-        View ringColorRow = createActionRow(context, R.drawable.ic_palette, storyRingColorLabel(context).toString(), "#FF375F",
+        View ringColorRow = createActionRow(context, R.drawable.ic_ui_droplet, storyRingColorLabel(context).toString(), "#FF375F",
                 v -> showStoryRingColorDialog(context, (TextView) findFirstText(v)));
         View ringSwatchText = findFirstText(ringColorRow);
         if (ringSwatchText instanceof TextView tv) tv.setText(storyRingColorLabel(context));
         layout.addView(cardOf(context,
-                createActionRow(context, R.drawable.ic_story_ring, storyTraySizeLabel(context), "#FF375F",
+                createActionRow(context, R.drawable.ic_ui_layers_tray, storyTraySizeLabel(context), "#FF375F",
                         v -> showStoryTraySizeDialog(context, (TextView) findFirstText(v))),
                 ringColorRow));
 
@@ -2406,9 +2366,8 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_dialog_misc_copy_comment, "enableCopyComment"),
                 flagSwitch(context, R.drawable.ic_search, A_SOCIAL, R.string.ig_dialog_misc_comment_search, "commentSearch"),
                 flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_dialog_misc_copy_caption, "enableCaptionCopy"),
-                flagSwitch(context, R.drawable.ic_heart, A_SOCIAL, R.string.ig_confirm_likes, "confirmLikes"),
+                flagSwitch(context, R.drawable.ic_ui_heart_check, A_SOCIAL, R.string.ig_confirm_likes, "confirmLikes"),
                 flagSwitch(context, R.drawable.ic_notification, A_SOCIAL, R.string.ig_confirm_follows, "confirmFollows")));
-        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES, A_SOCIAL);
         showSectionDialog(context, I18n.t(context, R.string.menu_likes_comments), layout, () -> {});
     }
 
@@ -2418,7 +2377,6 @@ public class DialogUtils {
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_notification, A_SOCIAL, R.string.ig_dialog_misc_profile_follows_label, "profileFollowsYouLabel"),
                 flagSwitch(context, R.drawable.ic_notification, A_SOCIAL, R.string.ig_dialog_fancy_bio_font, "fancyBioFont"),
-                flagSwitch(context, R.drawable.ic_content_copy, A_SOCIAL, R.string.ig_dialog_copy_profile_username, "copyProfileUsername"),
                 flagSwitch(context, R.drawable.ic_notification, A_SOCIAL, R.string.ig_dialog_confirm_follow, "confirmFollow"),
                 flagSwitch(context, R.drawable.ic_notification, A_SOCIAL, R.string.ig_dialog_confirm_unfollow, "confirmUnfollow"),
                 flagSwitch(context, R.drawable.ic_block, A_SOCIAL, R.string.ig_dialog_hide_threads_button, "hideThreadsButton"),
@@ -2434,7 +2392,6 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_search, A_SOCIAL, R.string.ig_profile_analyzer, "profileAnalyzer"),
                 createActionRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_pa_watchlist), A_SOCIAL,
                         v -> io.github.somilkhan.instaeclipse2.mods.misc.ProfileAnalyzer.showWatchlist(context))));
-        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES, A_SOCIAL);
         showSectionDialog(context, I18n.t(context, R.string.menu_profiles), layout, () -> {});
     }
 
@@ -2693,7 +2650,6 @@ public class DialogUtils {
 
     private static void showGesturesOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
-        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES, A_SOCIAL);
         showSectionDialog(context, I18n.t(context, R.string.cat_section_gestures), layout, () -> {});
     }
 
@@ -3498,7 +3454,7 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_misc_save_instants, "saveInstants"),
                 // Cache Stories (24h) — keep viewed stories locally so they survive expiry/deletion.
                 flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_misc_cache_stories, "cacheStories"),
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_feat_sticker_download, "enableStickerDownload"),
+                flagSwitch(context, R.drawable.ic_ui_sticker_face, "#FF9F0A", R.string.ig_feat_sticker_download, "enableStickerDownload"),
                 createActionRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_story_cache_view), "#FF9F0A", v -> showCachedStories(context))));
 
         // Where and how files are saved.
@@ -3524,7 +3480,6 @@ public class DialogUtils {
                 folderBlock,
                 flagSwitch(context, R.drawable.ic_folder, "#FF9F0A", R.string.ig_dialog_downloader_username_subfolder, "downloaderUsernameFolder"),
                 flagSwitch(context, R.drawable.ic_timer, "#FF9F0A", R.string.ig_dialog_downloader_add_timestamp, "downloaderAddTimestamp")));
-        addCatalogCard(context, layout, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS, A_MEDIA);
 
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_downloader), layout, () -> {});
     }
@@ -3550,7 +3505,7 @@ public class DialogUtils {
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_max_upload_quality, "maxUploadQuality"),
                 flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_misc_upload_instants, "uploadInstants"),
-                createActionRow(context, R.drawable.ic_movie, spoofDeviceLabel(context), "#FF9F0A",
+                createActionRow(context, R.drawable.ic_ui_phone_spoof, spoofDeviceLabel(context), "#FF9F0A",
                         v -> showSpoofDeviceDialog(context, (TextView) findFirstText(v)))));
         showSectionDialog(context, I18n.t(context, R.string.menu_post_menu), layout, () -> {});
     }

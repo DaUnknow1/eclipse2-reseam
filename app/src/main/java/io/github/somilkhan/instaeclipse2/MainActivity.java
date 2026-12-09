@@ -349,6 +349,20 @@ public class MainActivity extends AppCompatActivity {
         return bars.bottom + Math.round(Motion.dp(this, 12)) + navH + Math.round(Motion.dp(this, 16));
     }
 
+    /** Features sub-menus scroll their own list to the top; the pill/compact bar must follow
+     *  immediately instead of waiting for a scroll callback that may never fire at offset 0. */
+    public void resetChrome() {
+        syncChromeTo(0);
+    }
+
+    /** Syncs pill/edge to a scroller offset without a scroll callback (Features menu changes;
+     *  that tab has no large title, so the compact bar stays clear). */
+    public void syncChromeTo(int y) {
+        if (nav != null) nav.setMinimized(y >= Motion.dp(this, 24));
+        if (topBar != null) topBar.setAlpha(0f);
+        if (edge != null) edge.setProgress(Math.min(1f, Math.max(0f, y / Motion.dp(this, 12))));
+    }
+
     private void onContentView(View view) {
         currentRoot = view;
         // New screen: show the pill, reset the compact title.

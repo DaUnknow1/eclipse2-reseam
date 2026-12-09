@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home (iOS 26 Settings rhythm): large title, a restrained status card with capsule actions,
-     then grouped inset sections with small uppercase grey headers and footnotes, and contributor
-     carousels that start on the content margin. Opaque cards over the grouped background;
-     MainActivity pads the scroller for the status bar and the floating nav pill (tag ie_scroll). -->
+<!-- Home dashboard (redesigned): one scroller, one large title, then grouped cards in a
+     single rhythm — status, shortcuts, manage, how-to, contributors. MainActivity pads
+     the scroller for the status bar and the floating nav pill (tag ie_scroll) and fades
+     the compact title in as the large title passes under it (tag ie_large_title). -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -18,12 +18,12 @@
         android:clipChildren="false"
         android:clipToPadding="false"
         android:orientation="vertical"
-        android:paddingStart="16dp"
+        android:paddingStart="20dp"
         android:paddingTop="8dp"
-        android:paddingEnd="16dp"
+        android:paddingEnd="20dp"
         android:paddingBottom="8dp">
 
-        <!-- ============ LARGE TITLE ============ -->
+        <!-- ============ LARGE TITLE (fixed rhythm: title first, version second) ============ -->
         <TextView
             android:id="@+id/home_large_title"
             android:layout_width="match_parent"
@@ -50,8 +50,7 @@
             android:textAppearance="@style/TextAppearance.IE.Subhead"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
-        <!-- ============ STATUS HERO ============
-             Grouped inset card: identity header, then hairline-separated status rows. -->
+        <!-- ============ STATUS ============ -->
         <io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView
             android:id="@+id/instagram_status_card"
             android:layout_width="match_parent"
@@ -145,7 +144,6 @@
                     android:layout_height="0.5dp"
                     android:layout_marginStart="16dp" />
 
-                <!-- Row: module / install state + variant (trailing value) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -208,7 +206,6 @@
                     android:layout_marginStart="58dp"
                     android:visibility="gone" />
 
-                <!-- Row: is the installed Instagram a version this release was tested on? -->
                 <LinearLayout
                     android:id="@+id/home_compat_row"
                     android:layout_width="match_parent"
@@ -270,7 +267,6 @@
                     android:layout_height="0.5dp"
                     android:layout_marginStart="58dp" />
 
-                <!-- Row: enabled feature count, opens the Features tab -->
                 <LinearLayout
                     android:id="@+id/home_features_row"
                     android:layout_width="match_parent"
@@ -318,7 +314,6 @@
                     android:layout_height="0.5dp"
                     android:layout_marginStart="16dp" />
 
-                <!-- Actions: restrained tinted capsules (iOS "bezeled gray"), not solid tiles. -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -366,7 +361,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="24dp"
             android:gravity="bottom"
             android:orientation="horizontal"
             android:paddingStart="16dp">
@@ -422,8 +417,7 @@
                     android:textAppearance="@style/TextAppearance.IE.Subhead"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:visibility="gone"
-                    app:drawableTint="?attr/colorOnSurfaceVariant"
-                    app:drawableTopCompat="@drawable/ic_ui_edit" />
+                    app:drawableTopCompat="@drawable/sticker_ghost_empty" />
             </LinearLayout>
         </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
 
@@ -437,6 +431,123 @@
             android:text="@string/home_shortcuts_hint"
             android:textAppearance="@style/TextAppearance.IE.Footnote"
             android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <!-- ============ MANAGE ============ -->
+        <TextView
+            style="@style/IeHomeSection"
+            android:text="@string/home_section_manage" />
+
+        <io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/home_logs_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="12dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ui_terminal"
+                        app:tint="?attr/colorPrimary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_logs_row"
+                            android:textAppearance="@style/TextAppearance.IE.Body"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_logs_row_sub"
+                            android:textAppearance="@style/TextAppearance.IE.Footnote"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ui_chevron_right"
+                        app:tint="?attr/colorOutline" />
+                </LinearLayout>
+
+                <View
+                    style="@style/IeHairline"
+                    android:layout_height="0.5dp"
+                    android:layout_marginStart="50dp" />
+
+                <LinearLayout
+                    android:id="@+id/home_backup_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="12dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ui_save"
+                        app:tint="?attr/colorPrimary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_backup_row"
+                            android:textAppearance="@style/TextAppearance.IE.Body"
+                            android:textColor="?attr/colorOnSurface" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_backup_row_sub"
+                            android:textAppearance="@style/TextAppearance.IE.Footnote"
+                            android:textColor="?attr/colorOnSurfaceVariant" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ui_chevron_right"
+                        app:tint="?attr/colorOutline" />
+                </LinearLayout>
+            </LinearLayout>
+        </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
 
         <!-- ============ HOW TO USE ============ -->
         <TextView
@@ -492,11 +603,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clipToPadding="false"
-            android:layout_marginStart="-16dp"
-            android:layout_marginEnd="-16dp"
-            android:paddingStart="16dp"
+            android:layout_marginStart="-20dp"
+            android:layout_marginEnd="-20dp"
+            android:paddingStart="20dp"
             android:paddingTop="2dp"
-            android:paddingEnd="16dp"
+            android:paddingEnd="20dp"
             android:paddingBottom="6dp"
             android:scrollbars="none">
 
@@ -519,11 +630,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clipToPadding="false"
-            android:layout_marginStart="-16dp"
-            android:layout_marginEnd="-16dp"
-            android:paddingStart="16dp"
+            android:layout_marginStart="-20dp"
+            android:layout_marginEnd="-20dp"
+            android:paddingStart="20dp"
             android:paddingTop="2dp"
-            android:paddingEnd="16dp"
+            android:paddingEnd="20dp"
             android:paddingBottom="6dp"
             android:scrollbars="none">
 

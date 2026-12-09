@@ -3,6 +3,11 @@
     <!-- Home dashboard (HomeFragment) -->
     <string name="home_section_quick_actions">Quick actions</string>
     <string name="home_section_shortcuts">Quick shortcuts</string>
+    <string name="home_section_manage">Manage</string>
+    <string name="home_logs_row">Module logs</string>
+    <string name="home_logs_row_sub">See what the hooks are doing</string>
+    <string name="home_backup_row">Backup &amp; restore</string>
+    <string name="home_backup_row_sub">Settings backup lives in Features</string>
 
     <string name="home_status_installed">Installed</string>
     <string name="home_status_not_installed">Not installed</string>
