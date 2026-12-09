@@ -1,10 +1,19 @@
 package io.github.somilkhan.instaeclipse2.ui.glass;
 
 import android.app.Activity;
+import android.app.WallpaperManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.util.TypedValue;
+
+import java.util.HashMap;
+import java.util.Map;
 
 import androidx.annotation.ColorRes;
 import androidx.annotation.NonNull;
@@ -38,7 +47,11 @@ public final class Appearance {
         PORCELAIN(R.style.ThemeOverlay_IE_Palette_Porcelain, R.color.ie_porcelain_primary, R.string.appearance_palette_porcelain),
         AMBER(R.style.ThemeOverlay_IE_Palette_Amber, R.color.ie_amber_primary, R.string.appearance_palette_amber),
         SLATE(R.style.ThemeOverlay_IE_Palette_Slate, R.color.ie_slate_primary, R.string.appearance_palette_slate),
-        PASTEL(R.style.ThemeOverlay_IE_Palette_Pastel, R.color.ie_pastel_primary, R.string.appearance_palette_pastel);
+        PASTEL(R.style.ThemeOverlay_IE_Palette_Pastel, R.color.ie_pastel_primary, R.string.appearance_palette_pastel),
+        // No overlay: colors come from the system wallpaper scheme (API 31+
+        // resource override in wrapBase) or a generated seed palette (< 31).
+        // The swatch res is only a fallback; the UI paints the live seed color.
+        WALLPAPER(0, R.color.ie_pastel_primary, R.string.appearance_palette_wallpaper);
 
         public final int overlay;
         public final @ColorRes int swatch;
@@ -134,6 +147,37 @@ public final class Appearance {
         return Math.max(lo, Math.min(hi, v));
     }
 
+    /** Material 3 only: always show navigation bar labels (default) vs selected only. */
+    public static boolean navLabels(Context ctx) {
+        return prefs(ctx).getBoolean("nav_labels", true);
+    }
+
+    public static void setNavLabels(Context ctx, boolean on) {
+        prefs(ctx).edit().putBoolean("nav_labels", on).apply();
+    }
+
+    /** Material 3 only: filled navigation icons (default) vs outline/selector icons. */
+    public static boolean filledIcons(Context ctx) {
+        return prefs(ctx).getBoolean("filled_icons", true);
+    }
+
+    public static void setFilledIcons(Context ctx, boolean on) {
+        prefs(ctx).edit().putBoolean("filled_icons", on).apply();
+    }
+
+    /** Glass only: backdrop blur radius multiplier, 50..150 percent. */
+    public static int glassBlur(Context ctx) {
+        return clamp(prefs(ctx).getInt("glass_blur", 100), 50, 150);
+    }
+
+    public static void setGlassBlur(Context ctx, int percent) {
+        prefs(ctx).edit().putInt("glass_blur", clamp(percent, 50, 150)).apply();
+    }
+
+    public static float glassBlurFactor(Context ctx) {
+        return glassEffects(ctx) ? glassBlur(ctx) / 100f : 1f;
+    }
+
     // ---- theme application -------------------------------------------------
 
     /**
@@ -145,7 +189,7 @@ public final class Appearance {
         Context ctx = activity;
         motionSpeed = animationSpeed(ctx) / 100f;
         Palette palette = palette(ctx);
-        if (palette != Palette.ECLIPSE) {
+        if (palette.overlay != 0) {
             activity.getTheme().applyStyle(palette.overlay, true);
         }
         if (style(ctx) == Style.MATERIAL3) {
@@ -167,11 +211,220 @@ public final class Appearance {
     }
 
     /**
+     * Base-context wrapping for {@code attachBaseContext}: wallpaper resource
+     * override (API 31+ system scheme colors mapped onto the base ie_* colors)
+     * followed by the interface-size font scale. Call from every companion
+     * activity alongside the existing attachBaseContext.
+     */
+    @NonNull
+    public static Context wrapBase(@NonNull Context base) {
+        Context ctx = base;
+        if (palette(base) == Palette.WALLPAPER && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            try {
+                Context wrapped = com.google.android.material.color.ColorResourcesOverride
+                        .getInstance().wrapContextIfPossible(base, wallpaperResourceMap());
+                if (wrapped != null && wrapped != base) {
+                    wallpaperOverrideOk = true;
+                    ctx = wrapped;
+                }
+            } catch (Throwable ignored) {
+                // Fall through to the generated-seed palette in color().
+            }
+        }
+        return withInterfaceSize(ctx);
+    }
+
+    /** True when the API 31+ system-scheme resource override is active. */
+    private static volatile boolean wallpaperOverrideOk;
+
+    /** Base ie_* color resource -> Android 12+ system scheme color resource. */
+    private static Map<Integer, Integer> wallpaperResourceMap() {
+        Map<Integer, Integer> map = new HashMap<>();
+        map.put(R.color.ie_primary, android.R.color.system_accent1_300);
+        map.put(R.color.ie_on_primary, android.R.color.system_accent1_900);
+        map.put(R.color.ie_primary_container, android.R.color.system_accent1_800);
+        map.put(R.color.ie_on_primary_container, android.R.color.system_accent1_100);
+        map.put(R.color.ie_secondary, android.R.color.system_accent2_300);
+        map.put(R.color.ie_on_secondary, android.R.color.system_accent2_900);
+        map.put(R.color.ie_secondary_container, android.R.color.system_accent2_800);
+        map.put(R.color.ie_on_secondary_container, android.R.color.system_accent2_100);
+        map.put(R.color.ie_tertiary, android.R.color.system_accent3_300);
+        map.put(R.color.ie_on_tertiary, android.R.color.system_accent3_900);
+        map.put(R.color.ie_tertiary_container, android.R.color.system_accent3_800);
+        map.put(R.color.ie_on_tertiary_container, android.R.color.system_accent3_100);
+        map.put(R.color.ie_background, android.R.color.system_neutral1_900);
+        map.put(R.color.ie_surface, android.R.color.system_neutral1_900);
+        map.put(R.color.ie_surface_lowest, android.R.color.system_neutral1_900);
+        map.put(R.color.ie_surface_low, android.R.color.system_neutral1_800);
+        map.put(R.color.ie_surface_container, android.R.color.system_neutral1_800);
+        map.put(R.color.ie_surface_variant, android.R.color.system_neutral1_700);
+        map.put(R.color.ie_surface_high, android.R.color.system_neutral1_700);
+        map.put(R.color.ie_surface_highest, android.R.color.system_neutral1_600);
+        map.put(R.color.ie_on_surface, android.R.color.system_neutral1_50);
+        map.put(R.color.ie_on_surface_variant, android.R.color.system_neutral1_300);
+        map.put(R.color.ie_outline, android.R.color.system_neutral1_500);
+        map.put(R.color.ie_outline_variant, android.R.color.system_neutral1_800);
+        map.put(R.color.ie_glass_fill, android.R.color.system_neutral1_800);
+        map.put(R.color.ie_glass_fill_raised, android.R.color.system_neutral1_700);
+        map.put(R.color.ie_glass_outline, android.R.color.system_neutral1_700);
+        map.put(R.color.ie_glass_chrome, android.R.color.system_neutral1_800);
+        map.put(R.color.ie_glass_chrome_fallback, android.R.color.system_neutral1_800);
+        map.put(R.color.ie_glass_indicator, android.R.color.system_neutral1_700);
+        map.put(R.color.ie_separator, android.R.color.system_neutral1_700);
+        map.put(R.color.ie_mesh_base, android.R.color.system_neutral1_900);
+        map.put(R.color.ie_dialog_bg, android.R.color.system_neutral1_800);
+        map.put(R.color.ie_dialog_glass, android.R.color.system_neutral1_800);
+        map.put(R.color.ie_icon_tile, android.R.color.system_neutral1_700);
+        map.put(R.color.ie_fill_tertiary, android.R.color.system_neutral1_700);
+        map.put(R.color.ie_fill_capsule, android.R.color.system_neutral1_700);
+        map.put(R.color.ie_switch_track_off, android.R.color.system_neutral1_600);
+        map.put(R.color.ie_switch_on, android.R.color.system_accent1_300);
+        map.put(R.color.ie_on_accent_tile, android.R.color.system_accent1_300);
+        map.put(R.color.ie_glass_rim, android.R.color.system_neutral1_700);
+        map.put(R.color.ie_nav_item, android.R.color.system_neutral1_300);
+        return map;
+    }
+
+    private static volatile Integer wallpaperSeedCache;
+    private static volatile Map<Integer, Integer> wallpaperGeneratedCache;
+
+    /**
+     * Dominant wallpaper seed color: sampled from the system wallpaper bitmap,
+     * else the Android 12+ system accent, else a violet fallback. Cached for
+     * the process (changes when the user picks a new wallpaper and relaunches).
+     */
+    public static int wallpaperSeed(@NonNull Context ctx) {
+        Integer cached = wallpaperSeedCache;
+        if (cached != null) return cached;
+        int seed = 0xFF8B7CFF;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                try {
+                    seed = ctx.getResources().getColor(
+                            android.R.color.system_accent1_300, ctx.getTheme());
+                } catch (Throwable ignored) { }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                Drawable drawable = WallpaperManager.getInstance(ctx).getDrawable();
+                int sampled = sampleDominant(drawable);
+                if (sampled != 0) seed = sampled;
+            }
+        } catch (Throwable ignored) { }
+        wallpaperSeedCache = seed;
+        return seed;
+    }
+
+    private static int sampleDominant(Drawable drawable) {
+        if (drawable == null) return 0;
+        try {
+            Bitmap bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            drawable.setBounds(0, 0, 48, 48);
+            drawable.draw(canvas);
+            Map<Integer, int[]> buckets = new HashMap<>();
+            for (int y = 0; y < 48; y++) {
+                for (int x = 0; x < 48; x++) {
+                    int c = bitmap.getPixel(x, y);
+                    int r = Color.red(c), g = Color.green(c), b = Color.blue(c);
+                    int key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+                    int[] acc = buckets.computeIfAbsent(key, k -> new int[5]);
+                    acc[0] += r; acc[1] += g; acc[2] += b; acc[3]++;
+                    float[] hsv = new float[3];
+                    Color.RGBToHSV(r, g, b, hsv);
+                    acc[4] += Math.round(hsv[1] * 100);
+                }
+            }
+            int bestKey = 0;
+            long bestScore = -1;
+            for (Map.Entry<Integer, int[]> e : buckets.entrySet()) {
+                int[] acc = e.getValue();
+                long score = (long) acc[3] * (50 + acc[4] / Math.max(1, acc[3]));
+                if (score > bestScore) { bestScore = score; bestKey = e.getKey(); }
+            }
+            int[] acc = buckets.get(bestKey);
+            if (acc == null || acc[3] == 0) return 0;
+            return Color.rgb(acc[0] / acc[3], acc[1] / acc[3], acc[2] / acc[3]);
+        } catch (Throwable ignored) {
+            return 0;
+        }
+    }
+
+    private static int mix(int a, int b, float t) {
+        int r = Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * t);
+        int g = Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * t);
+        int bl = Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t);
+        return Color.rgb(r, g, bl);
+    }
+
+    /**
+     * Generated wallpaper palette (attr -> ARGB) using the same interpolation
+     * rules as tools/gen_appearance_palettes.py. Used when the system-scheme
+     * resource override is unavailable (pre-31 or reflection failure) so Java
+     * color paths still follow the wallpaper.
+     */
+    private static Map<Integer, Integer> wallpaperGenerated(@NonNull Context ctx) {
+        Map<Integer, Integer> cached = wallpaperGeneratedCache;
+        if (cached != null) return cached;
+        int seed = wallpaperSeed(ctx);
+        int bg = mix(seed, 0xFF000000, 0.82f);
+        int primary = mix(seed, 0xFFFFFFFF, 0.35f);
+        int onSurface = mix(bg, 0xFFFFFFFF, 0.93f);
+        int variant = mix(bg, 0xFFFFFFFF, 0.62f);
+        Map<Integer, Integer> map = new HashMap<>();
+        map.put(R.attr.iePrimary, primary);
+        map.put(R.attr.ieOnPrimary, 0xFF000000);
+        map.put(R.attr.iePrimaryContainer, mix(bg, primary, 0.16f));
+        map.put(R.attr.ieOnPrimaryContainer, onSurface);
+        map.put(R.attr.ieSecondary, variant);
+        map.put(R.attr.ieOnSecondary, 0xFF000000);
+        map.put(R.attr.ieSecondaryContainer, mix(bg, onSurface, 0.09f));
+        map.put(R.attr.ieOnSecondaryContainer, onSurface);
+        map.put(R.attr.ieBackground, bg);
+        map.put(R.attr.ieSurface, mix(bg, onSurface, 0.03f));
+        map.put(R.attr.ieSurfaceLowest, bg);
+        map.put(R.attr.ieSurfaceLow, mix(bg, onSurface, 0.045f));
+        map.put(R.attr.ieSurfaceContainer, mix(bg, onSurface, 0.055f));
+        map.put(R.attr.ieSurfaceVariant, mix(bg, onSurface, 0.09f));
+        map.put(R.attr.ieSurfaceHigh, mix(bg, onSurface, 0.10f));
+        map.put(R.attr.ieSurfaceHighest, mix(bg, onSurface, 0.14f));
+        map.put(R.attr.ieOnSurface, onSurface);
+        map.put(R.attr.ieOnSurfaceVariant, variant);
+        map.put(R.attr.ieOutline, variant);
+        map.put(R.attr.ieOutlineVariant, 0x17FFFFFF);
+        map.put(R.attr.ieGlassFill, mix(bg, onSurface, 0.05f));
+        map.put(R.attr.ieGlassFillRaised, mix(bg, onSurface, 0.09f));
+        map.put(R.attr.ieGlassOutline, 0x17FFFFFF);
+        map.put(R.attr.ieGlassChrome, mix(bg, onSurface, 0.05f));
+        map.put(R.attr.ieGlassChromeFallback, mix(bg, onSurface, 0.05f));
+        map.put(R.attr.ieGlassIndicator, 0x1FFFFFFF);
+        map.put(R.attr.ieSeparator, 0x17FFFFFF);
+        map.put(R.attr.ieMeshBase, bg);
+        map.put(R.attr.ieDialogBg, mix(bg, onSurface, 0.06f));
+        map.put(R.attr.ieDialogGlass, 0xD9000000 | (mix(bg, onSurface, 0.07f) & 0x00FFFFFF));
+        map.put(R.attr.ieIconTile, mix(bg, onSurface, 0.09f));
+        map.put(R.attr.ieFillTertiary, mix(bg, onSurface, 0.09f));
+        map.put(R.attr.ieFillCapsule, mix(bg, onSurface, 0.09f));
+        map.put(R.attr.ieSwitchTrackOff, mix(bg, onSurface, 0.17f));
+        map.put(R.attr.ieSwitchOn, primary);
+        map.put(R.attr.ieOnAccentTile, primary);
+        map.put(R.attr.ieGlassRim, 0x17FFFFFF);
+        map.put(R.attr.ieNavItem, variant);
+        wallpaperGeneratedCache = map;
+        return map;
+    }
+
+    /**
      * Resolves a (palette) theme color attribute for a context. Mirrors
      * {@code MaterialColors.getColor(View, attr)} for Context call sites and
      * follows attr-to-attr chains via the styled-attributes path.
      */
     public static int color(@NonNull Context ctx, @androidx.annotation.AttrRes int attr) {
+        // Wallpaper palette without the system-scheme resource override:
+        // generated seed palette (same math as the static palettes).
+        if (palette(ctx) == Palette.WALLPAPER && !wallpaperOverrideOk) {
+            Integer generated = wallpaperGenerated(ctx).get(attr);
+            if (generated != null) return generated;
+        }
         android.content.res.TypedArray a = ctx.obtainStyledAttributes(new int[]{attr});
         try {
             return a.getColor(0, 0);

@@ -338,7 +338,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/launch_instagram_button"
-            style="@style/Widget.IE.Button"
+            style="?attr/materialButtonStyle"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:contentDescription="@string/launch_instagram"
@@ -383,7 +383,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/home_update_row"
-            style="@style/Widget.IE.Button.Text"
+            style="?attr/borderlessButtonStyle"
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:layout_marginTop="4dp"

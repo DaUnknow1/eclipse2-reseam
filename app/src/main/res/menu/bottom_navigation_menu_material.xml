@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material 3 navigation with filled icons (Appearance: filled icons on). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_ui_home_fill"
+        android:title="@string/home" />
+
+    <item
+        android:id="@+id/nav_features"
+        android:icon="@drawable/ic_ui_features_fill"
+        android:title="@string/features" />
+
+    <item
+        android:id="@+id/nav_logs"
+        android:icon="@drawable/ic_ui_logs_fill"
+        android:title="@string/logging" />
+
+    <item
+        android:id="@+id/nav_help"
+        android:icon="@drawable/ic_ui_help_fill"
+        android:title="@string/help" />
+</menu>

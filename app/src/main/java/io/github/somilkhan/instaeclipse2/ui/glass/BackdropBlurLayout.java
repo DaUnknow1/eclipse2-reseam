@@ -119,7 +119,8 @@ public class BackdropBlurLayout extends FrameLayout {
         density = getResources().getDisplayMetrics().density;
         TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.BackdropBlurLayout);
         cornerRadius = a.getDimension(R.styleable.BackdropBlurLayout_ieCornerRadius, -1);
-        blurRadius = a.getDimension(R.styleable.BackdropBlurLayout_ieBlurRadius, 28 * density);
+        blurRadius = a.getDimension(R.styleable.BackdropBlurLayout_ieBlurRadius, 28 * density)
+                * Appearance.glassBlurFactor(context);
         refraction = a.getBoolean(R.styleable.BackdropBlurLayout_ieRefraction, false);
         edgeFade = a.getBoolean(R.styleable.BackdropBlurLayout_ieEdgeFade, false);
         a.recycle();
@@ -244,8 +245,9 @@ public class BackdropBlurLayout extends FrameLayout {
     private void drawGlass(Canvas canvas) {
         int w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
-        // Material 3 style: flat fill only, no blur/refraction (edge fade stays).
-        if (!Appearance.glassEffects(getContext()) && !edgeFade) {
+        // Material 3 style: flat fill only, no blur/refraction/scroll-edge fade.
+        if (!Appearance.glassEffects(getContext())) {
+            if (edgeFade) return;
             glassRect(rect);
             float fr = Math.min(radius(), rect.height() / 2f);
             fillPaint.setColor(chromeColor);

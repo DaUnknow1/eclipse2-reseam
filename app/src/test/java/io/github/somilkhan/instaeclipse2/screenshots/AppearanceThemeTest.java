@@ -87,11 +87,27 @@ public class AppearanceThemeTest {
     @Test
     public void everyPaletteApplies() {
         for (Appearance.Palette palette : Appearance.Palette.values()) {
+            if (palette == Appearance.Palette.WALLPAPER) continue; // generated, tested below
             Context ctx = themed(palette, Appearance.Style.GLASS, false);
             assertEquals("primary for " + palette,
                     ContextCompat.getColor(base, palette.swatch),
                     Appearance.color(ctx, R.attr.iePrimary));
         }
+    }
+
+    @Test
+    public void wallpaperPaletteGeneratesDarkScheme() {
+        Context ctx = themed(Appearance.Palette.WALLPAPER, Appearance.Style.MATERIAL3, false);
+        int primary = Appearance.color(ctx, R.attr.iePrimary);
+        int background = Appearance.color(ctx, R.attr.ieBackground);
+        int eclipse = ContextCompat.getColor(base, R.color.ie_primary);
+        assertTrue(primary != eclipse);
+        // Dark scheme: background stays near-black, primary readable on it.
+        double lum = (0.299 * android.graphics.Color.red(background)
+                + 0.587 * android.graphics.Color.green(background)
+                + 0.114 * android.graphics.Color.blue(background)) / 255.0;
+        assertTrue("background lum " + lum, lum < 0.25);
+        assertTrue(Appearance.wallpaperSeed(base) != 0);
     }
 
     @Test

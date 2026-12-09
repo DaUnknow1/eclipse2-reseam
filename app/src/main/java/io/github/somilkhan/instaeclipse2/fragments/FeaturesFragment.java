@@ -803,17 +803,22 @@ public class FeaturesFragment extends Fragment {
                 return;
             }
             iconView.setVisibility(View.VISIBLE);
-            android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(iconView.getContext(),
+            android.content.Context ctx = iconView.getContext();
+            boolean material = Appearance.isMaterial3(ctx);
+            android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(ctx,
                     io.github.somilkhan.instaeclipse2.ui.glass.IconMap.ui(iconRes));
             if (icon != null) {
                 icon = icon.mutate();
-                icon.setColorFilter(new android.graphics.PorterDuffColorFilter(
-                        android.graphics.Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN));
+                icon.setColorFilter(new android.graphics.PorterDuffColorFilter(material
+                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnSecondaryContainer)
+                        : android.graphics.Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
             }
             android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
-            chipBg.setColor(accentColor != 0 ? accentColor
-                    : Appearance.color(iconView.getContext(), R.attr.iePrimary));
+            chipBg.setColor(material
+                    ? Appearance.color(ctx, com.google.android.material.R.attr.colorSecondaryContainer)
+                    : accentColor != 0 ? accentColor
+                    : Appearance.color(ctx, R.attr.iePrimary));
             chipBg.setCornerRadius(iconView.getResources().getDisplayMetrics().density * 12);
             iconView.setBackground(chipBg);
         }
@@ -833,18 +838,24 @@ public class FeaturesFragment extends Fragment {
             }
             iconView.setVisibility(View.VISIBLE);
             // Settings-style tinted squircle with an accent glyph.
-            android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(iconView.getContext(),
+            android.content.Context ctx = iconView.getContext();
+            boolean material = Appearance.isMaterial3(ctx);
+            android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(ctx,
                     io.github.somilkhan.instaeclipse2.ui.glass.IconMap.ui(iconRes));
             if (icon != null) {
                 icon = icon.mutate();
-                icon.setColorFilter(new android.graphics.PorterDuffColorFilter(
-                        Appearance.color(iconView.getContext(), R.attr.ieOnAccentTile),
+                icon.setColorFilter(new android.graphics.PorterDuffColorFilter(material
+                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnSecondaryContainer)
+                        : Appearance.color(ctx, R.attr.ieOnAccentTile),
                         android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
             }
             // One-accent system: every row tile is the same soft accent tint (no per-category rainbow).
+            // Material 3: secondary-container tile with on-secondary-container glyph.
             android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
-            chipBg.setColor(Appearance.color(iconView.getContext(), R.attr.ieIconTile));
+            chipBg.setColor(material
+                    ? Appearance.color(ctx, com.google.android.material.R.attr.colorSecondaryContainer)
+                    : Appearance.color(ctx, R.attr.ieIconTile));
             chipBg.setCornerRadius(iconView.getResources().getDisplayMetrics().density * 8);
             iconView.setBackground(chipBg);
         }
@@ -3445,6 +3456,14 @@ public class FeaturesFragment extends Fragment {
                 "io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS", prefsReceiver);
         // Prefs may have changed while away (e.g. toggled from inside Instagram): refresh counts
         refreshVisibleMenu();
+        // Features default view may have changed in Appearance while away: re-sync.
+        if (adapter != null && btnViewGrid != null) {
+            boolean wantGrid = requireContext().getSharedPreferences(
+                            io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS,
+                            Context.MODE_PRIVATE)
+                    .getBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, false);
+            if (wantGrid != gridView) setGridView(wantGrid);
+        }
     }
 
     @Override

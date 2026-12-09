@@ -31,6 +31,11 @@ import io.github.somilkhan.instaeclipse2.R;
 public class AppearanceActivity extends AppCompatActivity {
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Appearance.wrapBase(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Appearance.apply(this);
@@ -80,15 +85,43 @@ public class AppearanceActivity extends AppCompatActivity {
                 getString(R.string.appearance_style_material_sub), material,
                 () -> applyAppearance(() -> Appearance.setStyle(ctx, Appearance.Style.MATERIAL3))));
 
+        // Style-specific options: Glass gets glass controls, Material 3 gets
+        // Material controls. Selecting a style recreates this page, so the
+        // relevant section (and only that one) is shown.
+        container.addView(hairline(ctx));
+        if (!material) {
+            container.addView(sectionLabel(ctx, getString(R.string.appearance_style_glass)));
+            container.addView(toggleRow(ctx, getString(R.string.appearance_glass_outlines),
+                    getString(R.string.appearance_glass_outlines_sub),
+                    Appearance.glassOutlines(ctx), true,
+                    on -> applyAppearance(() -> Appearance.setGlassOutlines(ctx, on))));
+            container.addView(sliderRow(ctx, getString(R.string.appearance_glass_blur),
+                    50f, 150f, 10f, Appearance.glassBlur(ctx), percent ->
+                            Appearance.setGlassBlur(ctx, percent)));
+        } else {
+            container.addView(sectionLabel(ctx, getString(R.string.appearance_style_material)));
+            container.addView(toggleRow(ctx, getString(R.string.appearance_nav_labels),
+                    getString(R.string.appearance_nav_labels_sub),
+                    Appearance.navLabels(ctx), true,
+                    on -> applyAppearance(() -> Appearance.setNavLabels(ctx, on))));
+            container.addView(toggleRow(ctx, getString(R.string.appearance_filled_icons),
+                    getString(R.string.appearance_filled_icons_sub),
+                    Appearance.filledIcons(ctx), true,
+                    on -> applyAppearance(() -> Appearance.setFilledIcons(ctx, on))));
+            TextView hint = new TextView(ctx);
+            hint.setTextAppearance(R.style.TextAppearance_IE_Footnote);
+            hint.setTextColor(Appearance.color(ctx,
+                    com.google.android.material.R.attr.colorOnSurfaceVariant));
+            hint.setText(getString(R.string.appearance_material_dynamic_hint));
+            hint.setPadding(dp(20), dp(8), dp(20), dp(10));
+            container.addView(hint);
+        }
+
         container.addView(hairline(ctx));
         container.addView(sectionLabel(ctx, getString(R.string.appearance_color)));
         container.addView(swatchRow(ctx, palette));
 
         container.addView(hairline(ctx));
-        container.addView(toggleRow(ctx, getString(R.string.appearance_glass_outlines),
-                getString(R.string.appearance_glass_outlines_sub),
-                Appearance.glassOutlines(ctx), !material,
-                on -> applyAppearance(() -> Appearance.setGlassOutlines(ctx, on))));
         container.addView(toggleRow(ctx, getString(R.string.appearance_amoled),
                 getString(R.string.appearance_amoled_sub),
                 Appearance.amoled(ctx), true,
@@ -185,23 +218,31 @@ public class AppearanceActivity extends AppCompatActivity {
         io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch miniSwitch =
                 new io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch(ctx);
         miniSwitch.setChecked(true);
-        miniSwitch.setEnabled(false);
+        // Non-interactive but enabled-looking: disabled Material switches
+        // render with washed-out colors that read as broken.
+        miniSwitch.setClickable(false);
+        miniSwitch.setFocusable(false);
         header.addView(miniSwitch);
         box.addView(header);
 
+        // Mini navigation preview: the four tab icons, first one active.
         LinearLayout navDots = new LinearLayout(ctx);
         navDots.setGravity(Gravity.CENTER);
         navDots.setOrientation(LinearLayout.HORIZONTAL);
+        int[] navIcons = {R.drawable.ic_ui_home_fill, R.drawable.ic_ui_features_fill,
+                R.drawable.ic_ui_logs_fill, R.drawable.ic_ui_help_fill};
+        boolean filled = style == Appearance.Style.MATERIAL3 && Appearance.filledIcons(ctx);
+        int[] navIconsOutline = {R.drawable.ic_ui_home, R.drawable.ic_ui_features,
+                R.drawable.ic_ui_logs, R.drawable.ic_ui_help};
         for (int i = 0; i < 4; i++) {
-            View d = new View(ctx);
-            android.graphics.drawable.GradientDrawable db = new android.graphics.drawable.GradientDrawable();
-            db.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            db.setColor(i == 0
+            ImageView d = new ImageView(ctx);
+            d.setImageResource(filled ? navIcons[i] : navIconsOutline[i]);
+            d.setImageTintList(android.content.res.ColorStateList.valueOf(i == 0
                     ? Appearance.color(ctx, R.attr.iePrimary)
-                    : Appearance.color(ctx, R.attr.ieOnSurfaceVariant));
-            d.setBackground(db);
-            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(8), dp(8));
-            if (i > 0) dlp.setMarginStart(dp(22));
+                    : Appearance.color(ctx, R.attr.ieOnSurfaceVariant)));
+            d.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(20), dp(20));
+            if (i > 0) dlp.setMarginStart(dp(28));
             navDots.addView(d, dlp);
         }
         LinearLayout.LayoutParams navLp = new LinearLayout.LayoutParams(
@@ -293,7 +334,9 @@ public class AppearanceActivity extends AppCompatActivity {
             View circle = new View(ctx);
             android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable();
             fill.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            fill.setColor(androidx.core.content.ContextCompat.getColor(ctx, palette.swatch));
+            fill.setColor(palette == Appearance.Palette.WALLPAPER
+                    ? Appearance.wallpaperSeed(ctx)
+                    : androidx.core.content.ContextCompat.getColor(ctx, palette.swatch));
             fill.setStroke(dp(2), isSelected
                     ? Appearance.color(ctx, R.attr.ieOnSurface)
                     : android.graphics.Color.TRANSPARENT);

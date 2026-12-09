@@ -61,6 +61,11 @@ import io.github.somilkhan.instaeclipse2.R;
  * </ul>
  */
 public class LocationPickerActivity extends AppCompatActivity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.wrapBase(base));
+    }
+
 
     public static final String EXTRA_LAT = "lat";
     public static final String EXTRA_LNG = "lng";

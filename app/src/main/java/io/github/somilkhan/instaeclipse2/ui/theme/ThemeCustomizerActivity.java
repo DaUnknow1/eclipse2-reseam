@@ -38,6 +38,11 @@ import io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemeSettingsHelper;
 
 public class ThemeCustomizerActivity extends AppCompatActivity implements AdvancedColorPickerDialog.Listener {
 
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.wrapBase(base));
+    }
+
     private static final String CACHE_NAME = "instaeclipse_cache";
     private static final String KEY_ENABLED = "customThemeEnabled";
     private static final String KEY_PRESET_ID = "themePresetId";

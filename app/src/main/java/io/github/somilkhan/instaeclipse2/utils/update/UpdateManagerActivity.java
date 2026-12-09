@@ -33,6 +33,11 @@ import io.github.somilkhan.instaeclipse2.utils.core.RepoLinks;
  * available as the manual fallback in every state.
  */
 public class UpdateManagerActivity extends AppCompatActivity implements UpdateController.Listener {
+
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.wrapBase(base));
+    }
     private UpdateController controller;
     private TextView installed, latest, status, changelog;
     private MaterialSwitch channel;

@@ -47,6 +47,7 @@ public class MainActivity extends AppCompatActivity {
     private GlassNavPill nav;
     private BottomNavigationView materialNav;
     private boolean materialStyle;
+    private String appliedSignature;
     private View topBar;
     private io.github.somilkhan.instaeclipse2.ui.glass.ScrollEdgeEffect edge;
     private TextView topTitle;
@@ -61,8 +62,8 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void attachBaseContext(Context base) {
-        // Appearance interface size scales the font scale for this activity only.
-        super.attachBaseContext(Appearance.withInterfaceSize(base));
+        // Appearance: wallpaper scheme override + interface-size font scale.
+        super.attachBaseContext(Appearance.wrapBase(base));
     }
 
     @Override
@@ -76,6 +77,7 @@ public class MainActivity extends AppCompatActivity {
         // Appearance overlays (palette / Material 3 / AMOLED) on top of the base theme.
         Appearance.apply(this);
         materialStyle = Appearance.isMaterial3(this);
+        appliedSignature = appearanceSignature();
         coldStart = savedInstanceState == null;
         Logging.init(this, "instaeclipse_companion.log");
         io.github.somilkhan.instaeclipse2.mods.media.FrameSessionCache.cleanupOrphans(getCacheDir());
@@ -104,6 +106,13 @@ public class MainActivity extends AppCompatActivity {
         if (materialStyle) {
             nav.setVisibility(View.GONE);
             materialNav.setVisibility(View.VISIBLE);
+            materialNav.setLabelVisibilityMode(Appearance.navLabels(this)
+                    ? com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_LABELED
+                    : com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_SELECTED);
+            if (Appearance.filledIcons(this)) {
+                materialNav.getMenu().clear();
+                materialNav.inflateMenu(R.menu.bottom_navigation_menu_material);
+            }
             materialNav.setOnItemSelectedListener(item -> {
                 if (getSupportFragmentManager().isStateSaved()) {
                     materialNav.setSelectedItemId(currentTab);
@@ -168,6 +177,9 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             if (materialStyle) materialNav.setSelectedItemId(R.id.nav_home);
             else nav.setSelectedItemId(R.id.nav_home);
+        } else if (materialStyle) {
+            // Fresh menu (labels/icons prefs) loses the restored selection; re-apply.
+            materialNav.setSelectedItemId(currentTab);
         }
 
         nav.setOnItemSelectedListener(id -> {
@@ -319,6 +331,31 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** Everything applied at create time; a mismatch on return means re-theme. */
+    private String appearanceSignature() {
+        boolean grid = getSharedPreferences(
+                        io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS,
+                        Context.MODE_PRIVATE)
+                .getBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, false);
+        return Appearance.palette(this).name() + '|' + Appearance.style(this).name()
+                + '|' + Appearance.amoled(this) + '|' + Appearance.interfaceSize(this)
+                + '|' + Appearance.navLabels(this) + '|' + Appearance.filledIcons(this)
+                + '|' + Appearance.glassBlur(this) + '|' + Appearance.glassOutlines(this)
+                + '|' + grid;
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Coming back from the Appearance page (or any settings change): if the
+        // stored choices no longer match what this instance was themed with,
+        // recreate so palette/style/nav re-apply everywhere at once.
+        if (appliedSignature != null && !appliedSignature.equals(appearanceSignature())) {
+            appliedSignature = appearanceSignature();
+            recreate();
+        }
+    }
+
     @Override
     protected void onPostResume() {
         super.onPostResume();
@@ -465,7 +502,7 @@ public class MainActivity extends AppCompatActivity {
             s.setTag(R.id.ie_scroll_sink, sink);
         }
         if (sink != null) sink.syncChrome(scrollY(s));
-        if (startupEntranceEnabled && coldStart && !entranceStarted && currentTab == R.id.nav_home
+        if (startupEntranceEnabled && !materialStyle && coldStart && !entranceStarted && currentTab == R.id.nav_home
                 && title != null && !Boolean.getBoolean("instaeclipse.screenshotDir")) {
             entranceStarted = true;
             entrance.play(findViewById(R.id.main), view, nav);

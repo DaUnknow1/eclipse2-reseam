@@ -44,7 +44,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/logs_chip_all"
-                    style="@style/Widget.IE.Chip"
+                    style="?attr/chipStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
@@ -52,21 +52,21 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/logs_chip_hooked"
-                    style="@style/Widget.IE.Chip"
+                    style="?attr/chipStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/logs_filter_hooked" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/logs_chip_errors"
-                    style="@style/Widget.IE.Chip"
+                    style="?attr/chipStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/logs_filter_errors" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/logs_chip_warnings"
-                    style="@style/Widget.IE.Chip"
+                    style="?attr/chipStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/logs_filter_warnings" />
@@ -240,7 +240,7 @@
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/logs_progress"
-                style="@style/Widget.IE.LinearProgress"
+                style="?attr/linearProgressIndicatorStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top"

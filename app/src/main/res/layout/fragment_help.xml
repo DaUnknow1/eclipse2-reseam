@@ -264,7 +264,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/lspatch_guide_button"
-                    style="@style/Widget.IE.Button.Text"
+                    style="?attr/borderlessButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="70dp"
@@ -474,7 +474,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/source_button"
-                    style="@style/Widget.IE.Button.Text"
+                    style="?attr/borderlessButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="-12dp"

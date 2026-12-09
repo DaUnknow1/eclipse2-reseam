@@ -18,10 +18,11 @@ public final class GlassDialogs {
     private GlassDialogs() { }
 
     public static MaterialAlertDialogBuilder builder(Context context) {
-        // Material 3 style: stock dialog surface; Glass style: glass overlay.
-        int theme = Appearance.isMaterial3(context)
-                ? R.style.ThemeOverlay_IE_Dialog
-                : R.style.ThemeOverlay_IE_Dialog_Glass;
-        return new MaterialAlertDialogBuilder(context, theme);
+        // Material 3 style: fully stock Material dialog (the theme's
+        // materialAlertDialogTheme, set by the Material overlay); Glass: glass overlay.
+        if (Appearance.isMaterial3(context)) {
+            return new MaterialAlertDialogBuilder(context);
+        }
+        return new MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_IE_Dialog_Glass);
     }
 }
