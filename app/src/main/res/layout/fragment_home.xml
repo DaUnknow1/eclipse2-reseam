@@ -221,7 +221,9 @@
                     android:textAppearance="@style/TextAppearance.IE.Footnote"
                     android:textColor="@color/ie_warn"
                     android:visibility="gone"
-                    app:backgroundTint="@color/ie_surface_high" />
+                    app:backgroundTint="@color/ie_surface_high"
+                    app:icon="@drawable/ic_ui_error"
+                    app:iconTint="@color/ie_warn" />
 
                 <View
                     android:id="@+id/home_compat_divider"

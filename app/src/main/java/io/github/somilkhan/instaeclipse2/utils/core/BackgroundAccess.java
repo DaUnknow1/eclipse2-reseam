@@ -9,7 +9,7 @@ import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 
 import io.github.somilkhan.instaeclipse2.R;
 
@@ -34,7 +34,7 @@ public final class BackgroundAccess {
     public static void askIfNeeded(Context ctx, SharedPreferences prefs, boolean always) {
         if (unrestricted(ctx) || (!always && prefs.getBoolean(ASKED, false))) return;
         prefs.edit().putBoolean(ASKED, true).apply();
-        new MaterialAlertDialogBuilder(ctx)
+        GlassDialogs.builder(ctx)
                 .setTitle(R.string.background_access_title)
                 .setMessage(R.string.background_access_message)
                 .setPositiveButton(R.string.background_access_allow, (d, w) -> request(ctx))
@@ -68,7 +68,7 @@ public final class BackgroundAccess {
 
     /** Asks to choose the folder again; {@code choose} opens the folder picker. */
     public static void askToRechooseFolder(Context ctx, Runnable choose) {
-        new MaterialAlertDialogBuilder(ctx)
+        GlassDialogs.builder(ctx)
                 .setTitle(R.string.folder_access_lost_title)
                 .setMessage(R.string.folder_access_lost_message)
                 .setPositiveButton(R.string.folder_access_lost_choose, (d, w) -> choose.run())

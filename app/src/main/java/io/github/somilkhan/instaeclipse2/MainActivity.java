@@ -58,6 +58,8 @@ public class MainActivity extends AppCompatActivity {
         // HyperSpring's current companion uses a fixed OLED palette, not wallpaper Monet.
         // Local mode only: never change the Instagram process's theme/night configuration.
         getDelegate().setLocalNightMode(androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
+        // Launch theme is the splash; switch to the real theme before inflating.
+        setTheme(R.style.Theme_InstaEclipse);
         super.onCreate(savedInstanceState);
         coldStart = savedInstanceState == null;
         Logging.init(this, "instaeclipse_companion.log");
@@ -68,6 +70,15 @@ public class MainActivity extends AppCompatActivity {
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
+        View splash = findViewById(R.id.splash_overlay);
+        if (splash != null) {
+            if (Motion.reduceMotion()) {
+                splash.setVisibility(View.GONE);
+            } else {
+                splash.postDelayed(() -> splash.animate().alpha(0f).setDuration(220)
+                        .withEndAction(() -> splash.setVisibility(View.GONE)).start(), 380);
+            }
+        }
 
         FrameLayout fragmentContainer = findViewById(R.id.fragment_container);
         nav = findViewById(R.id.bottom_navigation);
@@ -147,7 +158,7 @@ public class MainActivity extends AppCompatActivity {
         } catch (Throwable notInstalled) {
             return;
         }
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+        io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(this)
                 .setTitle(R.string.legacy_module_title)
                 .setMessage(R.string.legacy_module_message)
                 .setPositiveButton(R.string.legacy_module_uninstall, (d, w) -> {

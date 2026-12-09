@@ -14,4 +14,12 @@
         <item name="buttonBarNegativeButtonStyle">@style/Widget.IE.Button.DialogText</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.IE.Button.DialogText</item>
     </style>
+
+    <style name="Theme.IE.Splash" parent="Theme.InstaEclipse">
+        <item name="android:windowBackground">@drawable/bg_splash</item>
+        <item name="android:windowSplashScreenBackground">@color/ie_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_app_mark</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/ie_background</item>
+        <item name="android:windowSplashScreenAnimationDuration">120</item>
+    </style>
 </resources>

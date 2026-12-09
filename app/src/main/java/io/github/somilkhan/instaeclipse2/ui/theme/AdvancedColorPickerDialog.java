@@ -15,7 +15,7 @@ import android.widget.TextView;
 
 import androidx.fragment.app.DialogFragment;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 
 import io.github.somilkhan.instaeclipse2.R;
 
@@ -76,7 +76,7 @@ public class AdvancedColorPickerDialog extends DialogFragment {
         bindRgbBar(greenBar, 1);
         bindRgbBar(blueBar, 2);
 
-        return new MaterialAlertDialogBuilder(requireContext())
+        return GlassDialogs.builder(requireContext())
                 .setTitle(title)
                 .setView(view)
                 .setPositiveButton(R.string.theme_apply_color, (d, w) -> {

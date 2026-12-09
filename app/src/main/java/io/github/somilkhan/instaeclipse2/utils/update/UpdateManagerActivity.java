@@ -16,7 +16,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -190,7 +190,7 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
     private void install() {
         switch (UpdateInstaller.install(this, controller.apk)) {
             case NEEDS_PERMISSION:
-                new MaterialAlertDialogBuilder(this)
+                GlassDialogs.builder(this)
                         .setTitle(R.string.update_perm_title)
                         .setMessage(R.string.update_perm_message)
                         .setPositiveButton(R.string.update_perm_open, (d, w) -> {

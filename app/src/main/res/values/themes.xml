@@ -104,4 +104,10 @@
         <item name="buttonBarNegativeButtonStyle">@style/Widget.IE.Button.DialogText</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.IE.Button.DialogText</item>
     </style>
+
+    <!-- Launch theme: shows the Eclipse mark on the OLED background until the first frame. -->
+    <style name="Theme.IE.Splash" parent="Theme.InstaEclipse">
+        <item name="android:windowBackground">@drawable/bg_splash</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

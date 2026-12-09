@@ -950,6 +950,7 @@ public class FeaturesFragment extends Fragment {
             }
         }
 
+        if (animate && io.github.somilkhan.instaeclipse2.ui.glass.Motion.reduceMotion()) animate = false;
         if (animate) {
             // Header (title/back/search bounds) animates on the shared clock; the list
             // only cross-fades on the same duration/easing below. No list translation:
