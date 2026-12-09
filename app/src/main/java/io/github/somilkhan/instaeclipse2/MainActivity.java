@@ -66,6 +66,8 @@ public class MainActivity extends AppCompatActivity {
     private Runnable splashExit;
     private Runnable pendingEntrance;
     private View pendingEntrancePage;
+    private static final android.animation.ArgbEvaluator ARGB_EVALUATOR =
+            new android.animation.ArgbEvaluator();
     private boolean splashShowing;
     private boolean launchFlight;
     private float splashCaptureCx, splashCaptureCy, splashCaptureSize;
@@ -188,10 +190,14 @@ public class MainActivity extends AppCompatActivity {
                 }
                 // Glyph starts as the white system-splash glyph, morphs to the
                 // header glyph tint (LastWave iconForeground -> headerForeground).
-                final int tintFrom = androidx.core.content.ContextCompat.getColor(this, R.color.white);
-                if (splashBg != null) {
-                    splashBg.setBackgroundColor(androidx.core.content.ContextCompat.getColor(
-                            this, R.color.ie_background));
+                // Glyph tint start matches the visible backdrop: white on the
+                // dark splash background, on-surface dark on a light one.
+                final int tintFrom = Appearance.isNight(this)
+                        ? androidx.core.content.ContextCompat.getColor(this, R.color.white)
+                        : Appearance.color(this, R.attr.ieOnSurface);
+                if (splashGlyph instanceof android.widget.ImageView) {
+                    ((android.widget.ImageView) splashGlyph).setImageTintList(
+                            android.content.res.ColorStateList.valueOf(tintFrom));
                 }
                 final int tintTo = Appearance.color(this,
                         com.google.android.material.R.attr.colorOnPrimary);
@@ -728,9 +734,7 @@ public class MainActivity extends AppCompatActivity {
         // Morph (300ms) then flight (650ms); the 750ms hold already elapsed
         // as a real-time delay before this animator started (LastWave).
         final float morphEnd = 300f / 950f;
-        final int splashBlack = androidx.core.content.ContextCompat.getColor(
-                this, R.color.ie_background);
-        final int themeBgColor = Appearance.color(this, R.attr.ieBackground);
+        final int[] lastTint = {Integer.MIN_VALUE};
         android.animation.ValueAnimator anim = android.animation.ValueAnimator.ofFloat(0f, 1f);
         anim.setDuration(Motion.scaledDuration(950));
         anim.setInterpolator(new android.view.animation.LinearInterpolator());
@@ -747,10 +751,12 @@ public class MainActivity extends AppCompatActivity {
                 blob.setScaleY(bs);
             }
             if (glyph instanceof android.widget.ImageView) {
-                ((android.widget.ImageView) glyph).setImageTintList(
-                        android.content.res.ColorStateList.valueOf(
-                                (Integer) new android.animation.ArgbEvaluator().evaluate(
-                                        morph, tintFrom, tintTo)));
+                int tint = (Integer) ARGB_EVALUATOR.evaluate(morph, tintFrom, tintTo);
+                if (tint != lastTint[0]) {
+                    lastTint[0] = tint;
+                    ((android.widget.ImageView) glyph).setImageTintList(
+                            android.content.res.ColorStateList.valueOf(tint));
+                }
             }
             if (wavy != null) {
                 wavy.setAlpha(1f - morphRaw);
@@ -766,23 +772,21 @@ public class MainActivity extends AppCompatActivity {
                 badge.setScaleY(s);
                 if (!canLand) badge.setAlpha(1f - flight);
             }
-            if (splashBg != null) {
-                splashBg.setBackgroundColor((Integer) new android.animation.ArgbEvaluator().evaluate(
-                        morph, splashBlack, themeBgColor));
-                splashBg.setAlpha(1f - flight);
-            }
+            if (splashBg != null) splashBg.setAlpha(1f - flight);
         });
         anim.addListener(new android.animation.AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(android.animation.Animator animation) {
                 launchAnimator = null;
                 launchBegin = null;
+                if (badge != null) badge.setLayerType(View.LAYER_TYPE_NONE, null);
                 if (headerTile != null) headerTile.setAlpha(1f);
                 launchHeaderTile = null;
                 splashShowing = false;
                 dismissSplashOverlay(splash);
             }
         });
+        if (badge != null) badge.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         launchAnimator = anim;
         anim.start();
     }

@@ -38,6 +38,7 @@ public class WavyProgressView extends View {
     private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint activePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
+    private final float[][] segBuffer = new float[2][2];
     private final float density;
     private ValueAnimator animator;
     private boolean animating;
@@ -60,6 +61,7 @@ public class WavyProgressView extends View {
         activePaint.setColor(Appearance.color(context,
                 com.google.android.material.R.attr.colorPrimary));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        setLayerType(LAYER_TYPE_HARDWARE, null);
     }
 
     @Override
@@ -142,7 +144,7 @@ public class WavyProgressView extends View {
         float gap = (TRACK_GAP_DP + TRACK_DP / 2f) * density;
 
         float phase = 0f;
-        float[][] segs;
+        float[][] segs = segBuffer;
         if (animating && animator != null) {
             long elapsed = animator.getCurrentPlayTime();
             phase = (float) (-(elapsed / 1000f) * (40f * density) * 2 * Math.PI / wavelength);
@@ -151,15 +153,23 @@ public class WavyProgressView extends View {
             float t1 = seg(c, 333, 1183, TAIL_1);
             float h2 = seg(c, 1000, 1567, HEAD_2);
             float t2 = seg(c, 1267, 1800, TAIL_2);
-            segs = new float[][]{
-                    {inset + w * t1, inset + w * h1},
-                    {inset + w * t2, inset + w * h2}};
+            segs[0][0] = inset + w * t1;
+            segs[0][1] = inset + w * h1;
+            segs[1][0] = inset + w * t2;
+            segs[1][1] = inset + w * h2;
         } else {
-            segs = new float[][]{{inset, inset + w * 0.4f}};
+            segs[0][0] = inset;
+            segs[0][1] = inset + w * 0.4f;
+            segs[1][0] = inset + w;
+            segs[1][1] = inset + w;
         }
 
         float cursor = inset;
-        java.util.Arrays.sort(segs, (a, b) -> Float.compare(a[0], b[0]));
+        if (segs[1][0] < segs[0][0]) {
+            float[] tmp = segs[0];
+            segs[0] = segs[1];
+            segs[1] = tmp;
+        }
         for (float[] s : segs) {
             float to = s[0] - gap;
             if (to - cursor > 0.5f) {
