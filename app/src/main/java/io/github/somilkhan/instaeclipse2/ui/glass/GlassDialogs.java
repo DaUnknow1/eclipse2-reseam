@@ -18,12 +18,10 @@ public final class GlassDialogs {
         if (!LiquidSupport.available(context)) {
             return new MaterialAlertDialogBuilder(context);
         }
-        LiquidGlassDialogBuilder builder = new LiquidGlassDialogBuilder(context);
+        LiquidGlassDialogBuilder builder = new LiquidGlassDialogBuilder(context, 0, 24f, 0.85f, true, true);
         builder.configureGlass(glass -> {
             glass.setEnableBackdropBlur(true);
             glass.setHighQualityBlur(true);
-            glass.setBlurAmount(42f);
-            glass.setCornerRadius(24f * context.getResources().getDisplayMetrics().density);
             glass.setEnableChromaticAberration(true);
             glass.setEnableEdgeHighlight(true);
             glass.setEnableShadow(true);

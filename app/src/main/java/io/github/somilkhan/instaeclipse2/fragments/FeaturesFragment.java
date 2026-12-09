@@ -865,7 +865,7 @@ public class FeaturesFragment extends Fragment {
         topBar.bringToFront();
         if (fab != null) fab.bringToFront();
         final int fade = Math.round(20 * getResources().getDisplayMetrics().density);
-        final int gap = Math.round(4 * getResources().getDisplayMetrics().density);
+        final int gap = Math.round(8 * getResources().getDisplayMetrics().density);
         topBar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int h = b - t;
             if (h <= 0) return;
@@ -915,7 +915,7 @@ public class FeaturesFragment extends Fragment {
         }
 
         tvHeaderTitle.setText(title);
-        btnBack.setVisibility(isMain ? View.INVISIBLE : View.VISIBLE);
+        btnBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
         // Search (and the List / Grid toggles) live on the main menu only; leaving it resets the search
         ((View) tilSearch.getParent()).setVisibility(isMain ? View.VISIBLE : View.GONE);
         if (!isMain) clearSearchSilently();

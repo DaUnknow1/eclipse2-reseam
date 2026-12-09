@@ -20,32 +20,33 @@
             android:minHeight="48dp"
             android:orientation="horizontal"
             android:paddingStart="16dp"
-            android:paddingTop="6dp"
+            android:paddingTop="16dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="2dp">
+            android:paddingBottom="8dp">
 
             <ImageButton
                 android:id="@+id/btn_back"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
                 android:layout_marginEnd="4dp"
-                android:background="@drawable/bg_glass_circle"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/back"
                 android:src="@drawable/ic_ui_arrow_back"
                 android:visibility="gone"
-                app:tint="?attr/colorPrimary" />
+                app:tint="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:id="@+id/tv_header_title"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="0dp"
-                android:layout_weight="1"
-                android:accessibilityHeading="true"
+                android:layout_marginStart="8dp"
+                                android:accessibilityHeading="true"
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:text="@string/features"
-                android:textAppearance="@style/TextAppearance.IE.Title1" />
+                android:fontFamily="sans-serif"
+                android:textSize="28sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <!-- Search across every toggle of every sub-menu (main menu only): glass capsule,
@@ -67,14 +68,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            app:boxBackgroundColor="@color/ie_fill_capsule"
-            app:boxCornerRadiusBottomEnd="22dp"
-            app:boxCornerRadiusBottomStart="22dp"
-            app:boxCornerRadiusTopEnd="22dp"
-            app:boxCornerRadiusTopStart="22dp"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
+            app:boxCornerRadiusBottomEnd="28dp"
+            app:boxCornerRadiusBottomStart="28dp"
+            app:boxCornerRadiusTopEnd="28dp"
+            app:boxCornerRadiusTopStart="28dp"
             app:boxStrokeColor="@android:color/transparent"
             app:boxStrokeWidth="0dp"
-            app:boxStrokeWidthFocused="0dp"
+            app:boxStrokeWidthFocused="1dp"
             app:endIconMode="clear_text"
             app:endIconTint="?attr/colorOnSurfaceVariant"
             app:hintEnabled="false"
@@ -89,9 +90,8 @@
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1"
-                android:minHeight="44dp"
-                android:paddingTop="11dp"
-                android:paddingBottom="11dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp"
                 android:textAppearance="@style/TextAppearance.IE.Body" />
         </com.google.android.material.textfield.TextInputLayout>
 
