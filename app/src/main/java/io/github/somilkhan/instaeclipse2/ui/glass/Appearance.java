@@ -47,11 +47,7 @@ public final class Appearance {
         PORCELAIN(R.style.ThemeOverlay_IE_Palette_Porcelain, R.color.ie_porcelain_primary, R.string.appearance_palette_porcelain),
         AMBER(R.style.ThemeOverlay_IE_Palette_Amber, R.color.ie_amber_primary, R.string.appearance_palette_amber),
         SLATE(R.style.ThemeOverlay_IE_Palette_Slate, R.color.ie_slate_primary, R.string.appearance_palette_slate),
-        PASTEL(R.style.ThemeOverlay_IE_Palette_Pastel, R.color.ie_pastel_primary, R.string.appearance_palette_pastel),
-        // No overlay: colors come from the system wallpaper scheme (API 31+
-        // resource override in wrapBase) or a generated seed palette (< 31).
-        // The swatch res is only a fallback; the UI paints the live seed color.
-        WALLPAPER(0, R.color.ie_pastel_primary, R.string.appearance_palette_wallpaper);
+        PASTEL(R.style.ThemeOverlay_IE_Palette_Pastel, R.color.ie_pastel_primary, R.string.appearance_palette_pastel);
 
         public final int overlay;
         public final @ColorRes int swatch;
@@ -154,8 +150,7 @@ public final class Appearance {
      * static palette swatches are bypassed.
      */
     public static boolean dynamicColor(Context ctx) {
-        return prefs(ctx).getBoolean("dynamic_color", false)
-                || palette(ctx) == Palette.WALLPAPER; // legacy stored value
+        return prefs(ctx).getBoolean("dynamic_color", false);
     }
 
     public static void setDynamicColor(Context ctx, boolean on) {
@@ -204,8 +199,15 @@ public final class Appearance {
         Context ctx = activity;
         motionSpeed = animationSpeed(ctx) / 100f;
         Palette palette = palette(ctx);
-        if (palette.overlay != 0) {
+        boolean dyn = dynamicColor(ctx);
+        if (!dyn && palette.overlay != 0) {
             activity.getTheme().applyStyle(palette.overlay, true);
+        }
+        if (dyn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Official dynamic-color path for standard Material attrs in layouts.
+            try {
+                com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(activity);
+            } catch (Throwable ignored) { }
         }
         if (style(ctx) == Style.MATERIAL3) {
             activity.getTheme().applyStyle(R.style.ThemeOverlay_IE_Style_Material3, true);
@@ -226,78 +228,14 @@ public final class Appearance {
     }
 
     /**
-     * Base-context wrapping for {@code attachBaseContext}: wallpaper resource
-     * override (API 31+ system scheme colors mapped onto the base ie_* colors)
-     * followed by the interface-size font scale. Call from every companion
-     * activity alongside the existing attachBaseContext.
+     * Base-context wrapping for {@code attachBaseContext}: interface-size font
+     * scale. (Wallpaper dynamic color is applied in {@link #apply} via the
+     * official DynamicColors API + the generated seed palette in color();
+     * a resource-table override was tried here and corrupted rendering.)
      */
     @NonNull
     public static Context wrapBase(@NonNull Context base) {
-        Context ctx = base;
-        if (dynamicColor(base) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            try {
-                Context wrapped = com.google.android.material.color.ColorResourcesOverride
-                        .getInstance().wrapContextIfPossible(base, wallpaperResourceMap());
-                if (wrapped != null && wrapped != base) {
-                    wallpaperOverrideOk = true;
-                    ctx = wrapped;
-                }
-            } catch (Throwable ignored) {
-                // Fall through to the generated-seed palette in color().
-            }
-        }
-        return withInterfaceSize(ctx);
-    }
-
-    /** True when the API 31+ system-scheme resource override is active. */
-    private static volatile boolean wallpaperOverrideOk;
-
-    /** Base ie_* color resource -> Android 12+ system scheme color resource. */
-    private static Map<Integer, Integer> wallpaperResourceMap() {
-        Map<Integer, Integer> map = new HashMap<>();
-        map.put(R.color.ie_primary, android.R.color.system_accent1_300);
-        map.put(R.color.ie_on_primary, android.R.color.system_accent1_900);
-        map.put(R.color.ie_primary_container, android.R.color.system_accent1_800);
-        map.put(R.color.ie_on_primary_container, android.R.color.system_accent1_100);
-        map.put(R.color.ie_secondary, android.R.color.system_accent2_300);
-        map.put(R.color.ie_on_secondary, android.R.color.system_accent2_900);
-        map.put(R.color.ie_secondary_container, android.R.color.system_accent2_800);
-        map.put(R.color.ie_on_secondary_container, android.R.color.system_accent2_100);
-        map.put(R.color.ie_tertiary, android.R.color.system_accent3_300);
-        map.put(R.color.ie_on_tertiary, android.R.color.system_accent3_900);
-        map.put(R.color.ie_tertiary_container, android.R.color.system_accent3_800);
-        map.put(R.color.ie_on_tertiary_container, android.R.color.system_accent3_100);
-        map.put(R.color.ie_background, android.R.color.system_neutral1_900);
-        map.put(R.color.ie_surface, android.R.color.system_neutral1_900);
-        map.put(R.color.ie_surface_lowest, android.R.color.system_neutral1_900);
-        map.put(R.color.ie_surface_low, android.R.color.system_neutral1_800);
-        map.put(R.color.ie_surface_container, android.R.color.system_neutral1_800);
-        map.put(R.color.ie_surface_variant, android.R.color.system_neutral1_700);
-        map.put(R.color.ie_surface_high, android.R.color.system_neutral1_700);
-        map.put(R.color.ie_surface_highest, android.R.color.system_neutral1_600);
-        map.put(R.color.ie_on_surface, android.R.color.system_neutral1_50);
-        map.put(R.color.ie_on_surface_variant, android.R.color.system_neutral1_300);
-        map.put(R.color.ie_outline, android.R.color.system_neutral1_500);
-        map.put(R.color.ie_outline_variant, android.R.color.system_neutral1_800);
-        map.put(R.color.ie_glass_fill, android.R.color.system_neutral1_800);
-        map.put(R.color.ie_glass_fill_raised, android.R.color.system_neutral1_700);
-        map.put(R.color.ie_glass_outline, android.R.color.system_neutral1_700);
-        map.put(R.color.ie_glass_chrome, android.R.color.system_neutral1_800);
-        map.put(R.color.ie_glass_chrome_fallback, android.R.color.system_neutral1_800);
-        map.put(R.color.ie_glass_indicator, android.R.color.system_neutral1_700);
-        map.put(R.color.ie_separator, android.R.color.system_neutral1_700);
-        map.put(R.color.ie_mesh_base, android.R.color.system_neutral1_900);
-        map.put(R.color.ie_dialog_bg, android.R.color.system_neutral1_800);
-        map.put(R.color.ie_dialog_glass, android.R.color.system_neutral1_800);
-        map.put(R.color.ie_icon_tile, android.R.color.system_neutral1_700);
-        map.put(R.color.ie_fill_tertiary, android.R.color.system_neutral1_700);
-        map.put(R.color.ie_fill_capsule, android.R.color.system_neutral1_700);
-        map.put(R.color.ie_switch_track_off, android.R.color.system_neutral1_600);
-        map.put(R.color.ie_switch_on, android.R.color.system_accent1_300);
-        map.put(R.color.ie_on_accent_tile, android.R.color.system_accent1_300);
-        map.put(R.color.ie_glass_rim, android.R.color.system_neutral1_700);
-        map.put(R.color.ie_nav_item, android.R.color.system_neutral1_300);
-        return map;
+        return withInterfaceSize(base);
     }
 
     private static volatile Integer wallpaperSeedCache;
@@ -306,7 +244,7 @@ public final class Appearance {
     /**
      * Dominant wallpaper seed color: sampled from the system wallpaper bitmap,
      * else the Android 12+ system accent, else a violet fallback. Cached for
-     * the process (changes when the user picks a new wallpaper and relaunches).
+     * the process (relaunch picks up a new wallpaper).
      */
     public static int wallpaperSeed(@NonNull Context ctx) {
         Integer cached = wallpaperSeedCache;
@@ -436,7 +374,13 @@ public final class Appearance {
     public static int color(@NonNull Context ctx, @androidx.annotation.AttrRes int attr) {
         // Dynamic color without the system-scheme resource override:
         // generated seed palette (same math as the static palettes).
-        if (dynamicColor(ctx) && !wallpaperOverrideOk) {
+        if (dynamicColor(ctx)) {
+            if (amoled(ctx) && (attr == R.attr.ieBackground || attr == R.attr.ieSurface
+                    || attr == R.attr.ieSurfaceLowest || attr == R.attr.ieMeshBase
+                    || attr == R.attr.ieGlassChrome || attr == R.attr.ieGlassChromeFallback
+                    || attr == R.attr.ieDialogBg)) {
+                return 0xFF000000;
+            }
             Integer generated = wallpaperGenerated(ctx).get(attr);
             if (generated != null) return generated;
         }

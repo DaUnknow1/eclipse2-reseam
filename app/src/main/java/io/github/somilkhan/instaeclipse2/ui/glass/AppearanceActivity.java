@@ -118,12 +118,7 @@ public class AppearanceActivity extends AppCompatActivity {
         container.addView(toggleRow(ctx, getString(R.string.appearance_dynamic_color),
                 getString(R.string.appearance_dynamic_color_sub),
                 Appearance.dynamicColor(ctx), true,
-                on -> applyAppearance(() -> {
-                    Appearance.setDynamicColor(ctx, on);
-                    if (on && Appearance.palette(ctx) == Appearance.Palette.WALLPAPER) {
-                        Appearance.setPalette(ctx, Appearance.Palette.ECLIPSE);
-                    }
-                })));
+                on -> applyAppearance(() -> Appearance.setDynamicColor(ctx, on))));
 
         container.addView(hairline(ctx));
         container.addView(toggleRow(ctx, getString(R.string.appearance_amoled),
@@ -328,8 +323,6 @@ public class AppearanceActivity extends AppCompatActivity {
         row.setPadding(dp(12), dp(8), dp(12), dp(10));
         boolean dynamicOn = Appearance.dynamicColor(ctx);
         for (Appearance.Palette palette : Appearance.Palette.values()) {
-            // Wallpaper is the separate dynamic-color switch, not a swatch.
-            if (palette == Appearance.Palette.WALLPAPER) continue;
             boolean isSelected = palette == selected && !dynamicOn;
             LinearLayout item = new LinearLayout(ctx);
             item.setOrientation(LinearLayout.VERTICAL);

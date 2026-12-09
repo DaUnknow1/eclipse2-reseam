@@ -87,7 +87,6 @@ public class AppearanceThemeTest {
     @Test
     public void everyPaletteApplies() {
         for (Appearance.Palette palette : Appearance.Palette.values()) {
-            if (palette == Appearance.Palette.WALLPAPER) continue; // generated, tested below
             Context ctx = themed(palette, Appearance.Style.GLASS, false);
             assertEquals("primary for " + palette,
                     ContextCompat.getColor(base, palette.swatch),
