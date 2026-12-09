@@ -68,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
     private View pendingEntrancePage;
     private boolean splashShowing;
     private boolean launchFlight;
-    private androidx.core.splashscreen.SplashScreenViewProvider splashProvider;
+    private android.window.SplashScreenView splashProvider;
     private float splashCaptureCx, splashCaptureCy, splashCaptureSize;
     private boolean splashCaptured;
     private boolean splashProviderRemoved;
@@ -92,9 +92,9 @@ public class MainActivity extends AppCompatActivity {
         // the manifest splash theme is still active, capture its exit provider
         // (instead of running the default exit animation), and let the in-app
         // timeline take over from the exact system-splash glyph bounds.
-        try {
-                androidx.core.splashscreen.SplashScreen splashScreen =
-                        androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            try {
+                android.window.SplashScreen splashScreen = getSplashScreen();
                 splashScreen.setOnExitAnimationListener(provider -> {
                     splashProvider = provider;
                     android.view.View icon = provider.getIconView();
@@ -114,6 +114,7 @@ public class MainActivity extends AppCompatActivity {
                     // in-app morph instead of cutting to a second screen.
                 });
             } catch (Throwable ignored) { }
+        }
         // Launch theme is the splash; switch to the real theme before inflating.
         setTheme(R.style.Theme_InstaEclipse);
         Appearance.applyTheme(this);
@@ -634,7 +635,7 @@ public class MainActivity extends AppCompatActivity {
 
     /** Idempotently removes the captured system splash provider after two frames. */
     private void ensureSplashProviderRemoved(View anchor) {
-        androidx.core.splashscreen.SplashScreenViewProvider provider = splashProvider;
+        android.window.SplashScreenView provider = splashProvider;
         if (provider == null || splashProviderRemoved) return;
         if (anchor == null || !anchor.isAttachedToWindow()) {
             View decor = getWindow() != null ? getWindow().getDecorView() : null;
@@ -680,14 +681,12 @@ public class MainActivity extends AppCompatActivity {
                 float bcx = bLoc[0] + badge.getWidth() / 2f;
                 float bcy = bLoc[1] + badge.getHeight() / 2f;
                 if (!splashCaptured) {
-                    try {
-                        float iconPx = getResources().getDimension(
-                                androidx.core.splashscreen.R.dimen.splashscreen_icon_size_no_background);
-                        splashCaptureSize = iconPx * 0.6f;
-                        splashCaptureCx = bcx;
-                        splashCaptureCy = bcy;
-                        splashCaptured = true;
-                    } catch (Throwable ignored) { }
+                    // Framework splash icon box is 288dp; glyph fills ~60% of it.
+                    float iconPx = 288f * badge.getResources().getDisplayMetrics().density;
+                    splashCaptureSize = iconPx * 0.6f;
+                    splashCaptureCx = bcx;
+                    splashCaptureCy = bcy;
+                    splashCaptured = true;
                 }
                 if (splashCaptured) {
                     startTx = splashCaptureCx - bcx;
