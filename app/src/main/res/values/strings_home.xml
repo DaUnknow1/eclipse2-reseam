@@ -32,4 +32,6 @@
     <string name="home_shortcuts_limit">You can pin up to %1$d shortcuts</string>
     <string name="home_shortcuts_locked_extreme">Locked by Extreme Mode</string>
     <string name="ig_toast_no_app_to_open">No app found to open this</string>
+    <string name="home_update_row">Check for updates</string>
+    <string name="home_update_row_sub">Latest release, notes and download</string>
 </resources>

@@ -254,6 +254,13 @@ public class HomeFragment extends Fragment {
                 ((io.github.somilkhan.instaeclipse2.MainActivity) getActivity()).selectTab(R.id.nav_logs);
             }
         });
+        View updateRow = view.findViewById(R.id.home_update_row);
+        if (updateRow != null) updateRow.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(requireContext(), io.github.somilkhan.instaeclipse2.utils.update.UpdateManagerActivity.class));
+            } catch (Throwable ignored) {}
+        });
+
         View backupRow = view.findViewById(R.id.home_backup_row);
         if (backupRow != null) backupRow.setOnClickListener(v -> {
             if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {

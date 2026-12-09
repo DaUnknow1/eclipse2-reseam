@@ -22,7 +22,8 @@ public final class GlassDialogs {
         builder.configureGlass(glass -> {
             glass.setEnableBackdropBlur(true);
             glass.setHighQualityBlur(true);
-            glass.setBlurAmount(28f);
+            glass.setBlurAmount(42f);
+            glass.setCornerRadius(24f * context.getResources().getDisplayMetrics().density);
             glass.setEnableChromaticAberration(true);
             glass.setEnableEdgeHighlight(true);
             glass.setEnableShadow(true);

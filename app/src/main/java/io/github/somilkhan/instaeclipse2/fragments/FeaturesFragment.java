@@ -457,6 +457,8 @@ public class FeaturesFragment extends Fragment {
 
         /** Secondary line under the title (e.g. "3 on" on main-menu category rows). */
         public String subtitle;
+        /** Long description shown in a popup from the row's (i) button, when set. */
+        public String info;
         /** Main-menu section description (MenuDescriptions); shown before the subtitle, or alone on a tile. */
         public String description;
         /** Added in this release: the title gets the "New" pill. */
@@ -492,6 +494,7 @@ public class FeaturesFragment extends Fragment {
         TextView tvCount;
         ImageView ivIcon;
         ImageView ivChevron;
+        ImageView ivInfo;
         MaterialSwitch swToggle;
         io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView cardView;
         ItemViewHolder(View v) {
@@ -500,6 +503,7 @@ public class FeaturesFragment extends Fragment {
             tvSubtitle = v.findViewById(R.id.tv_subtitle);
             tvCount = v.findViewById(R.id.tv_count);
             ivChevron = v.findViewById(R.id.iv_chevron);
+            ivInfo = v.findViewById(R.id.iv_info);
             ivIcon = v.findViewById(R.id.iv_icon);
             swToggle = v.findViewById(R.id.sw_toggle);
             cardView = (io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView) v;
@@ -628,6 +632,17 @@ public class FeaturesFragment extends Fragment {
                     itemHolder.tvSubtitle.setVisibility(View.GONE);
                 }
                 itemHolder.ivChevron.setVisibility(item.isNav ? View.VISIBLE : View.GONE);
+                if (itemHolder.ivInfo != null) {
+                    boolean showInfo = item.info != null;
+                    itemHolder.ivInfo.setVisibility(showInfo ? View.VISIBLE : View.GONE);
+                    if (showInfo) {
+                        itemHolder.ivInfo.setOnClickListener(v -> GlassDialogs.builder(itemHolder.itemView.getContext())
+                                .setTitle(item.title)
+                                .setMessage(item.info)
+                                .setPositiveButton(android.R.string.ok, null)
+                                .show());
+                    }
+                }
 
                 // Inset grouped list: rows of one group share a rounded container with inset
                 // separators (aligned with the title when the row has an icon).
@@ -828,12 +843,13 @@ public class FeaturesFragment extends Fragment {
         topBar.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             int h = b - t;
             if (h <= 0) return;
-            edge.setHeight(h + fade);
-            if (recyclerFeatures.getPaddingTop() != h + gap) {
-                // Posted: a padding change requested mid-layout would be dropped until the next pass.
+            edge.setHeight(fade);
+            if (recyclerFeatures.getPaddingTop() != gap) {
+                // The list sits below the pinned header (not underneath it), so only the
+                // small gap is padding — adding the header height here was the huge empty gap.
                 recyclerFeatures.post(() -> {
                     boolean atTop = recyclerFeatures.computeVerticalScrollOffset() == 0;
-                    recyclerFeatures.setPadding(recyclerFeatures.getPaddingLeft(), h + gap,
+                    recyclerFeatures.setPadding(recyclerFeatures.getPaddingLeft(), gap,
                             recyclerFeatures.getPaddingRight(), recyclerFeatures.getPaddingBottom());
                     if (atTop) recyclerFeatures.scrollToPosition(0);
                 });
@@ -859,6 +875,10 @@ public class FeaturesFragment extends Fragment {
     /** @param animate false for live search updates (no header transition / list slide-in per keystroke). */
     private void showMenu(String title, List<Object> definitions, boolean animate) {
         boolean isMain = title.equals(getString(R.string.features));
+        if (animate) {
+            ViewGroup topBar = fragmentView.findViewById(R.id.top_bar);
+            TransitionManager.beginDelayedTransition(topBar, new AutoTransition().setDuration(220));
+        }
 
         // Remember where the main list was, so Back from a section returns to the same spot.
         if (!isMain && "main".equals(currentMenu) && !isSearching()
@@ -913,6 +933,7 @@ public class FeaturesFragment extends Fragment {
         }
 
         recyclerFeatures.setAlpha(0f);
+        recyclerFeatures.setTranslationY(Math.round(20 * getResources().getDisplayMetrics().density));
 
         adapter.setItems(displayList);
         recyclerFeatures.scrollToPosition(0);
@@ -920,7 +941,8 @@ public class FeaturesFragment extends Fragment {
         syncChromeToTop();
         recyclerFeatures.animate()
                 .alpha(1f)
-                .setDuration(180)
+                .translationY(0f)
+                .setDuration(220)
                 .setInterpolator(new DecelerateInterpolator())
                 .start();
     }
@@ -2647,7 +2669,7 @@ public class FeaturesFragment extends Fragment {
     private final ActivityResultLauncher<String> profilePhotoLauncher =
             registerForActivityResult(new ActivityResultContracts.GetContent(), this::onProfilePhotoPicked);
     private FeatureItem withInfo(FeatureItem item, int infoRes) {
-        item.subtitle = getString(infoRes);
+        item.info = getString(infoRes);
         return item;
     }
     private String feedCornerText() {

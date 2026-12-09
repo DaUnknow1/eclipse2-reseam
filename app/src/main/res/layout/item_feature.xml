@@ -50,6 +50,19 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <ImageButton
+            android:id="@+id/iv_info"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/info"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:visibility="gone"
+            app:srcCompat="@drawable/ic_ui_info"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
         <io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch
             android:id="@+id/sw_toggle"
             android:layout_width="wrap_content"

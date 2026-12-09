@@ -1034,4 +1034,5 @@ Stay on this screen until it finishes.</string>
     <string name="ig_story_ring_stops_hint">Tap a color to edit it, hold it to remove it</string>
     <string name="module_description">Enhance your Instagram experience</string>
     <string name="ie_save_cover_image">Save cover image</string>
+    <string name="info">More info</string>
 </resources>
