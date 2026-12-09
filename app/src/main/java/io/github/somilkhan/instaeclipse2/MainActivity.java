@@ -68,10 +68,8 @@ public class MainActivity extends AppCompatActivity {
     private View pendingEntrancePage;
     private boolean splashShowing;
     private boolean launchFlight;
-    private android.window.SplashScreenView splashProvider;
     private float splashCaptureCx, splashCaptureCy, splashCaptureSize;
     private boolean splashCaptured;
-    private boolean splashProviderRemoved;
     private android.animation.ValueAnimator launchAnimator;
     private View launchHeaderTile;
     private Runnable launchBegin;
@@ -92,29 +90,11 @@ public class MainActivity extends AppCompatActivity {
         // the manifest splash theme is still active, capture its exit provider
         // (instead of running the default exit animation), and let the in-app
         // timeline take over from the exact system-splash glyph bounds.
-        if (android.os.Build.VERSION.SDK_INT >= 31) {
-            try {
-                android.window.SplashScreen splashScreen = getSplashScreen();
-                splashScreen.setOnExitAnimationListener(provider -> {
-                    splashProvider = provider;
-                    android.view.View icon = provider.getIconView();
-                    if (icon != null && icon.getWidth() > 0) {
-                        int[] loc = new int[2];
-                        icon.getLocationInWindow(loc);
-                        float vw = icon.getWidth() * icon.getScaleX();
-                        float vh = icon.getHeight() * icon.getScaleY();
-                        // ic_app_mark glyph fills ~60% of its viewport (path bbox).
-                        splashCaptureSize = Math.min(vw, vh) * 0.6f;
-                        splashCaptureCx = loc[0] + icon.getWidth() * icon.getScaleX() / 2f;
-                        splashCaptureCy = loc[1] + icon.getHeight() * icon.getScaleY() / 2f;
-                        splashCaptured = true;
-                    }
-                    // Provider removal is deferred to the morph crossfade in
-                    // begin (below), so the system glyph fades into the
-                    // in-app morph instead of cutting to a second screen.
-                });
-            } catch (Throwable ignored) { }
-        }
+        // No SplashScreen exit listener: the framework splash exits itself
+        // after the first frame (its icon is the white mark on the splash
+        // background), and the in-app overlay below takes over from matched
+        // bounds. Owning the provider (compat or framework) proved fragile
+        // on this OEM/Android 16 combo and could freeze the black splash.
         // Launch theme is the splash; switch to the real theme before inflating.
         setTheme(R.style.Theme_InstaEclipse);
         Appearance.applyTheme(this);
@@ -157,7 +137,6 @@ public class MainActivity extends AppCompatActivity {
                 // and drop the system splash provider immediately so its
                 // (dark) window cannot flash black over the restored UI.
                 dismissSplashOverlay(splash);
-                ensureSplashProviderRemoved(getWindow().getDecorView());
             } else if (!Appearance.screenAnimations(this) || Motion.reduceMotion()) {
                 // Static loading screen: logo stays visible a real 750ms
                 // even with system animations off (LastWave hold behavior).
@@ -176,8 +155,7 @@ public class MainActivity extends AppCompatActivity {
                                     com.google.android.material.R.attr.colorOnPrimary)));
                 }
                 splashExit = () -> {
-                    ensureSplashProviderRemoved(getWindow().getDecorView());
-                    splash.postDelayed(() -> {
+                        splash.postDelayed(() -> {
                         splashShowing = false;
                         dismissSplashOverlay(splash);
                     }, 750);
@@ -214,6 +192,16 @@ public class MainActivity extends AppCompatActivity {
                 splashExit = () -> startLaunchTimeline(splash, splashBg, splashBadge,
                         splashBlob, splashGlyph, splashWavy, tintFrom, tintTo);
                 splash.post(splashExit);
+                // Absolute watchdog: whatever stalls above, the loading
+                // screen dismisses within 4s and the header tile returns.
+                splash.postDelayed(() -> {
+                    if (!splashShowing) return;
+                    splashShowing = false;
+                    View tile = findViewById(R.id.home_header_tile);
+                    if (tile != null) tile.setAlpha(1f);
+                    launchHeaderTile = null;
+                    dismissSplashOverlay(splash);
+                }, 4000);
             }
         }
 
@@ -563,13 +551,6 @@ public class MainActivity extends AppCompatActivity {
             launchAnimator.cancel();
             launchAnimator = null;
         }
-        if (splashProvider != null) {
-            try {
-                splashProvider.remove();
-            } catch (Throwable ignored) { }
-            splashProvider = null;
-        }
-        splashProviderRemoved = true;
         splashCaptured = false;
         if (launchBegin != null && splashOverlay != null) {
             splashOverlay.removeCallbacks(launchBegin);
@@ -605,51 +586,6 @@ public class MainActivity extends AppCompatActivity {
         } else {
             splash.setVisibility(View.GONE);
         }
-    }
-
-    /** Removes the captured system splash after two posted frames (LastWave handoff). */
-    /**
-     * Crossfade handoff (one continuous animation): the captured system
-     * splash surface fades out over the first 300ms of the hold while the
-     * identical-bounds in-app glyph underneath is revealed and the wavy
-     * loader fades in below it — system splash, loading and morph/flight
-     * read as a single sequence, not two screens. Absolute safety removal
-     * covers stalls.
-     */
-    /**
-     * Handoff removal: the captured system splash is removed two frames
-     * after begin has applied the captured glyph transform, so the cut is
-     * invisible. Decor-anchored safeties guarantee it can never stick
-     * (a stuck system splash is a permanent black screen).
-     */
-    private void removeSplashProviderAtHandoff(View splash) {
-        View decor = getWindow() != null ? getWindow().getDecorView() : splash;
-        ensureSplashProviderRemoved(decor);
-        if (decor != null) {
-            decor.postDelayed(() -> ensureSplashProviderRemoved(decor), 2000);
-        }
-        if (splash != null && splash != decor) {
-            splash.postDelayed(() -> ensureSplashProviderRemoved(decor), 2500);
-        }
-    }
-
-    /** Idempotently removes the captured system splash provider after two frames. */
-    private void ensureSplashProviderRemoved(View anchor) {
-        android.window.SplashScreenView provider = splashProvider;
-        if (provider == null || splashProviderRemoved) return;
-        if (anchor == null || !anchor.isAttachedToWindow()) {
-            View decor = getWindow() != null ? getWindow().getDecorView() : null;
-            if (decor == null || decor == anchor) return;
-            ensureSplashProviderRemoved(decor);
-            return;
-        }
-        splashProviderRemoved = true;
-        anchor.postOnAnimation(() -> anchor.postOnAnimation(() -> {
-            try {
-                provider.remove();
-            } catch (Throwable ignored) { }
-            if (splashProvider == provider) splashProvider = null;
-        }));
     }
 
     /**
@@ -719,7 +655,6 @@ public class MainActivity extends AppCompatActivity {
                         .setInterpolator(Motion.EMPHASIZED)
                         .setDuration(Motion.scaledDuration(300)).start();
             }
-            removeSplashProviderAtHandoff(splash);
             final float fStartTx = startTx, fStartTy = startTy, fStartScale = startScale;
             final float fTotalDx = totalDx, fTotalDy = totalDy, fScaleTo = scaleTo;
             final boolean fCanLand = canLand;
@@ -815,13 +750,6 @@ public class MainActivity extends AppCompatActivity {
             public void onAnimationEnd(android.animation.Animator animation) {
                 launchAnimator = null;
                 launchBegin = null;
-                if (splashProvider != null) {
-                    try {
-                        splashProvider.remove();
-                    } catch (Throwable ignored) { }
-                    splashProvider = null;
-                    splashProviderRemoved = true;
-                }
                 if (headerTile != null) headerTile.setAlpha(1f);
                 launchHeaderTile = null;
                 splashShowing = false;
