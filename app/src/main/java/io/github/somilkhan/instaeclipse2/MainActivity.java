@@ -75,6 +75,7 @@ public class MainActivity extends AppCompatActivity {
         Appearance.applyNightMode(this);
         // Launch theme is the splash; switch to the real theme before inflating.
         setTheme(R.style.Theme_InstaEclipse);
+        Appearance.applyTheme(this);
         super.onCreate(savedInstanceState);
         // Appearance overlays (palette / Material 3 / AMOLED) on top of the base theme.
         Appearance.apply(this);

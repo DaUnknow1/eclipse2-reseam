@@ -74,9 +74,16 @@ public class GlassCardView extends MaterialCardView {
             outlinePaint.setAlpha(0);
             specularColor = android.graphics.Color.TRANSPARENT;
             sheenColor = android.graphics.Color.TRANSPARENT;
-        } else if (!Appearance.glassOutlines(context)) {
-            outlinePaint.setAlpha(0);
-            specularColor = android.graphics.Color.TRANSPARENT;
+        } else {
+            if (!Appearance.glassOutlines(context)) {
+                outlinePaint.setAlpha(0);
+                specularColor = android.graphics.Color.TRANSPARENT;
+            }
+            // Glass clarity drives the fill transparency directly (Mornye-style):
+            // Tinted = opaque fill, Clear = translucent fill over the backdrop.
+            int alpha = Appearance.clarityAlpha(context, 255, 150);
+            setCardBackgroundColor(androidx.core.graphics.ColorUtils.setAlphaComponent(
+                    getCardBackgroundColor().getDefaultColor(), alpha));
         }
         baseRadius = getRadius();
         setWillNotDraw(false);

@@ -261,6 +261,12 @@ public final class Appearance {
         prefs(ctx).edit().putInt("glass_clarity", clamp(percent, 0, 100)).apply();
     }
 
+    /** Interpolates an alpha tint by clarity: tinted (0) -> clear (100). */
+    public static int clarityAlpha(Context ctx, int atTinted, int atClear) {
+        float t = glassClarity(ctx) / 100f;
+        return Math.round(atTinted + (atClear - atTinted) * t);
+    }
+
     /** Backdrop blur radius multiplier derived from clarity (50 -> 1.0). */
     public static float glassBlurFactor(Context ctx) {
         return glassEffects(ctx) ? 1.5f - glassClarity(ctx) / 100f : 1f;
@@ -298,29 +304,40 @@ public final class Appearance {
      * {@code setTheme(base)} / {@code super.onCreate}, before {@code setContentView}.
      * Also refreshes the live motion-speed multiplier.
      */
-    public static void apply(@NonNull Activity activity) {
+    /**
+     * Theme overlays only (palette/style/AMOLED). Safe to call before
+     * super.onCreate (after setTheme) so the first frame already uses the
+     * right colors — calling only after super flashes the base theme
+     * (visible as black flicker in Light mode).
+     */
+    public static void applyTheme(@NonNull Activity activity) {
         Context ctx = activity;
-        motionSpeed = animationSpeed(ctx) / 100f;
-        Palette palette = palette(ctx);
         boolean dyn = dynamicColor(ctx);
         boolean night = isNight(ctx);
         if (!dyn) {
-            int overlay = night ? palette.overlay : palette.lightOverlay;
+            int overlay = night ? palette(ctx).overlay : palette(ctx).lightOverlay;
             if (overlay != 0) {
                 activity.getTheme().applyStyle(overlay, true);
             }
-        }
-        if (dyn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // Official dynamic-color path for standard Material attrs in layouts.
-            try {
-                com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(activity);
-            } catch (Throwable ignored) { }
         }
         if (style(ctx) == Style.MATERIAL3) {
             activity.getTheme().applyStyle(R.style.ThemeOverlay_IE_Style_Material3, true);
         }
         if (amoled(ctx) && night) {
             activity.getTheme().applyStyle(R.style.ThemeOverlay_IE_Amoled, true);
+        }
+    }
+
+    public static void apply(@NonNull Activity activity) {
+        Context ctx = activity;
+        motionSpeed = animationSpeed(ctx) / 100f;
+        boolean dyn = dynamicColor(ctx);
+        applyTheme(activity);
+        if (dyn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Official dynamic-color path for standard Material attrs in layouts.
+            try {
+                com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(activity);
+            } catch (Throwable ignored) { }
         }
     }
 

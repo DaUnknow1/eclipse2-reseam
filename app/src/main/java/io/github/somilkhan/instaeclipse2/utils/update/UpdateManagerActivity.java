@@ -47,6 +47,7 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyNightMode(this);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyTheme(this);
         super.onCreate(savedInstanceState);
         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);

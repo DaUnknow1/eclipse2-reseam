@@ -130,6 +130,10 @@ public class BackdropBlurLayout extends FrameLayout {
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         chromeColor = Appearance.color(context, R.attr.ieGlassChrome);
         fallbackColor = Appearance.color(context, R.attr.ieGlassChromeFallback);
+        // Clarity modulates the chrome tint over the blurred backdrop.
+        int chromeAlpha = Appearance.clarityAlpha(context, 210, 90);
+        chromeColor = androidx.core.graphics.ColorUtils.setAlphaComponent(chromeColor, chromeAlpha);
+        fallbackColor = androidx.core.graphics.ColorUtils.setAlphaComponent(fallbackColor, chromeAlpha);
         rimColor = Appearance.color(context, R.attr.ieGlassRim);
         outlinePaint.setStyle(Paint.Style.STROKE);
         outlinePaint.setStrokeWidth(Math.max(1f, 0.6f * density));

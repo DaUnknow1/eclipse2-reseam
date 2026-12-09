@@ -80,6 +80,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyNightMode(this);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyTheme(this);
         super.onCreate(savedInstanceState);
         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);

@@ -49,6 +49,7 @@ public class AppearanceActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         Appearance.applyNightMode(this);
+        Appearance.applyTheme(this);
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         inflateContent();
@@ -479,10 +480,9 @@ public class AppearanceActivity extends AppCompatActivity {
                 R.string.appearance_theme_dark};
         int[] ids = new int[modes.length];
         for (int i = 0; i < modes.length; i++) {
-            MaterialButton button = new MaterialButton(ctx);
+            MaterialButton button = segmentedButton(ctx, getString(labels[i]));
             button.setId(View.generateViewId());
             ids[i] = button.getId();
-            button.setText(labels[i]);
             button.setSingleLine(true);
             group.addView(button, new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -503,6 +503,29 @@ public class AppearanceActivity extends AppCompatActivity {
         });
         box.addView(group);
         return box;
+    }
+
+    /**
+     * Segmented button with unmissable selection state: outlined style plus
+     * explicit checked tint (primary container + primary label). Stock
+     * filled buttons look identical checked/unchecked in a toggle group.
+     */
+    private MaterialButton segmentedButton(Context ctx, String text) {
+        MaterialButton button = new MaterialButton(ctx, null,
+                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        button.setText(text);
+        int checkedBg = Appearance.color(ctx, R.attr.iePrimaryContainer);
+        int checkedFg = Appearance.color(ctx, R.attr.iePrimary);
+        int uncheckedFg = Appearance.color(ctx,
+                com.google.android.material.R.attr.colorOnSurfaceVariant);
+        button.setBackgroundTintList(new ColorStateList(
+                new int[][]{{android.R.attr.state_checked}, {}},
+                new int[]{checkedBg, android.graphics.Color.TRANSPARENT}));
+        button.setTextColor(new ColorStateList(
+                new int[][]{{android.R.attr.state_checked}, {}},
+                new int[]{checkedFg, uncheckedFg}));
+        button.setIconTint(ColorStateList.valueOf(uncheckedFg));
+        return button;
     }
 
     private static int indexOfMode(Appearance.ThemeMode[] modes, Appearance.ThemeMode mode) {
@@ -531,12 +554,10 @@ public class AppearanceActivity extends AppCompatActivity {
         group.setSelectionRequired(true);
         int listId = View.generateViewId();
         int gridId = View.generateViewId();
-        MaterialButton listButton = new MaterialButton(ctx);
+        MaterialButton listButton = segmentedButton(ctx, getString(R.string.appearance_view_list));
         listButton.setId(listId);
-        listButton.setText(getString(R.string.appearance_view_list));
-        MaterialButton gridButton = new MaterialButton(ctx);
+        MaterialButton gridButton = segmentedButton(ctx, getString(R.string.appearance_view_grid));
         gridButton.setId(gridId);
-        gridButton.setText(getString(R.string.appearance_view_grid));
         group.addView(listButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         group.addView(gridButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         group.check(grid ? gridId : listId);

@@ -230,8 +230,8 @@ public class GlassNavPill extends View {
             int ch = (baseColor >> shift) & 0xFF;
             tintRgb |= (Math.round(ch + (255 - ch) * 0.07f) << shift);
         }
-        tintPaint.setColor(tintRgb | (0x66 << 24));
-        flatPaint.setColor(tintRgb | (0xF0 << 24));
+        tintPaint.setColor(tintRgb | (Appearance.clarityAlpha(context, 0x99, 0x40) << 24));
+        flatPaint.setColor(tintRgb | (Appearance.clarityAlpha(context, 0xF5, 0xC8) << 24));
         float stroke = (float) Math.ceil(0.5f * density) * 2f;
         edgePaint.setStyle(Paint.Style.STROKE);
         edgePaint.setStrokeWidth(stroke);

@@ -214,6 +214,13 @@ public class HomeFragment extends Fragment {
         MaterialButton downloadButton = view.findViewById(R.id.download_instagram_button);
 
         instagramStatusCard = view.findViewById(R.id.instagram_status_card);
+        if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
+            // Filled-card tone (repo filled variant) so the status card
+            // separates from the page background in Material mode.
+            instagramStatusCard.setCardBackgroundColor(
+                    io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(requireContext(),
+                            com.google.android.material.R.attr.colorSurfaceContainerHighest));
+        }
         instagramStatusText = view.findViewById(R.id.instagram_status_text);
         versionText = view.findViewById(R.id.home_version_text);
         instagramVariantText = view.findViewById(R.id.instagram_variant_text);
@@ -806,10 +813,6 @@ public class HomeFragment extends Fragment {
 
     private int primary() {
         return MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, 0xFF5856D6);
-    }
-
-    private int colorRes(int res) {
-        return androidx.core.content.ContextCompat.getColor(requireContext(), res);
     }
 
     private int colorAttr(int attr) {
