@@ -460,16 +460,21 @@ public class HomeFragment extends Fragment {
     private void updateStatusPill() {
         int color;
         String label;
+        int chipBg;
         if (installedPackages == null || installedPackages.isEmpty()) {
             color = colorRes(R.color.ie_error);
             label = getString(R.string.home_status_not_installed);
+            chipBg = R.drawable.bg_chip_error;
         } else if (moduleConfirmed) {
             color = colorRes(R.color.ie_ok);
             label = getString(R.string.home_status_module_active);
+            chipBg = R.drawable.bg_chip_installed;
         } else {
             color = colorRes(R.color.ie_warn);
             label = getString(R.string.home_status_module_unconfirmed);
+            chipBg = R.drawable.bg_chip_warn;
         }
+        if (statusPill != null) statusPill.setBackgroundResource(chipBg);
         // Grouped-row style: semantic colour only on the status dot, label stays primary text.
         statusDot.setImageTintList(ColorStateList.valueOf(color));
         statusPillText.setTextColor(MaterialColors.getColor(statusPillText, com.google.android.material.R.attr.colorOnSurface));

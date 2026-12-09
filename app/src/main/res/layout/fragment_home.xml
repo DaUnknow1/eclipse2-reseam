@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home dashboard (redesigned): one scroller, one large title, then grouped cards in a
-     single rhythm — status, shortcuts, manage, how-to, contributors. MainActivity pads
-     the scroller for the status bar and the floating nav pill (tag ie_scroll) and fades
-     the compact title in as the large title passes under it (tag ie_large_title). -->
+<!-- Home dashboard: Coldberg layout length (header row, status card, Quick Actions,
+     shortcuts, manage, how-to, contributors) rendered in Eclipse 2 glass.
+     MainActivity pads the scroller for the status bar and the floating nav pill
+     (tag ie_scroll) and fades the compact title in as the large title passes
+     under it (tag ie_large_title on the header title). -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -23,45 +24,59 @@
         android:paddingEnd="20dp"
         android:paddingBottom="8dp">
 
-        <!-- ============ LARGE TITLE (fixed rhythm: title first, version second) ============ -->
+        <!-- ============ HEADER ROW: logo + title + version pill ============ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:layout_marginBottom="20dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/home_large_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:accessibilityHeading="true"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp"
-            android:tag="ie_large_title"
-            android:text="@string/app_name"
-            android:textAlignment="viewStart"
-            android:textAppearance="@style/TextAppearance.IE.LargeTitle" />
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_home_logo_tile">
 
-        <TextView
-            android:id="@+id/home_app_version"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_version_chip"
-            android:paddingStart="10dp"
-            android:paddingTop="4dp"
-            android:paddingEnd="10dp"
-            android:paddingBottom="4dp"
-            android:text="@string/version"
-            android:textAppearance="@style/TextAppearance.IE.Subhead"
-            android:textColor="?attr/colorOnSurfaceVariant" />
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_app_mark"
+                    app:tint="?attr/colorPrimary" />
+            </FrameLayout>
 
+            <TextView
+                android:id="@+id/home_large_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:tag="ie_large_title"
+                android:text="@string/app_name"
+                android:textAlignment="viewStart"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/home_app_version"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_version_chip"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="4dp"
+                android:text="@string/version"
+                android:textAppearance="@style/TextAppearance.IE.Subhead"
+                android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
-        <!-- ============ STATUS ============ -->
+        <!-- ============ STATUS CARD ============ -->
         <io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView
             android:id="@+id/instagram_status_card"
             android:layout_width="match_parent"
@@ -74,11 +89,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="3dp"
-                    android:background="@drawable/bg_home_hero_strip" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -87,7 +97,7 @@
                     android:paddingStart="16dp"
                     android:paddingTop="16dp"
                     android:paddingEnd="8dp"
-                    android:paddingBottom="14dp">
+                    android:paddingBottom="12dp">
 
                     <FrameLayout
                         android:id="@+id/home_logo_container"
@@ -141,66 +151,44 @@
                         app:tint="?attr/colorPrimary" />
                 </LinearLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/instagram_multi_button"
-                    style="@style/Widget.IE.Button.Text"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="72dp"
-                    android:layout_marginTop="-12dp"
-                    android:layout_marginBottom="4dp"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="16dp"
-                    android:text="@string/multiple_versions_detected"
-                    android:textAppearance="@style/TextAppearance.IE.Footnote"
-                    android:visibility="gone" />
-
-                <View
-                    style="@style/IeHairline"
-                    android:layout_height="0.5dp"
-                    android:layout_marginStart="16dp" />
-
+                <!-- Status chips: module state + install variant -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="52dp"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
-                    android:paddingEnd="16dp">
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="4dp">
 
                     <LinearLayout
                         android:id="@+id/home_status_pill"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
+                        android:background="@drawable/bg_chip_status"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="14dp"
+                        android:paddingBottom="6dp">
 
-                        <FrameLayout
-                            android:layout_width="30dp"
-                            android:layout_height="30dp">
-
-                            <ImageView
-                                android:id="@+id/home_status_dot"
-                                android:layout_width="10dp"
-                                android:layout_height="10dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/bg_home_status_dot" />
-                        </FrameLayout>
+                        <ImageView
+                            android:id="@+id/home_status_dot"
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/bg_home_status_dot" />
 
                         <TextView
                             android:id="@+id/home_status_pill_text"
-                            android:layout_width="0dp"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="8dp"
                             android:ellipsize="end"
                             android:maxLines="2"
                             android:text="@string/checking_instagram"
                             android:textAlignment="viewStart"
-                            android:textAppearance="@style/TextAppearance.IE.Body" />
+                            android:textAppearance="@style/TextAppearance.IE.Subhead.Emphasized" />
                     </LinearLayout>
 
                     <TextView
@@ -208,18 +196,40 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_version_chip"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:textAppearance="@style/TextAppearance.IE.Body"
+                        android:paddingStart="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="6dp"
+                        android:textAppearance="@style/TextAppearance.IE.Subhead.Emphasized"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:visibility="gone" />
                 </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/instagram_multi_button"
+                    style="@style/Widget.IE.Button.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/multiple_versions_detected"
+                    android:textAppearance="@style/TextAppearance.IE.Footnote"
+                    android:textColor="#D8CCFF"
+                    android:visibility="gone"
+                    app:backgroundTint="#2E2A4A"
+                    app:icon="@drawable/ic_ui_error"
+                    app:iconTint="#D8CCFF" />
 
                 <View
                     android:id="@+id/home_compat_divider"
                     style="@style/IeHairline"
                     android:layout_height="0.5dp"
-                    android:layout_marginStart="58dp"
+                    android:layout_marginStart="16dp"
                     android:visibility="gone" />
 
                 <LinearLayout
@@ -281,7 +291,7 @@
                 <View
                     style="@style/IeHairline"
                     android:layout_height="0.5dp"
-                    android:layout_marginStart="58dp" />
+                    android:layout_marginStart="16dp" />
 
                 <LinearLayout
                     android:id="@+id/home_features_row"
@@ -324,54 +334,66 @@
                         android:src="@drawable/ic_ui_chevron_right"
                         app:tint="?attr/colorOutline" />
                 </LinearLayout>
-
-                <View
-                    style="@style/IeHairline"
-                    android:layout_height="0.5dp"
-                    android:layout_marginStart="16dp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingTop="12dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="14dp">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/launch_instagram_button"
-                        style="@style/Widget.IE.Button.Capsule"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:layout_weight="1"
-                        android:contentDescription="@string/launch_instagram"
-                        android:text="@string/home_action_launch"
-                        app:icon="@drawable/ic_ui_external" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/restart_instagram_button"
-                        style="@style/Widget.IE.Button.Capsule"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="8dp"
-                        android:layout_weight="1"
-                        android:text="@string/home_action_restart"
-                        app:icon="@drawable/ic_ui_restart" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/download_instagram_button"
-                        style="@style/Widget.IE.Button.Capsule"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:contentDescription="@string/download_apk"
-                        android:text="@string/home_action_download"
-                        app:icon="@drawable/ic_ui_download" />
-                </LinearLayout>
             </LinearLayout>
         </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
+
+        <!-- ============ QUICK ACTIONS ============ -->
+        <TextView
+            style="@style/IeHomeSection"
+            android:text="@string/home_section_quick_actions" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/launch_instagram_button"
+                style="@style/Widget.IE.Button"
+                android:layout_width="0dp"
+                android:layout_height="84dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/launch_instagram"
+                android:text="@string/home_action_launch"
+                app:cornerRadius="20dp"
+                app:icon="@drawable/ic_ui_external"
+                app:iconGravity="top" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/restart_instagram_button"
+                style="@style/Widget.IE.Button.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="84dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/home_action_restart"
+                app:cornerRadius="20dp"
+                app:icon="@drawable/ic_ui_restart"
+                app:iconGravity="top" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/download_instagram_button"
+                style="@style/Widget.IE.Button.Tonal"
+                android:layout_width="0dp"
+                android:layout_height="84dp"
+                android:layout_weight="1"
+                android:contentDescription="@string/download_apk"
+                android:text="@string/home_action_download"
+                app:cornerRadius="20dp"
+                app:icon="@drawable/ic_ui_download"
+                app:iconGravity="top" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/home_update_row"
+            style="@style/Widget.IE.Button.Tonal"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:text="@string/home_update_row"
+            app:cornerRadius="26dp"
+            app:icon="@drawable/ic_ui_refresh" />
 
         <!-- ============ QUICK SHORTCUTS ============ -->
         <LinearLayout
@@ -434,19 +456,20 @@
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:visibility="gone"
                     app:drawableTopCompat="@drawable/sticker_ghost_empty" />
+
+                <TextView
+                    android:id="@+id/home_shortcuts_hint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="16dp"
+                    android:paddingTop="10dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="12dp"
+                    android:text="@string/home_shortcuts_hint"
+                    android:textAppearance="@style/TextAppearance.IE.Footnote"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
-
-        <TextView
-            android:id="@+id/home_shortcuts_hint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="@string/home_shortcuts_hint"
-            android:textAppearance="@style/TextAppearance.IE.Footnote"
-            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <!-- ============ MANAGE ============ -->
         <TextView
@@ -551,59 +574,6 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/home_backup_row_sub"
-                            android:textAppearance="@style/TextAppearance.IE.Footnote"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
-                    </LinearLayout>
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_ui_chevron_right"
-                        app:tint="?attr/colorOutline" />
-                </LinearLayout>
-
-                <View
-                    style="@style/IeHairline"
-                    android:layout_height="0.5dp"
-                    android:layout_marginStart="50dp" />
-
-                <LinearLayout
-                    android:id="@+id/home_update_row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:minHeight="56dp"
-                    android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingEnd="12dp">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_ui_refresh"
-                        app:tint="?attr/colorPrimary" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/home_update_row"
-                            android:textAppearance="@style/TextAppearance.IE.Body"
-                            android:textColor="?attr/colorOnSurface" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/home_update_row_sub"
                             android:textAppearance="@style/TextAppearance.IE.Footnote"
                             android:textColor="?attr/colorOnSurfaceVariant" />
                     </LinearLayout>
