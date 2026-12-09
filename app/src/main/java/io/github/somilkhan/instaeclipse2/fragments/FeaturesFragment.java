@@ -951,9 +951,10 @@ public class FeaturesFragment extends Fragment {
         }
 
         if (animate) {
-            // One clock for the whole screen: header bounds/search collapse and the
-            // list's position all animate from this single scene change.
-            TransitionManager.beginDelayedTransition((ViewGroup) fragmentView,
+            // Header (title/back/search bounds) animates on the shared clock; the list
+            // only cross-fades on the same duration/easing below. No list translation:
+            // content sliding up from below read as uncomfortable/weird.
+            TransitionManager.beginDelayedTransition(fragmentView.findViewById(R.id.top_bar),
                     new AutoTransition().setDuration(MENU_ANIM_MS)
                             .setInterpolator(new DecelerateInterpolator(1.4f)));
         }
@@ -966,7 +967,6 @@ public class FeaturesFragment extends Fragment {
         if (!animate) {
             recyclerFeatures.animate().cancel();
             recyclerFeatures.setAlpha(1f);
-            recyclerFeatures.setTranslationY(0f);
             adapter.setItems(displayList);
             applyScrollRestore(restoreFirst, restoreTop);
             syncChromeToTop();
@@ -974,7 +974,6 @@ public class FeaturesFragment extends Fragment {
         }
 
         recyclerFeatures.setAlpha(0f);
-        recyclerFeatures.setTranslationY(Math.round(20 * getResources().getDisplayMetrics().density));
         adapter.setItems(displayList);
         applyScrollRestore(restoreFirst, restoreTop);
         if (restoreFirst >= 0) {
@@ -987,7 +986,6 @@ public class FeaturesFragment extends Fragment {
         }
         recyclerFeatures.animate()
                 .alpha(1f)
-                .translationY(0f)
                 .setDuration(MENU_ANIM_MS)
                 .setInterpolator(new DecelerateInterpolator(1.4f))
                 .start();

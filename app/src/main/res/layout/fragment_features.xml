@@ -44,9 +44,7 @@
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:text="@string/features"
-                android:fontFamily="sans-serif"
-                android:textSize="24sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.IE.LargeTitle" />
         </LinearLayout>
 
         <!-- Search across every toggle of every sub-menu (main menu only): glass capsule,
