@@ -297,7 +297,6 @@
                     android:id="@+id/home_features_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
                     android:minHeight="52dp"
                     android:orientation="horizontal"
@@ -327,50 +326,41 @@
                         android:textAppearance="@style/TextAppearance.IE.Body"
                         android:textColor="?attr/colorOnSurface" />
 
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_ui_chevron_right"
-                        app:tint="?attr/colorOutline" />
+
                 </LinearLayout>
             </LinearLayout>
         </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
 
-        <!-- ============ QUICK ACTIONS ============ -->
+        <!-- ============ QUICK ACTIONS (redesigned: one primary, two secondary, one tertiary) ============ -->
         <TextView
             style="@style/IeHomeSection"
             android:text="@string/home_section_quick_actions" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/launch_instagram_button"
+            style="@style/Widget.IE.Button"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:contentDescription="@string/launch_instagram"
+            android:text="@string/home_action_launch_instagram"
+            app:icon="@drawable/ic_ui_external"
+            app:iconGravity="textStart" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/launch_instagram_button"
-                style="@style/Widget.IE.Button"
-                android:layout_width="0dp"
-                android:layout_height="84dp"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/launch_instagram"
-                android:text="@string/home_action_launch"
-                app:cornerRadius="20dp"
-                app:icon="@drawable/ic_ui_external"
-                app:iconGravity="top"
-                app:strokeColor="@color/ie_outline_variant"
-                app:strokeWidth="1dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/restart_instagram_button"
                 style="@style/Widget.IE.Button.Tonal"
                 android:layout_width="0dp"
-                android:layout_height="84dp"
+                android:layout_height="64dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:text="@string/home_action_restart"
-                app:cornerRadius="20dp"
+                app:cornerRadius="18dp"
                 app:icon="@drawable/ic_ui_restart"
                 app:iconGravity="top"
                 app:strokeColor="@color/ie_outline_variant"
@@ -380,11 +370,11 @@
                 android:id="@+id/download_instagram_button"
                 style="@style/Widget.IE.Button.Tonal"
                 android:layout_width="0dp"
-                android:layout_height="84dp"
+                android:layout_height="64dp"
                 android:layout_weight="1"
                 android:contentDescription="@string/download_apk"
                 android:text="@string/home_action_download"
-                app:cornerRadius="20dp"
+                app:cornerRadius="18dp"
                 app:icon="@drawable/ic_ui_download"
                 app:iconGravity="top"
                 app:strokeColor="@color/ie_outline_variant"
@@ -393,13 +383,14 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/home_update_row"
-            style="@style/Widget.IE.Button.Tonal"
+            style="@style/Widget.IE.Button.Text"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="12dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
+            android:gravity="start|center_vertical"
             android:text="@string/home_update_row"
-            app:cornerRadius="26dp"
-            app:icon="@drawable/ic_ui_refresh" />
+            app:icon="@drawable/ic_ui_refresh"
+            app:iconGravity="textStart" />
 
         <!-- ============ QUICK SHORTCUTS ============ -->
         <LinearLayout

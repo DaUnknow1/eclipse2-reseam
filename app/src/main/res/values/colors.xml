@@ -80,4 +80,6 @@
     <color name="ie_switch_thumb">#FFFFFF</color>
     <color name="ie_glass_rim">#17FFFFFF</color>
     <color name="ie_fill_capsule">#1A1A1E</color>
+    <!-- Near-opaque dialog surface: readable over any content, hairline rim via the shape. -->
+    <color name="ie_dialog_glass">#F2141416</color>
 </resources>

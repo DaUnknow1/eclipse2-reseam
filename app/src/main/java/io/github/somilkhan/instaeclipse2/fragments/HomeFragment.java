@@ -241,13 +241,6 @@ public class HomeFragment extends Fragment {
         applyTonalSquare(view.findViewById(R.id.home_howto_icon_container),
                 view.findViewById(R.id.search_icon), primary);
 
-        View featuresRow = view.findViewById(R.id.home_features_row);
-        if (featuresRow != null) featuresRow.setOnClickListener(v -> {
-            if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
-                ((io.github.somilkhan.instaeclipse2.MainActivity) getActivity()).selectTab(R.id.nav_features);
-            }
-        });
-
         View logsRow = view.findViewById(R.id.home_logs_row);
         if (logsRow != null) logsRow.setOnClickListener(v -> {
             if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
@@ -696,27 +689,60 @@ public class HomeFragment extends Fragment {
 
     private void showEditShortcutsDialog() {
         final List<String> current = getPinnedKeys();
-        final String[] labels = new String[CATALOG.size()];
         final boolean[] checked = new boolean[CATALOG.size()];
+        for (int i = 0; i < CATALOG.size(); i++) checked[i] = current.contains(CATALOG.get(i).key);
+
+        final android.content.Context ctx = requireContext();
+        final io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch[] switches =
+                new io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch[CATALOG.size()];
+        LinearLayout rows = new LinearLayout(ctx);
+        rows.setOrientation(LinearLayout.VERTICAL);
         for (int i = 0; i < CATALOG.size(); i++) {
-            labels[i] = getString(CATALOG.get(i).labelRes);
-            checked[i] = current.contains(CATALOG.get(i).key);
+            final int idx = i;
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setMinimumHeight(dp(52));
+            row.setPadding(dp(20), 0, dp(20), 0);
+
+            TextView label = new TextView(ctx);
+            label.setText(CATALOG.get(i).labelRes);
+            label.setTextAppearance(R.style.TextAppearance_IE_Body);
+            label.setTextColor(MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnSurface));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginEnd(dp(12));
+            label.setLayoutParams(lp);
+
+            final io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch sw =
+                    new io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch(ctx);
+            sw.setChecked(checked[i]);
+            sw.setOnCheckedChangeListener((btn, on) -> {
+                int count = 0;
+                for (boolean b : checked) if (b) count++;
+                if (on && count >= MAX_PINNED) {
+                    sw.setChecked(false);
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
+                            ctx.getString(R.string.home_shortcuts_limit, MAX_PINNED), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                checked[idx] = on;
+            });
+            switches[i] = sw;
+
+            row.addView(label);
+            row.addView(sw);
+            rows.addView(row);
         }
 
-        GlassDialogs.builder(requireContext())
+        androidx.core.widget.NestedScrollView scroll = new androidx.core.widget.NestedScrollView(ctx);
+        scroll.addView(rows);
+        scroll.setLayoutParams(new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(360)));
+
+        GlassDialogs.builder(ctx)
                 .setTitle(R.string.home_shortcuts_dialog_title)
-                .setMultiChoiceItems(labels, checked, (dialog, which, isChecked) -> {
-                    if (isChecked) {
-                        int count = 0;
-                        for (boolean b : checked) if (b) count++;
-                        if (count > MAX_PINNED) {
-                            checked[which] = false;
-                            ((AlertDialog) dialog).getListView().setItemChecked(which, false);
-                            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
-                                    getString(R.string.home_shortcuts_limit, MAX_PINNED), Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                })
+                .setMessage(getString(R.string.home_shortcuts_limit, MAX_PINNED))
+                .setView(scroll)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     // Keep the existing order for shortcuts that stay pinned, append new ones.
                     List<String> result = new ArrayList<>();

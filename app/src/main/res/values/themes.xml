@@ -110,4 +110,12 @@
         <item name="android:windowBackground">@drawable/bg_splash</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
+
+    <!-- Glass dialog: opaque enough to stay readable, hairline rim, 24dp corners, no blur smear. -->
+    <style name="ThemeOverlay.IE.Dialog.Glass" parent="ThemeOverlay.IE.Dialog">
+        <item name="backgroundTint">@color/ie_dialog_glass</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.IE.Dialog.Glass</item>
+        <item name="android:windowBlurBehindEnabled">false</item>
+        <item name="listPreferredItemHeight">56dp</item>
+    </style>
 </resources>
