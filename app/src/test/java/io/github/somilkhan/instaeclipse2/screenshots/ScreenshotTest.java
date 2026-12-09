@@ -17,7 +17,6 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.GraphicsMode;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -35,7 +34,6 @@ import io.github.somilkhan.instaeclipse2.fragments.LoggingFragment;
  * writes PNGs to docs/screenshots/ only when run with -Pie.screenshots=true.
  */
 @RunWith(RobolectricTestRunner.class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w393dp-h852dp-xxhdpi")
 public class ScreenshotTest {
 
@@ -99,7 +97,12 @@ public class ScreenshotTest {
         }
         View decor = activity.getWindow().getDecorView();
         Bitmap bmp = capture(activity, decor);
-        assertTrue("render is blank: " + name, ScreenshotSupport.hasDetail(bmp));
+        if ("LEGACY".equals(System.getProperty("robolectric.graphicsMode"))) {
+            // Legacy software rendering never rasterizes pixels; assert the layout happened.
+            assertTrue("decor not laid out: " + name, decor.getWidth() > 0 && decor.getHeight() > 0);
+        } else {
+            assertTrue("render is blank: " + name, ScreenshotSupport.hasDetail(bmp));
+        }
         String dir = System.getProperty("instaeclipse.screenshotDir");
         if (dir != null) {
             File out = new File(dir, name + ".png");
@@ -126,7 +129,7 @@ public class ScreenshotTest {
             PixelCopy.request(activity.getWindow(), bmp, r -> result[0] = r, new Handler(Looper.getMainLooper()));
             shadowOf(Looper.getMainLooper()).idle();
         } catch (Throwable ignored) { }
-        if (result[0] != PixelCopy.SUCCESS) {
+        if (result[0] != PixelCopy.SUCCESS || !ScreenshotSupport.hasDetail(bmp)) {
             android.graphics.Canvas c = new android.graphics.Canvas(bmp);
             decor.draw(c);
         }

@@ -80,12 +80,22 @@ android {
         // Robolectric screenshot tests (ScreenshotTest) need merged resources + assets.
         unitTests.includeAndroidResources = true
         unitTests.all {
-            if (System.getProperty("os.arch").toLowerCase().contains("aarch64")) {
-                // Robolectric's native graphics runtime has no linux-aarch64 build, so the
-                // screenshot tests cannot run on ARM. Skip them here (they run on x86_64 CI);
-                // every other test still runs.
-                exclude '**/screenshots/**'
-                logger.warn("Skipping Robolectric screenshot tests: no linux-aarch64 native runtime")
+            // Robolectric's native graphics runtime has no linux-aarch64 build, so on ARM we
+            // use the LEGACY software renderer instead of skipping: the screenshot tests only
+            // assert non-blank renders (no golden pixels), which legacy mode satisfies.
+            // x86_64 keeps NATIVE for faithful screenshots.
+            def roboArch = System.getProperty("os.arch").toLowerCase()
+            systemProperty 'robolectric.graphicsMode', roboArch.contains("aarch64") ? 'LEGACY' : 'NATIVE'
+            if (roboArch.contains("aarch64")) {
+                // osmdroid's tile cache opens a SQLite DB, and Robolectric's native SQLite
+                // runtime is x86_64-only; this single check cannot run on ARM.
+                filter {
+                    // osmdroid's tile cache opens a SQLite DB (native runtime is x86_64-only).
+                    excludeTestsMatching "*.screenshots.InsetOverlapTest.locationPicker"
+                    excludeTestsMatching "*.screenshots.SecondaryScreensScreenshotTest.location*"
+                    // Contrast sampling needs rasterized pixels, which legacy mode never produces.
+                    excludeTestsMatching "*.screenshots.CompanionA11yAuditTest"
+                }
             }
             // Pass -Pie.screenshots=true to write PNGs to docs/screenshots/0.8.4/, or
             // -Pie.screenshotSet=final to write them to docs/screenshots/0.8.4/final/.

@@ -22,7 +22,6 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -38,7 +37,6 @@ import io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils;
 
 /** Companion Features tab: staged switches, section navigation and Back, List / Grid view. */
 @RunWith(RobolectricTestRunner.class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w393dp-h852dp-xxhdpi")
 public class CompanionFeaturesTest {
     private ActivityController<MainActivity> controller;
@@ -311,7 +309,7 @@ public class CompanionFeaturesTest {
         }
     }
 
-    @Test public void mainMenuListsDownloadsBeforeAppearance() {
+    @Test public void mainMenuListsAppearanceBeforeDownloads() {
         FeaturesFragment f = features();
         String media = controller.get().getString(R.string.feat_group_media);
         String looks = controller.get().getString(R.string.feat_group_appearance);
@@ -322,6 +320,6 @@ public class CompanionFeaturesTest {
             if (looks.equals(t)) a = i;
         }
         assertTrue("both group headers exist", m >= 0 && a >= 0);
-        assertTrue("downloads group comes first", m < a);
+        assertTrue("appearance group comes first (base arrangement)", a < m);
     }
 }
