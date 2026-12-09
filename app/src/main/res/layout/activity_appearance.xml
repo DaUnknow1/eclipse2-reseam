@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appearance studio page, opened from the Help tab. Rows are built in
+     AppearanceActivity; this file is only the shell (toolbar + card). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/appearance_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/ieBackground"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/appearance_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/ieBackground"
+        app:navigationIcon="@drawable/ic_ui_arrow_back"
+        app:navigationIconTint="?attr/colorOnSurface"
+        app:title="@string/appearance_title"
+        app:titleTextAppearance="@style/TextAppearance.IE.LargeTitle" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/appearance_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/appearance_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp" />
+            </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

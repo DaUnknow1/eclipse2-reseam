@@ -148,6 +148,39 @@ public class AppearanceThemeTest {
     }
 
     @Test
+    public void appearancePageUsesMaterialRadioButtonsInMaterial3() {
+        Appearance.setStyle(base, Appearance.Style.MATERIAL3);
+        org.robolectric.android.controller.ActivityController<io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity> controller =
+                org.robolectric.Robolectric.buildActivity(
+                        io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity.class);
+        io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity activity =
+                controller.create().start().resume().get();
+        java.util.List<com.google.android.material.radiobutton.MaterialRadioButton> radios =
+                new java.util.ArrayList<>();
+        collectRadios(activity.findViewById(android.R.id.content), radios);
+        // Style radios (Glass off, Material 3 on) + features-view radios (List on, Grid off).
+        assertEquals(4, radios.size());
+        assertFalse(radios.get(0).isChecked());
+        assertTrue(radios.get(1).isChecked());
+        assertTrue(radios.get(2).isChecked());
+        assertFalse(radios.get(3).isChecked());
+        controller.pause().stop().destroy();
+    }
+
+    private static void collectRadios(android.view.View v,
+            java.util.List<com.google.android.material.radiobutton.MaterialRadioButton> out) {
+        if (v instanceof com.google.android.material.radiobutton.MaterialRadioButton) {
+            out.add((com.google.android.material.radiobutton.MaterialRadioButton) v);
+        }
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) v;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                collectRadios(group.getChildAt(i), out);
+            }
+        }
+    }
+
+    @Test
     public void invalidStoredValuesFallBackToDefaults() {
         base.getSharedPreferences("ie_appearance", Context.MODE_PRIVATE).edit()
                 .putString("palette", "NOPE").putString("style", "NOPE2")

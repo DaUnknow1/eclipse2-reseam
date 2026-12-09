@@ -413,10 +413,21 @@ public class MainActivity extends AppCompatActivity {
 
     /** Space content must keep free at the bottom so its last row clears the bottom chrome. */
     private int bottomClearance() {
+        return bars.bottom + Math.round(Motion.dp(this, 12)) + navHostHeight()
+                + Math.round(Motion.dp(this, 16));
+    }
+
+    private int navHostHeight() {
         View host = navHost();
-        int navH = host != null && host.getHeight() > 0 ? host.getHeight()
-                : Math.round(Motion.dp(this, materialStyle ? 80 : 66));
-        return bars.bottom + Math.round(Motion.dp(this, 12)) + navH + Math.round(Motion.dp(this, 16));
+        if (host == null) return Math.round(Motion.dp(this, materialStyle ? 80 : 66));
+        if (host.getHeight() > 0) return host.getHeight();
+        // Not laid out yet (first frame): measure instead of trusting a fallback
+        // height, so content never scrolls underneath the stock nav bar.
+        int w = getResources().getDisplayMetrics().widthPixels;
+        host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int measured = host.getMeasuredHeight();
+        return measured > 0 ? measured : Math.round(Motion.dp(this, materialStyle ? 80 : 66));
     }
 
     /** Features sub-menus scroll their own list to the top; the pill/compact bar must follow

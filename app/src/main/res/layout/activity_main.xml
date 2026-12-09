@@ -79,6 +79,8 @@
         android:layout_gravity="bottom"
         android:background="?attr/colorSurfaceContainer"
         android:visibility="gone"
+        app:itemIconSize="24dp"
+        app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_navigation_menu" />
 
 </FrameLayout>
