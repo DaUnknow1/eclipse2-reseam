@@ -170,10 +170,12 @@ public class HelpFragment extends Fragment {
             // Animate the whole card so rows below slide smoothly.
             ViewGroup root = (ViewGroup) parentCard.getParent().getParent();
             TransitionManager.beginDelayedTransition(root != null ? root : parentCard,
-                    new AutoTransition().setDuration(Motion.scaledDuration(220)));
+                    new AutoTransition().setDuration(Motion.scaledDuration(200))
+                            .setInterpolator(Motion.EMPHASIZED));
             a.setVisibility(expand ? View.VISIBLE : View.GONE);
             chevron.animate().rotation(expand ? 180f : 0f)
-                    .setDuration(Motion.scaledDuration(220)).start();
+                    .setInterpolator(Motion.EMPHASIZED)
+                    .setDuration(Motion.scaledDuration(200)).start();
             header.setContentDescription(question + ". " + getString(
                     expand ? R.string.help_faq_collapse : R.string.help_faq_expand));
         });

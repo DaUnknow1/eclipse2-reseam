@@ -413,4 +413,10 @@
         <item name="trackTint">@color/ie_switch_track_tint</item>
         <item name="trackDecorationTint">@android:color/transparent</item>
     </style>
+
+    <!-- Material navigation labels: 11sp, semibold when active (M3 Expressive spec). -->
+    <style name="TextAppearance.IE.NavLabelActive" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontWeight">600</item>
+    </style>
+    <style name="TextAppearance.IE.NavLabelInactive" parent="TextAppearance.Material3.LabelSmall" />
 </resources>

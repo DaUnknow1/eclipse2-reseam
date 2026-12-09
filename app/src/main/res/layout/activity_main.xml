@@ -79,7 +79,9 @@
         android:layout_gravity="bottom"
         android:background="?attr/colorSurfaceContainer"
         android:visibility="gone"
-        app:itemIconSize="24dp"
+        app:itemIconSize="22dp"
+        app:itemTextAppearanceActive="@style/TextAppearance.IE.NavLabelActive"
+        app:itemTextAppearanceInactive="@style/TextAppearance.IE.NavLabelInactive"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_navigation_menu" />
 

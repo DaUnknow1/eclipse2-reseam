@@ -54,8 +54,14 @@ public class AppearanceActivity extends AppCompatActivity {
         inflateContent();
     }
 
+    private boolean inflatedOnce;
+
     /** (Re)builds the page under the current Appearance choices, in place. */
     private void inflateContent() {
+        // Preserve scroll position across in-place refreshes so toggles do
+        // not jump the page back to the top (Mornye-style live apply).
+        View oldScroll = inflatedOnce ? findViewById(R.id.appearance_scroll) : null;
+        final int savedScrollY = oldScroll != null ? oldScroll.getScrollY() : 0;
         setTheme(R.style.Theme_InstaEclipse);
         Appearance.apply(this);
         boolean night = Appearance.isNight(this);
@@ -81,6 +87,42 @@ public class AppearanceActivity extends AppCompatActivity {
 
         buildAppearance(findViewById(R.id.appearance_container));
         Appearance.applyStatusBarVisibility(this);
+
+        boolean animatePreview = inflatedOnce && Appearance.screenAnimations(this)
+                && !Motion.reduceMotion();
+        inflatedOnce = true;
+        if (savedScrollY > 0 || animatePreview) {
+            View newScroll = findViewById(R.id.appearance_scroll);
+            View preview = root.findViewWithTag("appearance_preview");
+            View toAnimate = animatePreview ? preview : null;
+            newScroll.getViewTreeObserver().addOnGlobalLayoutListener(
+                    new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                        @Override
+                        public void onGlobalLayout() {
+                            newScroll.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                            if (savedScrollY > 0) newScroll.scrollTo(0, savedScrollY);
+                            if (toAnimate != null) {
+                                toAnimate.setAlpha(0f);
+                                toAnimate.setScaleX(0.97f);
+                                toAnimate.setScaleY(0.97f);
+                                toAnimate.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                                        .setInterpolator(Motion.EMPHASIZED)
+                                        .setDuration(Motion.scaledDuration(340)).start();
+                                // Icon animation: selected check circles pop in.
+                                java.util.List<View> checks = new java.util.ArrayList<>();
+                                collectByTag(root, "appearance_check", checks);
+                                for (View check : checks) {
+                                    if (check.getVisibility() != View.VISIBLE) continue;
+                                    check.setScaleX(0.4f);
+                                    check.setScaleY(0.4f);
+                                    check.animate().scaleX(1f).scaleY(1f)
+                                            .setInterpolator(Motion.EMPHASIZED)
+                                            .setDuration(Motion.scaledDuration(200)).start();
+                                }
+                            }
+                        }
+                    });
+        }
     }
 
     /** Stores a choice and refreshes the page in place (Mornye-style live apply). */
@@ -120,6 +162,7 @@ public class AppearanceActivity extends AppCompatActivity {
 
         // Live preview ----------------------------------------------------------
         View preview = material ? previewMaterial(ctx) : previewGlass(ctx);
+        preview.setTag("appearance_preview");
         LinearLayout.LayoutParams previewLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         previewLp.topMargin = dp(8);
@@ -205,7 +248,12 @@ public class AppearanceActivity extends AppCompatActivity {
                 getString(R.string.appearance_hide_status_bar),
                 getString(R.string.appearance_hide_status_bar_sub),
                 Appearance.hideStatusBar(ctx), true,
-                on -> applyAppearance(() -> Appearance.setHideStatusBar(ctx, on))));
+                on -> {
+                    // Applies live to this window; no page rebuild, no flicker.
+                    Appearance.setHideStatusBar(ctx, on);
+                    Appearance.applyStatusBarVisibility(this);
+                    setResult(RESULT_OK);
+                }));
         addRow(layoutCard, featuresViewSegmented(ctx));
     }
 
@@ -286,6 +334,7 @@ public class AppearanceActivity extends AppCompatActivity {
         check.setImageTintList(ColorStateList.valueOf(
                 Appearance.color(ctx, R.attr.ieOnPrimary)));
         checkWrap.addView(check, new FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER));
+        checkWrap.setTag("appearance_check");
         checkWrap.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(checkWrap, new LinearLayout.LayoutParams(dp(24), dp(24)));
 
@@ -974,6 +1023,16 @@ public class AppearanceActivity extends AppCompatActivity {
         lp.setMarginStart(dp(20));
         v.setLayoutParams(lp);
         return v;
+    }
+
+    private static void collectByTag(View v, Object tag, java.util.List<View> out) {
+        if (tag.equals(v.getTag())) out.add(v);
+        if (v instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) v;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                collectByTag(group.getChildAt(i), tag, out);
+            }
+        }
     }
 
     private int dp(int v) {

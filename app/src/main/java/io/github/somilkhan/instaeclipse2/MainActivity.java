@@ -93,8 +93,13 @@ public class MainActivity extends AppCompatActivity {
             if (Motion.reduceMotion() || !Appearance.screenAnimations(this)) {
                 splash.setVisibility(View.GONE);
             } else {
-                splash.postDelayed(() -> splash.animate().alpha(0f)
-                                .setDuration(Motion.scaledDuration(220))
+                // Loading screen exit: 340ms settle with emphasized easing
+                // (M3 Expressive motion tokens), subtle scale-out.
+                splash.setScaleX(1.04f);
+                splash.setScaleY(1.04f);
+                splash.postDelayed(() -> splash.animate().alpha(0f).scaleX(1f).scaleY(1f)
+                                .setInterpolator(Motion.EMPHASIZED)
+                                .setDuration(Motion.scaledDuration(340))
                         .withEndAction(() -> splash.setVisibility(View.GONE)).start(), 380);
             }
         }
@@ -283,9 +288,13 @@ public class MainActivity extends AppCompatActivity {
         if (!created) onContentView(v);
         v.animate().cancel();
         if (materialStyle && animate && Appearance.screenAnimations(this) && !Motion.reduceMotion()) {
-            // Material 3 tab change: plain fade (no glass wave).
+            // Material 3 Expressive tab change: 200ms emphasized fade + settle scale.
             v.setAlpha(0f);
-            v.animate().alpha(1f).setDuration(Motion.scaledDuration(180)).start();
+            v.setScaleX(0.985f);
+            v.setScaleY(0.985f);
+            v.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                    .setInterpolator(Motion.EMPHASIZED)
+                    .setDuration(Motion.scaledDuration(200)).start();
         } else {
             v.setAlpha(1f);
         }

@@ -12,6 +12,9 @@ import android.view.animation.PathInterpolator;
 public final class Motion {
     private Motion() { }
 
+    /** M3 Expressive emphasized easing: cubic-bezier(0.2, 0, 0, 1). */
+    public static final PathInterpolator EMPHASIZED = new PathInterpolator(0.2f, 0f, 0f, 1f);
+
     /** HyperSpring's restrained curves, shared by companion-only entrance and chrome motion. */
     public static final PathInterpolator POWER3_OUT =
             new PathInterpolator(0.215f, 0.61f, 0.355f, 1f);
