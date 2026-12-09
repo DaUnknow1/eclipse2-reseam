@@ -463,23 +463,23 @@ public class DialogUtils {
         // Rows whose screen has a feature added in this release carry the "New" pill.
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_privacy)));
         LinearLayout privacy = createGroupCard(context);
-        privacy.addView(createMenuRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_dialog_menu_ghost_settings), A_PRIVACY, () -> showGhostOptions(context), onCount(context, "isGhostSeen", "isGhostTyping", "isGhostStory", "isGhostLive", "isGhostScreenshot", "allowScreenshots", "isGhostViewOnce", "permanentViewMode", "readReceiptChats", "spoofLastSeen", "airplaneMode", "disableSearchHistory"), "ghost"));
+        privacy.addView(createMenuRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_dialog_menu_ghost_settings), A_PRIVACY, () -> showGhostOptions(context), onCount(context, "isGhostSeen", "isGhostTyping", "isGhostStory", "isGhostLive", "isGhostScreenshot", "allowScreenshots", "isGhostViewOnce", "permanentViewMode", "readReceiptChats", "spoofLastSeen", "airplaneMode"), "ghost"));
         privacy.addView(createMenuRow(context, R.drawable.ic_eye_off, I18n.t(context, R.string.ig_hide_chats_title), A_PRIVACY, () -> showHideChatsOptions(context), onCount(context, "hideSpecificChats"), "hidechats"));
         privacy.addView(createMenuRow(context, R.drawable.ic_shield, I18n.t(context, R.string.ig_dialog_misc_lock_section), A_PRIVACY, () -> showLockOptions(context), onCount(context, "lockDirectMessages", "lockWholeApp", "lockSavedCollections", "lockUseFingerprint"), "lock"));
-        privacy.addView(withNew(context, createMenuRow(context, R.drawable.ic_block, I18n.t(context, R.string.menu_ads_tracking), A_PRIVACY, () -> showAdOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY), "isAdBlockEnabled", "isAnalyticsBlocked", "disableTrackingLinks", "openLinksExternally", "removeMetaAI", "hideOnboardingPrompts"), "ads"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY)));
+        privacy.addView(withNew(context, createMenuRow(context, R.drawable.ic_block, I18n.t(context, R.string.menu_ads_tracking), A_PRIVACY, () -> showAdOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY), "isAdBlockEnabled", "isAnalyticsBlocked", "disableTrackingLinks", "openLinksExternally", "removeMetaAI", "hideOnboardingPrompts", "disableSearchHistory"), "ads"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PRIVACY)));
         privacy.addView(createMenuRow(context, R.drawable.ic_pin, I18n.t(context, R.string.ig_dialog_menu_location), A_PRIVACY, () -> showLocationOptions(context), onCount(context, "spoofLocation"), "location"));
         mainLayout.addView(privacy);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_messages)));
         LinearLayout messages = createGroupCard(context);
-        messages.addView(withNew(context, createMenuRow(context, R.drawable.ic_chat, I18n.t(context, R.string.menu_messages), A_PRIVACY, () -> showMessagesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES), "keepEphemeralMessages", "keepUnsentMessages", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "hideHiddenRequests", "hideChatCallButtons", "disableDisappearingSwipe", "markReadAfterReply", "confirmCalls", "hideDmSuggestions", "hideInstants"), "messages"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES)));
+        messages.addView(withNew(context, createMenuRow(context, R.drawable.ic_chat, I18n.t(context, R.string.menu_messages), A_PRIVACY, () -> showMessagesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES), "keepEphemeralMessages", "keepUnsentMessages", "keepEditHistory", "jumpToFirstMessage", "translateMessages", "bulkUnsend", "chatExport", "hideNotesTray", "hideDmBlend", "hideShareCreateGroup", "confirmCalls", "hideDmSuggestions", "hideInstants"), "messages"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES)));
         mainLayout.addView(messages);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_browsing)));
         LinearLayout browsing = createGroupCard(context);
         browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_sparkle, I18n.t(context, R.string.menu_feed), A_APPEARANCE, () -> showFeedOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED), "hideSuggestionsInFeed", "hideThreadsSuggestions", "hideLikedPosts", "hideCommunityNotes", "hidePlusUpsells", "followingOnlyFeed", "hideStoriesTray", "disableDiscoverPeople", "expandCaptions", "exactTimestamps", "highResolutionImages", "enablePhotoZoom", "disableVideoAutoPlay", "confirmFeedRefresh"), "feed"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_FEED)));;
         browsing.addView(createMenuRow(context, R.drawable.ic_tune, I18n.t(context, R.string.menu_navigation), A_APPEARANCE, () -> showNavigationOptions(context), navCount(context), "navigation"));
-        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_movie, I18n.t(context, R.string.menu_reels), A_APPEARANCE, () -> showReelsOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS), "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost", "hideReelsFollowButton", "resumeReels"), "reels"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS)));
+        browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_movie, I18n.t(context, R.string.menu_reels), A_APPEARANCE, () -> showReelsOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS), "reelsAutoScroll", "reelsLockScroll", "forceReelScrubber", "holdLeftSlowMotion", "disableRepost"), "reels"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_REELS)));
         browsing.addView(createMenuRow(context, R.drawable.ic_story_ring, I18n.t(context, R.string.menu_stories), A_APPEARANCE, () -> showStoriesOptions(context), onCount(context, "disableStoryFlipping", "enableStoryMentions", "storyLinks", "storyInfo", "storyViewerSearch"), "stories"));
         browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_at, I18n.t(context, R.string.menu_profiles), A_APPEARANCE, () -> showProfilesOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES), "profileFollowsYouLabel", "fancyBioFont", "showFollowerToast", "followListExport", "followersHistory", "savedOnProfile", "hideThreadsButton", "profileSpoofer", "profileMenuTools", "postCountSpoof", "profileAnalyzer"), "profiles"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES)));
         browsing.addView(withNew(context, createMenuRow(context, R.drawable.ic_heart, I18n.t(context, R.string.menu_likes_comments), A_APPEARANCE, () -> showLikesCommentsOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES), "disableDoubleTapLike", "likeUndo", "enableCopyComment", "commentSearch", "enableCaptionCopy", "confirmLikes", "confirmFollows"), "interactions"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_LIKES)));
@@ -488,7 +488,7 @@ public class DialogUtils {
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.feat_group_media)));
         LinearLayout media = createGroupCard(context);
         media.addView(withNew(context, createMenuRow(context, R.drawable.ic_download, I18n.t(context, R.string.ig_dialog_menu_downloader), A_MEDIA, () -> showDownloaderOptions(context), onCount(context, catalogOn(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS), "enablePostDownload", "enableStoryDownload", "enableReelDownload", "enableProfileDownload", "enableVoiceDownload", "enableDmMediaDownload", "offerAudioDownload", "saveInstants", "cacheStories", "downloaderUsernameFolder", "downloaderAddTimestamp", "enableStickerDownload"), "downloader"), sectionHasNew(io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_DOWNLOADS)));
-        media.addView(createMenuRow(context, R.drawable.ic_ui_features, I18n.t(context, R.string.menu_post_menu), A_MEDIA, () -> showPostMenuOptions(context), onCount(context, "copyMediaLink", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed", "externalDownloader", "maxUploadQuality", "uploadInstants"), "postmenu"));
+        media.addView(createMenuRow(context, R.drawable.ic_ui_features, I18n.t(context, R.string.menu_post_menu), A_MEDIA, () -> showPostMenuOptions(context), onCount(context, "copyMediaLink", "offerCopyImage", "offerMediaInfo", "offerPlaybackSpeed", "maxUploadQuality", "uploadInstants"), "postmenu"));
         mainLayout.addView(media);
 
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_personal)));
@@ -592,7 +592,7 @@ public class DialogUtils {
     /** Navigation: the switch count, plus "· Tab order changed" when the tab order isn't Instagram's. */
     private static String navCount(Context context) {
         String base = onCount(context, "hideTabHome", "hideTabReels", "hideTabCreate", "hideTabMessages",
-                "hideTabActivity", "hideTabProfile", "disableSwipeToCamera", "removeEmptyBottomSpace", "backLeavesHome");
+                "hideTabActivity", "hideTabProfile", "disableSwipeToCamera", "backLeavesHome");
         return io.github.somilkhan.instaeclipse2.mods.ui.DistractionFreeUIHook.isCustomTabOrder(FeatureFlags.navTabOrder)
                 ? base + " · " + I18n.t(context, R.string.nav_tab_order_changed) : base;
     }
@@ -1756,7 +1756,6 @@ public class DialogUtils {
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_eye, "#5E5CE6", R.string.ig_dialog_ghost_read_receipt_chats, "readReceiptChats"),
                 flagSwitch(context, R.drawable.ic_timer, "#5E5CE6", R.string.ig_dialog_misc_spoof_last_seen, "spoofLastSeen"),
-                flagSwitch(context, R.drawable.ic_ui_search_off, "#5E5CE6", R.string.ig_disable_search_history, "disableSearchHistory"),
                 // Airplane mode takes effect at once: stop / restart the live MQTT connection.
                 extraSwitch(context, "#5E5CE6", "airplaneMode", io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook::apply)));
 
@@ -1787,10 +1786,6 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_dialog_distraction_hide_notes_tray, "hideNotesTray"),
                 flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_dialog_hide_dm_blend, "hideDmBlend"),
                 flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_dialog_misc_hide_share_create_group, "hideShareCreateGroup"),
-                flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_feat_hide_hidden_requests, "hideHiddenRequests"),
-                flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_feat_hide_chat_call_buttons, "hideChatCallButtons"),
-                flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_feat_disable_disappearing_swipe, "disableDisappearingSwipe"),
-                flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_feat_mark_read_after_reply, "markReadAfterReply"),
                 flagSwitch(context, R.drawable.ic_ui_phone_check, "#5E5CE6", R.string.ig_call_confirm, "confirmCalls"),
                 flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_hide_dm_suggestions, "hideDmSuggestions"),
                 flagSwitch(context, R.drawable.ic_ui_bolt_off, "#5E5CE6", R.string.ig_hide_instants, "hideInstants")));
@@ -1816,6 +1811,7 @@ public class DialogUtils {
         layout.addView(createDivider(context));
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_sparkle, "#FF453A", R.string.ig_dialog_misc_remove_meta_ai, "removeMetaAI"),
+                flagSwitch(context, R.drawable.ic_ui_search_off, "#FF453A", R.string.ig_disable_search_history, "disableSearchHistory"),
                 extraSwitch(context, "#FF453A", "hideOnboardingPrompts")));
 
         showSectionDialog(context, I18n.t(context, R.string.menu_ads_tracking), layout, () -> {});
@@ -2051,7 +2047,6 @@ public class DialogUtils {
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.menu_nav_gestures)));
         layout.addView(cardOf(context, extraSwitch(context, "#30D158", "disableSwipeToCamera"),
-                flagSwitch(context, R.drawable.ic_tune, "#30D158", R.string.ig_feat_remove_bottom_space, "removeEmptyBottomSpace"),
                 flagSwitch(context, R.drawable.ic_block, "#30D158", R.string.ig_back_leaves_home, "backLeavesHome")));
 
         showSectionDialog(context, I18n.t(context, R.string.menu_navigation), layout, () -> {});
@@ -2247,9 +2242,7 @@ public class DialogUtils {
                 extraSwitch(context, "#FF375F", "reelsLockScroll"),
                 flagSwitch(context, R.drawable.ic_movie, "#FF375F", R.string.ig_dialog_downloader_reel_scrubber, "forceReelScrubber"),
                 flagSwitch(context, R.drawable.ic_movie, "#FF375F", R.string.ig_dialog_reels_hold_left_slow, "holdLeftSlowMotion"),
-                flagSwitch(context, R.drawable.ic_block, "#FF375F", R.string.ig_dialog_misc_disable_repost, "disableRepost"),
-                flagSwitch(context, R.drawable.ic_block, "#FF375F", R.string.ig_feat_hide_reels_follow, "hideReelsFollowButton"),
-                flagSwitch(context, R.drawable.ic_movie, "#FF375F", R.string.ig_feat_resume_reels, "resumeReels")));
+                flagSwitch(context, R.drawable.ic_block, "#FF375F", R.string.ig_dialog_misc_disable_repost, "disableRepost")));
 
         showSectionDialog(context, I18n.t(context, R.string.menu_reels), layout, () -> {});
     }
@@ -2261,9 +2254,7 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_at, "#FF375F", R.string.ig_dialog_misc_view_story_mentions, "enableStoryMentions"),
                 flagSwitch(context, R.drawable.ic_link, "#FF375F", R.string.ig_dialog_misc_story_links, "storyLinks"),
                 flagSwitch(context, R.drawable.ic_info, "#FF375F", R.string.ig_dialog_misc_story_info, "storyInfo"),
-                flagSwitch(context, R.drawable.ic_search, "#FF375F", R.string.ig_dialog_misc_viewer_search, "storyViewerSearch"),
-                flagSwitch(context, R.drawable.ic_block, "#FF375F", R.string.ig_feat_hide_story_follow, "hideStoryFollowButton"),
-                flagSwitch(context, R.drawable.ic_story_ring, "#FF375F", R.string.ig_feat_loop_stories, "loopStories")));
+                flagSwitch(context, R.drawable.ic_search, "#FF375F", R.string.ig_dialog_misc_viewer_search, "storyViewerSearch")));
 
         // Story tray filter and ring size (Piko ports)
         // Story tray size + ring color (Ports)
@@ -3493,14 +3484,6 @@ public class DialogUtils {
                 flagSwitch(context, R.drawable.ic_content_copy, "#FF9F0A", R.string.ig_dialog_downloader_offer_copy_image, "offerCopyImage"),
                 flagSwitch(context, R.drawable.ic_search, "#FF9F0A", R.string.ig_dialog_downloader_offer_media_info, "offerMediaInfo"),
                 flagSwitch(context, R.drawable.ic_movie, "#FF9F0A", R.string.ig_dialog_downloader_offer_speed, "offerPlaybackSpeed")));
-        // External downloader (Piko port)
-        View pkg = createActionRow(context, R.drawable.ic_download, externalPackageLabel(context), "#FF9F0A",
-                v -> showExternalPackageDialog(context, (TextView) findFirstText(v)));
-        setRowEnabled(pkg, FeatureFlags.externalDownloader);
-        layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_feat_external_downloader, "externalDownloader",
-                        () -> setRowEnabled(pkg, FeatureFlags.externalDownloader)),
-                pkg));
         layout.addView(createDivider(context));
         layout.addView(cardOf(context,
                 flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_max_upload_quality, "maxUploadQuality"),

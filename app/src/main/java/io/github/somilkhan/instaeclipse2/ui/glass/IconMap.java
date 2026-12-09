@@ -27,6 +27,7 @@ public final class IconMap {
         if (res == R.drawable.ic_folder) return R.drawable.ic_ui_folder;
         if (res == R.drawable.ic_gallery) return R.drawable.ic_ui_gallery;
         if (res == R.drawable.ic_heart) return R.drawable.ic_ui_heart;
+        if (res == R.drawable.ic_home) return R.drawable.ic_ui_home;
         if (res == R.drawable.ic_home_edit) return R.drawable.ic_ui_edit;
         if (res == R.drawable.ic_info) return R.drawable.ic_ui_info;
         if (res == R.drawable.ic_jump_first) return R.drawable.ic_ui_jump_first;
@@ -49,5 +50,32 @@ public final class IconMap {
         if (res == R.drawable.ic_tune) return R.drawable.ic_ui_tune;
         if (res == R.drawable.ic_upload) return R.drawable.ic_ui_upload;
         return res;
+    }
+
+    /** Grid-view sticker artwork per main-menu category (colorful tile + white glyph). */
+    public static int stickerFor(String categoryKey) {
+        if (categoryKey == null) return 0;
+        switch (categoryKey) {
+            case "theme": return R.drawable.sticker_cat_theme;
+            case "feed": return R.drawable.sticker_cat_feed;
+            case "navigation": return R.drawable.sticker_cat_navigation;
+            case "reels": return R.drawable.sticker_cat_reels;
+            case "stories": return R.drawable.sticker_cat_stories;
+            case "ghost": return R.drawable.sticker_cat_ghost;
+            case "messages": return R.drawable.sticker_cat_messages;
+            case "hidechats": return R.drawable.sticker_cat_hidechats;
+            case "lock": return R.drawable.sticker_cat_lock;
+            case "ads": return R.drawable.sticker_cat_ads;
+            case "location": return R.drawable.sticker_cat_location;
+            case "distract": return R.drawable.sticker_cat_distract;
+            case "downloader": return R.drawable.sticker_cat_downloader;
+            case "postmenu": return R.drawable.sticker_cat_postmenu;
+            case "quality": return R.drawable.sticker_cat_quality;
+            case "interactions": return R.drawable.sticker_cat_interactions;
+            case "profiles": return R.drawable.sticker_cat_profiles;
+            case "app": return R.drawable.sticker_cat_app;
+            case "dev": return R.drawable.sticker_cat_dev;
+            default: return 0;
+        }
     }
 }

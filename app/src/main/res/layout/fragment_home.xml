@@ -63,6 +63,15 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="88dp"
+                        android:background="@drawable/bg_home_hero" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -102,7 +111,7 @@
                             android:text="@string/checking_instagram"
                             android:textAlignment="viewStart"
                             android:textAppearance="@style/TextAppearance.IE.Title3"
-                            android:textColor="?attr/colorOnSurface" />
+                            android:textColor="#FFFFFF" />
 
                         <TextView
                             android:id="@+id/home_version_text"
@@ -110,7 +119,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:textAppearance="@style/TextAppearance.IE.Subhead"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
+                            android:textColor="#F2F2F5" />
                     </LinearLayout>
 
                     <ImageButton
@@ -122,8 +131,10 @@
                         android:padding="12dp"
                         android:scaleType="centerInside"
                         android:src="@drawable/ic_ui_info"
-                        app:tint="?attr/colorPrimary" />
+                        app:tint="#FFFFFF" />
                 </LinearLayout>
+
+                </FrameLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/instagram_multi_button"

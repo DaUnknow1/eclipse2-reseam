@@ -1,6 +1,6 @@
 package io.github.somilkhan.instaeclipse2.fragments;
 
-import com.example.liquidglass.LiquidGlassDialogBuilder;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
@@ -691,7 +691,7 @@ public class HomeFragment extends Fragment {
             checked[i] = current.contains(CATALOG.get(i).key);
         }
 
-        new LiquidGlassDialogBuilder(requireContext())
+        GlassDialogs.builder(requireContext())
                 .setTitle(R.string.home_shortcuts_dialog_title)
                 .setMultiChoiceItems(labels, checked, (dialog, which, isChecked) -> {
                     if (isChecked) {
