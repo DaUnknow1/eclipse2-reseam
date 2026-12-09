@@ -184,6 +184,14 @@
         <item name="android:textFontWeight">400</item>
         <item name="android:letterSpacing">0</item>
     </style>
+    <style name="TextAppearance.IE.RowTitle" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">14.5sp</item>
+        <item name="lineHeight">19sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:textFontWeight">400</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
     <style name="TextAppearance.IE.Subhead" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">12.5sp</item>
         <item name="lineHeight">17sp</item>

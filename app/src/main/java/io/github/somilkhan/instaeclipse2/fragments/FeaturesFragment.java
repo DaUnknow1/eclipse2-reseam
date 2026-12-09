@@ -894,17 +894,26 @@ public class FeaturesFragment extends Fragment {
     // MENU BUILDING HELPERS
     // =========================================================
 
+    private static final long MENU_ANIM_MS = 260;
+
     private void showMenu(String title, List<Object> definitions) {
-        showMenu(title, definitions, true);
+        showMenu(title, definitions, true, -1, 0);
     }
 
     /** @param animate false for live search updates (no header transition / list slide-in per keystroke). */
     private void showMenu(String title, List<Object> definitions, boolean animate) {
+        showMenu(title, definitions, animate, -1, 0);
+    }
+
+    /**
+     * One synchronized menu transition: a single scene transition on the whole screen
+     * (header, search row, title) plus the list fade/slide on the SAME duration and
+     * easing, started in the same frame. Scroll restore is applied inside the transition,
+     * before it runs, so Back never lands late. @param restoreFirst >= 0 restores that
+     * scroll position instead of jumping to the top.
+     */
+    private void showMenu(String title, List<Object> definitions, boolean animate, int restoreFirst, int restoreTop) {
         boolean isMain = title.equals(getString(R.string.features));
-        if (animate) {
-            ViewGroup topBar = fragmentView.findViewById(R.id.top_bar);
-            TransitionManager.beginDelayedTransition(topBar, new AutoTransition().setDuration(220));
-        }
 
         // Remember where the main list was, so Back from a section returns to the same spot.
         if (!isMain && "main".equals(currentMenu) && !isSearching()
@@ -913,12 +922,6 @@ public class FeaturesFragment extends Fragment {
             View v = first >= 0 ? lm.findViewByPosition(first) : null;
             if (first >= 0) mainListState = new int[]{first, v == null ? 0 : v.getTop() - recyclerFeatures.getPaddingTop()};
         }
-
-        tvHeaderTitle.setText(title);
-        btnBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
-        // Search (and the List / Grid toggles) live on the main menu only; leaving it resets the search
-        ((View) tilSearch.getParent()).setVisibility(isMain ? View.VISIBLE : View.GONE);
-        if (!isMain) clearSearchSilently();
 
         List<FeatureItem> displayList = new ArrayList<>();
         for (int di = 0; di < definitions.size(); di++) {
@@ -939,7 +942,6 @@ public class FeaturesFragment extends Fragment {
                     item.segmentSize = group.size();
                     displayList.add(item);
                 }
-                // Add a spacer after each group except the last definition
                 if (di < definitions.size() - 1) {
                     FeatureItem spacer = new FeatureItem();
                     spacer.type = FeatureItem.TYPE_SPACER;
@@ -948,29 +950,55 @@ public class FeaturesFragment extends Fragment {
             }
         }
 
+        if (animate) {
+            // One clock for the whole screen: header bounds/search collapse and the
+            // list's position all animate from this single scene change.
+            TransitionManager.beginDelayedTransition((ViewGroup) fragmentView,
+                    new AutoTransition().setDuration(MENU_ANIM_MS)
+                            .setInterpolator(new DecelerateInterpolator(1.4f)));
+        }
+
+        tvHeaderTitle.setText(title);
+        btnBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
+        ((View) tilSearch.getParent()).setVisibility(isMain ? View.VISIBLE : View.GONE);
+        if (!isMain) clearSearchSilently();
+
         if (!animate) {
             recyclerFeatures.animate().cancel();
             recyclerFeatures.setAlpha(1f);
             recyclerFeatures.setTranslationY(0f);
             adapter.setItems(displayList);
-            recyclerFeatures.scrollToPosition(0);
+            applyScrollRestore(restoreFirst, restoreTop);
             syncChromeToTop();
             return;
         }
 
         recyclerFeatures.setAlpha(0f);
         recyclerFeatures.setTranslationY(Math.round(20 * getResources().getDisplayMetrics().density));
-
         adapter.setItems(displayList);
-        recyclerFeatures.scrollToPosition(0);
-
-        syncChromeToTop();
+        applyScrollRestore(restoreFirst, restoreTop);
+        if (restoreFirst >= 0) {
+            recyclerFeatures.post(() -> {
+                if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity ma)
+                    ma.syncChromeTo(recyclerFeatures.computeVerticalScrollOffset());
+            });
+        } else {
+            syncChromeToTop();
+        }
         recyclerFeatures.animate()
                 .alpha(1f)
                 .translationY(0f)
-                .setDuration(220)
-                .setInterpolator(new DecelerateInterpolator())
+                .setDuration(MENU_ANIM_MS)
+                .setInterpolator(new DecelerateInterpolator(1.4f))
                 .start();
+    }
+
+    private void applyScrollRestore(int restoreFirst, int restoreTop) {
+        if (restoreFirst >= 0 && recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm) {
+            lm.scrollToPositionWithOffset(Math.min(restoreFirst, Math.max(0, adapter.getItemCount() - 1)), restoreTop);
+        } else {
+            recyclerFeatures.scrollToPosition(0);
+        }
     }
 
     private FeatureItem createNav(String title, Runnable navAction) {
@@ -1237,13 +1265,12 @@ public class FeaturesFragment extends Fragment {
     private void loadMainMenu() {
         final boolean fromSection = !"main".equals(currentMenu);
         final int[] saved = mainListState;
-        showMenu(getString(R.string.features), buildMainDefs());
-        currentMenu = "main";
-        if (fromSection && saved != null && recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm) {
-            lm.scrollToPositionWithOffset(Math.min(saved[0], Math.max(0, adapter.getItemCount() - 1)), saved[1]);
-            if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity ma)
-                ma.syncChromeTo(recyclerFeatures.computeVerticalScrollOffset());
+        if (fromSection && saved != null) {
+            showMenu(getString(R.string.features), buildMainDefs(), true, saved[0], saved[1]);
+        } else {
+            showMenu(getString(R.string.features), buildMainDefs());
         }
+        currentMenu = "main";
         if (!fromSection) mainListState = null;
     }
 

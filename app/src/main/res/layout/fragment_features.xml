@@ -45,7 +45,7 @@
                 android:maxLines="2"
                 android:text="@string/features"
                 android:fontFamily="sans-serif"
-                android:textSize="28sp"
+                android:textSize="24sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
