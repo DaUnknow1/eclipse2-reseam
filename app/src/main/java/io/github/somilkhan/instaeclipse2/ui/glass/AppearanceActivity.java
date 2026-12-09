@@ -523,10 +523,10 @@ public class AppearanceActivity extends AppCompatActivity {
             if (!isChecked) return;
             for (int i = 0; i < ids.length; i++) {
                 if (ids[i] == checkedId && modes[i] != Appearance.themeMode(ctx)) {
-                    Appearance.setThemeMode(ctx, modes[i]);
-                    setResult(RESULT_OK);
-                    // Real night-configuration change: the delegate recreates us.
-                    getDelegate().setLocalNightMode(Appearance.nightModeValue(ctx));
+                    // Overlay-driven theming: refresh in place, no delegate
+                    // night-configuration change (that relaunched the app).
+                    Appearance.ThemeMode chosen = modes[i];
+                    applyAppearance(() -> Appearance.setThemeMode(ctx, chosen));
                     break;
                 }
             }

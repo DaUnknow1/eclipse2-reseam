@@ -71,6 +71,7 @@ public class MainActivity extends AppCompatActivity {
     private androidx.core.splashscreen.SplashScreenViewProvider splashProvider;
     private float splashCaptureCx, splashCaptureCy, splashCaptureSize;
     private boolean splashCaptured;
+    private boolean splashProviderRemoved;
     private android.animation.ValueAnimator launchAnimator;
     private View launchHeaderTile;
     private Runnable launchBegin;
@@ -91,8 +92,7 @@ public class MainActivity extends AppCompatActivity {
         // the manifest splash theme is still active, capture its exit provider
         // (instead of running the default exit animation), and let the in-app
         // timeline take over from the exact system-splash glyph bounds.
-        if (savedInstanceState == null && Appearance.screenAnimations(this)) {
-            try {
+        try {
                 androidx.core.splashscreen.SplashScreen splashScreen =
                         androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
                 splashScreen.setOnExitAnimationListener(provider -> {
@@ -110,9 +110,12 @@ public class MainActivity extends AppCompatActivity {
                         splashCaptureCy = loc[1] + icon.getHeight() * icon.getScaleY() / 2f;
                         splashCaptured = true;
                     }
+                    // Remove the system splash after two posted frames, once
+                    // the in-app overlay underneath it has drawn (LastWave).
+                    ensureSplashProviderRemoved(
+                            getWindow() != null ? getWindow().getDecorView() : null);
                 });
             } catch (Throwable ignored) { }
-        }
         // Launch theme is the splash; switch to the real theme before inflating.
         setTheme(R.style.Theme_InstaEclipse);
         Appearance.applyTheme(this);
@@ -148,12 +151,39 @@ public class MainActivity extends AppCompatActivity {
             // The overlay must cover the nav chrome too, otherwise the pill /
             // material bar sits visibly on top of the loading screen.
             splash.bringToFront();
-            if (savedInstanceState != null
-                    || !Appearance.screenAnimations(this)) {
+            if (savedInstanceState != null) {
                 // Loading screen only on cold start: on recreate (returning
                 // from Appearance, theme changes) it must never replay.
-                // Detach rather than hide so the wavy loader never starts.
+                // Detach rather than hide so the wavy loader never starts,
+                // and drop the system splash provider immediately so its
+                // (dark) window cannot flash black over the restored UI.
                 dismissSplashOverlay(splash);
+                ensureSplashProviderRemoved(getWindow().getDecorView());
+            } else if (!Appearance.screenAnimations(this) || Motion.reduceMotion()) {
+                // Static loading screen: logo stays visible a real 750ms
+                // even with system animations off (LastWave hold behavior).
+                splashShowing = true;
+                launchFlight = true;
+                View staticBlob = splash.findViewById(R.id.splash_blob);
+                if (staticBlob != null) {
+                    staticBlob.setAlpha(1f);
+                    staticBlob.setScaleX(1f);
+                    staticBlob.setScaleY(1f);
+                }
+                View staticGlyph = splash.findViewById(R.id.splash_glyph);
+                if (staticGlyph instanceof android.widget.ImageView) {
+                    ((android.widget.ImageView) staticGlyph).setImageTintList(
+                            android.content.res.ColorStateList.valueOf(Appearance.color(this,
+                                    com.google.android.material.R.attr.colorOnPrimary)));
+                }
+                splashExit = () -> {
+                    ensureSplashProviderRemoved(getWindow().getDecorView());
+                    splash.postDelayed(() -> {
+                        splashShowing = false;
+                        dismissSplashOverlay(splash);
+                    }, 750);
+                };
+                splash.post(splashExit);
             } else {
                 splashShowing = true;
                 launchFlight = true;
@@ -534,6 +564,7 @@ public class MainActivity extends AppCompatActivity {
             } catch (Throwable ignored) { }
             splashProvider = null;
         }
+        splashProviderRemoved = true;
         splashCaptured = false;
         if (launchBegin != null && splashOverlay != null) {
             splashOverlay.removeCallbacks(launchBegin);
@@ -573,8 +604,14 @@ public class MainActivity extends AppCompatActivity {
 
     /** Removes the captured system splash after two posted frames (LastWave handoff). */
     private void removeSplashProviderAfterFrame(View anchor) {
+        ensureSplashProviderRemoved(anchor);
+    }
+
+    /** Idempotently removes the captured system splash provider after two frames. */
+    private void ensureSplashProviderRemoved(View anchor) {
         androidx.core.splashscreen.SplashScreenViewProvider provider = splashProvider;
-        if (provider == null || anchor == null) return;
+        if (provider == null || anchor == null || splashProviderRemoved) return;
+        splashProviderRemoved = true;
         anchor.postOnAnimation(() -> anchor.postOnAnimation(() -> {
             try {
                 provider.remove();

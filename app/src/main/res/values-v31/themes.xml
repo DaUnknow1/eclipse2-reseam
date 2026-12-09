@@ -18,7 +18,7 @@
     <style name="Theme.IE.Splash" parent="Theme.InstaEclipse">
         <item name="android:windowBackground">@drawable/bg_splash</item>
         <item name="android:windowSplashScreenBackground">?attr/ieBackground</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_app_mark</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_mark</item>
         <item name="android:windowSplashScreenIconBackgroundColor">?attr/ieBackground</item>
         <item name="android:windowSplashScreenAnimationDuration">120</item>
     </style>
