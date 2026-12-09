@@ -1035,4 +1035,15 @@ Stay on this screen until it finishes.</string>
     <string name="module_description">Enhance your Instagram experience</string>
     <string name="ie_save_cover_image">Save cover image</string>
     <string name="info">More info</string>
+    <string name="ie_info_confirm_calls">Shows a confirmation dialog before audio or video calls start in chats, so a stray tap cannot place a call.</string>
+    <string name="ie_info_confirm_likes">Asks before every like is sent.</string>
+    <string name="ie_info_confirm_follows">Asks before following or unfollowing anyone, so an accidental tap cannot change your following list.</string>
+    <string name="ie_info_confirm_refresh">Asks before pull-to-refresh reloads the home feed.</string>
+    <string name="ie_info_back_leaves_home">Pressing Back on the scrolled home feed now leaves Instagram instead of jumping back to the top.</string>
+    <string name="ie_info_disable_search_history">Searches you make are not saved into Recent searches.</string>
+    <string name="ie_info_hide_instants">Hides the floating Instants (quicksnap) stack from your inbox.</string>
+    <string name="ie_info_hide_dm_suggestions">Hides the Suggested-for-you account rows under the DM inbox.</string>
+    <string name="ie_info_sticker_download">Adds a download option for stickers and GIFs received in DMs.</string>
+    <string name="ie_info_profile_menu_tools">Adds copy-username, copy-bio and download-all-posts actions to profile menus.</string>
+    <string name="ie_info_profile_analyzer">Watch other profiles and compare their followers and following between analyses to see who followed or unfollowed.</string>
 </resources>

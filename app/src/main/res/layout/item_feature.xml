@@ -60,8 +60,8 @@
             android:padding="10dp"
             android:scaleType="centerInside"
             android:visibility="gone"
-            app:srcCompat="@drawable/ic_ui_info"
-            app:tint="?attr/colorOnSurfaceVariant" />
+            android:src="@drawable/ic_ui_info"
+            android:tint="@color/ie_on_surface_variant" />
 
         <io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch
             android:id="@+id/sw_toggle"
@@ -80,7 +80,7 @@
             android:src="@drawable/ic_ui_chevron_right"
             android:visibility="gone"
             android:contentDescription="@null"
-            app:tint="?attr/colorOnSurfaceVariant" />
+            android:tint="@color/ie_on_surface_variant" />
 
     </LinearLayout>
 </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
