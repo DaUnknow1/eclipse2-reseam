@@ -583,10 +583,15 @@ public class FeaturesFragment extends Fragment {
                         ? io.github.somilkhan.instaeclipse2.utils.ui.NewBadge.append(item.title, getString(R.string.badge_new),
                                 itemHolder.itemView.getResources().getDisplayMetrics().density)
                         : item.title);
-                int sticker = item.isCategory && item.category != null
-                        ? io.github.somilkhan.instaeclipse2.ui.glass.IconMap.stickerFor(item.category.key) : 0;
-                if (sticker != 0) bindSticker(itemHolder.ivIcon, sticker);
-                else bindIcon(itemHolder.ivIcon, item.iconRes, item.accentColor);
+                if (itemHolder.tvCount != null) {
+                    // Grid tile: colorful sticker (categories) or accent tile (switch rows).
+                    int sticker = item.isCategory && item.category != null
+                            ? io.github.somilkhan.instaeclipse2.ui.glass.IconMap.stickerFor(item.category.key) : 0;
+                    if (sticker != 0) bindSticker(itemHolder.ivIcon, sticker);
+                    else bindTileGlyph(itemHolder.ivIcon, item.iconRes, item.accentColor);
+                } else {
+                    bindIcon(itemHolder.ivIcon, item.iconRes, item.accentColor);
+                }
 
                 // Glass grouped rows: master switches stand out with accent bold text.
                 boolean isMaster = item.type == FeatureItem.TYPE_MASTER_SWITCH;
@@ -790,6 +795,27 @@ public class FeaturesFragment extends Fragment {
         @Override
         public int getItemCount() {
             return items.size();
+        }
+
+        private void bindTileGlyph(ImageView iconView, int iconRes, int accentColor) {
+            if (iconRes == 0) {
+                iconView.setVisibility(View.GONE);
+                return;
+            }
+            iconView.setVisibility(View.VISIBLE);
+            android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(iconView.getContext(),
+                    io.github.somilkhan.instaeclipse2.ui.glass.IconMap.ui(iconRes));
+            if (icon != null) {
+                icon = icon.mutate();
+                icon.setColorFilter(new android.graphics.PorterDuffColorFilter(
+                        android.graphics.Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN));
+                iconView.setImageDrawable(icon);
+            }
+            android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
+            chipBg.setColor(accentColor != 0 ? accentColor
+                    : ContextCompat.getColor(iconView.getContext(), R.color.ie_primary));
+            chipBg.setCornerRadius(iconView.getResources().getDisplayMetrics().density * 12);
+            iconView.setBackground(chipBg);
         }
 
         private void bindSticker(ImageView iconView, int stickerRes) {
@@ -1188,12 +1214,12 @@ public class FeaturesFragment extends Fragment {
 
         c.add(new Category("downloader", GROUP_MEDIA, R.drawable.ic_download, A_MEDIA, getString(R.string.ig_dialog_menu_downloader), this::buildDownloaderDefs, this::loadDownloaderMenu));
         c.add(new Category("postmenu", GROUP_MEDIA, R.drawable.ic_save, A_MEDIA, getString(R.string.menu_post_menu), this::buildPostMenuDefs, this::loadPostMenuMenu));
-        c.add(new Category("quality", GROUP_MEDIA, R.drawable.ic_sparkle, A_MEDIA, getString(R.string.menu_quality), this::buildQualityDefs, this::loadQualityMenu));
+        c.add(new Category("quality", GROUP_MEDIA, R.drawable.ic_ui_gauge, A_MEDIA, getString(R.string.menu_quality), this::buildQualityDefs, this::loadQualityMenu));
         c.add(new Category("interactions", GROUP_SOCIAL, R.drawable.ic_heart, A_SOCIAL, getString(R.string.menu_likes_comments), this::buildInteractionsDefs, this::loadInteractionsMenu));
-        c.add(new Category("profiles", GROUP_SOCIAL, R.drawable.ic_eye, A_SOCIAL, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
+        c.add(new Category("profiles", GROUP_SOCIAL, R.drawable.ic_ui_person, A_SOCIAL, getString(R.string.menu_profiles), this::buildProfilesDefs, this::loadProfilesMenu));
 
         c.add(new Category("app", GROUP_TOOLS, R.drawable.ic_settings_gear, A_TOOLS, getString(R.string.menu_app), this::buildAppDefs, this::loadAppMenu));
-        c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_tune, A_TOOLS, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));
+        c.add(new Category("dev", GROUP_TOOLS, R.drawable.ic_ui_terminal, A_TOOLS, getString(R.string.ig_dialog_menu_dev_options), this::buildDevDefs, this::loadDevMenu));
 
         // Quick toggles live inside Ghost Mode; searchable, but not a main-menu row.
         c.add(new Category("qt", GROUP_HIDDEN, R.drawable.ic_tune, A_PRIVACY, getString(R.string.ig_dialog_section_quick_toggle), this::buildQuickTogglesDefs, this::loadQuickTogglesMenu));
