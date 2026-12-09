@@ -44,11 +44,11 @@ public class AppearanceActivity extends AppCompatActivity {
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(Appearance.wrapBase(base));
-        getDelegate().setLocalNightMode(Appearance.nightModeValue(this));
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Appearance.applyNightMode(this);
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         inflateContent();

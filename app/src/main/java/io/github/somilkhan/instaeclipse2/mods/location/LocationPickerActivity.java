@@ -94,6 +94,7 @@ public class LocationPickerActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyNightMode(this);
         super.onCreate(savedInstanceState);
         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
 

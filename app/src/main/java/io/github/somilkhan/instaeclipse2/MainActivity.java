@@ -64,16 +64,14 @@ public class MainActivity extends AppCompatActivity {
     protected void attachBaseContext(Context base) {
         // Appearance: wallpaper scheme override + interface-size font scale.
         super.attachBaseContext(Appearance.wrapBase(base));
-        // Light/Dark/System choice drives the real night configuration so
-        // stock Material components pick their light/dark variants.
-        getDelegate().setLocalNightMode(Appearance.nightModeValue(this));
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // HyperSpring's current companion uses a fixed OLED palette, not wallpaper Monet.
-        // Local mode only: never change the Instagram process's theme/night configuration.
-        // Night mode already set in attachBaseContext from Appearance prefs.
+        // Appearance Light/Dark/System drives the real night configuration so
+        // stock Material components pick their light/dark variants. Local mode
+        // only: never changes the Instagram process's theme/night configuration.
+        Appearance.applyNightMode(this);
         // Launch theme is the splash; switch to the real theme before inflating.
         setTheme(R.style.Theme_InstaEclipse);
         super.onCreate(savedInstanceState);

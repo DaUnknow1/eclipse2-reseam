@@ -46,6 +46,7 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
     private boolean awaitingPermission;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyNightMode(this);
         super.onCreate(savedInstanceState);
         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);

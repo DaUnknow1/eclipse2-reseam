@@ -128,6 +128,19 @@ public final class Appearance {
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
+    /**
+     * Applies the stored night mode to an activity's AppCompat delegate.
+     * Must be called in onCreate before super.onCreate (NOT in
+     * attachBaseContext: there the activity is not yet attached to the
+     * ActivityThread and a config-change recreate crashes with an NPE).
+     */
+    public static void applyNightMode(@NonNull androidx.appcompat.app.AppCompatActivity activity) {
+        int desired = nightModeValue(activity);
+        if (activity.getDelegate().getLocalNightMode() != desired) {
+            activity.getDelegate().setLocalNightMode(desired);
+        }
+    }
+
     /** AppCompat delegate value for the stored theme mode. */
     public static int nightModeValue(@NonNull Context ctx) {
         switch (themeMode(ctx)) {
