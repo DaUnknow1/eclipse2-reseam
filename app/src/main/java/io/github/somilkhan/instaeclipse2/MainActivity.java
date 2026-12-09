@@ -60,6 +60,17 @@ public class MainActivity extends AppCompatActivity {
             new io.github.somilkhan.instaeclipse2.ui.glass.CompanionEntrance();
     private boolean coldStart;
     private boolean entranceStarted;
+    /** True while the initial programmatic nav selection is being applied (no listener work). */
+    private boolean applyingInitialSelection;
+    private View splashOverlay;
+    private Runnable splashExit;
+    private Runnable pendingEntrance;
+    private View pendingEntrancePage;
+    private boolean splashShowing;
+    private boolean launchFlight;
+    private android.animation.ValueAnimator launchAnimator;
+    private View launchHeaderTile;
+    private Runnable launchBegin;
 
     @Override
     protected void attachBaseContext(Context base) {
@@ -82,10 +93,16 @@ public class MainActivity extends AppCompatActivity {
         materialStyle = Appearance.isMaterial3(this);
         appliedSignature = appearanceSignature();
         coldStart = savedInstanceState == null;
-        Logging.init(this, "instaeclipse_companion.log");
-        // Frame-cache cleanup is disk IO: keep it off the startup frame path.
-        new Thread(() -> io.github.somilkhan.instaeclipse2.mods.media.FrameSessionCache
-                .cleanupOrphans(getCacheDir()), "ie-startup-cleanup").start();
+        // Log init reads the persisted history file and frame-cache cleanup is disk IO:
+        // keep both off the startup frame path. Logging buffers lines logged before init
+        // completes, so doing this on a background thread loses nothing.
+        Context appContext = getApplicationContext();
+        new Thread(() -> {
+            io.github.somilkhan.instaeclipse2.utils.log.Logging.init(appContext,
+                    "instaeclipse_companion.log");
+            io.github.somilkhan.instaeclipse2.mods.media.FrameSessionCache
+                    .cleanupOrphans(appContext.getCacheDir());
+        }, "ie-startup-cleanup").start();
         // Update checks run from onPostResume, after the window is ready. This avoids trying
         // to show a dialog before the Activity has entered the foreground.
         if (savedInstanceState == null) {
@@ -97,37 +114,42 @@ public class MainActivity extends AppCompatActivity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
         View splash = findViewById(R.id.splash_overlay);
+        splashOverlay = splash;
         if (splash != null) {
+            // The overlay must cover the nav chrome too, otherwise the pill /
+            // material bar sits visibly on top of the loading screen.
+            splash.bringToFront();
             if (savedInstanceState != null || Motion.reduceMotion()
                     || !Appearance.screenAnimations(this)) {
                 // Loading screen only on cold start: on recreate (returning
                 // from Appearance, theme changes) it must never replay.
-                splash.setVisibility(View.GONE);
+                // Detach rather than hide so the wavy loader never starts.
+                dismissSplashOverlay(splash);
             } else {
-                // Loading screen: mark settles in, brief hold, then a relaxed
-                // 450ms emphasized fade-out (pure fade: scaling a full-screen
-                // overlay would show its edges against the window).
-                View splashMark = splash.findViewById(R.id.splash_mark);
-                View splashSpinner = splash.findViewById(R.id.splash_spinner);
-                if (splashMark != null) {
-                    splashMark.setAlpha(0f);
-                    splashMark.setScaleX(0.92f);
-                    splashMark.setScaleY(0.92f);
-                    splashMark.animate().alpha(1f).scaleX(1f).scaleY(1f)
-                            .setInterpolator(Motion.EMPHASIZED)
-                            .setDuration(Motion.scaledDuration(450)).start();
+                splashShowing = true;
+                launchFlight = true;
+                // Combined loading screen: LastWave hold -> morph -> flight
+                // timeline (logo morphs its tint, then flies into the Home
+                // header tile) with the M3E wavy loader visible during the
+                // hold+morph. splashExit is the measurement-gated starter;
+                // cancelSplash() removes it like before.
+                View splashBg = splash.findViewById(R.id.splash_bg);
+                View splashBadge = splash.findViewById(R.id.splash_mark);
+                View splashBlob = splash.findViewById(R.id.splash_blob);
+                View splashGlyph = splash.findViewById(R.id.splash_glyph);
+                View splashWavy = splash.findViewById(R.id.splash_spinner);
+                if (splashBlob != null) {
+                    splashBlob.setAlpha(0f);
+                    splashBlob.setScaleX(0.8f);
+                    splashBlob.setScaleY(0.8f);
                 }
-                if (splashSpinner != null) {
-                    splashSpinner.setAlpha(0f);
-                    splashSpinner.animate().alpha(1f)
-                            .setStartDelay(Motion.scaledDuration(150))
-                            .setInterpolator(Motion.EMPHASIZED)
-                            .setDuration(Motion.scaledDuration(300)).start();
-                }
-                splash.postDelayed(() -> splash.animate().alpha(0f)
-                                .setInterpolator(Motion.EMPHASIZED)
-                                .setDuration(Motion.scaledDuration(450))
-                        .withEndAction(() -> splash.setVisibility(View.GONE)).start(), 550);
+                if (splashWavy != null) splashWavy.setAlpha(0f);
+                final int tintFrom = Appearance.color(this, R.attr.iePrimary);
+                final int tintTo = Appearance.color(this,
+                        com.google.android.material.R.attr.colorOnPrimary);
+                splashExit = () -> startLaunchTimeline(splash, splashBg, splashBadge,
+                        splashBlob, splashGlyph, splashWavy, tintFrom, tintTo);
+                splash.post(splashExit);
             }
         }
 
@@ -147,6 +169,10 @@ public class MainActivity extends AppCompatActivity {
                 materialNav.inflateMenu(R.menu.bottom_navigation_menu_material);
             }
             materialNav.setOnItemSelectedListener(item -> {
+                // Initial/restore programmatic selection (below): the fragment
+                // is already shown directly, so just accept the selection
+                // without re-running showTab's fade or the icon bounce.
+                if (applyingInitialSelection) return true;
                 if (getSupportFragmentManager().isStateSaved()) {
                     materialNav.setSelectedItemId(currentTab);
                     return false;
@@ -210,12 +236,17 @@ public class MainActivity extends AppCompatActivity {
         // Select Home only on a fresh launch. After recreation the pill restores its own
         // selection (saved state), matching the fragment the FragmentManager restored.
         // Re-tapping the current tab is a no-op inside the pill (keeps scroll/search state).
-        if (savedInstanceState == null) {
-            if (materialStyle) materialNav.setSelectedItemId(R.id.nav_home);
-            else nav.setSelectedItemId(R.id.nav_home);
-        } else if (materialStyle) {
-            // Fresh menu (labels/icons prefs) loses the restored selection; re-apply.
-            materialNav.setSelectedItemId(currentTab);
+        applyingInitialSelection = true;
+        try {
+            if (savedInstanceState == null) {
+                if (materialStyle) materialNav.setSelectedItemId(R.id.nav_home);
+                else nav.setSelectedItemId(R.id.nav_home);
+            } else if (materialStyle) {
+                // Fresh menu (labels/icons prefs) loses the restored selection; re-apply.
+                materialNav.setSelectedItemId(currentTab);
+            }
+        } finally {
+            applyingInitialSelection = false;
         }
 
         nav.setOnItemSelectedListener(id -> {
@@ -225,6 +256,19 @@ public class MainActivity extends AppCompatActivity {
             }
             showTab(id, true);
         });
+
+        if (savedInstanceState != null) {
+            // The FragmentManager restored the visible tab's view during
+            // super.onCreate, before the lifecycle callback above was
+            // registered, so onContentView never ran for it: no inset
+            // padding, no scroller binding, no chrome sync until the next
+            // tab switch. Wire the restored page explicitly (the entrance
+            // gate is cold-start only, so this is inert on recreate).
+            Fragment restored = getSupportFragmentManager().findFragmentByTag(tagFor(currentTab));
+            if (restored != null && restored.getView() != null) {
+                onContentView(restored.getView());
+            }
+        }
     }
 
     // ------------------------------------------------------------------ legacy module
@@ -289,12 +333,27 @@ public class MainActivity extends AppCompatActivity {
         FragmentManager fm = getSupportFragmentManager();
         if (fm.isStateSaved()) return;
         tabReveal.finish();
+        // Any deferred cold-start entrance belongs to the launch tab; a tab
+        // switch before it fires must not let it play on a hidden page.
+        cancelPendingEntrance();
         String tag = tagFor(navId);
         Fragment target = fm.findFragmentByTag(tag);
         boolean created = target == null;
         if (created) {
             target = newTab(navId);
             if (target == null) return;
+        }
+        if (!created && navId == currentTab && target.getView() != null && !target.isHidden()) {
+            // Reselecting the visible tab: settle any in-flight fade in place
+            // instead of blinking the page out and back in (Material path
+            // would restart its alpha/scale animation from 0 / 0.985).
+            View v = target.getView();
+            v.animate().cancel();
+            v.setAlpha(1f);
+            v.setScaleX(1f);
+            v.setScaleY(1f);
+            v.setTranslationY(0f);
+            return;
         }
         boolean wave = animate && !materialStyle && Appearance.screenAnimations(this)
                 && navId != currentTab && !Motion.reduceMotion()
@@ -326,7 +385,10 @@ public class MainActivity extends AppCompatActivity {
         tx.setMaxLifecycle(target, androidx.lifecycle.Lifecycle.State.RESUMED);
         tx.commitNow();
         View v = target.getView();
-        if (v == null) return; // first launch: the lifecycle callback wires it once the view exists
+        if (v == null) {
+            recycleSnapshot(snapshot);
+            return; // first launch: the lifecycle callback wires it once the view exists
+        }
         if (!created) onContentView(v);
         v.animate().cancel();
         if (materialStyle && animate && Appearance.screenAnimations(this) && !Motion.reduceMotion()) {
@@ -354,7 +416,11 @@ public class MainActivity extends AppCompatActivity {
                         }).start();
             }
         } else {
+            // A cancelled fade-in can leave the page mid-scale; never carry
+            // that into a non-animated switch.
             v.setAlpha(1f);
+            v.setScaleX(1f);
+            v.setScaleY(1f);
         }
         v.setTranslationY(0f);
         ViewGroup container = findViewById(R.id.fragment_container);
@@ -373,10 +439,10 @@ public class MainActivity extends AppCompatActivity {
             tabReveal.play(stage, container, java.util.Collections.singletonList(snapshot), v,
                     center.x, center.y, () -> {
                         container.removeView(snapshot);
-                        snapshot.setImageDrawable(null);
+                        recycleSnapshot(snapshot);
                     });
         } else if (snapshot != null) {
-            snapshot.setImageDrawable(null);
+            recycleSnapshot(snapshot);
         }
     }
 
@@ -400,6 +466,191 @@ public class MainActivity extends AppCompatActivity {
         } catch (RuntimeException | OutOfMemoryError failure) {
             return null; // Animation is optional; switching tabs must always work.
         }
+    }
+
+    /** Releases a snapshot bitmap promptly; rapid tab taps would otherwise pile up GC pressure. */
+    private static void recycleSnapshot(android.widget.ImageView snapshot) {
+        if (snapshot == null) return;
+        android.graphics.drawable.Drawable drawable = snapshot.getDrawable();
+        snapshot.setImageDrawable(null);
+        if (drawable instanceof android.graphics.drawable.BitmapDrawable) {
+            android.graphics.Bitmap bitmap =
+                    ((android.graphics.drawable.BitmapDrawable) drawable).getBitmap();
+            if (bitmap != null && !bitmap.isRecycled()) bitmap.recycle();
+        }
+    }
+
+    private void cancelPendingEntrance() {
+        if (pendingEntrance != null && pendingEntrancePage != null) {
+            pendingEntrancePage.removeCallbacks(pendingEntrance);
+        }
+        pendingEntrance = null;
+        pendingEntrancePage = null;
+    }
+
+    /** Stops the loading screen immediately (stop/destroy): never leave it half-faded. */
+    private void cancelSplash() {
+        if (splashExit != null && splashOverlay != null) {
+            splashOverlay.removeCallbacks(splashExit);
+        }
+        splashExit = null;
+        cancelPendingEntrance();
+        if (launchAnimator != null) {
+            launchAnimator.cancel();
+            launchAnimator = null;
+        }
+        if (launchBegin != null && splashOverlay != null) {
+            splashOverlay.removeCallbacks(launchBegin);
+        }
+        launchBegin = null;
+        // The flight timeline hides the Home header tile until landing;
+        // a stop before it begins must not leave the tile invisible.
+        if (launchHeaderTile != null) {
+            launchHeaderTile.setAlpha(1f);
+            launchHeaderTile = null;
+        }
+        if (splashOverlay != null) {
+            splashOverlay.animate().cancel();
+            View mark = splashOverlay.findViewById(R.id.splash_mark);
+            if (mark != null) mark.animate().cancel();
+            View spinner = splashOverlay.findViewById(R.id.splash_spinner);
+            if (spinner != null) spinner.animate().cancel();
+            View content = splashOverlay.findViewById(R.id.splash_content);
+            if (content != null) content.animate().cancel();
+            dismissSplashOverlay(splashOverlay);
+        }
+        splashShowing = false;
+    }
+
+    /**
+     * Removes the (cold-start-only) overlay from the hierarchy instead of
+     * just hiding it: a GONE wavy loader would keep its animator ticking
+     * for the life of the activity, and detach is what stops it.
+     */
+    private static void dismissSplashOverlay(View splash) {
+        if (splash.getParent() instanceof ViewGroup) {
+            ((ViewGroup) splash.getParent()).removeView(splash);
+        } else {
+            splash.setVisibility(View.GONE);
+        }
+    }
+
+    /**
+     * LastWave-style launch: waits for the Home header tile to be laid out
+     * (hiding it meanwhile), then runs the combined timeline. Falls back to
+     * a plain fade if the header never measures.
+     */
+    private void startLaunchTimeline(View splash, View splashBg, View badge, View blob,
+                                     View glyph, View wavy, int tintFrom, int tintTo) {
+        if (isFinishing() || isDestroyed()) return;
+        View headerTile = findViewById(R.id.home_header_tile);
+        boolean land = headerTile != null && currentTab == R.id.nav_home;
+        if (headerTile != null) headerTile.setAlpha(0f);
+        launchHeaderTile = headerTile;
+        final boolean[] started = {false};
+        Runnable begin = () -> {
+            if (started[0] || !splashShowing || isFinishing() || isDestroyed()) return;
+            started[0] = true;
+            runLaunchTimeline(splash, splashBg, badge, blob, glyph, wavy,
+                    tintFrom, tintTo, headerTile, land);
+        };
+        launchBegin = begin;
+        if (headerTile != null) {
+            headerTile.getViewTreeObserver().addOnGlobalLayoutListener(
+                    new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                        @Override
+                        public void onGlobalLayout() {
+                            headerTile.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                            begin.run();
+                        }
+                    });
+            splash.postDelayed(begin, Motion.scaledDuration(400));
+        } else {
+            begin.run();
+        }
+    }
+
+    /**
+     * Combined timeline (LastWave proportions): 750ms hold (wavy loader
+     * runs) -> 300ms morph (blob scales/fades in, glyph tint morphs to the
+     * header tint) -> 650ms flight (badge flies+shrinks onto the header
+     * tile while the splash background fades; without a header target the
+     * badge simply fades out). FastOutSlowIn per phase, linear master clock.
+     */
+    private void runLaunchTimeline(View splash, View splashBg, View badge, View blob,
+                                   View glyph, View wavy, int tintFrom, int tintTo,
+                                   View headerTile, boolean land) {
+        float dx = 0f, dy = 0f, scaleTo = 1f;
+        if (land && badge != null && headerTile != null
+                && badge.getWidth() > 0 && headerTile.getWidth() > 0) {
+            int[] bLoc = new int[2], hLoc = new int[2];
+            badge.getLocationInWindow(bLoc);
+            headerTile.getLocationInWindow(hLoc);
+            dx = (hLoc[0] + headerTile.getWidth() / 2f) - (bLoc[0] + badge.getWidth() / 2f);
+            dy = (hLoc[1] + headerTile.getHeight() / 2f) - (bLoc[1] + badge.getHeight() / 2f);
+            scaleTo = headerTile.getWidth() / (float) badge.getWidth();
+        } else {
+            land = false;
+        }
+        final boolean canLand = land;
+        final float fDx = dx, fDy = dy, fScaleTo = scaleTo;
+        final float holdEnd = 750f / 1700f;
+        final float morphEnd = 1050f / 1700f;
+        android.animation.ValueAnimator anim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        anim.setDuration(Motion.scaledDuration(1700));
+        anim.setInterpolator(new android.view.animation.LinearInterpolator());
+        anim.addUpdateListener(a -> {
+            float p = (Float) a.getAnimatedValue();
+            float morphRaw = clamp01((p - holdEnd) / (morphEnd - holdEnd));
+            float morph = Motion.FAST_OUT_SLOW_IN.getInterpolation(morphRaw);
+            float flight = Motion.FAST_OUT_SLOW_IN.getInterpolation(
+                    clamp01((p - morphEnd) / (1f - morphEnd)));
+            if (blob != null) {
+                blob.setAlpha(morph);
+                float bs = 0.8f + 0.2f * morph;
+                blob.setScaleX(bs);
+                blob.setScaleY(bs);
+            }
+            if (glyph instanceof android.widget.ImageView) {
+                ((android.widget.ImageView) glyph).setImageTintList(
+                        android.content.res.ColorStateList.valueOf(
+                                (Integer) new android.animation.ArgbEvaluator().evaluate(
+                                        morph, tintFrom, tintTo)));
+            }
+            if (wavy != null) {
+                float wa = p < holdEnd ? Math.min(1f, p / (holdEnd * 0.5f)) : 1f - morphRaw;
+                wavy.setAlpha(clamp01(wa));
+            }
+            if (badge != null) {
+                if (canLand) {
+                    badge.setTranslationX(fDx * flight);
+                    badge.setTranslationY(fDy * flight);
+                    float s = 1f + (fScaleTo - 1f) * flight;
+                    badge.setScaleX(s);
+                    badge.setScaleY(s);
+                } else {
+                    badge.setAlpha(1f - flight);
+                }
+            }
+            if (splashBg != null) splashBg.setAlpha(1f - flight);
+        });
+        anim.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                launchAnimator = null;
+                launchBegin = null;
+                if (headerTile != null) headerTile.setAlpha(1f);
+                launchHeaderTile = null;
+                splashShowing = false;
+                dismissSplashOverlay(splash);
+            }
+        });
+        launchAnimator = anim;
+        anim.start();
+    }
+
+    private static float clamp01(float v) {
+        return Math.max(0f, Math.min(1f, v));
     }
 
     /** Everything applied at create time; a mismatch on return means re-theme. */
@@ -426,7 +677,38 @@ public class MainActivity extends AppCompatActivity {
         if (appliedSignature != null && !appliedSignature.equals(appearanceSignature())) {
             appliedSignature = appearanceSignature();
             recreate();
+            return;
         }
+        enforceSingleShownTab();
+    }
+
+    /**
+     * Self-heal for the one-shown / one-resumed invariant: a Material
+     * crossfade whose end action fires while the fragment state is saved
+     * skips its hide, which would otherwise leave the outgoing page shown
+     * underneath the current one until the next tab switch.
+     */
+    private void enforceSingleShownTab() {
+        FragmentManager fm = getSupportFragmentManager();
+        if (fm.isStateSaved()) return;
+        Fragment current = fm.findFragmentByTag(tagFor(currentTab));
+        if (current == null) return;
+        androidx.fragment.app.FragmentTransaction tx =
+                fm.beginTransaction().setReorderingAllowed(true);
+        boolean changed = false;
+        for (Fragment f : fm.getFragments()) {
+            if (f.getId() != R.id.fragment_container) continue;
+            if (f == current) {
+                if (f.isHidden()) {
+                    tx.show(f);
+                    changed = true;
+                }
+            } else if (!f.isHidden()) {
+                tx.hide(f);
+                changed = true;
+            }
+        }
+        if (changed) tx.commitNow();
     }
 
     @Override
@@ -447,6 +729,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         hostStarted = false;
+        cancelSplash();
         entrance.finish();
         finishMaterialEntrance();
         tabReveal.finish();
@@ -456,6 +739,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        cancelSplash();
         entrance.finish();
         tabReveal.finish();
         if (nav != null && !materialStyle) nav.onHostStop();
@@ -501,10 +785,11 @@ public class MainActivity extends AppCompatActivity {
         if (index >= menu.getChildCount()) return;
         android.widget.ImageView icon = findIcon(menu.getChildAt(index));
         if (icon == null) return;
-        if (icon.getWidth() > 0) {
-            icon.setPivotX(icon.getWidth() / 2f);
-            icon.setPivotY(icon.getHeight() / 2f);
-        }
+        // Without a layout there is no center to bounce around; scaling
+        // about the default top-left pivot looks like a glitch.
+        if (icon.getWidth() <= 0 || icon.getHeight() <= 0) return;
+        icon.setPivotX(icon.getWidth() / 2f);
+        icon.setPivotY(icon.getHeight() / 2f);
         icon.animate().cancel();
         icon.setScaleX(1f);
         icon.setScaleY(1f);
@@ -619,19 +904,42 @@ public class MainActivity extends AppCompatActivity {
             s.setTag(R.id.ie_scroll_sink, sink);
         }
         if (sink != null) sink.syncChrome(scrollY(s));
-        if (startupEntranceEnabled && Appearance.screenAnimations(this)
+        if (startupEntranceEnabled && !launchFlight && Appearance.screenAnimations(this)
                 && coldStart && !entranceStarted && currentTab == R.id.nav_home
                 && title != null && !Boolean.getBoolean("instaeclipse.screenshotDir")) {
             entranceStarted = true;
-            if (materialStyle) {
-                playMaterialEntrance(view);
+            Runnable startEntrance = () -> {
+                pendingEntrance = null;
+                pendingEntrancePage = null;
+                // The user may have switched tabs or backgrounded the app
+                // while this was queued; never play it on a hidden page or
+                // replay it after a stop (finishMaterialEntrance / onStop
+                // also remove the callback and bump the generation).
+                if (isFinishing() || isDestroyed() || view != currentRoot
+                        || currentTab != R.id.nav_home) return;
+                if (materialStyle) {
+                    playMaterialEntrance(view);
+                } else {
+                    entrance.play(findViewById(R.id.main), view, nav);
+                }
+            };
+            // When the loading screen is showing, start the entrance as it
+            // fades out (550ms hold) so the opening motion is actually seen
+            // instead of playing invisibly underneath the overlay. Kept in
+            // fields so a tab switch / onStop can cancel it.
+            if (!Motion.reduceMotion()) {
+                pendingEntrance = startEntrance;
+                pendingEntrancePage = view;
+                view.postDelayed(startEntrance, Motion.scaledDuration(550));
             } else {
-                entrance.play(findViewById(R.id.main), view, nav);
+                startEntrance.run();
             }
         }
     }
 
     private final java.util.List<View> materialEntranceViews = new java.util.ArrayList<>();
+    /** Bumped by finishMaterialEntrance so a queued post cannot replay after a stop. */
+    private int materialEntranceGeneration;
 
     /**
      * Material cold-start entrance: sections rise + fade in with a gentle
@@ -639,12 +947,14 @@ public class MainActivity extends AppCompatActivity {
      * Relaxed counterpart to the Glass wave entrance.
      */
     private void playMaterialEntrance(View page) {
-        if (Motion.reduceMotion() || !(page instanceof ViewGroup)) return;
+        if (Motion.reduceMotion() || !Appearance.screenAnimations(this)
+                || !(page instanceof ViewGroup)) return;
         ViewGroup group = (ViewGroup) page;
         ViewGroup list = group.getChildAt(0) instanceof ViewGroup
                 ? (ViewGroup) group.getChildAt(0) : group;
+        int generation = materialEntranceGeneration;
         list.post(() -> {
-            if (!isAdded(list)) return;
+            if (generation != materialEntranceGeneration || !isAdded(list)) return;
             materialEntranceViews.clear();
             float dy = Motion.dp(this, 28);
             long delay = 0;
@@ -681,12 +991,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void finishMaterialEntrance() {
-        for (View v : materialEntranceViews) {
+        materialEntranceGeneration++;
+        // Copy first: cancelling a ViewPropertyAnimator can run its end
+        // action synchronously, which removes the view from the live list
+        // mid-iteration.
+        java.util.List<View> views = new java.util.ArrayList<>(materialEntranceViews);
+        materialEntranceViews.clear();
+        for (View v : views) {
             v.animate().cancel();
             v.setAlpha(1f);
             v.setTranslationY(0f);
         }
-        materialEntranceViews.clear();
     }
 
     private static int scrollY(View s) {

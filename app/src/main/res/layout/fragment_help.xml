@@ -169,7 +169,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:background="@drawable/ic_blob"
-                        android:backgroundTint="?attr/colorSurfaceVariant"
+                        android:backgroundTint="?attr/colorPrimaryContainer"
                         android:importantForAccessibility="no">
 
                         <ImageView
@@ -236,7 +236,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:background="@drawable/ic_blob"
-                        android:backgroundTint="?attr/colorSurfaceVariant"
+                        android:backgroundTint="?attr/colorPrimaryContainer"
                         android:importantForAccessibility="no">
 
                         <ImageView

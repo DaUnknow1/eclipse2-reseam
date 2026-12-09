@@ -48,46 +48,70 @@
             android:textAppearance="?attr/textAppearanceTitleMedium" />
     </FrameLayout>
 
-    <!-- In-app loading screen: mark + name + spinner, settles in then fades
-         out on cold start only (see MainActivity). Same mark size/position
-         as the system splash so the handoff is seamless. -->
+    <!-- Combined loading screen: LastWave-style logo morph + flight into the
+         Home header, with an M3 Expressive wavy loader during the hold.
+         Cold start only; see MainActivity splash timeline. -->
     <FrameLayout
         android:id="@+id/splash_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/ieBackground"
         android:importantForAccessibility="no">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+        <View
+            android:id="@+id/splash_bg"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/ieBackground" />
 
-            <ImageView
+        <!-- Badge centered exactly like the system splash icon, so the
+             handoff does not jump; the wavy loader sits below it instead of
+             pushing the badge above center. The flight timeline measures
+             the badge at runtime, so this only moves the start point. -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <FrameLayout
                 android:id="@+id/splash_mark"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_app_mark"
-                app:tint="?attr/iePrimary" />
+                android:layout_width="104dp"
+                android:layout_height="104dp"
+                android:layout_centerInParent="true"
+                android:clipChildren="false">
 
-            <TextView
+                <ImageView
+                    android:id="@+id/splash_blob"
+                    android:layout_width="104dp"
+                    android:layout_height="104dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_blob"
+                    app:tint="?attr/iePrimary" />
+
+                <ImageView
+                    android:id="@+id/splash_glyph"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_app_mark"
+                    app:tint="?attr/iePrimary" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:id="@+id/splash_content"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="@string/app_name"
-                android:textAppearance="?attr/textAppearanceTitleLarge"
-                android:textColor="?attr/colorOnSurface" />
+                android:layout_below="@id/splash_mark"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="36dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
 
-            <ProgressBar
-                android:id="@+id/splash_spinner"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginTop="28dp"
-                android:indeterminateTint="?attr/iePrimary" />
-        </LinearLayout>
+                <io.github.somilkhan.instaeclipse2.ui.glass.WavyProgressView
+                    android:id="@+id/splash_spinner"
+                    android:layout_width="160dp"
+                    android:layout_height="12dp" />
+            </LinearLayout>
+        </RelativeLayout>
     </FrameLayout>
 
     <io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill

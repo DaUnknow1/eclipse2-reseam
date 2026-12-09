@@ -8,15 +8,9 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
-import android.graphics.PorterDuff;
-import android.graphics.PorterDuffColorFilter;
-import android.graphics.drawable.Drawable;
-import android.graphics.drawable.InsetDrawable;
-import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Html;
-import android.text.method.LinkMovementMethod;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -48,6 +42,7 @@ import io.github.somilkhan.instaeclipse2.utils.core.RepoLinks;
 public class HelpFragment extends Fragment {
 
     private ObjectAnimator aboutBlobAnimator;
+    private View aboutBlobView;
 
     private static final String LSPOSED_URL = "https://github.com/JingMatrix/LSPosed/releases/latest";
     private static final String LSPATCH_URL = "https://github.com/JingMatrix/LSPatch/releases/latest";
@@ -115,11 +110,28 @@ public class HelpFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        stopAboutBlobRotation();
+        aboutBlobView = null;
+        super.onDestroyView();
+    }
+
+    /** Tabs stay STARTED while hidden (no onPause): stop/restart the blob rotation here. */
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (hidden) {
+            stopAboutBlobRotation();
+        } else if (aboutBlobView != null) {
+            startAboutBlobRotation(aboutBlobView);
+        }
+    }
+
+    private void stopAboutBlobRotation() {
         if (aboutBlobAnimator != null) {
             aboutBlobAnimator.cancel();
             aboutBlobAnimator = null;
         }
-        super.onDestroyView();
+        if (aboutBlobView != null) aboutBlobView.setRotation(0f);
     }
 
     // ---- Blob badges / rotation -----------------------------------------------------------
@@ -139,8 +151,10 @@ public class HelpFragment extends Fragment {
     /** About-card blob slowly rotates behind the (still) app icon, like Home's launch blob. */
     private void startAboutBlobRotation(View root) {
         View blob = root.findViewById(R.id.about_blob);
-        if (blob == null || aboutBlobAnimator != null) return;
+        if (blob == null || aboutBlobAnimator != null || isHidden()) return;
+        aboutBlobView = blob;
         if (!Appearance.screenAnimations(requireContext()) || Motion.reduceMotion()) return;
+        blob.setRotation(0f);
         aboutBlobAnimator = ObjectAnimator.ofFloat(blob, View.ROTATION, 0f, 360f);
         aboutBlobAnimator.setDuration(Motion.scaledDuration(14000));
         aboutBlobAnimator.setRepeatCount(ValueAnimator.INFINITE);
@@ -212,15 +226,22 @@ public class HelpFragment extends Fragment {
         header.setOnClickListener(v -> {
             if (!hasAnswer) return;
             boolean expand = a.getVisibility() != View.VISIBLE;
-            // Animate the whole card so rows below slide smoothly.
-            ViewGroup root = (ViewGroup) parentCard.getParent().getParent();
-            TransitionManager.beginDelayedTransition(root != null ? root : parentCard,
-                    new AutoTransition().setDuration(Motion.scaledDuration(200))
-                            .setInterpolator(Motion.EMPHASIZED));
+            boolean animated = Appearance.screenAnimations(requireContext()) && !Motion.reduceMotion();
+            if (animated) {
+                // Animate the whole card so rows below slide smoothly.
+                ViewGroup root = (ViewGroup) parentCard.getParent().getParent();
+                TransitionManager.beginDelayedTransition(root != null ? root : parentCard,
+                        new AutoTransition().setDuration(Motion.scaledDuration(200))
+                                .setInterpolator(Motion.EMPHASIZED));
+            }
             a.setVisibility(expand ? View.VISIBLE : View.GONE);
-            chevron.animate().rotation(expand ? 180f : 0f)
-                    .setInterpolator(Motion.EMPHASIZED)
-                    .setDuration(Motion.scaledDuration(200)).start();
+            if (animated) {
+                chevron.animate().rotation(expand ? 180f : 0f)
+                        .setInterpolator(Motion.EMPHASIZED)
+                        .setDuration(Motion.scaledDuration(200)).start();
+            } else {
+                chevron.setRotation(expand ? 180f : 0f);
+            }
             header.setContentDescription(question + ". " + getString(
                     expand ? R.string.help_faq_collapse : R.string.help_faq_expand));
         });

@@ -19,7 +19,6 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.text.Editable;
@@ -40,13 +39,12 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.color.MaterialColors;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
-import com.google.android.material.shape.ShapeAppearanceModel;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -626,15 +624,26 @@ public class FeaturesFragment extends Fragment {
                 boolean isMaster = item.type == FeatureItem.TYPE_MASTER_SWITCH;
                 // Material rows sit on surfaceContainerLow (HomeFragment's filled status-card pattern);
                 // Glass keeps its translucent fill.
-                itemHolder.cardView.setCardBackgroundColor(material3
-                        ? Appearance.color(bindCtx, com.google.android.material.R.attr.colorSurfaceContainerLow)
-                        : Appearance.color(bindCtx, R.attr.ieGlassFill));
+                if (material3) {
+                    itemHolder.cardView.setCardBackgroundColor(Appearance.color(bindCtx,
+                            com.google.android.material.R.attr.colorSurfaceContainerLow));
+                } else {
+                    // Glass fill must carry the clarity alpha (same range as
+                    // GlassCardView's constructor) or the clarity slider would
+                    // have no visible effect on feature rows.
+                    int glassFill = Appearance.color(bindCtx, R.attr.ieGlassFill);
+                    itemHolder.cardView.setCardBackgroundColor(
+                            androidx.core.graphics.ColorUtils.setAlphaComponent(glassFill,
+                                    Appearance.clarityAlpha(bindCtx, 255, 150)));
+                }
                 if (isMaster) {
                     itemHolder.tvTitle.setTextColor(MaterialColors.getColor(itemHolder.itemView, com.google.android.material.R.attr.colorOnSurface));
                     itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(), 600));
                 } else {
                     int defaultTextColor = MaterialColors.getColor(itemHolder.itemView, com.google.android.material.R.attr.colorOnSurface);
-                    itemHolder.tvTitle.setTextColor(item.textColor != 0 ? item.textColor : defaultTextColor);
+                    // Per-row accent title colors are a Glass-mode (iOS list) trait; in
+                    // Material mode titles stay stock onSurface (color lives in the icon badge).
+                    itemHolder.tvTitle.setTextColor(!material3 && item.textColor != 0 ? item.textColor : defaultTextColor);
                     itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(),
                             itemHolder.tvCount != null ? 600 : 400)); // tile titles are bold, as in Instagram's Grid view
                 }
@@ -831,12 +840,26 @@ public class FeaturesFragment extends Fragment {
 
         private void bindTileGlyph(ImageView iconView, int iconRes, int accentColor) {
             if (iconRes == 0) {
+                // Fully reset so a recycled tile never leaks the previous row's badge.
                 iconView.setVisibility(View.GONE);
+                iconView.setBackground(null);
+                iconView.setPadding(0, 0, 0, 0);
                 return;
             }
             iconView.setVisibility(View.VISIBLE);
             android.content.Context ctx = iconView.getContext();
             boolean material = Appearance.isMaterial3(ctx);
+            float td = ctx.getResources().getDisplayMetrics().density;
+            // Tile icon box/padding are fixed by the tile layout; restate them on every
+            // bind because bindSticker zeroes the padding on the same recycled view.
+            ViewGroup.LayoutParams tileLp = iconView.getLayoutParams();
+            if (tileLp != null) {
+                tileLp.width = Math.round(42 * td);
+                tileLp.height = Math.round(42 * td);
+                iconView.setLayoutParams(tileLp);
+            }
+            int tilePad = Math.round(10 * td);
+            iconView.setPadding(tilePad, tilePad, tilePad, tilePad);
             android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(ctx,
                     io.github.somilkhan.instaeclipse2.ui.glass.IconMap.ui(iconRes));
             if (icon != null) {
@@ -875,6 +898,7 @@ public class FeaturesFragment extends Fragment {
         private void bindIcon(ImageView iconView, int iconRes, int accentColor) {
             if (iconRes == 0) {
                 iconView.setVisibility(View.GONE);
+                iconView.setBackground(null);
                 return;
             }
             iconView.setVisibility(View.VISIBLE);
@@ -1035,8 +1059,8 @@ public class FeaturesFragment extends Fragment {
             // only cross-fades on the same duration/easing below. No list translation:
             // content sliding up from below read as uncomfortable/weird.
             TransitionManager.beginDelayedTransition(fragmentView.findViewById(R.id.top_bar),
-                    new AutoTransition().setDuration(MENU_ANIM_MS)
-                            .setInterpolator(new DecelerateInterpolator(1.4f)));
+                    new AutoTransition().setDuration(Motion.scaledDuration(MENU_ANIM_MS))
+                            .setInterpolator(Motion.EMPHASIZED));
         }
 
         tvHeaderTitle.setText(title);
@@ -1067,8 +1091,8 @@ public class FeaturesFragment extends Fragment {
         }
         recyclerFeatures.animate()
                 .alpha(1f)
-                .setDuration(MENU_ANIM_MS)
-                .setInterpolator(new DecelerateInterpolator(1.4f))
+                .setDuration(Motion.scaledDuration(MENU_ANIM_MS))
+                .setInterpolator(Motion.EMPHASIZED)
                 .start();
     }
 
@@ -1190,7 +1214,8 @@ public class FeaturesFragment extends Fragment {
         body.setText(report);
         body.setTextIsSelectable(true);
         body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        body.setPadding(24, 8, 24, 8);
+        float dd = getResources().getDisplayMetrics().density;
+        body.setPadding(Math.round(16 * dd), Math.round(8 * dd), Math.round(16 * dd), Math.round(8 * dd));
         ScrollView scroll = new ScrollView(requireContext());
         scroll.addView(body);
         final String finalReport = report;
@@ -1541,7 +1566,7 @@ public class FeaturesFragment extends Fragment {
     private void startHeaderBlobRotation() {
         stopHeaderBlobRotation();
         android.content.Context ctx = getContext();
-        if (ivHeaderBlob == null || ctx == null || !Appearance.isMaterial3(ctx)
+        if (ivHeaderBlob == null || ctx == null || isHidden() || !Appearance.isMaterial3(ctx)
                 || !Appearance.screenAnimations(ctx)
                 || io.github.somilkhan.instaeclipse2.ui.glass.Motion.reduceMotion()) return;
         ivHeaderBlob.setRotation(0f);
@@ -3411,20 +3436,25 @@ public class FeaturesFragment extends Fragment {
                 .setPositiveButton(R.string.ig_dialog_close, null)
                 .show();
 
-        // Entrance: icon pops in, the rest rises in just after it.
-        halo.setScaleX(0.6f);
-        halo.setScaleY(0.6f);
-        halo.setAlpha(0f);
-        halo.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(420)
-                .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f)).start();
-        icon.setRotation(-25f);
-        icon.animate().rotation(0f).setDuration(520).setInterpolator(new DecelerateInterpolator()).start();
-        int i = 0;
-        for (View v : new View[]{name, tagline, chips, links, footer}) {
-            v.setAlpha(0f);
-            v.setTranslationY(12 * d);
-            v.animate().alpha(1f).translationY(0f).setStartDelay(120 + 60L * i++).setDuration(260)
-                    .setInterpolator(new DecelerateInterpolator()).start();
+        // Entrance: icon pops in, the rest rises in just after it. Skipped entirely
+        // when hero animations are off / reduced motion is on (content stays visible).
+        if (Appearance.screenAnimations(ctx) && !Motion.reduceMotion()) {
+            halo.setScaleX(0.6f);
+            halo.setScaleY(0.6f);
+            halo.setAlpha(0f);
+            halo.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(Motion.scaledDuration(420))
+                    .setInterpolator(Motion.BACK_OUT).start();
+            icon.setRotation(-25f);
+            icon.animate().rotation(0f).setDuration(Motion.scaledDuration(520))
+                    .setInterpolator(Motion.EMPHASIZED).start();
+            int i = 0;
+            for (View v : new View[]{name, tagline, chips, links, footer}) {
+                v.setAlpha(0f);
+                v.setTranslationY(12 * d);
+                v.animate().alpha(1f).translationY(0f).setStartDelay(Motion.scaledDuration(120 + 60L * i++))
+                        .setDuration(Motion.scaledDuration(260))
+                        .setInterpolator(Motion.POWER3_OUT).start();
+            }
         }
     }
 

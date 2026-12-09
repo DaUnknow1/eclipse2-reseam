@@ -3,7 +3,6 @@ package io.github.somilkhan.instaeclipse2.ui.glass;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.res.Configuration;
 import android.graphics.BlendMode;
 import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
@@ -43,12 +42,9 @@ import android.widget.PopupMenu;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import com.google.android.material.color.MaterialColors;
 
 import io.github.somilkhan.instaeclipse2.R;
 
@@ -146,7 +142,6 @@ public class GlassNavPill extends View {
 
     private final float density;
     private final int touchSlop;
-    private final boolean night;
     private final List<Tab> tabs = new ArrayList<>(4);
     private final Paint tintPaint = new Paint();
     private final Paint flatPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -218,8 +213,6 @@ public class GlassNavPill extends View {
         super(context, attrs);
         density = getResources().getDisplayMetrics().density;
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
-        night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES;
         textColor = Appearance.color(context, R.attr.ieNavItem);
         selectedColor = Appearance.color(context, R.attr.iePrimary);
         baseColor = Appearance.color(context, R.attr.ieMeshBase);
@@ -361,7 +354,7 @@ public class GlassNavPill extends View {
         selectedIndex = index;
         selectedId = id;
         if (fromUser) Motion.selectionTick(this);
-        if (ValueAnimator.areAnimatorsEnabled()) {
+        if (!reduceMotion()) {
             tabs.get(index).icon.play();
             compact.target = 0;
             compacted = false;
@@ -378,7 +371,11 @@ public class GlassNavPill extends View {
         invalidate();
     }
 
-    private boolean reduceMotion() { return !ValueAnimator.areAnimatorsEnabled(); }
+    /** System remove-animations OR the Appearance screen-animations master switch. */
+    private boolean reduceMotion() {
+        return !ValueAnimator.areAnimatorsEnabled()
+                || !Appearance.screenAnimations(getContext());
+    }
 
     public void setMinimized(boolean minimized) {
         if (minimized && (Motion.touchExploration(getContext()) || tracking)) minimized = false;
@@ -488,7 +485,7 @@ public class GlassNavPill extends View {
             stopMotion();
             return;
         }
-        if (!ValueAnimator.areAnimatorsEnabled()) {
+        if (reduceMotion()) {
             stopMotion();
             return;
         }
@@ -563,7 +560,7 @@ public class GlassNavPill extends View {
         touchPoint[1] = event.getY();
         inverse.mapPoints(touchPoint);
         float segment = bar.width() / tabs.size();
-        boolean animate = ValueAnimator.areAnimatorsEnabled();
+        boolean animate = !reduceMotion();
         switch (event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 if (!bar.contains(touchPoint[0], touchPoint[1])) return false;

@@ -34,6 +34,7 @@
             android:orientation="horizontal">
 
             <FrameLayout
+                android:id="@+id/home_header_tile"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="@drawable/ic_blob"

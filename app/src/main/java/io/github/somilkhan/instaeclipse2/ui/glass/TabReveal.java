@@ -112,8 +112,10 @@ public final class TabReveal {
     public void play(final ViewGroup root, View stack, final List<? extends View> old, final View page,
                      final float cx, final float cy, final Runnable done) {
         finish();
-        if (Motion.reduceMotion() || root.getWidth() == 0 || root.getHeight() == 0) {
-            done.run();
+        if (root == null || page == null || old == null
+                || Motion.reduceMotion() || !Appearance.screenAnimations(root.getContext())
+                || root.getWidth() == 0 || root.getHeight() == 0) {
+            if (done != null) done.run();
             return;
         }
         final ViewOutlineProvider originalOutline = page.getOutlineProvider();
@@ -225,7 +227,7 @@ public final class TabReveal {
                     o.setPivotX(oldPivotX[i]);
                     o.setPivotY(oldPivotY[i]);
                 }
-                done.run();
+                if (done != null) done.run();
             }
         });
         running = a;

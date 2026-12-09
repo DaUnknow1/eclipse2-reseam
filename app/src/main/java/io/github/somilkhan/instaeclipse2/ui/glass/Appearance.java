@@ -224,7 +224,17 @@ public final class Appearance {
      * static palette swatches are bypassed.
      */
     public static boolean dynamicColor(Context ctx) {
-        return prefs(ctx).getBoolean("dynamic_color", false);
+        SharedPreferences p = prefs(ctx);
+        if (p.getBoolean("dynamic_color", false)) return true;
+        // Legacy migration: the removed WALLPAPER palette enum meant "use wallpaper
+        // colors". Stored values from that era must keep meaning dynamic color instead
+        // of silently falling back to the Eclipse palette.
+        if ("WALLPAPER".equals(p.getString("palette", null))) {
+            p.edit().putBoolean("dynamic_color", true)
+                    .putString("palette", Palette.ECLIPSE.name()).apply();
+            return true;
+        }
+        return false;
     }
 
     public static void setDynamicColor(Context ctx, boolean on) {
@@ -332,13 +342,15 @@ public final class Appearance {
         Context ctx = activity;
         motionSpeed = animationSpeed(ctx) / 100f;
         boolean dyn = dynamicColor(ctx);
-        applyTheme(activity);
         if (dyn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Official dynamic-color path for standard Material attrs in layouts.
+            // Applied FIRST so later overlays that set surfaces explicitly (AMOLED
+            // black) win over the dynamic scheme instead of being overridden by it.
             try {
                 com.google.android.material.color.DynamicColors.applyToActivityIfAvailable(activity);
             } catch (Throwable ignored) { }
         }
+        applyTheme(activity);
     }
 
     /** Wraps the base context with the interface-size font scale (100 = unchanged). */
@@ -507,6 +519,12 @@ public final class Appearance {
         int on = mix(0xFF101014, anchor, 0.12f);
         int variant = mix(on, bg, 0.42f);
         int primaryL = mix(anchor, B, 0.38f);
+        // A pale wallpaper seed can leave the light primary washed out on the near-white
+        // background (primary doubles as text/link color). Darken until it reads as text;
+        // the onPrimary luminance pick below still yields white on the result.
+        for (int i = 0; i < 12 && luminance255(primaryL) > 0.32f; i++) {
+            primaryL = mix(primaryL, B, 0.18f);
+        }
         int variantSurf = mix(bg, on, 0.06f);
         int secondary = mix(primaryL, on, 0.25f);
         int line = mix(bg, on, 0.13f);
@@ -563,18 +581,60 @@ public final class Appearance {
      * {@code MaterialColors.getColor(View, attr)} for Context call sites and
      * follows attr-to-attr chains via the styled-attributes path.
      */
+    /** Standard Material color attr -> its ie* twin (theme maps color* to ie* the same way). */
+    private static int ieAttrForMaterialColor(int attr) {
+        if (attr == com.google.android.material.R.attr.colorPrimary) return R.attr.iePrimary;
+        if (attr == com.google.android.material.R.attr.colorOnPrimary) return R.attr.ieOnPrimary;
+        if (attr == com.google.android.material.R.attr.colorPrimaryContainer) return R.attr.iePrimaryContainer;
+        if (attr == com.google.android.material.R.attr.colorOnPrimaryContainer) return R.attr.ieOnPrimaryContainer;
+        if (attr == com.google.android.material.R.attr.colorSecondary) return R.attr.ieSecondary;
+        if (attr == com.google.android.material.R.attr.colorOnSecondary) return R.attr.ieOnSecondary;
+        if (attr == com.google.android.material.R.attr.colorSecondaryContainer) return R.attr.ieSecondaryContainer;
+        if (attr == com.google.android.material.R.attr.colorOnSecondaryContainer) return R.attr.ieOnSecondaryContainer;
+        if (attr == com.google.android.material.R.attr.colorTertiary) return R.attr.ieTertiary;
+        if (attr == com.google.android.material.R.attr.colorOnTertiary) return R.attr.ieOnTertiary;
+        if (attr == com.google.android.material.R.attr.colorTertiaryContainer) return R.attr.ieTertiaryContainer;
+        if (attr == com.google.android.material.R.attr.colorOnTertiaryContainer) return R.attr.ieOnTertiaryContainer;
+        if (attr == com.google.android.material.R.attr.colorError) return R.attr.ieError;
+        if (attr == com.google.android.material.R.attr.colorOnError) return R.attr.ieOnError;
+        // (no colorBackground role in M3: resolves via the theme normally)
+        if (attr == com.google.android.material.R.attr.colorOnBackground) return R.attr.ieOnSurface;
+        if (attr == com.google.android.material.R.attr.colorSurface) return R.attr.ieSurface;
+        if (attr == com.google.android.material.R.attr.colorOnSurface) return R.attr.ieOnSurface;
+        if (attr == com.google.android.material.R.attr.colorSurfaceVariant) return R.attr.ieSurfaceVariant;
+        if (attr == com.google.android.material.R.attr.colorOnSurfaceVariant) return R.attr.ieOnSurfaceVariant;
+        if (attr == com.google.android.material.R.attr.colorSurfaceContainerLowest) return R.attr.ieSurfaceLowest;
+        if (attr == com.google.android.material.R.attr.colorSurfaceContainerLow) return R.attr.ieSurfaceLow;
+        if (attr == com.google.android.material.R.attr.colorSurfaceContainer) return R.attr.ieSurfaceContainer;
+        if (attr == com.google.android.material.R.attr.colorSurfaceContainerHigh) return R.attr.ieSurfaceHigh;
+        if (attr == com.google.android.material.R.attr.colorSurfaceContainerHighest) return R.attr.ieSurfaceHighest;
+        if (attr == com.google.android.material.R.attr.colorOutline) return R.attr.ieOutline;
+        if (attr == com.google.android.material.R.attr.colorOutlineVariant) return R.attr.ieOutlineVariant;
+        return 0;
+    }
+
     public static int color(@NonNull Context ctx, @androidx.annotation.AttrRes int attr) {
         // Dynamic color without the system-scheme resource override:
         // generated seed palette (same math as the static palettes).
         if (dynamicColor(ctx)) {
             boolean night = isNight(ctx);
-            if (night && amoled(ctx) && (attr == R.attr.ieBackground || attr == R.attr.ieSurface
-                    || attr == R.attr.ieSurfaceLowest || attr == R.attr.ieMeshBase
-                    || attr == R.attr.ieGlassChrome || attr == R.attr.ieGlassChromeFallback
-                    || attr == R.attr.ieDialogBg)) {
+            // Pre-31 there is no DynamicColors theme overlay, so a standard color*
+            // attr would resolve to the static base palette while ie* attrs get the
+            // generated wallpaper palette. Map color* -> ie* there so code-drawn
+            // surfaces follow the wallpaper too. On 31+ the theme overlay owns
+            // standard attrs and this method must not second-guess it.
+            int effective = attr;
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                int mapped = ieAttrForMaterialColor(attr);
+                if (mapped != 0) effective = mapped;
+            }
+            if (night && amoled(ctx) && (effective == R.attr.ieBackground || effective == R.attr.ieSurface
+                    || effective == R.attr.ieSurfaceLowest || effective == R.attr.ieMeshBase
+                    || effective == R.attr.ieGlassChrome || effective == R.attr.ieGlassChromeFallback
+                    || effective == R.attr.ieDialogBg)) {
                 return 0xFF000000;
             }
-            Integer generated = (night ? wallpaperGenerated(ctx) : wallpaperGeneratedLight(ctx)).get(attr);
+            Integer generated = (night ? wallpaperGenerated(ctx) : wallpaperGeneratedLight(ctx)).get(effective);
             if (generated != null) return generated;
         }
         android.content.res.TypedArray a = ctx.obtainStyledAttributes(new int[]{attr});

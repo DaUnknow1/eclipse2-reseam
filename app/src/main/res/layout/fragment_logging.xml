@@ -42,12 +42,16 @@
             app:singleLine="true"
             app:singleSelection="true">
 
+                <!-- Ellipsize+single line: counts are appended in code and locales/fonts
+                     grow at large font scales; the row scrolls horizontally instead of clipping. -->
                 <com.google.android.material.chip.Chip
                     android:id="@+id/logs_chip_all"
                     style="?attr/chipStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/logs_filter_all" />
 
                 <com.google.android.material.chip.Chip
@@ -55,6 +59,8 @@
                     style="?attr/chipStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/logs_filter_hooked" />
 
                 <com.google.android.material.chip.Chip
@@ -62,6 +68,8 @@
                     style="?attr/chipStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/logs_filter_errors" />
 
                 <com.google.android.material.chip.Chip
@@ -69,6 +77,8 @@
                     style="?attr/chipStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/logs_filter_warnings" />
 
         </com.google.android.material.chip.ChipGroup>

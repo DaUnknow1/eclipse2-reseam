@@ -12,7 +12,6 @@ import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -33,14 +32,12 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.ArrayList;
@@ -280,8 +277,14 @@ public class HomeFragment extends Fragment {
         });
         view.findViewById(R.id.home_shortcuts_edit).setOnClickListener(v -> showEditShortcutsDialog());
 
-        setupContributorsAndSpecialThanks(view);
-        view.post(() -> addDashboardDecor(view));
+        // Inflating ~70 contributor cards synchronously here stalls the
+        // first frame; the strips are far below the fold, so fill them (and
+        // the backdrop blobs) after the first layout instead.
+        view.post(() -> {
+            if (!isAdded() || getView() != view) return;
+            setupContributorsAndSpecialThanks(view);
+            addDashboardDecor(view);
+        });
 
         return view;
     }
@@ -291,6 +294,13 @@ public class HomeFragment extends Fragment {
         super.onResume();
         if (contributorsScroller != null) contributorsScroller.start();
         if (specialThanksScroller != null) specialThanksScroller.start();
+        // The launch blob only rotates while Home is actually resumed;
+        // an infinite animator left running on a hidden tab just burns frames.
+        if (launchBlobAnimator != null) {
+            if (!launchBlobAnimator.isRunning()) launchBlobAnimator.start();
+        } else if (getView() != null) {
+            startLaunchBlobRotation(getView());
+        }
         // Prefs may have changed in the Features tab or from inside Instagram.
         updateFeatureCount();
         renderShortcuts();
@@ -302,6 +312,7 @@ public class HomeFragment extends Fragment {
         super.onPause();
         if (contributorsScroller != null) contributorsScroller.stop();
         if (specialThanksScroller != null) specialThanksScroller.stop();
+        if (launchBlobAnimator != null) launchBlobAnimator.pause();
         if (pingReceiverRegistered) {
             if (pingReply != null) { pingReply.cancel(); pingReply = null; }
             pingReceiverRegistered = false;
@@ -325,17 +336,43 @@ public class HomeFragment extends Fragment {
     // =========================================================
 
     private void checkInstagramStatus() {
-        PackageManager pm = requireContext().getPackageManager();
-
-        installedPackages = new ArrayList<>();
-        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
-            try {
-                pm.getPackageInfo(pkg, 0);
-                installedPackages.add(pkg);
-            } catch (PackageManager.NameNotFoundException ignored) {
+        // ~20 PackageManager binder queries on the inflation path stall the
+        // first frame. Query off the main thread (the layout already shows
+        // "checking" placeholders) and bind the results back on main.
+        final View rootView = getView();
+        final Context appContext = requireContext().getApplicationContext();
+        new Thread(() -> {
+            PackageManager pm = appContext.getPackageManager();
+            List<String> installed = new ArrayList<>();
+            for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+                try {
+                    pm.getPackageInfo(pkg, 0);
+                    installed.add(pkg);
+                } catch (PackageManager.NameNotFoundException ignored) {
+                }
             }
-        }
+            String active = installed.isEmpty() ? null
+                    : (installed.contains(CommonUtils.IG_PACKAGE_NAME)
+                            ? CommonUtils.IG_PACKAGE_NAME : installed.get(0));
+            String versionName = null;
+            if (active != null) {
+                try {
+                    versionName = pm.getPackageInfo(active, 0).versionName;
+                } catch (PackageManager.NameNotFoundException ignored) {
+                }
+            }
+            final String activeVersion = versionName;
+            mainHandler.post(() -> {
+                if (!isAdded() || getView() != rootView) return;
+                bindInstagramStatus(pm, installed, active, activeVersion);
+                if (isResumed()) pingModule();
+            });
+        }, "ie-home-status").start();
+    }
 
+    private void bindInstagramStatus(PackageManager pm, List<String> installed,
+                                     @Nullable String active, @Nullable String versionName) {
+        installedPackages = installed;
         if (installedPackages.isEmpty()) {
             activePackage = null;
             instagramStatusText.setText(getString(R.string.not_installed_instagram));
@@ -352,10 +389,8 @@ public class HomeFragment extends Fragment {
             return;
         }
 
-        // Prefer the official package; fall back to first found mod
-        activePackage = installedPackages.contains(CommonUtils.IG_PACKAGE_NAME)
-                ? CommonUtils.IG_PACKAGE_NAME
-                : installedPackages.get(0);
+        // Prefer the official package; fall back to first found mod (chosen off-thread).
+        activePackage = active;
 
         // Hero identity is just the app name; the install/module state lives in the status row below.
         instagramStatusText.setText(getString(R.string.installed_instagram_version));
@@ -372,21 +407,21 @@ public class HomeFragment extends Fragment {
             instagramMultiButton.setVisibility(View.GONE);
         }
 
-        bindPackageActions(pm, activePackage);
+        bindPackageActions(activePackage, versionName);
         updateStatusPill();
     }
 
-    private void bindPackageActions(PackageManager pm, String pkg) {
+    private void bindPackageActions(String pkg, @Nullable String versionName) {
         activePackage = pkg;
 
-        try {
-            String versionName = pm.getPackageInfo(pkg, 0).versionName;
+        if (versionName != null) {
             versionText.setText(getString(R.string.home_status_version, versionName));
             bindCompat(versionName, true);
-        } catch (PackageManager.NameNotFoundException e) {
+        } else {
             versionText.setText("");
             bindCompat(null, false);
         }
+        setActionEnabled(launchInstagramButton, true);
 
         instagramVariantText.setText(CommonUtils.getVariantLabel(pkg));
 
@@ -512,13 +547,17 @@ public class HomeFragment extends Fragment {
         try {
             // Same registration as FeaturesFragment: the reply comes from the Instagram process.
             if (pingReply != null) pingReply.cancel();
-            pingReceiverRegistered = true;
             pingNonce = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.newNonce();
             pingReply = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.requestReply(requireContext(),
                     new Intent("io.github.somilkhan.instaeclipse2.ACTION_REQUEST_PREFS").setPackage(activePackage)
                             .putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, pingNonce),
                     "io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS", pingReceiver);
-        } catch (Throwable ignored) { }
+            pingReceiverRegistered = true;
+        } catch (Throwable ignored) {
+            // A failed registration must not latch the guard forever.
+            pingReply = null;
+            pingReceiverRegistered = false;
+        }
     }
 
     // =========================================================
@@ -612,7 +651,7 @@ public class HomeFragment extends Fragment {
         icon.setContentDescription(null);
         FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER);
         iconBox.addView(icon, iconLp);
-        applyTonalSquare(iconBox, icon, primary());
+        applyTonalSquare(iconBox, icon, s.accent);
         row.addView(iconBox, new LinearLayout.LayoutParams(dp(30), dp(30)));
 
         LinearLayout texts = new LinearLayout(ctx);
@@ -802,6 +841,15 @@ public class HomeFragment extends Fragment {
         if (blob == null || launchBlobAnimator != null) return;
         if (!io.github.somilkhan.instaeclipse2.ui.glass.Appearance.screenAnimations(requireContext())
                 || io.github.somilkhan.instaeclipse2.ui.glass.Motion.reduceMotion()) return;
+        if (blob.getWidth() > 0) {
+            blob.setPivotX(blob.getWidth() / 2f);
+            blob.setPivotY(blob.getHeight() / 2f);
+        } else {
+            blob.post(() -> {
+                blob.setPivotX(blob.getWidth() / 2f);
+                blob.setPivotY(blob.getHeight() / 2f);
+            });
+        }
         launchBlobAnimator = android.animation.ObjectAnimator.ofFloat(blob, View.ROTATION, 0f, 360f);
         launchBlobAnimator.setDuration(14000);
         launchBlobAnimator.setRepeatCount(android.animation.ValueAnimator.INFINITE);
@@ -815,6 +863,7 @@ public class HomeFragment extends Fragment {
      * scrolling content (repo preview backdrop pattern), palette-tinted.
      */
     private void addDashboardDecor(View root) {
+        if (!isAdded() || getView() != root) return;
         // Decor lives on the content stage behind the (transparent) fragment
         // container, so fragment-container child invariants stay intact.
         if (!(root.getParent() instanceof ViewGroup)
@@ -827,30 +876,33 @@ public class HomeFragment extends Fragment {
                         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx,
                                 com.google.android.material.R.attr.colorPrimaryContainer),
                         night ? 0.55f : 0.8f,
-                        android.view.Gravity.TOP | android.view.Gravity.END, -dp(70), -dp(90), 0),
+                        android.view.Gravity.TOP | android.view.Gravity.END,
+                        -dp(70), -dp(90), 0, 0),
                 0);
         parent.addView(dashboardBlob(ctx, dp(200),
                         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx,
                                 com.google.android.material.R.attr.colorSecondaryContainer),
                         night ? 0.4f : 0.65f,
-                        android.view.Gravity.BOTTOM | android.view.Gravity.START, -dp(60), 0, -dp(40)),
+                        android.view.Gravity.BOTTOM | android.view.Gravity.START,
+                        0, 0, -dp(40), -dp(60)),
                 0);
     }
 
     private View dashboardBlob(android.content.Context ctx, int size, int color, float alpha,
-                               int gravity, int marginStart, int marginEnd, int marginBottom) {
+                               int gravity, int topMargin, int rightMargin,
+                               int bottomMargin, int leftMargin) {
         ImageView blob = new ImageView(ctx);
         blob.setImageResource(R.drawable.ic_blob);
         blob.setImageTintList(ColorStateList.valueOf(color));
         blob.setAlpha(alpha);
         blob.setTag("dashboard_blob");
         blob.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        blob.setClickable(false);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size, gravity);
-        lp.topMargin = marginStart;
-        lp.rightMargin = marginEnd;
-        lp.bottomMargin = marginBottom;
-        lp.leftMargin = gravity == (android.view.Gravity.BOTTOM | android.view.Gravity.START)
-                ? marginStart : 0;
+        lp.topMargin = topMargin;
+        lp.rightMargin = rightMargin;
+        lp.bottomMargin = bottomMargin;
+        lp.leftMargin = leftMargin;
         blob.setLayoutParams(lp);
         return blob;
     }
@@ -882,8 +934,7 @@ public class HomeFragment extends Fragment {
                 return;
             }
         } else {
-            boolean night = (getResources().getConfiguration().uiMode
-                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            boolean night = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isNight(ctx);
             bg.setColor((accent & 0x00FFFFFF) | (night ? 0x29000000 : 0x1A000000));
         }
         int w = container.getLayoutParams() != null ? container.getLayoutParams().width : dp(30);
@@ -898,12 +949,6 @@ public class HomeFragment extends Fragment {
 
     private int colorAttr(int attr) {
         return io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(requireContext(), attr);
-    }
-
-    private int resolveStyle(int attr) {
-        TypedValue tv = new TypedValue();
-        requireContext().getTheme().resolveAttribute(attr, tv, true);
-        return tv.resourceId;
     }
 
     private int dp(float v) {
@@ -1185,7 +1230,10 @@ public class HomeFragment extends Fragment {
                 .setPositiveButton("Use this", (dialog, which) -> {
                     String chosen = installedPackages.get(selectedIndex[0]);
                     if (!chosen.equals(activePackage)) {
-                        bindPackageActions(pm, chosen);
+                        String chosenVersion = null;
+                        try { chosenVersion = pm.getPackageInfo(chosen, 0).versionName; }
+                        catch (PackageManager.NameNotFoundException ignored) { }
+                        bindPackageActions(chosen, chosenVersion);
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null)

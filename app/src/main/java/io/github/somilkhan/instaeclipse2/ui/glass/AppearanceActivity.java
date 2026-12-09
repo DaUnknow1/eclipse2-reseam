@@ -48,6 +48,9 @@ public class AppearanceActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        if (savedInstanceState != null) {
+            restoredScrollY = savedInstanceState.getInt("appearance_scroll_y", 0);
+        }
         Appearance.applyNightMode(this);
         Appearance.applyTheme(this);
         super.onCreate(savedInstanceState);
@@ -55,14 +58,25 @@ public class AppearanceActivity extends AppCompatActivity {
         inflateContent();
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        // Night-mode delegate changes and interface-size changes recreate this
+        // activity; keep the reader's place instead of jumping back to the top.
+        View scroll = findViewById(R.id.appearance_scroll);
+        if (scroll != null) outState.putInt("appearance_scroll_y", scroll.getScrollY());
+    }
+
     private boolean inflatedOnce;
+    private int restoredScrollY;
 
     /** (Re)builds the page under the current Appearance choices, in place. */
     private void inflateContent() {
         // Preserve scroll position across in-place refreshes so toggles do
         // not jump the page back to the top (Mornye-style live apply).
         View oldScroll = inflatedOnce ? findViewById(R.id.appearance_scroll) : null;
-        final int savedScrollY = oldScroll != null ? oldScroll.getScrollY() : 0;
+        final int savedScrollY = oldScroll != null ? oldScroll.getScrollY() : restoredScrollY;
+        restoredScrollY = 0;
         setTheme(R.style.Theme_InstaEclipse);
         Appearance.apply(this);
         boolean night = Appearance.isNight(this);
@@ -500,7 +514,6 @@ public class AppearanceActivity extends AppCompatActivity {
             MaterialButton button = segmentedButton(ctx, getString(labels[i]));
             button.setId(View.generateViewId());
             ids[i] = button.getId();
-            button.setSingleLine(true);
             group.addView(button, new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         }
@@ -531,6 +544,9 @@ public class AppearanceActivity extends AppCompatActivity {
         MaterialButton button = new MaterialButton(ctx, null,
                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
         button.setText(text);
+        // Long locales / large font scales must wrap or ellipsize, never clip mid-glyph.
+        button.setMaxLines(2);
+        button.setEllipsize(android.text.TextUtils.TruncateAt.END);
         int checkedBg = Appearance.color(ctx, R.attr.iePrimaryContainer);
         int checkedFg = Appearance.color(ctx, R.attr.iePrimary);
         int uncheckedFg = Appearance.color(ctx,
@@ -665,15 +681,25 @@ public class AppearanceActivity extends AppCompatActivity {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
             if (isSelected) {
+                // Primary circle + its on-primary glyph: both are palette-designed
+                // contrasts, so the check stays visible on light and dark mosaics
+                // (a white circle alone vanished on light palette cells).
+                int primary = paletteColor(ctx, palette, "primary", night);
+                int onPrimary = paletteColor(ctx, palette, "on_primary", night);
+                if (paletteColorRes(ctx, palette, "on_primary", night) == 0) {
+                    int lum = (299 * Color.red(primary) + 587 * Color.green(primary)
+                            + 114 * Color.blue(primary)) / 1000;
+                    onPrimary = lum > 140 ? Color.BLACK : Color.WHITE;
+                }
+                clipBg.setStroke(Math.max(1, dp(2)), primary);
                 FrameLayout checkWrap = new FrameLayout(ctx);
                 GradientDrawable circle = new GradientDrawable();
                 circle.setShape(GradientDrawable.OVAL);
-                circle.setColor(Color.WHITE);
+                circle.setColor(primary);
                 checkWrap.setBackground(circle);
                 ImageView check = new ImageView(ctx);
                 check.setImageResource(R.drawable.ic_ui_check);
-                check.setImageTintList(ColorStateList.valueOf(
-                        paletteColor(ctx, palette, "primary", night)));
+                check.setImageTintList(ColorStateList.valueOf(onPrimary));
                 checkWrap.addView(check, new FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER));
                 item.addView(checkWrap, new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
             }
@@ -683,7 +709,13 @@ public class AppearanceActivity extends AppCompatActivity {
                     ? ", " + getString(R.string.appearance_selected) : ""));
             item.setOnClickListener(v -> {
                 if (!isSelected) {
-                    applyAppearance(() -> Appearance.setPalette(ctx, palette));
+                    // Picking a static palette means dynamic color is off; otherwise
+                    // in Glass mode (where there is no dynamic switch) the tap would
+                    // store the palette but the generated wallpaper colors would stay.
+                    applyAppearance(() -> {
+                        Appearance.setPalette(ctx, palette);
+                        Appearance.setDynamicColor(ctx, false);
+                    });
                 }
             });
             row.addView(item);

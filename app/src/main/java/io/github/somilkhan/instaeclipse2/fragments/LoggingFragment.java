@@ -43,7 +43,6 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.color.MaterialColors;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -271,12 +270,6 @@ public class LoggingFragment extends Fragment {
     }
 
     @Override
-    public void onStart() {
-        super.onStart();
-
-    }
-
-    @Override
     public void onResume() {
         super.onResume();
         resumed = true;
@@ -303,6 +296,17 @@ public class LoggingFragment extends Fragment {
         cancelLogReplies();
     }
 
+    /** Tabs stay STARTED while hidden (no onPause), so stop the spinner explicitly here. */
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (hidden) {
+            stopRefreshSpin();
+        } else if (resumed && progressView != null && progressView.getVisibility() == View.VISIBLE) {
+            startRefreshSpin();
+        }
+    }
+
     @Override
     public void onDestroyView() {
         stopRefreshSpin();
@@ -311,9 +315,16 @@ public class LoggingFragment extends Fragment {
         cancelInstagramTimeout();
         listView = null;
         emptyView = null;
+        emptyTitle = null;
+        emptyBody = null;
+        emptyRefresh = null;
         countView = null;
         statusView = null;
         progressView = null;
+        chipAll = null;
+        chipHooked = null;
+        chipErrors = null;
+        chipWarnings = null;
     }
 
     @Override
@@ -725,7 +736,7 @@ public class LoggingFragment extends Fragment {
      *  circle, so only the glyph appears to move). Cancelled with the load, on pause and
      *  when the view goes away; never starts with screen animations off / reduced motion. */
     private void startRefreshSpin() {
-        if (refreshButton == null || refreshAnimator != null) return;
+        if (refreshButton == null || refreshAnimator != null || isHidden()) return;
         Context ctx = getContext();
         if (ctx == null) return;
         if (!Appearance.screenAnimations(ctx) || Motion.reduceMotion()) return;

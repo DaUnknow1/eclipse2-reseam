@@ -12,6 +12,9 @@ import android.view.animation.PathInterpolator;
 public final class Motion {
     private Motion() { }
 
+    /** FastOutSlowIn easing (LastWave launch morph/flight curve). */
+    public static final PathInterpolator FAST_OUT_SLOW_IN = new PathInterpolator(0.4f, 0f, 0.2f, 1f);
+
     /** M3 Expressive emphasized easing: cubic-bezier(0.2, 0, 0, 1). */
     public static final PathInterpolator EMPHASIZED = new PathInterpolator(0.2f, 0f, 0f, 1f);
 
