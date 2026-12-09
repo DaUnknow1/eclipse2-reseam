@@ -736,13 +736,17 @@ public class HomeFragment extends Fragment {
 
         androidx.core.widget.NestedScrollView scroll = new androidx.core.widget.NestedScrollView(ctx);
         scroll.addView(rows);
-        scroll.setLayoutParams(new android.widget.FrameLayout.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT, dp(360)));
+        // Fixed-height holder: the dialog keeps its title, buttons and footer on screen and
+        // only the row list scrolls.
+        int maxList = (int) Math.min(dp(360), getResources().getDisplayMetrics().heightPixels * 0.45f);
+        android.widget.FrameLayout holder = new android.widget.FrameLayout(ctx);
+        holder.addView(scroll, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, maxList));
 
         GlassDialogs.builder(ctx)
                 .setTitle(R.string.home_shortcuts_dialog_title)
                 .setMessage(getString(R.string.home_shortcuts_limit, MAX_PINNED))
-                .setView(scroll)
+                .setView(holder)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     // Keep the existing order for shortcuts that stay pinned, append new ones.
                     List<String> result = new ArrayList<>();

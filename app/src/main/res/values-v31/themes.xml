@@ -22,4 +22,14 @@
         <item name="android:windowSplashScreenIconBackgroundColor">@color/ie_background</item>
         <item name="android:windowSplashScreenAnimationDuration">120</item>
     </style>
+
+    <!-- Real glass on 12+: the window behind the dialog is blurred by the system,
+         the panel stays translucent with its hairline rim. -->
+    <style name="ThemeOverlay.IE.Dialog.Glass" parent="ThemeOverlay.IE.Dialog">
+        <item name="backgroundTint">@color/ie_dialog_glass</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.IE.Dialog.Glass</item>
+        <item name="android:windowBlurBehindEnabled">true</item>
+        <item name="android:windowBlurBehindRadius">20dp</item>
+        <item name="listPreferredItemHeight">56dp</item>
+    </style>
 </resources>
