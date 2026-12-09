@@ -68,6 +68,9 @@ public class MainActivity extends AppCompatActivity {
     private View pendingEntrancePage;
     private boolean splashShowing;
     private boolean launchFlight;
+    private androidx.core.splashscreen.SplashScreenViewProvider splashProvider;
+    private float splashCaptureCx, splashCaptureCy, splashCaptureSize;
+    private boolean splashCaptured;
     private android.animation.ValueAnimator launchAnimator;
     private View launchHeaderTile;
     private Runnable launchBegin;
@@ -84,6 +87,32 @@ public class MainActivity extends AppCompatActivity {
         // stock Material components pick their light/dark variants. Local mode
         // only: never changes the Instagram process's theme/night configuration.
         Appearance.applyNightMode(this);
+        // LastWave launch architecture: install the compat splash screen while
+        // the manifest splash theme is still active, capture its exit provider
+        // (instead of running the default exit animation), and let the in-app
+        // timeline take over from the exact system-splash glyph bounds.
+        if (savedInstanceState == null && Appearance.screenAnimations(this)) {
+            try {
+                androidx.core.splashscreen.SplashScreen splashScreen =
+                        androidx.core.splashscreen.SplashScreen.installSplashScreen(this);
+                splashScreen.setOnExitAnimationListener(provider -> {
+                    splashProvider = provider;
+                    android.view.View icon = provider.getIconView();
+                    if (icon != null && icon.getWidth() > 0) {
+                        int[] loc = new int[2];
+                        icon.getLocationInWindow(loc);
+                        float viewportScale = android.os.Build.VERSION.SDK_INT >= 31 ? 1.5f : 1f;
+                        float vw = icon.getWidth() * icon.getScaleX() * viewportScale;
+                        float vh = icon.getHeight() * icon.getScaleY() * viewportScale;
+                        // ic_app_mark glyph fills ~60% of its viewport (path bbox).
+                        splashCaptureSize = Math.min(vw, vh) * 0.6f;
+                        splashCaptureCx = loc[0] + icon.getWidth() * icon.getScaleX() / 2f;
+                        splashCaptureCy = loc[1] + icon.getHeight() * icon.getScaleY() / 2f;
+                        splashCaptured = true;
+                    }
+                });
+            } catch (Throwable ignored) { }
+        }
         // Launch theme is the splash; switch to the real theme before inflating.
         setTheme(R.style.Theme_InstaEclipse);
         Appearance.applyTheme(this);
@@ -119,7 +148,7 @@ public class MainActivity extends AppCompatActivity {
             // The overlay must cover the nav chrome too, otherwise the pill /
             // material bar sits visibly on top of the loading screen.
             splash.bringToFront();
-            if (savedInstanceState != null || Motion.reduceMotion()
+            if (savedInstanceState != null
                     || !Appearance.screenAnimations(this)) {
                 // Loading screen only on cold start: on recreate (returning
                 // from Appearance, theme changes) it must never replay.
@@ -499,6 +528,13 @@ public class MainActivity extends AppCompatActivity {
             launchAnimator.cancel();
             launchAnimator = null;
         }
+        if (splashProvider != null) {
+            try {
+                splashProvider.remove();
+            } catch (Throwable ignored) { }
+            splashProvider = null;
+        }
+        splashCaptured = false;
         if (launchBegin != null && splashOverlay != null) {
             splashOverlay.removeCallbacks(launchBegin);
         }
@@ -535,6 +571,18 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /** Removes the captured system splash after two posted frames (LastWave handoff). */
+    private void removeSplashProviderAfterFrame(View anchor) {
+        androidx.core.splashscreen.SplashScreenViewProvider provider = splashProvider;
+        if (provider == null || anchor == null) return;
+        anchor.postOnAnimation(() -> anchor.postOnAnimation(() -> {
+            try {
+                provider.remove();
+            } catch (Throwable ignored) { }
+            if (splashProvider == provider) splashProvider = null;
+        }));
+    }
+
     /**
      * LastWave-style launch: waits for the Home header tile to be laid out
      * (hiding it meanwhile), then runs the combined timeline. Falls back to
@@ -551,8 +599,56 @@ public class MainActivity extends AppCompatActivity {
         Runnable begin = () -> {
             if (started[0] || !splashShowing || isFinishing() || isDestroyed()) return;
             started[0] = true;
-            runLaunchTimeline(splash, splashBg, badge, blob, glyph, wavy,
-                    tintFrom, tintTo, headerTile, land);
+            // Match the captured system-splash glyph bounds first (LastWave
+            // handoff), remove the provider after two frames, then hold a
+            // real-time 750ms (visible even with system animations off)
+            // before the morph+flight animator runs.
+            float startTx = 0f, startTy = 0f, startScale = 1f;
+            float totalDx = 0f, totalDy = 0f, scaleTo = 1f;
+            boolean canLand = land;
+            if (badge != null && badge.getWidth() > 0) {
+                int[] bLoc = new int[2];
+                badge.getLocationInWindow(bLoc);
+                float bcx = bLoc[0] + badge.getWidth() / 2f;
+                float bcy = bLoc[1] + badge.getHeight() / 2f;
+                if (splashCaptured) {
+                    startTx = splashCaptureCx - bcx;
+                    startTy = splashCaptureCy - bcy;
+                    float glyphPx = 64f * badge.getResources().getDisplayMetrics().density;
+                    if (glyphPx > 0) startScale = splashCaptureSize / glyphPx;
+                }
+                if (canLand && headerTile != null && headerTile.getWidth() > 0) {
+                    int[] hLoc = new int[2];
+                    headerTile.getLocationInWindow(hLoc);
+                    totalDx = (hLoc[0] + headerTile.getWidth() / 2f) - bcx;
+                    totalDy = (hLoc[1] + headerTile.getHeight() / 2f) - bcy;
+                    scaleTo = headerTile.getWidth() / (float) badge.getWidth();
+                } else {
+                    canLand = false;
+                    totalDx = startTx;
+                    totalDy = startTy;
+                    scaleTo = startScale;
+                }
+                badge.setTranslationX(startTx);
+                badge.setTranslationY(startTy);
+                badge.setScaleX(startScale);
+                badge.setScaleY(startScale);
+            }
+            if (wavy != null) {
+                wavy.animate().alpha(1f)
+                        .setInterpolator(Motion.EMPHASIZED)
+                        .setDuration(Motion.scaledDuration(300)).start();
+            }
+            removeSplashProviderAfterFrame(splash);
+            final float fStartTx = startTx, fStartTy = startTy, fStartScale = startScale;
+            final float fTotalDx = totalDx, fTotalDy = totalDy, fScaleTo = scaleTo;
+            final boolean fCanLand = canLand;
+            splash.postDelayed(() -> {
+                if (!splashShowing || isFinishing() || isDestroyed()) return;
+                runLaunchTimeline(splash, splashBg, badge, blob, glyph, wavy,
+                        tintFrom, tintTo, headerTile, fCanLand,
+                        fStartTx, fStartTy, fStartScale, fTotalDx, fTotalDy, fScaleTo);
+            }, 750);
         };
         launchBegin = begin;
         if (headerTile != null) {
@@ -579,29 +675,21 @@ public class MainActivity extends AppCompatActivity {
      */
     private void runLaunchTimeline(View splash, View splashBg, View badge, View blob,
                                    View glyph, View wavy, int tintFrom, int tintTo,
-                                   View headerTile, boolean land) {
-        float dx = 0f, dy = 0f, scaleTo = 1f;
-        if (land && badge != null && headerTile != null
-                && badge.getWidth() > 0 && headerTile.getWidth() > 0) {
-            int[] bLoc = new int[2], hLoc = new int[2];
-            badge.getLocationInWindow(bLoc);
-            headerTile.getLocationInWindow(hLoc);
-            dx = (hLoc[0] + headerTile.getWidth() / 2f) - (bLoc[0] + badge.getWidth() / 2f);
-            dy = (hLoc[1] + headerTile.getHeight() / 2f) - (bLoc[1] + badge.getHeight() / 2f);
-            scaleTo = headerTile.getWidth() / (float) badge.getWidth();
-        } else {
-            land = false;
-        }
+                                   View headerTile, boolean land,
+                                   float startTx, float startTy, float startScale,
+                                   float totalDx, float totalDy, float scaleTo) {
         final boolean canLand = land;
-        final float fDx = dx, fDy = dy, fScaleTo = scaleTo;
-        final float holdEnd = 750f / 1700f;
-        final float morphEnd = 1050f / 1700f;
+        final float fStartTx = startTx, fStartTy = startTy, fStartScale = startScale;
+        final float fDx = totalDx, fDy = totalDy, fScaleTo = scaleTo;
+        // Morph (300ms) then flight (650ms); the 750ms hold already elapsed
+        // as a real-time delay before this animator started (LastWave).
+        final float morphEnd = 300f / 950f;
         android.animation.ValueAnimator anim = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        anim.setDuration(Motion.scaledDuration(1700));
+        anim.setDuration(Motion.scaledDuration(950));
         anim.setInterpolator(new android.view.animation.LinearInterpolator());
         anim.addUpdateListener(a -> {
             float p = (Float) a.getAnimatedValue();
-            float morphRaw = clamp01((p - holdEnd) / (morphEnd - holdEnd));
+            float morphRaw = clamp01(p / morphEnd);
             float morph = Motion.FAST_OUT_SLOW_IN.getInterpolation(morphRaw);
             float flight = Motion.FAST_OUT_SLOW_IN.getInterpolation(
                     clamp01((p - morphEnd) / (1f - morphEnd)));
@@ -618,19 +706,15 @@ public class MainActivity extends AppCompatActivity {
                                         morph, tintFrom, tintTo)));
             }
             if (wavy != null) {
-                float wa = p < holdEnd ? Math.min(1f, p / (holdEnd * 0.5f)) : 1f - morphRaw;
-                wavy.setAlpha(clamp01(wa));
+                wavy.setAlpha(1f - morphRaw);
             }
             if (badge != null) {
-                if (canLand) {
-                    badge.setTranslationX(fDx * flight);
-                    badge.setTranslationY(fDy * flight);
-                    float s = 1f + (fScaleTo - 1f) * flight;
-                    badge.setScaleX(s);
-                    badge.setScaleY(s);
-                } else {
-                    badge.setAlpha(1f - flight);
-                }
+                badge.setTranslationX(fStartTx + (fDx - fStartTx) * flight);
+                badge.setTranslationY(fStartTy + (fDy - fStartTy) * flight);
+                float s = fStartScale + (fScaleTo - fStartScale) * flight;
+                badge.setScaleX(s);
+                badge.setScaleY(s);
+                if (!canLand) badge.setAlpha(1f - flight);
             }
             if (splashBg != null) splashBg.setAlpha(1f - flight);
         });
