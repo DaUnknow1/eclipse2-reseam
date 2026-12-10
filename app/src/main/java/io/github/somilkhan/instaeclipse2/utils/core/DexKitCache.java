@@ -184,12 +184,26 @@ public class DexKitCache {
      * Only used when the host has no cache yet and the snapshot was made for this exact IG
      * version + schema, so a different Instagram build can never receive stale descriptors.
      */
+    /**
+     * The Instagram-build + schema part of a runtime cache key ({@code ig|s<schema>|m<module>}),
+     * which is what a shipped seed is written for.
+     */
+    static String seedKey(String buildKey) {
+        if (buildKey == null) return "";
+        int module = buildKey.indexOf("|m");
+        return module < 0 ? buildKey : buildKey.substring(0, module);
+    }
+
     private static boolean seedFromAsset(Context context, String igVersion) {
         try {
             String seed = readSeed(context);
             if (seed == null) return false;
             JSONObject root = new JSONObject(seed);
-            if (!igVersion.equals(root.optString("key"))) return false;
+            // The seed is written for an Instagram build + schema, never for one module build: it
+            // is regenerated when a query changes, and tying it to a commit would make every
+            // module update start cold. The module part of the runtime key is therefore ignored
+            // here and stamped onto the imported entries below.
+            if (!seedKey(igVersion).equals(root.optString("key"))) return false;
             JSONObject entries = root.optJSONObject("entries");
             if (entries == null || entries.length() == 0) return false;
             SharedPreferences.Editor editor = prefs.edit();
@@ -204,8 +218,12 @@ public class DexKitCache {
                 else continue;
                 n++;
             }
+            // Adopt the seed under THIS module build's key: the entries came from a seed, but the
+            // running build is the one that must find them valid next launch. Without this the
+            // stored key would stay the seed's and every launch would clear + reseed.
+            editor.putString(KEY_VER, igVersion);
             if (!editor.commit()) return false;
-            ModuleLog.line("(DexKitCache) seed entries=" + n);
+            ModuleLog.line("(DexKitCache) seed entries=" + n + " for " + igVersion);
             return true;
         } catch (Throwable t) {
             ModuleLog.line("(DexKitCache) seed failed: " + t);
@@ -267,7 +285,9 @@ public class DexKitCache {
                 }
             }
             JSONObject root = new JSONObject();
-            root.put("key", prefs.getString(KEY_VER, ""));
+            // Export the seed's own key shape (Instagram + schema), not the runtime key: a seed
+            // tied to one module build could never be shipped, and check-dex-seed.py requires it.
+            root.put("key", seedKey(prefs.getString(KEY_VER, "")));
             root.put("entries", entries);
             ModuleLog.line("(DexKitCache) export entries=" + entries.length());
             return root.toString();

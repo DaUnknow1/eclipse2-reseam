@@ -316,6 +316,19 @@ public class Module extends io.github.libxposed.api.XposedModule {
         return id;
     }
 
+    /**
+     * Identity of this module build: versionCode plus the commit it was compiled from. Stable
+     * across rebuilds of the same source (so a warm DexKit cache survives local iteration) and
+     * different for every new build (so a module update re-resolves descriptors and clears the
+     * crash guard's quarantine). {@code GIT_SHA} is "unknown" outside a git checkout, which still
+     * gives a stable value.
+     */
+    static String moduleBuildKey() {
+        String sha = io.github.somilkhan.instaeclipse2.BuildConfig.GIT_SHA;
+        if (sha == null || sha.isEmpty()) sha = "unknown";
+        return io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE + "-" + sha;
+    }
+
     /** First line of every Instagram session, so a shared log always says which build wrote it. */
     private static void logSessionBanner(Context context) {
         String ig = "?";
@@ -395,13 +408,21 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         android.content.pm.PackageInfo pi =
                                 context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
                         long vc = pi.getLongVersionCode();
-                        // Key = Instagram build + cache schema. Keyed on Instagram alone, a
-                        // module update kept replaying descriptors resolved by the older lookup code
-                        // (and debug rebuilds share one versionCode), so fixed hooks still failed.
-                        // The module APK's size/mtime is deliberately not part of the key: it changed
-                        // on every rebuild and re-ran the full cold sweep each time. The crash guard
-                        // keys on the same value, so an Instagram update clears quarantine too.
-                        final String buildKey = vc + "|s" + DexKitCache.CACHE_SCHEMA;
+                        // Key = Instagram build + cache schema + module build identity.
+                        //
+                        // The module part is what makes a module update re-run the lookups: with
+                        // Instagram's version alone, an updated hook kept replaying descriptors
+                        // that the older query code had resolved, and the crash guard kept its
+                        // quarantine, so a fixed hook stayed disabled until Instagram itself
+                        // updated. The identity is versionCode + the source commit, NOT the APK's
+                        // size/mtime: a rebuild of the same source keeps its commit, so iterating
+                        // on a device stays warm, while any new build invalidates.
+                        //
+                        // The crash guard (HookLoader/HookGuardPolicy) keys on the same value, so
+                        // both an Instagram update and a module update clear quarantine and retry
+                        // every hook.
+                        final String buildKey = vc + "|s" + DexKitCache.CACHE_SCHEMA
+                                + "|m" + moduleBuildKey();
                         DexKitCache.init(context, buildKey);
                         io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.init(context, buildKey);
                         // Seed-test switch: adb shell setprop debug.instaeclipse.clearcache 1

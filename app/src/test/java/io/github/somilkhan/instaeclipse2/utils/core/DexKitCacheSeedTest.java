@@ -1,5 +1,6 @@
 package io.github.somilkhan.instaeclipse2.utils.core;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -44,6 +45,42 @@ public class DexKitCacheSeedTest {
                 DexKitCache.isCacheValid());
         assertNotNull("string entries are still seeded",
                 DexKitCache.loadString("MediaAdapter.bindings"));
+    }
+
+    /**
+     * The runtime cache key carries the module build identity; the shipped seed never does. A
+     * module identity in the key must not disable the seed, or every module update would start
+     * with a full cold DexKit sweep.
+     */
+    @Test public void seedSurvivesTheModuleIdentityInTheRuntimeKey() {
+        Context context = ApplicationProvider.getApplicationContext();
+        DexKitCache.init(context, SEEDED_BUILD + "|m25-f1ed1912");
+        assertTrue("a module identity in the key must not disable the shipped seed",
+                DexKitCache.isCacheValid());
+        assertNotNull(DexKitCache.loadString("MediaAdapter.bindings"));
+        // The seed adopts this build's key, so the next launch is valid without reseeding.
+        DexKitCache.init(context, SEEDED_BUILD + "|m25-f1ed1912");
+        assertTrue(DexKitCache.isCacheValid());
+    }
+
+    /**
+     * A module update changes the identity in the key, which must drop descriptors the old
+     * build resolved — otherwise an updated hook keeps replaying the old query's results.
+     */
+    @Test public void moduleUpdateInvalidatesDescriptorsFromTheOldBuild() {
+        Context context = ApplicationProvider.getApplicationContext();
+        DexKitCache.init(context, SEEDED_BUILD + "|m25-old");
+        DexKitCache.saveString("resolved.by.old.build", "1");
+        DexKitCache.init(context, SEEDED_BUILD + "|m26-new");
+        assertNull("a module update must drop what the old build resolved",
+                DexKitCache.loadString("resolved.by.old.build"));
+    }
+
+    /** The seed's key is the Instagram build + schema; the module part is not part of it. */
+    @Test public void seedKeyDropsTheModuleIdentity() {
+        assertEquals(SEEDED_BUILD, DexKitCache.seedKey(SEEDED_BUILD + "|m25-f1ed1912"));
+        assertEquals(SEEDED_BUILD, DexKitCache.seedKey(SEEDED_BUILD));
+        assertEquals("", DexKitCache.seedKey(null));
     }
 
     @Test public void seedFromAnotherSchemaIsNotUsed() {
