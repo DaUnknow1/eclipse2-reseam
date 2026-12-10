@@ -147,6 +147,9 @@ public class Module extends io.github.libxposed.api.XposedModule {
             }
             // Earliest point: catches crashes during our own hook setup too.
             io.github.somilkhan.instaeclipse2.utils.crash.CrashReporter.install(lpparam.packageName);
+            // The LSPatch embedding makes a few IG classes fail runtime verification on some
+            // launches; those linkage errors are contained instead of killing the process.
+            io.github.somilkhan.instaeclipse2.utils.crash.LinkageShield.install();
             try {
                 if (dexKitBridge == null) {
                     // Load the .so file from your module (if not already loaded)
