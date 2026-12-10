@@ -321,6 +321,7 @@ public class HomeFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        removeDashboardDecor();
         if (launchBlobAnimator != null) {
             launchBlobAnimator.cancel();
             launchBlobAnimator = null;
@@ -339,35 +340,73 @@ public class HomeFragment extends Fragment {
         // ~20 PackageManager binder queries on the inflation path stall the
         // first frame. Query off the main thread (the layout already shows
         // "checking" placeholders) and bind the results back on main.
-        final View rootView = getView();
+        // Robustness: any failure still binds partial results, and a 3s
+        // main-thread fallback guarantees the card can never sit on
+        // "Checking Instagram" forever (the old view-identity guard could
+        // silently drop the bind after a view recreation).
         final Context appContext = requireContext().getApplicationContext();
+        final java.util.concurrent.atomic.AtomicBoolean bound =
+                new java.util.concurrent.atomic.AtomicBoolean(false);
+        final Runnable fallback = () -> {
+            if (bound.get() || !isAdded() || getView() == null) return;
+            PackageManager pm = appContext.getPackageManager();
+            List<String> installed = queryInstalledPackages(pm);
+            String active = pickActivePackage(installed);
+            bound.set(true);
+            bindInstagramStatus(pm, installed, active, queryVersionName(pm, active));
+            if (isResumed()) pingModule();
+        };
+        mainHandler.postDelayed(fallback, 3000);
         new Thread(() -> {
             PackageManager pm = appContext.getPackageManager();
             List<String> installed = new ArrayList<>();
-            for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
-                try {
-                    pm.getPackageInfo(pkg, 0);
-                    installed.add(pkg);
-                } catch (PackageManager.NameNotFoundException ignored) {
-                }
-            }
-            String active = installed.isEmpty() ? null
-                    : (installed.contains(CommonUtils.IG_PACKAGE_NAME)
-                            ? CommonUtils.IG_PACKAGE_NAME : installed.get(0));
+            String active = null;
             String versionName = null;
-            if (active != null) {
-                try {
-                    versionName = pm.getPackageInfo(active, 0).versionName;
-                } catch (PackageManager.NameNotFoundException ignored) {
-                }
+            try {
+                installed = queryInstalledPackages(pm);
+                active = pickActivePackage(installed);
+                versionName = queryVersionName(pm, active);
+            } catch (Throwable ignored) {
+                // Bind whatever was collected (possibly nothing) below.
             }
+            final List<String> installedFinal = installed;
+            final String activeFinal = active;
             final String activeVersion = versionName;
             mainHandler.post(() -> {
-                if (!isAdded() || getView() != rootView) return;
-                bindInstagramStatus(pm, installed, active, activeVersion);
+                if (bound.getAndSet(true)) return;
+                mainHandler.removeCallbacks(fallback);
+                if (!isAdded() || getView() == null) return;
+                bindInstagramStatus(pm, installedFinal, activeFinal, activeVersion);
                 if (isResumed()) pingModule();
             });
         }, "ie-home-status").start();
+    }
+
+    private static List<String> queryInstalledPackages(PackageManager pm) {
+        List<String> installed = new ArrayList<>();
+        for (String pkg : CommonUtils.SUPPORTED_PACKAGES) {
+            try {
+                pm.getPackageInfo(pkg, 0);
+                installed.add(pkg);
+            } catch (Throwable ignored) {
+            }
+        }
+        return installed;
+    }
+
+    private static String pickActivePackage(List<String> installed) {
+        if (installed.isEmpty()) return null;
+        return installed.contains(CommonUtils.IG_PACKAGE_NAME)
+                ? CommonUtils.IG_PACKAGE_NAME : installed.get(0);
+    }
+
+    private static String queryVersionName(PackageManager pm, String active) {
+        if (active == null) return null;
+        try {
+            return pm.getPackageInfo(active, 0).versionName;
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private void bindInstagramStatus(PackageManager pm, List<String> installed,
@@ -862,6 +901,31 @@ public class HomeFragment extends Fragment {
      * Dashboard background decor: two soft expressive blobs fixed behind the
      * scrolling content (repo preview backdrop pattern), palette-tinted.
      */
+    private final java.util.List<View> dashboardBlobs = new java.util.ArrayList<>();
+
+    private void removeDashboardDecor() {
+        for (View blob : dashboardBlobs) {
+            if (blob.getParent() instanceof ViewGroup) {
+                ((ViewGroup) blob.getParent()).removeView(blob);
+            }
+        }
+        dashboardBlobs.clear();
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        // Decor lives on the shared content stage: hide (not remove) it with
+        // Home so other tabs never see it and stage child counts stay stable.
+        if (hidden) {
+            for (View blob : dashboardBlobs) blob.setVisibility(View.INVISIBLE);
+        } else if (!dashboardBlobs.isEmpty()) {
+            for (View blob : dashboardBlobs) blob.setVisibility(View.VISIBLE);
+        } else if (getView() != null) {
+            addDashboardDecor(getView());
+        }
+    }
+
     private void addDashboardDecor(View root) {
         if (!isAdded() || getView() != root) return;
         // Decor lives on the content stage behind the (transparent) fragment
@@ -872,20 +936,22 @@ public class HomeFragment extends Fragment {
         if (parent.findViewWithTag("dashboard_blob") != null) return;
         android.content.Context ctx = requireContext();
         boolean night = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isNight(ctx);
-        parent.addView(dashboardBlob(ctx, dp(260),
+        View blob1 = dashboardBlob(ctx, dp(260),
                         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx,
                                 com.google.android.material.R.attr.colorPrimaryContainer),
                         night ? 0.55f : 0.8f,
                         android.view.Gravity.TOP | android.view.Gravity.END,
-                        -dp(70), -dp(90), 0, 0),
-                0);
-        parent.addView(dashboardBlob(ctx, dp(200),
+                        -dp(70), -dp(90), 0, 0);
+        View blob2 = dashboardBlob(ctx, dp(200),
                         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx,
                                 com.google.android.material.R.attr.colorSecondaryContainer),
                         night ? 0.4f : 0.65f,
                         android.view.Gravity.BOTTOM | android.view.Gravity.START,
-                        0, 0, -dp(40), -dp(60)),
-                0);
+                        0, 0, -dp(40), -dp(60));
+        dashboardBlobs.add(blob1);
+        dashboardBlobs.add(blob2);
+        parent.addView(blob1, 0);
+        parent.addView(blob2, 0);
     }
 
     private View dashboardBlob(android.content.Context ctx, int size, int color, float alpha,

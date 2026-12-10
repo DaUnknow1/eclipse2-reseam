@@ -956,7 +956,7 @@ public class FeaturesFragment extends Fragment {
             if (icon != null) {
                 icon = icon.mutate();
                 icon.setColorFilter(new android.graphics.PorterDuffColorFilter(material
-                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimary)
+                        ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnSecondaryContainer)
                         : Appearance.color(ctx, R.attr.ieOnAccentTile),
                         android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
@@ -964,23 +964,23 @@ public class FeaturesFragment extends Fragment {
                 iconView.setImageDrawable(null);
             }
             // One-accent system: every row tile is the same soft accent tint (no per-category rainbow).
-            // Material 3 list item (repo spec): 40dp circle, primaryContainer fill,
+            // Material 3 list item: 40dp neutral tonal blob (tiles keep primary).
             // onPrimaryContainer 22dp glyph.
             float d = ctx.getResources().getDisplayMetrics().density;
             android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
             ViewGroup.LayoutParams lp = iconView.getLayoutParams();
             if (material) {
-                // Expressive blob badge (repo icon-background design) in primaryContainer.
+                // Expressive blob badge (repo icon-background design) in secondaryContainer.
                 android.graphics.drawable.Drawable blob = ContextCompat.getDrawable(ctx, R.drawable.ic_blob);
                 if (blob != null) {
                     blob = blob.mutate();
                     blob.setTint(Appearance.color(ctx,
-                            com.google.android.material.R.attr.colorPrimary));
+                            com.google.android.material.R.attr.colorSecondaryContainer));
                     iconView.setBackground(blob);
                 } else {
                     // Never leave a recycled holder's previous background in place.
                     chipBg.setColor(Appearance.color(ctx,
-                            com.google.android.material.R.attr.colorPrimaryContainer));
+                            com.google.android.material.R.attr.colorSecondaryContainer));
                     chipBg.setCornerRadius(20 * d);
                     iconView.setBackground(chipBg);
                 }
