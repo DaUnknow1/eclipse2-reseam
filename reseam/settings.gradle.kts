@@ -16,7 +16,7 @@ pluginManagement {
 
 plugins {
     // Keep in sync with the reseam CLI on PATH.
-    id("app.reseam.workspace") version "1.3.1"
+    id("app.reseam.workspace") version "1.4.1"
 }
 
 rootProject.name = "eclipse2"

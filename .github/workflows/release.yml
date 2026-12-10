@@ -139,7 +139,11 @@ jobs:
           fi
           version=$(sed -n 's/.*id("app.reseam.workspace") version "\(.*\)".*/\1/p' reseam/settings.gradle.kts)
           [ -n "$version" ] || { echo "::error::could not read the reseam plugin version"; exit 1; }
-          curl -fsSL -o "$RUNNER_TEMP/reseam" "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"
+          # cdn.reseam.app keeps only the three newest releases; a pinned older version 404s.
+          if ! curl -fsSL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/reseam" "https://cdn.reseam.app/engine/v$version/reseam-linux-x64"; then
+            echo "::error::https://cdn.reseam.app/engine/v$version/reseam-linux-x64 is not downloadable. The CDN prunes old releases; bump id(\"app.reseam.workspace\") in reseam/settings.gradle.kts to a current one."
+            exit 1
+          fi
           chmod +x "$RUNNER_TEMP/reseam"
           got=$("$RUNNER_TEMP/reseam" --version | awk '{print $2}')
           [ "$got" = "$version" ] || { echo "::error::installed reseam $got, expected $version"; exit 1; }

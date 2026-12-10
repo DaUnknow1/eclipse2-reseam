@@ -10,7 +10,5 @@ build.log
 # Documentation is kept out of the repo
 *.md
 
-# Local-only documentation and signing material
+# Local-only documentation
 docs/
-apps/instagram/patch/src/main/resources/lspatch/signing.der
-apps/instagram/patch/src/main/resources/lspatch/signing.pk8
