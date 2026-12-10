@@ -46,6 +46,9 @@ public class ScreenshotTest {
     @Test @Config(qualifiers = "+night") public void featuresDark() { render("features_dark", new FeaturesFragment(), true); }
     @Test public void featuresScrolledLight() { render("features_scrolled_light", new FeaturesFragment(), false, 700); }
     @Test @Config(qualifiers = "+night") public void featuresScrolledDark() { render("features_scrolled_dark", new FeaturesFragment(), true, 700); }
+    @Test public void featuresGridLight() { setGridPref(); render("features_grid_light", new FeaturesFragment(), false); }
+    @Test @Config(qualifiers = "+night") public void featuresGridDark() { setGridPref(); render("features_grid_dark", new FeaturesFragment(), true); }
+    @Test public void featuresGridLargeFontLight() { org.robolectric.RuntimeEnvironment.setFontScale(1.3f); setGridPref(); render("features_grid_largefont_light", new FeaturesFragment(), false); }
     @Test public void logsLight() { render("logs_light", new LoggingFragment(), false); }
     @Test @Config(qualifiers = "+night") public void logsDark() { render("logs_dark", new LoggingFragment(), true); }
     @Test public void helpLight() { render("help_light", new HelpFragment(), false); }
@@ -68,6 +71,14 @@ public class ScreenshotTest {
         io.github.somilkhan.instaeclipse2.MainActivity.prewarmTabs = false;
         org.robolectric.shadows.ShadowChoreographer.setPaused(true);
         org.robolectric.shadows.ShadowChoreographer.setFrameDelay(java.time.Duration.ofMillis(16));
+    }
+
+    private static void setGridPref() {
+        androidx.test.core.app.ApplicationProvider.getApplicationContext()
+                .getSharedPreferences(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS,
+                        android.content.Context.MODE_PRIVATE)
+                .edit().putBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, true)
+                .commit();
     }
 
     private void render(String name, Fragment fragment, boolean dark) {

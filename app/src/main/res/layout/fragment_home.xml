@@ -335,13 +335,22 @@
             </LinearLayout>
         </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
 
+        <!-- Glass-only KPI segment (GlassSegmentedControl, built in
+             HomeFragment.bindGlassKpis); gone in Material mode. -->
+        <FrameLayout
+            android:id="@+id/home_glass_kpis_segment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/glass_kpi_gap"
+            android:layout_marginBottom="@dimen/glass_kpi_gap"
+            android:visibility="gone" />
+
         <!-- Glass-only KPI strip (GlassKpiCard x4, built in HomeFragment.bindGlassKpis);
              gone in Material mode so the layout is pixel-identical there. -->
         <GridLayout
             android:id="@+id/home_glass_kpis"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/glass_kpi_gap"
             android:columnCount="2"
             android:rowCount="2"
             android:visibility="gone" />
@@ -389,6 +398,7 @@
             </FrameLayout>
 
             <LinearLayout
+                android:id="@+id/home_launch_text_container"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="14dp"
@@ -396,6 +406,7 @@
                 android:orientation="vertical">
 
                 <TextView
+                    android:id="@+id/home_launch_eyebrow"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:letterSpacing="0.08"
@@ -404,6 +415,7 @@
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <TextView
+                    android:id="@+id/home_launch_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/home_action_launch_instagram"
@@ -412,6 +424,7 @@
             </LinearLayout>
 
             <ImageView
+                android:id="@+id/home_launch_chevron"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@null"
@@ -465,6 +478,7 @@
                 </FrameLayout>
 
                 <LinearLayout
+                    android:id="@+id/home_restart_text_container"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
@@ -472,6 +486,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/home_restart_eyebrow"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.08"
@@ -480,6 +495,7 @@
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <TextView
+                        android:id="@+id/home_restart_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/home_action_restart"
@@ -526,6 +542,7 @@
                 </FrameLayout>
 
                 <LinearLayout
+                    android:id="@+id/home_download_text_container"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
@@ -533,6 +550,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/home_download_eyebrow"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:letterSpacing="0.08"
@@ -541,6 +559,7 @@
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <TextView
+                        android:id="@+id/home_download_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/home_action_download"

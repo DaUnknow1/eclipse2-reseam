@@ -16,7 +16,7 @@ public final class MenuDescriptions {
             "messages", "alerts", "unsent",
             "feed", "navigation", "reels", "stories", "profiles", "interactions", "filter", "gestures",
             "discover", "story_organizer", "instants",
-            "downloader", "postmenu", "history", "media_center", "analyzer",
+            "downloader", "postmenu", "quality", "history", "media_center", "analyzer",
             "theme", "distract", "foldable",
             "app", "dev", "hook_health", "restart", "clear_cache", "auto_clear_cache"};
 
@@ -47,6 +47,7 @@ public final class MenuDescriptions {
             case "instants": return R.string.menu_desc_instants;
             case "downloader": return R.string.menu_desc_downloader;
             case "postmenu": return R.string.menu_desc_postmenu;
+            case "quality": return R.string.menu_desc_quality;
             case "history": return R.string.menu_desc_history;
             case "media_center": return R.string.menu_desc_media_center;
             case "analyzer": return R.string.menu_desc_analyzer;

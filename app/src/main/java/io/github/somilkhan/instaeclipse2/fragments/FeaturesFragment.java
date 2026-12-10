@@ -505,6 +505,10 @@ public class FeaturesFragment extends Fragment {
         /** Grid tile only: the count line (null on list rows). */
         TextView tvCount;
         ImageView ivIcon;
+        /** Grid tile only: Glass scene illustration (null on list rows and Material tiles hide it). */
+        ImageView ivScene;
+        /** Grid tile content column (null on list rows). */
+        View tileContent;
         ImageView ivChevron;
         ImageView ivInfo;
         MaterialSwitch swToggle;
@@ -518,6 +522,8 @@ public class FeaturesFragment extends Fragment {
             ivChevron = v.findViewById(R.id.iv_chevron);
             ivInfo = v.findViewById(R.id.iv_info);
             ivIcon = v.findViewById(R.id.iv_icon);
+            ivScene = v.findViewById(R.id.iv_scene);
+            tileContent = v.findViewById(R.id.tile_content);
             swToggle = v.findViewById(R.id.sw_toggle);
             cardView = (io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView) v;
         }
@@ -598,7 +604,9 @@ public class FeaturesFragment extends Fragment {
                 boolean showNewPill = material3 && item.isNew;
                 itemHolder.tvTitle.setText(item.isNew && !showNewPill
                         ? io.github.somilkhan.instaeclipse2.utils.ui.NewBadge.append(item.title, getString(R.string.badge_new),
-                                itemHolder.itemView.getResources().getDisplayMetrics().density)
+                                itemHolder.itemView.getResources().getDisplayMetrics().density,
+                                Appearance.color(bindCtx, R.attr.ieOnSurface),
+                                Appearance.color(bindCtx, R.attr.ieSurface))
                         : item.title);
                 if (itemHolder.tvNewPill != null) {
                     itemHolder.tvNewPill.setVisibility(showNewPill ? View.VISIBLE : View.GONE);
@@ -618,11 +626,20 @@ public class FeaturesFragment extends Fragment {
                     }
                 }
                 if (itemHolder.tvCount != null) {
-                    // Grid tile: colorful sticker (categories) or accent tile (switch rows).
-                    int sticker = item.isCategory && item.category != null
-                            ? io.github.somilkhan.instaeclipse2.ui.glass.IconMap.stickerFor(item.category.key) : 0;
-                    if (sticker != 0) bindSticker(itemHolder.ivIcon, sticker);
-                    else bindTileGlyph(itemHolder.ivIcon, item.iconRes, item.accentColor);
+                    // Grid tile: Glass categories show their line scene (prototype
+                    // .feat-card sticker); Material keeps the colorful sticker;
+                    // tool rows keep the accent glyph tile in both styles.
+                    int scene = !material3 && item.isCategory && item.category != null
+                            ? io.github.somilkhan.instaeclipse2.ui.glass.GlassScenes.forCategory(item.category.key) : 0;
+                    if (scene != 0) {
+                        bindScene(itemHolder, scene);
+                    } else {
+                        resetTileScene(itemHolder);
+                        int sticker = material3 && item.isCategory && item.category != null
+                                ? io.github.somilkhan.instaeclipse2.ui.glass.IconMap.stickerFor(item.category.key) : 0;
+                        if (sticker != 0) bindSticker(itemHolder.ivIcon, sticker);
+                        else bindTileGlyph(itemHolder.ivIcon, item.iconRes, item.accentColor);
+                    }
                 } else {
                     bindIcon(itemHolder.ivIcon, item.iconRes, item.accentColor);
                 }
@@ -647,8 +664,14 @@ public class FeaturesFragment extends Fragment {
                     // bind; Material keeps its layout radius (style is fixed per launch).
                     if (itemHolder.tvCount != null) {
                         itemHolder.cardView.setRadius(getResources().getDimension(R.dimen.glass_card_radius));
-                        itemHolder.itemView.setMinimumHeight(getResources()
-                                .getDimensionPixelSize(R.dimen.glass_feat_card_min_height));
+                        int tileMinHeight = getResources()
+                                .getDimensionPixelSize(R.dimen.glass_feat_card_min_height);
+                        itemHolder.itemView.setMinimumHeight(tileMinHeight);
+                        // The weighted scene fills the tile so the description
+                        // pins to the bottom (prototype .feat-card column).
+                        if (itemHolder.tileContent != null) {
+                            itemHolder.tileContent.setMinimumHeight(tileMinHeight);
+                        }
                     } else {
                         itemHolder.cardView.setRadius(getResources().getDimension(R.dimen.glass_group_radius));
                     }
@@ -671,7 +694,12 @@ public class FeaturesFragment extends Fragment {
                     // Grid tile: description (or a tool row's own line) above, the count below.
                     String desc = item.description != null ? item.description : item.category == null ? item.subtitle : null;
                     String count = item.category != null ? item.subtitle : null;
-                    itemHolder.tvCount.setVisibility(count != null ? View.VISIBLE : View.GONE);
+                    // Glass scene tiles are title + illustration + description
+                    // only (prototype .feat-card): the count line stays hidden.
+                    boolean sceneTile = itemHolder.ivScene != null
+                            && itemHolder.ivScene.getVisibility() == View.VISIBLE;
+                    itemHolder.tvCount.setVisibility(sceneTile ? View.GONE
+                            : count != null ? View.VISIBLE : View.GONE);
                     itemHolder.tvCount.setText(count);
                     itemHolder.tvCount.setTextColor(MaterialColors.getColor(itemHolder.itemView, item.subtitleActive
                             ? androidx.appcompat.R.attr.colorPrimary
@@ -871,9 +899,10 @@ public class FeaturesFragment extends Fragment {
                 iconView.setColorFilter(null);
                 ViewGroup.LayoutParams resetLp = iconView.getLayoutParams();
                 if (resetLp != null) {
-                    float rd = iconView.getResources().getDisplayMetrics().density;
-                    resetLp.width = Math.round(42 * rd);
-                    resetLp.height = Math.round(42 * rd);
+                    int tileIconSize = iconView.getResources()
+                            .getDimensionPixelSize(R.dimen.glass_tile_icon_size);
+                    resetLp.width = tileIconSize;
+                    resetLp.height = tileIconSize;
                     iconView.setLayoutParams(resetLp);
                 }
                 return;
@@ -887,8 +916,10 @@ public class FeaturesFragment extends Fragment {
             // bind because bindSticker zeroes the padding on the same recycled view.
             ViewGroup.LayoutParams tileLp = iconView.getLayoutParams();
             if (tileLp != null) {
-                tileLp.width = Math.round(42 * td);
-                tileLp.height = Math.round(42 * td);
+                int tileIconSize = ctx.getResources()
+                        .getDimensionPixelSize(R.dimen.glass_tile_icon_size);
+                tileLp.width = tileIconSize;
+                tileLp.height = tileIconSize;
                 iconView.setLayoutParams(tileLp);
             }
             int tilePad = Math.round(10 * td);
@@ -928,19 +959,66 @@ public class FeaturesFragment extends Fragment {
             }
         }
 
+        /** Glass category tile: centered title, flexible scene, description pinned to the bottom. */
+        private void bindScene(ItemViewHolder holder, int sceneRes) {
+            if (holder.ivScene == null) return;
+            holder.ivIcon.setVisibility(View.GONE);
+            holder.ivIcon.setImageDrawable(null);
+            holder.ivIcon.setBackground(null);
+            holder.ivIcon.setColorFilter(null);
+            holder.ivIcon.setPadding(0, 0, 0, 0);
+            holder.ivScene.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            holder.ivScene.setImageResource(sceneRes);
+            holder.ivScene.setVisibility(View.VISIBLE);
+            ViewGroup.LayoutParams sceneLp = holder.ivScene.getLayoutParams();
+            if (sceneLp instanceof android.widget.LinearLayout.LayoutParams) {
+                android.widget.LinearLayout.LayoutParams llp =
+                        (android.widget.LinearLayout.LayoutParams) sceneLp;
+                llp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                llp.height = 0;
+                llp.weight = 1f;
+                holder.ivScene.setLayoutParams(llp);
+            }
+            holder.tvTitle.setGravity(android.view.Gravity.CENTER);
+            holder.tvTitle.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+            holder.tvSubtitle.setGravity(android.view.Gravity.CENTER);
+            holder.tvSubtitle.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        }
+
+        /** Undo bindScene on a recycled tile holder (Material sticker / Glass tool glyph paths). */
+        private void resetTileScene(ItemViewHolder holder) {
+            if (holder.ivScene != null) {
+                holder.ivScene.setVisibility(View.GONE);
+                holder.ivScene.setImageDrawable(null);
+                ViewGroup.LayoutParams sceneLp = holder.ivScene.getLayoutParams();
+                if (sceneLp instanceof android.widget.LinearLayout.LayoutParams) {
+                    android.widget.LinearLayout.LayoutParams llp =
+                            (android.widget.LinearLayout.LayoutParams) sceneLp;
+                    llp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                    llp.height = holder.ivScene.getResources()
+                            .getDimensionPixelSize(R.dimen.glass_sticker_height);
+                    llp.weight = 0f;
+                    holder.ivScene.setLayoutParams(llp);
+                }
+            }
+            holder.tvTitle.setGravity(android.view.Gravity.START);
+            holder.tvTitle.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+            holder.tvSubtitle.setGravity(android.view.Gravity.START);
+            holder.tvSubtitle.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        }
+
+        /** Material-only tile sticker (Glass categories use bindScene). */
         private void bindSticker(ImageView iconView, int stickerRes) {
             iconView.setVisibility(View.VISIBLE);
             iconView.setBackground(null);
             iconView.setColorFilter(null);
             iconView.setPadding(0, 0, 0, 0);
-            // Tile icon box is 42dp in Material, 64dp in Glass (prototype sticker
-            // is large): restate it so a holder recycled from any earlier bind
-            // can never show a wrong-sized sticker.
+            // Restate the Material tile box so a holder recycled from any
+            // earlier bind can never show a wrong-sized sticker.
             ViewGroup.LayoutParams stickerLp = iconView.getLayoutParams();
             if (stickerLp != null) {
-                int size = Appearance.isMaterial3(iconView.getContext())
-                        ? Math.round(42 * iconView.getResources().getDisplayMetrics().density)
-                        : iconView.getResources().getDimensionPixelSize(R.dimen.glass_tile_sticker_size);
+                int size = iconView.getResources()
+                        .getDimensionPixelSize(R.dimen.glass_tile_icon_size);
                 stickerLp.width = size;
                 stickerLp.height = size;
                 iconView.setLayoutParams(stickerLp);

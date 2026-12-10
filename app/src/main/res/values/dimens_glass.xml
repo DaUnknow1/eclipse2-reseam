@@ -23,7 +23,10 @@
     <dimen name="glass_row_icon_size">36dp</dimen>
     <dimen name="glass_row_icon_glyph_size">19dp</dimen>
     <dimen name="glass_row_icon_padding">7dp</dimen>
-    <dimen name="glass_tile_sticker_size">64dp</dimen>
+    <dimen name="glass_tile_icon_size">42dp</dimen>
+    <dimen name="glass_sticker_width">152dp</dimen>
+    <dimen name="glass_sticker_height">106dp</dimen>
+    <dimen name="glass_tile_scene_margin_top">12dp</dimen>
     <dimen name="glass_list_icon_size">52dp</dimen>
 
     <!-- Controls -->

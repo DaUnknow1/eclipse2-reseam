@@ -852,6 +852,7 @@ Stay on this screen until it finishes.</string>
     <string name="menu_desc_instants">Save and upload Instants</string>
     <string name="menu_desc_downloader">Save posts, reels, stories and voice notes</string>
     <string name="menu_desc_postmenu">Extra actions on posts and upload quality</string>
+    <string name="menu_desc_quality">Reels quality, photo resolution and upload quality</string>
     <string name="menu_desc_history">Posts and reels you have seen</string>
     <string name="menu_desc_media_center">Browse, share and delete your downloads</string>
     <string name="menu_desc_analyzer">Followers, unfollowers and mutuals</string>

@@ -12,6 +12,7 @@
     android:focusable="true">
 
     <LinearLayout
+        android:id="@+id/tile_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="150dp"
@@ -20,8 +21,8 @@
 
         <ImageView
             android:id="@+id/iv_icon"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="@dimen/glass_tile_icon_size"
+            android:layout_height="@dimen/glass_tile_icon_size"
             android:layout_marginBottom="12dp"
             android:padding="10dp"
             android:scaleType="centerInside"
@@ -55,6 +56,18 @@
                 android:textAppearance="?attr/textAppearanceLabelSmall"
                 android:visibility="gone" />
         </LinearLayout>
+
+        <!-- Glass grid scene illustration (prototype .feat-card .sticker): shown
+             only for category tiles in Glass mode; Material tiles keep iv_icon. -->
+        <ImageView
+            android:id="@+id/iv_scene"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/glass_sticker_height"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/glass_tile_scene_margin_top"
+            android:contentDescription="@null"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/tv_subtitle"
