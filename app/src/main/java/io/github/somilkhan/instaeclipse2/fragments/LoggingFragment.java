@@ -245,6 +245,8 @@ public class LoggingFragment extends Fragment {
         adapter.rowMaterialColor = Appearance.color(ctx,
                 com.google.android.material.R.attr.colorSurfaceContainerLow);
         adapter.materialRows = Appearance.isMaterial3(ctx);
+        adapter.glassPillColor = Appearance.color(ctx, R.attr.ieGlassFillRaised);
+        adapter.glassPillStroke = Appearance.color(ctx, R.attr.ieSeparator);
 
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
         listView.setLayoutManager(lm);
@@ -970,6 +972,7 @@ public class LoggingFragment extends Fragment {
         List<Entry> items = new ArrayList<>();
         int colorInfo, colorOk, colorWarn, colorError;
         int containerInfo, containerOk, containerWarn, containerError;
+        int glassPillColor, glassPillStroke;
         int rowMaterialColor;
         boolean materialRows;
 
@@ -1024,7 +1027,16 @@ public class LoggingFragment extends Fragment {
             holder.levelLabel.setText(label);
             holder.levelLabel.setTextColor(fg);
             holder.levelDot.setImageTintList(ColorStateList.valueOf(fg));
-            holder.pillBg.setColor(container);
+            if (materialRows) {
+                holder.pillBg.setColor(container);
+                holder.pillBg.setStroke(0, 0);
+            } else {
+                // Glass level pill: translucent fill + hairline rim, semantic
+                // color stays on the dot and label only.
+                holder.pillBg.setColor(glassPillColor);
+                float pd = holder.itemView.getResources().getDisplayMetrics().density;
+                holder.pillBg.setStroke(Math.max(1, Math.round(0.75f * pd)), glassPillStroke);
+            }
             if (materialRows) holder.rowBg.setColor(rowMaterialColor);
             View.OnLongClickListener copyEntry = v -> {
                 ClipboardManager cm = (ClipboardManager) v.getContext().getSystemService(Context.CLIPBOARD_SERVICE);

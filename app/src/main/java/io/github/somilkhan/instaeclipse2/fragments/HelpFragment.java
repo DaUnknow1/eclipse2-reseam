@@ -93,6 +93,7 @@ public class HelpFragment extends Fragment {
         applyBlobBadgeIcon((MaterialButton) view.findViewById(R.id.github_button), R.drawable.ic_github_logo);
         applyBlobBadgeIcon((MaterialButton) view.findViewById(R.id.star_button), R.drawable.ic_ui_star);
         applyBlobBadgeIcon((MaterialButton) view.findViewById(R.id.telegram_button), R.drawable.ic_telegram_logo);
+        styleHelpTiles(view);
         startAboutBlobRotation(view);
 
         view.findViewById(R.id.github_button).setOnClickListener(v -> openUrl(RepoLinks.ISSUES_URL));
@@ -146,6 +147,32 @@ public class HelpFragment extends Fragment {
         if (button == null) return;
         button.setIconResource(glyphRes);
         button.setIconSize(dp(22));
+        if (!Appearance.isMaterial3(requireContext())) {
+            // Glass community buttons: translucent fill + hairline rim.
+            button.setBackgroundTintList(ColorStateList.valueOf(
+                    Appearance.color(requireContext(), R.attr.ieGlassFillRaised)));
+            button.setStrokeColor(ColorStateList.valueOf(
+                    Appearance.color(requireContext(), R.attr.ieSeparator)));
+            button.setTextColor(Appearance.color(requireContext(),
+                    com.google.android.material.R.attr.colorOnSurface));
+        }
+    }
+
+    /** LSPosed/LSPatch blob tiles differ by style: glass fill vs tonal container. */
+    private void styleHelpTiles(View root) {
+        android.content.Context ctx = requireContext();
+        int tint = Appearance.color(ctx, Appearance.isMaterial3(ctx)
+                ? com.google.android.material.R.attr.colorPrimaryContainer
+                : R.attr.ieGlassFillRaised);
+        for (int rowId : new int[]{R.id.lsposed_row, R.id.lspatch_row}) {
+            View row = root.findViewById(rowId);
+            if (row instanceof android.view.ViewGroup) {
+                View tile = ((android.view.ViewGroup) row).getChildAt(0);
+                if (tile != null) {
+                    tile.setBackgroundTintList(ColorStateList.valueOf(tint));
+                }
+            }
+        }
     }
 
     /** About-card blob slowly rotates behind the (still) app icon, like Home's launch blob. */

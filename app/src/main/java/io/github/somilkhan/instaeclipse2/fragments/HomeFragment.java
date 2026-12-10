@@ -211,6 +211,7 @@ public class HomeFragment extends Fragment {
         restartInstagramButton = view.findViewById(R.id.restart_instagram_button);
         View downloadButton = view.findViewById(R.id.download_instagram_button);
         startLaunchBlobRotation(view);
+        styleHomeActions(view);
 
         instagramStatusCard = view.findViewById(R.id.instagram_status_card);
         if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
@@ -541,21 +542,39 @@ public class HomeFragment extends Fragment {
     private void updateStatusPill() {
         int color;
         String label;
-        int chipBg;
-        if (installedPackages == null || installedPackages.isEmpty()) {
+        boolean installed = installedPackages != null && !installedPackages.isEmpty();
+        if (!installed) {
             color = colorAttr(R.attr.ieError);
             label = getString(R.string.home_status_not_installed_short);
-            chipBg = R.drawable.bg_chip_error;
         } else if (moduleConfirmed) {
             color = colorAttr(R.attr.ieOk);
             label = getString(R.string.home_status_module_active_short);
-            chipBg = R.drawable.bg_chip_installed;
         } else {
             color = colorAttr(R.attr.ieWarn);
             label = getString(R.string.home_status_module_unconfirmed_short);
-            chipBg = R.drawable.bg_chip_warn;
         }
-        if (statusPill != null) statusPill.setBackgroundResource(chipBg);
+        if (statusPill != null) {
+            android.content.Context ctx = requireContext();
+            if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(ctx)) {
+                // Material: tonal container pill (semantic blend over surface).
+                int container;
+                if (!installed) {
+                    container = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
+                            ctx, com.google.android.material.R.attr.colorErrorContainer);
+                } else {
+                    int surface = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(
+                            ctx, com.google.android.material.R.attr.colorSurfaceContainer);
+                    container = androidx.core.graphics.ColorUtils.blendARGB(surface, color, 0.30f);
+                }
+                GradientDrawable bg = new GradientDrawable();
+                bg.setColor(container);
+                bg.setCornerRadius(dp(20));
+                statusPill.setBackground(bg);
+            } else {
+                // Glass: translucent pill, semantic color only on the dot.
+                statusPill.setBackgroundResource(R.drawable.bg_chip_glass);
+            }
+        }
         // Grouped-row style: semantic colour only on the status dot, label stays primary text.
         statusDot.setImageTintList(ColorStateList.valueOf(color));
         statusPillText.setTextColor(MaterialColors.getColor(statusPillText, com.google.android.material.R.attr.colorOnSurface));
@@ -928,6 +947,7 @@ public class HomeFragment extends Fragment {
 
     private void addDashboardDecor(View root) {
         if (!isAdded() || getView() != root) return;
+        if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) return;
         // Decor lives on the content stage behind the (transparent) fragment
         // container, so fragment-container child invariants stay intact.
         if (!(root.getParent() instanceof ViewGroup)
@@ -971,6 +991,48 @@ public class HomeFragment extends Fragment {
         lp.leftMargin = leftMargin;
         blob.setLayoutParams(lp);
         return blob;
+    }
+
+    /**
+     * Quick-action pills differ by interface style (shared layout): Glass gets
+     * translucent glass pills with saturated badges (layout defaults),
+     * Material keeps tonal pills with container-tone badges.
+     */
+    private void styleHomeActions(View root) {
+        android.content.Context ctx = requireContext();
+        boolean material = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(ctx);
+        int[] rowIds = {R.id.launch_instagram_button, R.id.restart_instagram_button,
+                R.id.download_instagram_button};
+        if (!material) {
+            for (int id : rowIds) {
+                View row = root.findViewById(id);
+                if (row != null) row.setBackgroundResource(R.drawable.bg_pill_glass);
+            }
+        } else {
+            tintActionBadge(root, R.id.home_launch_blob, R.id.home_launch_glyph,
+                    com.google.android.material.R.attr.colorPrimaryContainer,
+                    com.google.android.material.R.attr.colorOnPrimaryContainer);
+            tintActionBadge(root, R.id.home_restart_blob, R.id.home_restart_glyph,
+                    com.google.android.material.R.attr.colorSecondaryContainer,
+                    com.google.android.material.R.attr.colorOnSecondaryContainer);
+            tintActionBadge(root, R.id.home_download_blob, R.id.home_download_glyph,
+                    com.google.android.material.R.attr.colorTertiaryContainer,
+                    com.google.android.material.R.attr.colorOnTertiaryContainer);
+        }
+    }
+
+    private void tintActionBadge(View root, int blobId, int glyphId, int badgeAttr, int glyphAttr) {
+        android.content.Context ctx = requireContext();
+        View blob = root.findViewById(blobId);
+        if (blob instanceof ImageView) {
+            ((ImageView) blob).setImageTintList(ColorStateList.valueOf(
+                    io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, badgeAttr)));
+        }
+        View glyph = root.findViewById(glyphId);
+        if (glyph instanceof ImageView) {
+            ((ImageView) glyph).setImageTintList(ColorStateList.valueOf(
+                    io.github.somilkhan.instaeclipse2.ui.glass.Appearance.color(ctx, glyphAttr)));
+        }
     }
 
     /** Settings-style icon tile: soft tint of one accent (or a semantic colour) with a glyph in that colour. */

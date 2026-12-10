@@ -372,6 +372,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:importantForAccessibility="no"
+                    android:id="@+id/home_launch_glyph"
                     android:src="@drawable/ic_ui_external"
                     app:tint="?attr/colorOnPrimary" />
             </FrameLayout>
@@ -437,6 +438,7 @@
                         android:layout_height="36dp"
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
+                        android:id="@+id/home_restart_blob"
                         android:src="@drawable/ic_blob"
                         app:tint="?attr/ieSecondary" />
 
@@ -446,6 +448,7 @@
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
+                        android:id="@+id/home_restart_glyph"
                         android:src="@drawable/ic_ui_restart"
                         app:tint="?attr/ieOnSecondary" />
                 </FrameLayout>
@@ -496,6 +499,7 @@
                         android:layout_height="36dp"
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
+                        android:id="@+id/home_download_blob"
                         android:src="@drawable/ic_blob"
                         app:tint="?attr/ieTertiary" />
 
@@ -505,6 +509,7 @@
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:importantForAccessibility="no"
+                        android:id="@+id/home_download_glyph"
                         android:src="@drawable/ic_ui_download"
                         app:tint="?attr/ieOnTertiary" />
                 </FrameLayout>

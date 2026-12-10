@@ -454,6 +454,16 @@ public class AppearanceActivity extends AppCompatActivity {
         column.addView(header);
 
         Slider slider = new Slider(ctx);
+        if (Appearance.glassEffects(ctx)) {
+            slider.setTrackTintList(ColorStateList.valueOf(
+                    Appearance.color(ctx, R.attr.iePrimary)));
+            slider.setTrackInactiveTintList(ColorStateList.valueOf(
+                    Appearance.color(ctx, R.attr.ieGlassFillRaised)));
+            slider.setThumbTintList(ColorStateList.valueOf(
+                    Appearance.color(ctx, R.attr.iePrimary)));
+            slider.setTickTintList(ColorStateList.valueOf(
+                    Appearance.color(ctx, R.attr.ieGlassFillRaised)));
+        }
         slider.setValueFrom(from);
         slider.setValueTo(to);
         slider.setStepSize(step);
@@ -558,6 +568,18 @@ public class AppearanceActivity extends AppCompatActivity {
                 new int[][]{{android.R.attr.state_checked}, {}},
                 new int[]{checkedFg, uncheckedFg}));
         button.setIconTint(ColorStateList.valueOf(uncheckedFg));
+        if (!Appearance.isMaterial3(ctx)) {
+            // Glass segmented: translucent track, saturated primary selection.
+            button.setBackgroundTintList(new ColorStateList(
+                    new int[][]{{android.R.attr.state_checked}, {}},
+                    new int[]{Appearance.color(ctx, R.attr.iePrimary),
+                            Appearance.color(ctx, R.attr.ieGlassFillRaised)}));
+            button.setTextColor(new ColorStateList(
+                    new int[][]{{android.R.attr.state_checked}, {}},
+                    new int[]{Appearance.color(ctx, R.attr.ieOnPrimary), uncheckedFg}));
+            button.setStrokeColor(ColorStateList.valueOf(android.graphics.Color.TRANSPARENT));
+            button.setStrokeWidth(0);
+        }
         return button;
     }
 
@@ -794,6 +816,16 @@ public class AppearanceActivity extends AppCompatActivity {
         column.addView(gradientBox);
 
         Slider slider = new Slider(ctx);
+        if (Appearance.glassEffects(ctx)) {
+            slider.setTrackTintList(ColorStateList.valueOf(
+                    Appearance.color(ctx, R.attr.iePrimary)));
+            slider.setTrackInactiveTintList(ColorStateList.valueOf(
+                    Appearance.color(ctx, R.attr.ieGlassFillRaised)));
+            slider.setThumbTintList(ColorStateList.valueOf(
+                    Appearance.color(ctx, R.attr.iePrimary)));
+            slider.setTickTintList(ColorStateList.valueOf(
+                    Appearance.color(ctx, R.attr.ieGlassFillRaised)));
+        }
         slider.setValueFrom(0f);
         slider.setValueTo(100f);
         slider.setStepSize(5f);
