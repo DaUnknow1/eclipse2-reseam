@@ -335,6 +335,17 @@
             </LinearLayout>
         </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
 
+        <!-- Glass-only KPI strip (GlassKpiCard x4, built in HomeFragment.bindGlassKpis);
+             gone in Material mode so the layout is pixel-identical there. -->
+        <GridLayout
+            android:id="@+id/home_glass_kpis"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/glass_kpi_gap"
+            android:columnCount="2"
+            android:rowCount="2"
+            android:visibility="gone" />
+
         <!-- ============ QUICK ACTIONS (redesigned: one primary, two secondary, one tertiary) ============ -->
         <TextView
             style="@style/IeHomeSection"

@@ -77,6 +77,8 @@ public class FeaturesFragment extends Fragment {
     private TextView tvHeaderTitle;
     private ImageButton btnBack;
     private ExtendedFloatingActionButton fabSave;
+    /** In-flight Glass list/grid toggle pulse; cancelled before a new one starts. */
+    private android.animation.ValueAnimator viewTogglePulse;
     private TextInputLayout tilSearch;
     /** Main menu as two-per-row tiles (UI-only pref shared in name with the in-Instagram menu). */
     private boolean gridView;
@@ -359,6 +361,11 @@ public class FeaturesFragment extends Fragment {
         btnViewList.setOnClickListener(v -> setGridView(false));
         btnViewGrid.setOnClickListener(v -> setGridView(true));
         tintViewToggles();
+        if (!Appearance.isMaterial3(requireContext())) {
+            // Glass search: raised glass fill, 52dp min height (28dp corners already in layout).
+            tilSearch.setBoxBackgroundColor(Appearance.color(requireContext(), R.attr.ieGlassFillRaised));
+            tilSearch.setMinimumHeight(getResources().getDimensionPixelSize(R.dimen.glass_search_min_height));
+        }
         etSearch = fragmentView.findViewById(R.id.et_search);
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -635,6 +642,16 @@ public class FeaturesFragment extends Fragment {
                     itemHolder.cardView.setCardBackgroundColor(
                             androidx.core.graphics.ColorUtils.setAlphaComponent(glassFill,
                                     Appearance.clarityAlpha(bindCtx, 255, 150)));
+                    // Glass radii: tiles 28dp with a 242dp min height (prototype
+                    // .feat-card), list rows 26dp (prototype .group). Set on every
+                    // bind; Material keeps its layout radius (style is fixed per launch).
+                    if (itemHolder.tvCount != null) {
+                        itemHolder.cardView.setRadius(getResources().getDimension(R.dimen.glass_card_radius));
+                        itemHolder.itemView.setMinimumHeight(getResources()
+                                .getDimensionPixelSize(R.dimen.glass_feat_card_min_height));
+                    } else {
+                        itemHolder.cardView.setRadius(getResources().getDimension(R.dimen.glass_group_radius));
+                    }
                 }
                 if (isMaster) {
                     itemHolder.tvTitle.setTextColor(MaterialColors.getColor(itemHolder.itemView, com.google.android.material.R.attr.colorOnSurface));
@@ -695,9 +712,9 @@ public class FeaturesFragment extends Fragment {
                 float dp = getResources().getDisplayMetrics().density;
                 // Separator aligns with the title text: row paddingStart (20dp) plus,
                 // for icon rows, the icon box and its 14dp end margin (Material 40dp
-                // box, Glass 30dp box — see bindIcon; tile rows never draw one).
+                // box, Glass 36dp box — see bindIcon; tile rows never draw one).
                 float separatorInset = item.iconRes != 0
-                        ? (20 + (material3 ? 40 : 30) + 14) * dp
+                        ? (20 + (material3 ? 40 : 36) + 14) * dp
                         : 20 * dp;
                 itemHolder.cardView.setSeparatorInset(separatorInset);
                 if (itemHolder.tvCount != null) itemHolder.cardView.setSegment(0, 1); // tiles are standalone cards
@@ -916,13 +933,16 @@ public class FeaturesFragment extends Fragment {
             iconView.setBackground(null);
             iconView.setColorFilter(null);
             iconView.setPadding(0, 0, 0, 0);
-            // Tile icon box is 42dp (see bindTileGlyph): restate it so a holder
-            // recycled from any earlier bind can never show a wrong-sized sticker.
+            // Tile icon box is 42dp in Material, 64dp in Glass (prototype sticker
+            // is large): restate it so a holder recycled from any earlier bind
+            // can never show a wrong-sized sticker.
             ViewGroup.LayoutParams stickerLp = iconView.getLayoutParams();
             if (stickerLp != null) {
-                float sd = iconView.getResources().getDisplayMetrics().density;
-                stickerLp.width = Math.round(42 * sd);
-                stickerLp.height = Math.round(42 * sd);
+                int size = Appearance.isMaterial3(iconView.getContext())
+                        ? Math.round(42 * iconView.getResources().getDisplayMetrics().density)
+                        : iconView.getResources().getDimensionPixelSize(R.dimen.glass_tile_sticker_size);
+                stickerLp.width = size;
+                stickerLp.height = size;
                 iconView.setLayoutParams(stickerLp);
             }
             iconView.setImageResource(stickerRes);
@@ -939,9 +959,11 @@ public class FeaturesFragment extends Fragment {
                 iconView.setColorFilter(null);
                 ViewGroup.LayoutParams resetLp = iconView.getLayoutParams();
                 if (resetLp != null) {
-                    float rd = iconView.getResources().getDisplayMetrics().density;
-                    resetLp.width = Math.round(30 * rd);
-                    resetLp.height = Math.round(30 * rd);
+                    int resetSize = Appearance.isMaterial3(iconView.getContext())
+                            ? Math.round(30 * iconView.getResources().getDisplayMetrics().density)
+                            : iconView.getResources().getDimensionPixelSize(R.dimen.glass_row_icon_size);
+                    resetLp.width = resetSize;
+                    resetLp.height = resetSize;
                     iconView.setLayoutParams(resetLp);
                 }
                 return;
@@ -993,14 +1015,16 @@ public class FeaturesFragment extends Fragment {
                 iconView.setPadding(pad, pad, pad, pad);
                 return;
             } else {
+                // Glass list icon: 36dp box, 11dp radius, 7dp padding (prototype .row-icon).
                 chipBg.setColor(Appearance.color(ctx, R.attr.ieIconTile));
-                chipBg.setCornerRadius(d * 8);
+                chipBg.setCornerRadius(ctx.getResources().getDimension(R.dimen.glass_row_icon_corner_radius));
                 if (lp != null) {
-                    lp.width = Math.round(30 * d);
-                    lp.height = Math.round(30 * d);
+                    int box = ctx.getResources().getDimensionPixelSize(R.dimen.glass_row_icon_size);
+                    lp.width = box;
+                    lp.height = box;
                     iconView.setLayoutParams(lp);
                 }
-                int pad = Math.round(6 * d);
+                int pad = ctx.getResources().getDimensionPixelSize(R.dimen.glass_row_icon_padding);
                 iconView.setPadding(pad, pad, pad, pad);
             }
             iconView.setBackground(chipBg);
@@ -1551,8 +1575,57 @@ public class FeaturesFragment extends Fragment {
         } else {
             btnViewList.setColorFilter(gridView ? off : on);
             btnViewGrid.setColorFilter(gridView ? on : off);
-            restoreBorderlessBackground(btnViewList);
-            restoreBorderlessBackground(btnViewGrid);
+            // Glass segmented pair: selected = ieGlassFill capsule + elevation,
+            // unselected = transparent borderless. The newly selected toggle
+            // pulses 1.0 -> 1.04 -> 1.0 (300ms EMPHASIZED); prior animation is
+            // cancelled first and the scale resets to 1f on end/cancel.
+            android.widget.ImageButton selectedBtn = gridView ? btnViewGrid : btnViewList;
+            android.widget.ImageButton unselectedBtn = gridView ? btnViewList : btnViewGrid;
+            android.graphics.drawable.GradientDrawable selBg =
+                    new android.graphics.drawable.GradientDrawable();
+            selBg.setColor(Appearance.color(ctx, R.attr.ieGlassFill));
+            selBg.setCornerRadius(ctx.getResources().getDimension(R.dimen.glass_chip_corner_radius));
+            selectedBtn.setBackground(selBg);
+            selectedBtn.setElevation(ctx.getResources().getDimension(R.dimen.glass_segmented_elevation));
+            unselectedBtn.setElevation(0f);
+            restoreBorderlessBackground(unselectedBtn);
+            selectedBtn.animate().cancel();
+            selectedBtn.setScaleX(1f);
+            selectedBtn.setScaleY(1f);
+            if (viewTogglePulse != null) {
+                viewTogglePulse.cancel();
+                viewTogglePulse = null;
+            }
+            if (selectedBtn.getWidth() > 0 && Appearance.screenAnimations(ctx)
+                    && !Motion.reduceMotion()) {
+                android.animation.ValueAnimator pulse =
+                        android.animation.ValueAnimator.ofFloat(0f, 1f);
+                viewTogglePulse = pulse;
+                pulse.setInterpolator(Motion.EMPHASIZED);
+                pulse.setDuration(Motion.scaledDuration(300));
+                pulse.addUpdateListener(va -> {
+                    float t = (Float) va.getAnimatedValue();
+                    float scale = 1f + 0.04f * (float) Math.sin(Math.PI * t);
+                    selectedBtn.setScaleX(scale);
+                    selectedBtn.setScaleY(scale);
+                });
+                pulse.addListener(new android.animation.AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(android.animation.Animator animation) {
+                        selectedBtn.setScaleX(1f);
+                        selectedBtn.setScaleY(1f);
+                        if (viewTogglePulse == pulse) viewTogglePulse = null;
+                    }
+
+                    @Override
+                    public void onAnimationCancel(android.animation.Animator animation) {
+                        selectedBtn.setScaleX(1f);
+                        selectedBtn.setScaleY(1f);
+                        if (viewTogglePulse == pulse) viewTogglePulse = null;
+                    }
+                });
+                pulse.start();
+            }
         }
         btnViewList.setSelected(!gridView);
         btnViewGrid.setSelected(gridView);
@@ -3601,7 +3674,37 @@ public class FeaturesFragment extends Fragment {
             fabSave.hide();
         } else {
             fabSave.setText(getString(R.string.feat_apply_count, stagedChanges.size()));
+            boolean wasHidden = fabSave.getVisibility() != View.VISIBLE;
+            if (isAdded() && !Appearance.isMaterial3(requireContext())) {
+                // Glass FAB: palette accent fill + on-accent text (prototype
+                // --accent maps to iePrimary; see mapping table).
+                fabSave.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                        Appearance.color(requireContext(), R.attr.iePrimary)));
+                fabSave.setTextColor(Appearance.color(requireContext(), R.attr.ieOnPrimary));
+            }
             fabSave.show();
+            if (wasHidden && isAdded() && !Appearance.isMaterial3(requireContext())
+                    && Appearance.screenAnimations(requireContext()) && !Motion.reduceMotion()) {
+                // Glass apply-in: translationY 18dp -> 0, scale .92 -> 1, alpha
+                // 0 -> 1, 500ms POWER3_OUT. This supersedes the FAB's own show
+                // animation in Glass (same view animator); the end state is
+                // identical (alpha 1, scale 1, translation 0).
+                float dy = getResources().getDimension(R.dimen.glass_fab_entrance_offset);
+                fabSave.animate().cancel();
+                fabSave.setTranslationY(dy);
+                fabSave.setScaleX(0.92f);
+                fabSave.setScaleY(0.92f);
+                fabSave.setAlpha(0f);
+                fabSave.animate().translationY(0f).scaleX(1f).scaleY(1f).alpha(1f)
+                        .setInterpolator(Motion.POWER3_OUT)
+                        .setDuration(Motion.scaledDuration(500))
+                        .withEndAction(() -> {
+                            fabSave.setTranslationY(0f);
+                            fabSave.setScaleX(1f);
+                            fabSave.setScaleY(1f);
+                            fabSave.setAlpha(1f);
+                        }).start();
+            }
         }
     }
 

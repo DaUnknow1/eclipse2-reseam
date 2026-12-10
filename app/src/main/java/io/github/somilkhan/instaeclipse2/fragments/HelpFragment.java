@@ -94,6 +94,17 @@ public class HelpFragment extends Fragment {
         applyBlobBadgeIcon((MaterialButton) view.findViewById(R.id.star_button), R.drawable.ic_ui_star);
         applyBlobBadgeIcon((MaterialButton) view.findViewById(R.id.telegram_button), R.drawable.ic_telegram_logo);
         styleHelpTiles(view);
+        if (!Appearance.isMaterial3(requireContext())) {
+            // Glass group cards: 26dp radius (prototype .group).
+            float radius = getResources().getDimension(R.dimen.glass_group_radius);
+            for (int id : new int[]{R.id.faq_card, R.id.module_not_working_card,
+                    R.id.get_help_card, R.id.community_card, R.id.about_card}) {
+                View card = view.findViewById(id);
+                if (card instanceof com.google.android.material.card.MaterialCardView) {
+                    ((com.google.android.material.card.MaterialCardView) card).setRadius(radius);
+                }
+            }
+        }
         startAboutBlobRotation(view);
 
         view.findViewById(R.id.github_button).setOnClickListener(v -> openUrl(RepoLinks.ISSUES_URL));
@@ -262,12 +273,19 @@ public class HelpFragment extends Fragment {
                                 .setInterpolator(Motion.EMPHASIZED));
             }
             a.setVisibility(expand ? View.VISIBLE : View.GONE);
+            // Glass chevron: 90deg (not 180deg), 400ms EMPHASIZED; Material keeps
+            // 180deg / 200ms. Any prior chevron animation is cancelled first and
+            // the rotation is reset to the exact target on end/cancel.
+            boolean glassFaq = !Appearance.isMaterial3(requireContext());
+            float targetRotation = expand ? (glassFaq ? 90f : 180f) : 0f;
+            chevron.animate().cancel();
             if (animated) {
-                chevron.animate().rotation(expand ? 180f : 0f)
+                chevron.animate().rotation(targetRotation)
                         .setInterpolator(Motion.EMPHASIZED)
-                        .setDuration(Motion.scaledDuration(200)).start();
+                        .setDuration(Motion.scaledDuration(glassFaq ? 400 : 200))
+                        .withEndAction(() -> chevron.setRotation(targetRotation)).start();
             } else {
-                chevron.setRotation(expand ? 180f : 0f);
+                chevron.setRotation(targetRotation);
             }
             header.setContentDescription(question + ". " + getString(
                     expand ? R.string.help_faq_collapse : R.string.help_faq_expand));

@@ -96,7 +96,10 @@ public class IosSwitch extends MaterialSwitch {
         setShowText(false);
         setBackground(null);
         setMinHeight(0);
-        setMinimumHeight(0);
+        // Glass only: 48dp minimum touch height (prototype touch target).
+        // Material keeps the stock 0dp minimum so its layout is unchanged.
+        setMinimumHeight(!material
+                ? getResources().getDimensionPixelSize(R.dimen.glass_switch_min_touch_height) : 0);
         setMinWidth(0);
         setMinimumWidth(0);
         setPadding(0, 0, 0, 0);
@@ -126,8 +129,12 @@ public class IosSwitch extends MaterialSwitch {
             return;
         }
         int w = Math.round(TRACK_W * density) + getPaddingLeft() + getPaddingRight();
-        // Keep a 44dp-ish touch target vertically when the parent allows it, track stays 31dp.
+        // Keep a 48dp touch target vertically when the parent allows it, track stays 31dp.
         int h = Math.round(TRACK_H * density) + getPaddingTop() + getPaddingBottom();
+        // The custom onMeasure ignores suggested minimum height, so enforce
+        // the 48dp Glass touch target here (this branch is Glass-only:
+        // Material returns early above).
+        h = Math.max(h, getMinimumHeight());
         setMeasuredDimension(resolveSize(w, widthMeasureSpec), resolveSize(h, heightMeasureSpec));
     }
 

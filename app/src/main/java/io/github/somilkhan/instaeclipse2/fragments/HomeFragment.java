@@ -45,6 +45,8 @@ import java.util.Arrays;
 import java.util.List;
 
 import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassKpiCard;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassPress;
 import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 import io.github.somilkhan.instaeclipse2.utils.core.Contributor;
 
@@ -165,6 +167,8 @@ public class HomeFragment extends Fragment {
     private ImageView statusDot;
     private TextView statusPillText;
     private TextView featuresCountText;
+    private android.widget.GridLayout glassKpis;
+    private GlassKpiCard kpiFeatures, kpiVersion, kpiGhost, kpiDownloader;
     private LinearLayout shortcutsContainer;
     private TextView shortcutsEmpty;
     private TextView shortcutsHint;
@@ -240,6 +244,7 @@ public class HomeFragment extends Fragment {
         shortcutsContainer = view.findViewById(R.id.home_shortcuts_container);
         shortcutsEmpty = view.findViewById(R.id.home_shortcuts_empty);
         shortcutsHint = view.findViewById(R.id.home_shortcuts_hint);
+        bindGlassKpis(view);
         ((TextView) view.findViewById(R.id.home_app_version)).setText("v" + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME.split(" ")[0]);
 
         int primary = primary();
@@ -322,6 +327,13 @@ public class HomeFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        // Glass KPI strip lives in the destroyed view; drop the references so
+        // the next bind rebuilds it instead of updating the old cards.
+        glassKpis = null;
+        kpiFeatures = null;
+        kpiVersion = null;
+        kpiGhost = null;
+        kpiDownloader = null;
         removeDashboardDecor();
         if (launchBlobAnimator != null) {
             launchBlobAnimator.cancel();
@@ -426,6 +438,7 @@ public class HomeFragment extends Fragment {
             setActionEnabled(restartInstagramButton, false);
             bindCompat(null, false);
             updateStatusPill();
+            bindGlassKpis();
             return;
         }
 
@@ -449,6 +462,7 @@ public class HomeFragment extends Fragment {
 
         bindPackageActions(activePackage, versionName);
         updateStatusPill();
+        bindGlassKpis();
     }
 
     private void bindPackageActions(String pkg, @Nullable String versionName) {
@@ -583,6 +597,14 @@ public class HomeFragment extends Fragment {
 
     private void updateFeatureCount() {
         if (featuresCountText == null) return;
+        int count = countEnabledFeatures();
+        featuresCountText.setText(getResources().getQuantityString(R.plurals.home_features_enabled, count, count));
+        bindGlassKpis();
+    }
+
+    /** Shared hero count (same defaults as the old inline loop): enabled FEATURE_KEYS
+     * + ExtrasFeatures flags + top-level BOOL catalog entries. */
+    private int countEnabledFeatures() {
         int count = 0;
         for (String key : FEATURE_KEYS) {
             // Unset keys are at their default, and a few default to on (e.g. lockUseFingerprint).
@@ -596,7 +618,109 @@ public class HomeFragment extends Fragment {
             if (e.type == io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.BOOL && e.parent == null
                     && localCache.getBoolean(e.key, e.def == 1)) count++;
         }
-        featuresCountText.setText(getResources().getQuantityString(R.plurals.home_features_enabled, count, count));
+        return count;
+    }
+
+    /** Enabled Ghost-mode keys (isGhost* + the ghost-adjacent privacy keys). */
+    private int countGhostFeatures() {
+        int count = 0;
+        for (String key : FEATURE_KEYS) {
+            boolean ghost = key.startsWith("isGhost") || "allowScreenshots".equals(key)
+                    || "permanentViewMode".equals(key) || "keepEphemeralMessages".equals(key)
+                    || "keepUnsentMessages".equals(key) || "keepEditHistory".equals(key)
+                    || "jumpToFirstMessage".equals(key);
+            if (ghost && localCache.getBoolean(key,
+                    io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.defaultOn(key))) count++;
+        }
+        return count;
+    }
+
+    /** Enabled downloader keys (download/downloader keys + media-save helpers). */
+    private int countDownloaderFeatures() {
+        int count = 0;
+        for (String key : FEATURE_KEYS) {
+            boolean dl = key.contains("Download") || key.contains("downloader")
+                    || "copyMediaLink".equals(key) || "offerCopyImage".equals(key)
+                    || "offerMediaInfo".equals(key) || "offerPlaybackSpeed".equals(key)
+                    || "forceReelScrubber".equals(key) || "holdLeftSlowMotion".equals(key)
+                    || "maxUploadQuality".equals(key) || "saveInstants".equals(key)
+                    || "uploadInstants".equals(key) || "cacheStories".equals(key);
+            if (dl && localCache.getBoolean(key,
+                    io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.defaultOn(key))) count++;
+        }
+        return count;
+    }
+
+    // ---- Glass KPI strip -------------------------------------------------------
+    // Glass only: Material mode keeps the strip GONE, so the layout is identical.
+    // No delta pills: no real per-card delta exists for these counts.
+
+    private void bindGlassKpis() {
+        if (!isAdded() || getView() == null) return;
+        bindGlassKpis(getView());
+    }
+
+    private void bindGlassKpis(View root) {
+        // Re-find on every bind: the fragment view is recreated (rotation /
+        // tab switch) while the fields survive, so a stale GridLayout would
+        // leave the new strip empty.
+        glassKpis = root.findViewById(R.id.home_glass_kpis);
+        if (glassKpis == null || localCache == null) return;
+        if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
+            glassKpis.setVisibility(View.GONE);
+            return;
+        }
+        glassKpis.setVisibility(View.VISIBLE);
+        boolean firstBuild = kpiFeatures == null || glassKpis.getChildCount() == 0;
+        if (firstBuild && glassKpis.getChildCount() > 0) glassKpis.removeAllViews();
+        if (firstBuild) {
+            kpiFeatures = makeKpiCard(0, 0, GlassKpiCard.Variant.BLACK);
+            kpiVersion = makeKpiCard(0, 1, GlassKpiCard.Variant.WHITE);
+            kpiGhost = makeKpiCard(1, 0, GlassKpiCard.Variant.GREY);
+            kpiDownloader = makeKpiCard(1, 1, GlassKpiCard.Variant.GREY2);
+            kpiFeatures.setLabel(getString(R.string.glass_kpi_features));
+            kpiFeatures.setLink(getString(R.string.glass_kpi_view_all), v -> {
+                if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
+                    ((io.github.somilkhan.instaeclipse2.MainActivity) getActivity())
+                            .selectTab(R.id.nav_features);
+                }
+            });
+            kpiVersion.setLabel(getString(R.string.glass_kpi_version));
+            kpiGhost.setLabel(getString(R.string.glass_kpi_ghost));
+            kpiDownloader.setLabel(getString(R.string.glass_kpi_downloader));
+        }
+        kpiFeatures.setValue(String.valueOf(countEnabledFeatures()));
+        kpiFeatures.setDelta(null, GlassKpiCard.DeltaKind.NONE);
+        String version = getString(R.string.glass_kpi_no_value);
+        if (versionText != null && versionText.getText() != null
+                && versionText.getText().length() > 0) {
+            String raw = versionText.getText().toString();
+            version = raw.startsWith("Version ") ? raw.substring("Version ".length()) : raw;
+        }
+        kpiVersion.setValue(version);
+        kpiVersion.setDelta(null, GlassKpiCard.DeltaKind.NONE);
+        kpiGhost.setValue(String.valueOf(countGhostFeatures()));
+        kpiGhost.setDelta(null, GlassKpiCard.DeltaKind.NONE);
+        kpiDownloader.setValue(String.valueOf(countDownloaderFeatures()));
+        kpiDownloader.setDelta(null, GlassKpiCard.DeltaKind.NONE);
+        if (firstBuild) {
+            GlassKpiCard[] cards = {kpiFeatures, kpiVersion, kpiGhost, kpiDownloader};
+            for (int i = 0; i < cards.length; i++) cards[i].playSwapAnimation(i * 60L);
+        }
+    }
+
+    private GlassKpiCard makeKpiCard(int row, int col, GlassKpiCard.Variant variant) {
+        GlassKpiCard card = new GlassKpiCard(requireContext());
+        card.setVariant(variant);
+        android.widget.GridLayout.LayoutParams lp = new android.widget.GridLayout.LayoutParams(
+                android.widget.GridLayout.spec(row, 1f),
+                android.widget.GridLayout.spec(col, 1f));
+        lp.width = 0;
+        lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+        int halfGap = getResources().getDimensionPixelSize(R.dimen.glass_kpi_gap) / 2;
+        lp.setMargins(halfGap, halfGap, halfGap, halfGap);
+        glassKpis.addView(card, lp);
+        return card;
     }
 
     private void pingModule() {
@@ -703,14 +827,21 @@ public class HomeFragment extends Fragment {
         ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);
         row.setBackgroundResource(ripple.resourceId);
 
+        boolean glassRow = !io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(ctx);
         FrameLayout iconBox = new FrameLayout(ctx);
         ImageView icon = new ImageView(ctx);
         icon.setImageResource(s.iconRes);
         icon.setContentDescription(null);
-        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER);
+        int glyphSize = glassRow
+                ? ctx.getResources().getDimensionPixelSize(R.dimen.glass_row_icon_glyph_size)
+                : dp(18);
+        FrameLayout.LayoutParams iconLp = new FrameLayout.LayoutParams(glyphSize, glyphSize, Gravity.CENTER);
         iconBox.addView(icon, iconLp);
         applyTonalSquare(iconBox, icon, s.accent);
-        row.addView(iconBox, new LinearLayout.LayoutParams(dp(30), dp(30)));
+        int boxSize = glassRow
+                ? ctx.getResources().getDimensionPixelSize(R.dimen.glass_row_icon_size)
+                : dp(30);
+        row.addView(iconBox, new LinearLayout.LayoutParams(boxSize, boxSize));
 
         LinearLayout texts = new LinearLayout(ctx);
         texts.setOrientation(LinearLayout.VERTICAL);
@@ -1006,7 +1137,10 @@ public class HomeFragment extends Fragment {
         if (!material) {
             for (int id : rowIds) {
                 View row = root.findViewById(id);
-                if (row != null) row.setBackgroundResource(R.drawable.bg_pill_glass);
+                if (row != null) {
+                    row.setBackgroundResource(R.drawable.bg_pill_glass);
+                    GlassPress.attach(row, GlassPress.SCALE);
+                }
             }
         } else {
             tintActionBadge(root, R.id.home_launch_blob, R.id.home_launch_glyph,

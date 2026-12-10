@@ -20,6 +20,14 @@
         <item quantity="other">%d features enabled</item>
     </plurals>
 
+    <!-- Glass KPI strip (HomeFragment.bindGlassKpis) -->
+    <string name="glass_kpi_features">Features enabled</string>
+    <string name="glass_kpi_version">Instagram version</string>
+    <string name="glass_kpi_ghost">Ghost mode on</string>
+    <string name="glass_kpi_downloader">Downloader on</string>
+    <string name="glass_kpi_view_all">View all</string>
+    <string name="glass_kpi_no_value">\u2014</string>
+
     <string name="home_action_launch">Launch</string>
     <string name="home_action_launch_instagram">Launch Instagram</string>
     <string name="home_action_restart">Restart</string>

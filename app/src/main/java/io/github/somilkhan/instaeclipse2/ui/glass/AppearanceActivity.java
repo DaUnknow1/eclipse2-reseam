@@ -509,6 +509,30 @@ public class AppearanceActivity extends AppCompatActivity {
     // ---- segmented controls ------------------------------------------------------
 
     private View themeModeSegmented(Context ctx) {
+        if (!Appearance.isMaterial3(ctx)) {
+            // Glass: sliding-thumb segmented control; same labels, same pref
+            // writes (theme_mode) and callback as the Material toggle group.
+            LinearLayout box = new LinearLayout(ctx);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setPadding(dp(12), dp(12), dp(12), dp(12));
+            Appearance.ThemeMode[] modes = Appearance.ThemeMode.values();
+            int[] labelRes = {R.string.appearance_theme_system, R.string.appearance_theme_light,
+                    R.string.appearance_theme_dark};
+            String[] labels = new String[modes.length];
+            for (int i = 0; i < modes.length; i++) labels[i] = getString(labelRes[i]);
+            GlassSegmentedControl seg = new GlassSegmentedControl(ctx, labels);
+            seg.setSelected(indexOfMode(modes, Appearance.themeMode(ctx)), false);
+            seg.setOnSelectedListener(index -> {
+                Appearance.ThemeMode chosen = modes[index];
+                if (chosen != Appearance.themeMode(ctx)) {
+                    // Overlay-driven theming: refresh in place, no delegate
+                    // night-configuration change (that relaunched the app).
+                    applyAppearance(() -> Appearance.setThemeMode(ctx, chosen));
+                }
+            });
+            box.addView(seg);
+            return box;
+        }
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(12), dp(12), dp(12), dp(12));
@@ -615,6 +639,20 @@ public class AppearanceActivity extends AppCompatActivity {
         gridButton.setId(gridId);
         group.addView(listButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         group.addView(gridButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (!Appearance.isMaterial3(ctx)) {
+            // Glass: sliding-thumb segmented control; same labels, same pref
+            // writes (MENU_GRID) and callback as the Material toggle group.
+            GlassSegmentedControl seg = new GlassSegmentedControl(ctx, new String[]{
+                    getString(R.string.appearance_view_list),
+                    getString(R.string.appearance_view_grid)});
+            seg.setSelected(grid ? 1 : 0, false);
+            seg.setOnSelectedListener(index -> {
+                setFeaturesGrid(ctx, index == 1);
+                setResult(RESULT_OK);
+            });
+            box.addView(seg);
+            return box;
+        }
         group.check(grid ? gridId : listId);
         group.addOnButtonCheckedListener((g, checkedId, isChecked) -> {
             if (!isChecked) return;

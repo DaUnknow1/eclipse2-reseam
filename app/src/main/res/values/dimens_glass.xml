@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glass UI dimensions, translated from the Eclipse_2_New_UI.html prototype.
+     Every value below is a prototype value (radii, KPI/feat-card heights, icon
+     sizes, segmented/search heights, chip padding, sheet radius). Code reads
+     them via R.dimen.* / getDimensionPixelSize; never duplicate them as literals. -->
+<resources>
+    <!-- Radii -->
+    <dimen name="glass_card_radius">28dp</dimen>
+    <dimen name="glass_group_radius">26dp</dimen>
+    <dimen name="glass_person_radius">24dp</dimen>
+    <dimen name="glass_sheet_radius">32dp</dimen>
+    <dimen name="glass_log_row_radius">12dp</dimen>
+    <dimen name="glass_row_icon_corner_radius">11dp</dimen>
+    <dimen name="glass_chip_corner_radius">24dp</dimen>
+    <dimen name="glass_segmented_thumb_inset">5dp</dimen>
+
+    <!-- Card heights -->
+    <dimen name="glass_kpi_min_height">196dp</dimen>
+    <dimen name="glass_feat_card_min_height">242dp</dimen>
+    <dimen name="glass_kpi_gap">8dp</dimen>
+
+    <!-- Icons -->
+    <dimen name="glass_row_icon_size">36dp</dimen>
+    <dimen name="glass_row_icon_glyph_size">19dp</dimen>
+    <dimen name="glass_row_icon_padding">7dp</dimen>
+    <dimen name="glass_tile_sticker_size">64dp</dimen>
+    <dimen name="glass_list_icon_size">52dp</dimen>
+
+    <!-- Controls -->
+    <dimen name="glass_segmented_height">48dp</dimen>
+    <dimen name="glass_search_min_height">52dp</dimen>
+    <dimen name="glass_chip_min_height">48dp</dimen>
+    <dimen name="glass_chip_padding_horizontal">15dp</dimen>
+    <dimen name="glass_chip_padding_vertical">9dp</dimen>
+    <dimen name="glass_switch_min_touch_height">48dp</dimen>
+    <dimen name="glass_sheet_grab_width">40dp</dimen>
+    <dimen name="glass_sheet_grab_height">5dp</dimen>
+    <dimen name="glass_segmented_elevation">2dp</dimen>
+
+    <!-- KPI card inner spacing (prototype .kpi padding / gaps) -->
+    <dimen name="glass_kpi_padding_top">19dp</dimen>
+    <dimen name="glass_kpi_padding_bottom">15dp</dimen>
+    <dimen name="glass_kpi_num_margin_top">10dp</dimen>
+    <dimen name="glass_kpi_delta_margin_top">13dp</dimen>
+    <dimen name="glass_kpi_delta_padding_horizontal">10dp</dimen>
+    <dimen name="glass_kpi_delta_padding_vertical">5dp</dimen>
+    <dimen name="glass_kpi_link_margin_top">8dp</dimen>
+    <dimen name="glass_kpi_entrance_offset">14dp</dimen>
+    <dimen name="glass_fab_entrance_offset">18dp</dimen>
+
+    <!-- Sheet inner spacing (prototype .sheet padding / gaps) -->
+    <dimen name="glass_sheet_padding_top">12dp</dimen>
+    <dimen name="glass_sheet_padding_side">22dp</dimen>
+    <dimen name="glass_sheet_padding_bottom">26dp</dimen>
+    <dimen name="glass_sheet_grab_margin_bottom">18dp</dimen>
+    <dimen name="glass_sheet_sub_margin_top">4dp</dimen>
+    <dimen name="glass_sheet_sub_margin_bottom">16dp</dimen>
+    <dimen name="glass_sheet_row_padding_vertical">13dp</dimen>
+    <dimen name="glass_sheet_done_margin_top">16dp</dimen>
+
+    <!-- Text sizes (prototype px at 1x density, expressed as sp) -->
+    <dimen name="glass_kpi_label_text_size">14.5sp</dimen>
+    <dimen name="glass_kpi_num_text_size">40sp</dimen>
+    <dimen name="glass_kpi_delta_text_size">13sp</dimen>
+    <dimen name="glass_kpi_link_text_size">15.5sp</dimen>
+    <dimen name="glass_chip_text_size">14.5sp</dimen>
+    <dimen name="glass_sheet_title_text_size">23sp</dimen>
+    <dimen name="glass_sheet_sub_text_size">14.5sp</dimen>
+    <dimen name="glass_sheet_row_text_size">15.5sp</dimen>
+</resources>

@@ -260,8 +260,25 @@ public class LoggingFragment extends Fragment {
             else if (id == R.id.logs_chip_errors) filterKind = KIND_ERROR;
             else if (id == R.id.logs_chip_warnings) filterKind = KIND_WARN;
             else filterKind = FILTER_ALL;
+            // Glass only: re-apply chip styling after the filter changes (logic untouched).
+            if (!Appearance.isMaterial3(requireContext())) {
+                io.github.somilkhan.instaeclipse2.ui.glass.GlassChips.styleChipGroup(g);
+            }
             applyFilter();
         });
+        if (!Appearance.isMaterial3(requireContext())) {
+            // Glass only: prototype .chip styling + 48dp touch targets on the tools.
+            io.github.somilkhan.instaeclipse2.ui.glass.GlassChips.styleChipGroup(group);
+            int minTouch = getResources().getDimensionPixelSize(R.dimen.glass_chip_min_height);
+            for (int id : new int[]{R.id.logs_refresh, R.id.logs_copy,
+                    R.id.logs_save, R.id.logs_clear}) {
+                View button = view.findViewById(id);
+                if (button != null) {
+                    button.setMinimumWidth(minTouch);
+                    button.setMinimumHeight(minTouch);
+                }
+            }
+        }
 
         refreshButton = view.findViewById(R.id.logs_refresh);
         refreshButton.setOnClickListener(v -> loadLogs());
@@ -1006,6 +1023,12 @@ public class LoggingFragment extends Fragment {
                     lp.setMarginEnd(Math.round(2 * d));
                     lp.bottomMargin = Math.round(6 * d);
                 }
+            } else {
+                // Glass: translucent raised-glass row fill (12dp radius, no stroke);
+                // onBindViewHolder resets the colour on every bind.
+                row.setBackground(holder.rowBg);
+                holder.rowBg.setColor(glassPillColor);
+                holder.rowBg.setStroke(0, 0);
             }
             return holder;
         }
@@ -1037,7 +1060,14 @@ public class LoggingFragment extends Fragment {
                 float pd = holder.itemView.getResources().getDisplayMetrics().density;
                 holder.pillBg.setStroke(Math.max(1, Math.round(0.75f * pd)), glassPillStroke);
             }
-            if (materialRows) holder.rowBg.setColor(rowMaterialColor);
+            if (materialRows) {
+                holder.rowBg.setColor(rowMaterialColor);
+            } else {
+                // Glass row fill, reset on every bind so a recycled row can never
+                // carry the previous row's (or Material's) colour.
+                holder.rowBg.setColor(glassPillColor);
+                holder.rowBg.setStroke(0, 0);
+            }
             View.OnLongClickListener copyEntry = v -> {
                 ClipboardManager cm = (ClipboardManager) v.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
