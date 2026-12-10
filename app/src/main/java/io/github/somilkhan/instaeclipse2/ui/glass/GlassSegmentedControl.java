@@ -63,7 +63,12 @@ public class GlassSegmentedControl extends LinearLayout {
         thumbBg.setCornerRadius(Float.MAX_VALUE);
         thumb = new View(context);
         thumb.setBackground(thumbBg);
-        thumb.setElevation(getResources().getDimension(R.dimen.glass_segmented_elevation));
+        float thumbElevation = getResources().getDimension(R.dimen.glass_segmented_elevation);
+        thumb.setElevation(thumbElevation);
+        // Keep the lift shadow, but seat the thumb below the labels: FrameLayout
+        // sorts children by z (elevation + translationZ), so without this the
+        // elevated thumb draws over the selected button and hides its text.
+        thumb.setTranslationZ(-thumbElevation);
         FrameLayout.LayoutParams thumbLp = new FrameLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.MATCH_PARENT);
         thumbLp.topMargin = inset;

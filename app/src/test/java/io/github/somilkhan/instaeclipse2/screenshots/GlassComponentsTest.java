@@ -48,6 +48,10 @@ public class GlassComponentsTest {
         control.setSelected(0, false);
         assertEquals(0, control.getSelected());
         assertEquals(0, notified[0]);
+        // The elevated thumb must stay below the labels or it hides the selected text.
+        View thumb = ReflectionHelpers.getField(control, "thumb");
+        View buttonRow = ReflectionHelpers.getField(control, "buttonRow");
+        assertTrue("thumb z must not cover the labels", thumb.getZ() <= buttonRow.getZ());
     }
 
     @Test

@@ -260,6 +260,13 @@ public class HomeFragment extends Fragment {
         compatText = view.findViewById(R.id.home_compat_text);
         compatValue = view.findViewById(R.id.home_compat_value);
         featuresCountText = view.findViewById(R.id.home_features_count);
+        if (!io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
+            // Glass: the KPI strip carries the enabled count and the installed
+            // version, so the status card does not repeat them in another style.
+            View featuresRow = view.findViewById(R.id.home_features_row);
+            if (featuresRow != null) featuresRow.setVisibility(View.GONE);
+            if (versionText != null) versionText.setVisibility(View.GONE);
+        }
         shortcutsContainer = view.findViewById(R.id.home_shortcuts_container);
         shortcutsEmpty = view.findViewById(R.id.home_shortcuts_empty);
         shortcutsHint = view.findViewById(R.id.home_shortcuts_hint);
@@ -835,11 +842,20 @@ public class HomeFragment extends Fragment {
             }
             delta = getString(labelRes);
         }
-        bindKpi(1, R.string.glass_kpi_version, version, delta, kind, R.string.glass_kpi_see_status,
+        // Split "454.0.0.54.77" into a large main part + small unit suffix so
+        // the full version fits the card (prototype .kpi-num small).
+        int firstDot = version.indexOf('.');
+        int secondDot = firstDot >= 0 ? version.indexOf('.', firstDot + 1) : -1;
+        String versionMain = secondDot > 0 ? version.substring(0, secondDot) : version;
+        String versionUnit = secondDot > 0 ? version.substring(secondDot) : null;
+        bindKpi(1, R.string.glass_kpi_version, versionMain, delta, kind, R.string.glass_kpi_see_status,
                 v -> {
                     if (activePackage != null) launchPackage(activePackage);
                     else openFeatures.onClick(v);
                 });
+        if (versionUnit != null && glassKpiCards[1] != null) {
+            glassKpiCards[1].setValue(versionMain, versionUnit);
+        }
     }
 
     private void bindKpi(int slot, @StringRes int labelRes, String value,

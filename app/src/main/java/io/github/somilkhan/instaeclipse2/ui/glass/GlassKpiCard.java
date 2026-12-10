@@ -7,7 +7,10 @@ import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
 import android.text.SpannableString;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.text.style.UnderlineSpan;
 import android.util.AttributeSet;
 import android.util.TypedValue;
@@ -49,6 +52,7 @@ public class GlassKpiCard extends GlassCardView {
     private final GradientDrawable deltaBg = new GradientDrawable();
 
     private Variant variant = Variant.WHITE;
+    private int mutedColor;
     private AnimatorSet swapAnimator;
 
     public GlassKpiCard(@NonNull Context context) {
@@ -164,6 +168,7 @@ public class GlassKpiCard extends GlassCardView {
                 muted = Appearance.color(ctx, R.attr.ieOnSurfaceVariant);
                 break;
         }
+        mutedColor = muted;
         setCardBackgroundColor(ColorUtils.setAlphaComponent(
                 fill, Appearance.clarityAlpha(ctx, 255, 150)));
         labelView.setTextColor(muted);
@@ -178,6 +183,22 @@ public class GlassKpiCard extends GlassCardView {
 
     public void setValue(@Nullable CharSequence value) {
         numView.setText(value);
+    }
+
+    /** Value with a smaller muted unit suffix (prototype {@code .kpi-num small}),
+     *  so long values like an Instagram version never truncate. */
+    public void setValue(@Nullable CharSequence value, @Nullable CharSequence unit) {
+        if (value == null || unit == null || unit.length() == 0) {
+            setValue(value);
+            return;
+        }
+        SpannableStringBuilder sb = new SpannableStringBuilder(value);
+        sb.append(' ');
+        int start = sb.length();
+        sb.append(unit);
+        sb.setSpan(new RelativeSizeSpan(0.36f), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        sb.setSpan(new ForegroundColorSpan(mutedColor), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        numView.setText(sb);
     }
 
     /** Shows the delta pill, or hides it when {@code kind} is NONE / text is empty. */
