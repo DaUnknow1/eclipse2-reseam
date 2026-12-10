@@ -36,6 +36,12 @@ public class DexKitCache {
      * Bump when a DexKit query/matcher (or the descriptor encoding) changes.
      */
     public static final int CACHE_SCHEMA = 4;
+    /**
+     * How long a cached "found nothing" is trusted before the discovery runs again. One
+     * failed search (empty result from a swallowed error) must not disable a hook forever,
+     * while a genuinely absent feature only pays one DexKit query per day.
+     */
+    private static final long NEGATIVE_TTL_MS = 24L * 60 * 60 * 1000;
 
     private static SharedPreferences prefs;
     private static boolean cacheValid = false;
@@ -110,10 +116,21 @@ public class DexKitCache {
     public static void saveMethods(String key, List<Method> methods) {
         if (prefs == null || methods == null) return;
         SharedPreferences.Editor ed = prefs.edit();
+        if (methods.isEmpty()) {
+            // Negative result — never permanent. "Found nothing" is indistinguishable from
+            // "the search failed" (a DexKit hiccup, an unreadable dex, a resolver that swallows
+            // its error into an empty list), so the negative is stamped and expires after
+            // NEGATIVE_TTL_MS; a later launch then re-runs the discovery and re-caches whatever
+            // it finds. Without this, one failed search would leave the hook uninstalled for
+            // the whole life of the cache.
+            ed.putInt("mc_" + key, 0).putLong("mn_" + key, System.currentTimeMillis()).apply();
+            return;
+        }
         ed.putInt("mc_" + key, methods.size());
         for (int i = 0; i < methods.size(); i++) {
             ed.putString("m_" + key + "_" + i, encode(methods.get(i)));
         }
+        ed.remove("mn_" + key);
         ed.apply();
     }
 
@@ -125,6 +142,10 @@ public class DexKitCache {
         if (prefs == null) return null;
         int count = prefs.getInt("mc_" + key, -1);
         if (count < 0) return null;
+        // A cached empty list is a negative result. Trust it only while it is fresh: an
+        // expired negative reads as a miss, so the discovery runs again instead of
+        // installing nothing for the rest of the cache's life.
+        if (count == 0 && negativeExpired(key)) return null;
         List<Method> result = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             String val = prefs.getString("m_" + key + "_" + i, null);
@@ -257,8 +278,10 @@ public class DexKitCache {
     }
 
     /**
-     * Cached list-of-methods query. A cached empty list is a hit (negative result), so a hook
-     * that found nothing on the seed device does not scan the dex again on every launch.
+     * Cached list-of-methods query. A non-empty cached list is a permanent hit. A cached empty
+     * list is a *negative*: trusted for {@link #NEGATIVE_TTL_MS}, then the discovery runs
+     * again - a hook whose search failed must not stay uninstalled forever (resolvers turn
+     * their own errors into empty lists, so "failed" and "genuinely absent" look alike).
      */
     public static List<Method> methods(String key, ClassLoader loader, Supplier<List<Method>> resolver) {
         if (isCacheValid()) {
@@ -272,9 +295,21 @@ public class DexKitCache {
             ModuleLog.line("(DexKitCache) " + key + " resolve failed: " + t);
             return new ArrayList<>();
         }
-        if (found == null) found = new ArrayList<>();
+        if (found == null) {
+            // The resolver gave up (its own failure path); cache nothing so the next launch
+            // retries the discovery instead of remembering an empty result.
+            return new ArrayList<>();
+        }
         saveMethods(key, found);
         return found;
+    }
+
+    /** True when a cached "found nothing" is old enough to no longer be trusted. */
+    private static boolean negativeExpired(String key) {
+        long saved = prefs.getLong("mn_" + key, 0L);
+        // No timestamp (a seed import or a pre-fix build): keep the old behavior and trust it,
+        // so an existing warm cache and the shipped seed keep working unchanged.
+        return saved > 0L && System.currentTimeMillis() - saved > NEGATIVE_TTL_MS;
     }
 
     /** Stable descriptor for a resolved method; safe to store and re-resolve later. */
