@@ -75,7 +75,8 @@ public final class ProfileMenuHook {
             XposedBridge.hookAllMethods(PopupWindow.class, "showAsDropDown", onShow);
             XposedBridge.hookAllMethods(PopupWindow.class, "showAtLocation", onShow);
             FeatureStatusTracker.setHooked("ProfileMenuTools");
-            ModuleLog.line(TAG + "✅ installed, bio getter=" + (bioGetter != null ? bioGetter.getName() : "none"));
+            ModuleLog.line(TAG + "✅ installed, bio getter=" + (bioGetter != null ? bioGetter.getName() : "none")
+                    + ", flags tools=" + FeatureFlags.profileMenuTools + " analyzer=" + FeatureFlags.profileAnalyzer);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ " + t);
         }
@@ -87,7 +88,11 @@ public final class ProfileMenuHook {
         if (content == null) return;
         Activity a = activityOf(content.getContext());
         String username = profileUsername(a);
-        if (username == null) return; // not a profile's menu
+        if (username == null) {
+            ModuleLog.line(TAG + "inject skip: no profile username resolved (tools="
+                    + FeatureFlags.profileMenuTools + " analyzer=" + FeatureFlags.profileAnalyzer + ")");
+            return;
+        } // not a profile's menu
         inject(pw, content, a, username, 0);
     }
 
@@ -103,7 +108,10 @@ public final class ProfileMenuHook {
             String pkg = ctx.getPackageName();
             android.content.res.Resources res = ctx.getResources();
             View options = content.findViewById(res.getIdentifier("context_menu_options_list", "id", pkg));
-            if (!(options instanceof ViewGroup scroller) || !(scroller.getParent() instanceof LinearLayout list)) return;
+            if (!(options instanceof ViewGroup scroller) || !(scroller.getParent() instanceof LinearLayout list)) {
+                if (attempt == 0) ModuleLog.line(TAG + "inject skip: context_menu_options_list not found for @" + username);
+                return;
+            }
             if (list.getOrientation() != LinearLayout.VERTICAL) {
                 // context_menu lays its parts side by side; here the list is its only shown part
                 for (int i = 0; i < list.getChildCount(); i++)
@@ -114,6 +122,7 @@ public final class ProfileMenuHook {
             if (list.findViewWithTag(ROW_TAG) != null) return;
             if (template == null) {
                 if (attempt < 20) content.postDelayed(() -> inject(pw, content, a, username, attempt + 1), 50);
+                else ModuleLog.line(TAG + "inject skip: no template row after retries for @" + username);
                 return;
             }
 
@@ -167,6 +176,7 @@ public final class ProfileMenuHook {
             lp.height = fitHeight(content, listHeight, column.getChildCount() * template.getHeight());
             list.addView(sv, at, lp);
             pw.update(); // the popup measures its new height
+            ModuleLog.line(TAG + "✅ injected rows for @" + username);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "⚠️ inject: " + t);
         }
