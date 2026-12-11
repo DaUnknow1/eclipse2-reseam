@@ -33,19 +33,31 @@ final class ThreadHeaderMenu {
 
     private ThreadHeaderMenu() {}
 
+    /** Fallback entries for when the thread header is not a View hierarchy (IG 457 Compose). */
+    private static final Map<Activity, Map<String, Entry>> fallbackEntries = new WeakHashMap<>();
+
     /** True if the open thread's menu already lists {@code key}. */
     static boolean has(Activity a, String key) {
         View btn = a.getWindow().getDecorView().findViewWithTag(TAG);
         Map<String, Entry> m = btn != null ? entries.get(btn) : null;
-        return m != null && m.containsKey(key);
+        if (m != null && m.containsKey(key)) return true;
+        Map<String, Entry> f = fallbackEntries.get(a);
+        return f != null && f.containsKey(key);
     }
 
-    /** Adds (or replaces) an entry, creating the menu button if needed. False if the header isn't there. */
+    /** Adds (or replaces) an entry, creating the menu button if needed. Falls back to the
+     *  long-press-header gesture on builds whose thread header has no View (457 Compose). */
     static boolean add(Activity a, String key, CharSequence label, Runnable action) {
         try {
             View btn = a.getWindow().getDecorView().findViewWithTag(TAG);
             if (btn == null) btn = createButton(a);
-            if (btn == null) return false;
+            if (btn == null) {
+                Map<String, Entry> f = fallbackEntries.get(a);
+                if (f == null) fallbackEntries.put(a, f = new LinkedHashMap<>());
+                f.put(key, new Entry(label, action));
+                installHeaderLongPress(a);
+                return true;
+            }
             Map<String, Entry> m = entries.get(btn);
             if (m == null) entries.put(btn, m = new LinkedHashMap<>());
             m.put(key, new Entry(label, action));
@@ -54,6 +66,74 @@ final class ThreadHeaderMenu {
             ModuleLog.line("(IE|ThreadMenu) ⚠️ add " + key + ": " + t);
             return false;
         }
+    }
+
+    private static final java.util.Set<Activity> longPressInstalled =
+            java.util.Collections.newSetFromMap(new WeakHashMap<>());
+
+    private static boolean sLongPressHooked = false;
+
+    /** Long-press on the thread header title area opens the same menu (Compose fallback).
+     *  One global dispatchTouchEvent hook; it only acts for activities with fallback entries. */
+    private static void installHeaderLongPress(Activity a) {
+        if (!longPressInstalled.add(a)) return;
+        if (sLongPressHooked) return;
+        sLongPressHooked = true;
+        try {
+            io.github.somilkhan.instaeclipse2.compat.XposedBridge.hookMethod(
+                    android.app.Activity.class.getMethod("dispatchTouchEvent", android.view.MotionEvent.class),
+                    new io.github.somilkhan.instaeclipse2.compat.XC_MethodHook() {
+                        private long downAt;
+                        private float downX, downY;
+                        private Activity downActivity;
+
+                        @Override
+                        protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                            if (!(param.thisObject instanceof Activity a) || !(param.args[0] instanceof android.view.MotionEvent ev)) return;
+                            if (!fallbackEntries.containsKey(a)) return;
+                            float d = a.getResources().getDisplayMetrics().density;
+                            int act = ev.getActionMasked();
+                            if (act == android.view.MotionEvent.ACTION_DOWN) {
+                                downAt = ev.getDownTime(); downX = ev.getX(); downY = ev.getY();
+                            } else if (act == android.view.MotionEvent.ACTION_UP) {
+                                long held = ev.getEventTime() - downAt;
+                                float dx = Math.abs(ev.getX() - downX), dy = Math.abs(ev.getY() - downY);
+                                // Header band: below the status bar, clear of the back button
+                                // (left ~56dp) and the call buttons (right ~120dp).
+                                if (held >= 550 && dx < 18 * d && dy < 18 * d
+                                        && downY > 24 * d && downY < 92 * d
+                                        && downX > 56 * d && downX < a.getWindow().getDecorView().getWidth() - 120 * d
+                                        && (io.github.somilkhan.instaeclipse2.utils.ghost.CurrentThreadTracker.currentThreadId() != null
+                                            || "ModalActivity".equals(a.getClass().getSimpleName()))) {
+                                    Map<String, Entry> f = fallbackEntries.get(a);
+                                    if (f != null && !f.isEmpty()) {
+                                        param.setResult(true);
+                                        showEntries(a, f);
+                                    }
+                                }
+                            }
+                        }
+                    });
+            ModuleLog.line("(IE|ThreadMenu) header long-press fallback installed");
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|ThreadMenu) ⚠️ long-press install: " + t);
+        }
+    }
+
+    private static void showEntries(android.content.Context ctx, Map<String, Entry> m) {
+        java.util.List<Entry> list = new java.util.ArrayList<>();
+        for (String k : ORDER) if (m.containsKey(k)) list.add(m.get(k));
+        for (Map.Entry<String, Entry> e : m.entrySet())
+            if (!java.util.Arrays.asList(ORDER).contains(e.getKey())) list.add(e.getValue());
+        CharSequence[] labels = new CharSequence[list.size()];
+        for (int i = 0; i < list.size(); i++) labels[i] = list.get(i).label();
+        new IeDialog(ctx)
+                .title(I18n.t(ctx, R.string.ig_thread_menu))
+                .choices(labels, -1, which -> {
+                    try { list.get(which).action().run(); }
+                    catch (Throwable t) { ModuleLog.line("(IE|ThreadMenu) ⚠️ action: " + t); }
+                })
+                .show();
     }
 
     @SuppressLint("DiscouragedApi")

@@ -70,6 +70,27 @@ public class ScreenshotPermissionHook {
                         }
                     });
 
+            // DM thread surfaces can additionally be marked secure at the SurfaceHolder
+            // level (separate from the window flag): on non-secure virtual displays those
+            // layers composite black even with FLAG_SECURE stripped. Force it off.
+            try {
+                Class<?> holderImpl = XposedHelpers.findClassIfExists(
+                        "android.view.SurfaceHolderImpl", ClassLoader.getSystemClassLoader());
+                if (holderImpl != null) {
+                    XposedHelpers.findAndHookMethod(holderImpl, "setSecure", boolean.class,
+                            new XC_MethodHook() {
+                                @Override
+                                protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                                    if (!FeatureFlags.allowScreenshots) return;
+                                    param.args[0] = false;
+                                }
+                            });
+                    ModuleLog.line("(InstaEclipse | ScreenshotPermission): SurfaceHolder.setSecure forced off");
+                }
+            } catch (Throwable t) {
+                ModuleLog.line("(InstaEclipse | ScreenshotPermission): setSecure hook: " + t.getMessage());
+            }
+
             ModuleLog.line("(InstaEclipse | ScreenshotPermission): ✅ Hooked Window.setFlags + addFlags");
             FeatureStatusTracker.setHooked("AllowScreenshots");
 

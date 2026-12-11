@@ -102,6 +102,8 @@ public final class CurrentThreadTracker {
         try {
             Object argsObj = XposedHelpers.getObjectField(fragment, "mArguments");
             if (!(argsObj instanceof Bundle args)) return;
+            // (457 forensics done: thread host is DirectSearchInboxFragment in ModalActivity;
+            // thread-id resolution falls back to CurrentConversation in UnsentThreadButtonHook.)
             String id = threadIdFromBundle(args, fragment.getClass().getClassLoader(), 0);
             if (id == null) return;
             synchronized (RESUMED) {

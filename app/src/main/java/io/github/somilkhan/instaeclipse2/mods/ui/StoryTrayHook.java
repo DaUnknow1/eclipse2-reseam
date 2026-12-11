@@ -128,10 +128,18 @@ public final class StoryTrayHook {
 
     // ---- tray size ----
 
-    /** Called on every main / modal resume (UIHookManager); keeps the tray sized while it lays out. */
+    /** Containers we have scaled (weak): lets the >=100 restore path skip the decor walk. */
+    private static final Set<View> scaledContainers = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /**
+     * Called on every main / modal resume (UIHookManager); keeps the tray sized while it lays out.
+     * Cheap when inactive: at scale >= 100 with nothing scaled it returns without touching the
+     * hierarchy (a full decor walk on thread screens starved their layout and rendered black).
+     */
     public static void watchActivity(Activity a) {
         if (a == null) return;
         try {
+            if (FeatureFlags.storyTrayScale >= 100 && scaledContainers.isEmpty()) return;
             if (trayId == 0) {
                 @SuppressLint("DiscouragedApi")
                 int id = a.getResources().getIdentifier("reels_tray_container", "id", a.getPackageName());
@@ -143,7 +151,7 @@ public final class StoryTrayHook {
             apply(decor);
             if (!watched.add(decor)) return;
             decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-                if (FeatureFlags.storyTrayScale >= 100 && !anyScaled(decor)) return;
+                if (FeatureFlags.storyTrayScale >= 100 && scaledContainers.isEmpty()) return;
                 if (!pending.add(decor)) return;
                 MAIN.postDelayed(() -> {
                     pending.remove(decor);
@@ -155,22 +163,17 @@ public final class StoryTrayHook {
         }
     }
 
-    private static boolean anyScaled(View decor) {
-        List<View> trays = new ArrayList<>();
-        collect(decor, trays);
-        for (View t : trays) if (t.getTag(ORIGINAL_HEIGHT_TAG) != null) return true;
-        return false;
-    }
-
     private static void apply(View decor) {
-        List<View> trays = new ArrayList<>();
-        collect(decor, trays);
-        for (View tray : trays) scale((ViewGroup) tray, FeatureFlags.storyTrayScale);
-    }
-
-    private static void collect(View v, List<View> out) {
-        if (v.getId() == trayId && v instanceof ViewGroup) { out.add(v); return; }
-        if (v instanceof ViewGroup g) for (int i = 0; i < g.getChildCount(); i++) collect(g.getChildAt(i), out);
+        // Single-id lookup instead of a full-tree walk on every resume/layout.
+        View tray = trayId != 0 ? decor.findViewById(trayId) : null;
+        if (tray instanceof ViewGroup g) {
+            scale(g, FeatureFlags.storyTrayScale);
+            return;
+        }
+        // Tray id changed / not in this window yet: restore anything we scaled before.
+        for (View v : new ArrayList<>(scaledContainers)) {
+            if (v instanceof ViewGroup g && g.getRootView() == decor) scale(g, FeatureFlags.storyTrayScale);
+        }
     }
 
     /** Scales the tray's list to {@code percent} of its size; 100 puts Instagram's layout back. */
@@ -190,6 +193,7 @@ public final class StoryTrayHook {
             clp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             container.setLayoutParams(clp);
             list.setTag(ORIGINAL_HEIGHT_TAG, null);
+            scaledContainers.remove(container);
             return;
         }
         int height = saved instanceof Integer h ? h : list.getHeight();
@@ -211,6 +215,7 @@ public final class StoryTrayHook {
         clp.height = wantHeight;
         container.setLayoutParams(clp);
         container.setClipChildren(true);
+        scaledContainers.add(container);
         FeatureStatusTracker.setHooked("StoryTraySize");
     }
 }

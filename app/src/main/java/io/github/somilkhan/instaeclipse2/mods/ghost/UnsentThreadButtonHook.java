@@ -146,25 +146,37 @@ public class UnsentThreadButtonHook {
         try {
             // Only inside a DM thread: the thread header must exist.
             View header = threadHeaderId != 0 ? activity.findViewById(threadHeaderId) : null;
-            if (header == null) return false;
 
             final View headerRoot = header;
             // Capture the thread id AT INJECTION (thread just opened, before any refresh churn),
             // bound to THIS button — a stable per-thread fallback if the live read fails.
-            final String[] bound = { CurrentThreadTracker.currentThreadId() };
-            // Only sources tied to THIS open chat: the resumed thread fragment, this header's own
-            // tags, the id bound when this button was added, and the launching intent. No scan of
-            // the whole activity graph and no "last opened thread" global: in the main activity
-            // those return another chat (inbox rows, the previous chat) and leaked its unsent
-            // messages and exports into this one. Unknown stays null; callers never widen it.
             // Shared with the other header buttons (chat export) so they act on the same thread.
+            // Runs even when the header View is absent (457 Compose): export/jump resolve the
+            // thread via the tracker, the bound id, and finally the launching intent.
+            final String[] bound = { CurrentThreadTracker.currentThreadId() };
             openThread = () -> {
                 String threadId = CurrentThreadTracker.currentThreadId();
                 if (threadId == null) threadId = resolveThreadId(headerRoot);
                 if (threadId == null) threadId = bound[0];
                 if (threadId == null) threadId = resolveFromIntent(activity);
+                if (threadId == null) {
+                    // 457 ModalActivity threads (Compose host): the lifecycle-tracked
+                    // conversation snapshot is the reliable activity-scoped source.
+                    try {
+                        var snap = io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.resolve(activity);
+                        if (snap != null) threadId = snap.threadId;
+                    } catch (Throwable ignored) { }
+                }
                 return threadId;
             };
+            if (header == null) {
+                // IG 457 thread header is Compose (no direct_thread_header View exists):
+                // the View button can never be injected, but the upstream menu entries
+                // (export/jump) still register via ThreadHeaderMenu's long-press fallback.
+                if (FeatureFlags.jumpToFirstMessage) JumpToFirstMessageHook.inject(activity);
+                ChatExportHook.inject(activity);
+                return false;
+            }
             // History owns a title gesture and an independently optional shortcut. Keep upstream
             // export/jump/read entries in ThreadHeaderMenu; they must not depend on a history icon.
             ConversationMenuHook.refreshAll();

@@ -61,7 +61,13 @@ public class JumpToFirstMessageHook {
                 actionBarEndId = a.getResources().getIdentifier("action_bar_end_action_buttons", "id", a.getPackageName());
             }
             View header = threadHeaderId != 0 ? a.findViewById(threadHeaderId) : null;
-            if (header == null) return false;
+            // Header may be Compose (457): registration still proceeds — ThreadHeaderMenu
+            // falls back to its header long-press gesture when no View button can be placed.
+            if (header == null && !ThreadHeaderMenu.has(a, "jump")) {
+                ThreadHeaderMenu.add(a, "jump", I18n.t(a, R.string.ig_jump_first_message), () -> toggle(a));
+                ModuleLog.line("(IE|JumpFirst) ✅ added to the thread menu (fallback)");
+                return true;
+            }
             if (ThreadHeaderMenu.has(a, "jump")) return true;
             ThreadHeaderMenu.add(a, "jump", I18n.t(a, R.string.ig_jump_first_message), () -> toggle(a));
             ModuleLog.line("(IE|JumpFirst) ✅ added to the thread menu");
@@ -87,8 +93,39 @@ public class JumpToFirstMessageHook {
         }
         View list = findMessageList(a.getWindow().getDecorView());
         if (list == null) {
-            ModuleLog.line("(IE|JumpFirst) ⚠️ message list not found");
-            if (onDone != null) onDone.run();
+            // Compose message list (457): no scrollable View exists. Drive it with
+            // synthetic upward swipes on the decor until the load settles or caps out.
+            ModuleLog.line("(IE|JumpFirst) ⚠️ message list not found — synthetic swipe fallback");
+            final View decor = a.getWindow().getDecorView();
+            final long startedAt = System.currentTimeMillis();
+            running = new Runnable() {
+                @Override
+                public void run() {
+                    if (running != this) return;
+                    if (System.currentTimeMillis() - startedAt > 12_000) {
+                        running = null;
+                        if (onDone != null) onDone.run();
+                        return;
+                    }
+                    try {
+                        float cx = decor.getWidth() / 2f;
+                        float y0 = decor.getHeight() * 0.72f, y1 = decor.getHeight() * 0.30f;
+                        long now = android.os.SystemClock.uptimeMillis();
+                        android.view.MotionEvent down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, cx, y0, 0);
+                        decor.dispatchTouchEvent(down); down.recycle();
+                        for (int i = 1; i <= 6; i++) {
+                            android.view.MotionEvent mv = android.view.MotionEvent.obtain(now, now + i * 30L,
+                                    android.view.MotionEvent.ACTION_MOVE, cx, y0 + (y1 - y0) * i / 6f, 0);
+                            decor.dispatchTouchEvent(mv); mv.recycle();
+                        }
+                        android.view.MotionEvent up = android.view.MotionEvent.obtain(now, now + 210,
+                                android.view.MotionEvent.ACTION_UP, cx, y1, 0);
+                        decor.dispatchTouchEvent(up); up.recycle();
+                    } catch (Throwable ignored) { }
+                    MAIN.postDelayed(this, 350);
+                }
+            };
+            MAIN.post(running);
             return;
         }
         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_jump_first_loading), Toast.LENGTH_SHORT).show();

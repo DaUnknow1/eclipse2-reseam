@@ -80,6 +80,10 @@ public class ChatExportHook {
     /** the viewer's user id, found next to the participants (set by {@link #participants}) */
     private static volatile String selfId;
     private static final Map<Object, Boolean> STORES = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Most recently constructed store — on 457 the open thread is a Compose host whose
+     *  thread id resolvers (tracker/intent/snapshot) all come up empty, while its store
+     *  is constructed right at thread open. */
+    private static volatile Object lastStore;
     private static Method messagesMethod, serializer, factoryWriterMethod;
     private static Class<?> factoryClass;
 
@@ -99,7 +103,7 @@ public class ChatExportHook {
             for (Constructor<?> c : store.getDeclaredConstructors()) {
                 XposedBridge.hookMethod(c, new XC_MethodHook() {
                     @Override
-                    protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method); STORES.put(param.thisObject, Boolean.TRUE); }
+                    protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method); STORES.put(param.thisObject, Boolean.TRUE); lastStore = param.thisObject; }
                 });
             }
             for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
@@ -855,7 +859,11 @@ public class ChatExportHook {
     /** The live store for exactly this thread (its graph holds the thread id). Never guesses: stores of
      *  other chats (inbox prefetch) stay alive too, so without a confirmed match nothing is exported. */
     private static Object findStore(String threadId) {
-        if (threadId == null) return null;
+        if (threadId == null) {
+            Object s = lastStore;
+            if (s != null) ModuleLog.line(TAG + "store fallback: last constructed store (threadId unresolved)");
+            return s;
+        }
         Object[] all;
         synchronized (STORES) { all = STORES.keySet().toArray(); }
         for (Object s : all) if (s != null && graphHasString(s, threadId)) return s;
