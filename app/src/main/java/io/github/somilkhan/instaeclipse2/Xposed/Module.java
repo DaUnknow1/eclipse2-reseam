@@ -133,6 +133,10 @@ public class Module {
 
                     // Initialize DexKitBridge with the target app's APK
                     dexKitBridge = DexKitBridge.create(lpparam.appInfo.sourceDir);
+                    // 457 string-table lookups need the APK path to read switch
+                    // tables (the offline harness inits this too — without it
+                    // table fallbacks like MaxUploadQuality never resolve).
+                    io.github.somilkhan.instaeclipse2.utils.core.StringTables.init(lpparam.appInfo.sourceDir);
                     // ModuleLog.line("DexKitBridge initialized with target APK: " + lpparam.appInfo.sourceDir);
                 }
 
