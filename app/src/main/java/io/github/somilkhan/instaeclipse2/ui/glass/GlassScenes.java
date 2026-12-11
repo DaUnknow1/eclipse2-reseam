@@ -9,6 +9,12 @@ import io.github.somilkhan.instaeclipse2.R;
  * palette and light/dark mode with no per-scene override. On API 31+ the same
  * slots take the system dynamic-color scheme; below that, XML vectors (like
  * every other ?attr vector icon in the app) stay on the static palette.
+ *
+ * <p>Monochrome Glass: the scenes use {@code colorOnSurface} for the accent
+ * dots/badges the prototype paints in {@code --accent} (coral) and
+ * {@code colorSurface} for the dot on top of an accent pill, so every tile
+ * illustration is black/white/grey in both themes. Material stickers are
+ * separate drawables ({@link IconMap#stickerFor}) and are untouched.
  */
 public final class GlassScenes {
     private GlassScenes() {}
@@ -34,6 +40,7 @@ public final class GlassScenes {
             case "interactions": return R.drawable.glass_scene_interactions;
             case "profiles": return R.drawable.glass_scene_profiles;
             case "app": return R.drawable.glass_scene_app;
+            case "appstyle": return R.drawable.glass_scene_appstyle;
             case "dev": return R.drawable.glass_scene_dev;
             default: return 0;
         }

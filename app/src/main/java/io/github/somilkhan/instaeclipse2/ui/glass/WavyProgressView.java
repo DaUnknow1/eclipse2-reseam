@@ -13,12 +13,15 @@ import android.view.animation.PathInterpolator;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import io.github.somilkhan.instaeclipse2.R;
+
 /**
  * Material 3 Expressive wavy linear progress (indeterminate), after the
  * reference specs: 40dp wavelength, 3dp amplitude, 4dp track with round
  * caps, two active segments on a 2000ms cycle, wave phase drifting at
- * 40dp/s. Colors come from the theme (colorPrimary active,
- * colorSecondaryContainer track) so palettes/dynamic color apply.
+ * 40dp/s. Colors come from the theme (colorPrimary active in Material,
+ * ieOnSurface ink in Glass, colorSecondaryContainer track) so
+ * palettes/dynamic color apply.
  * Animation respects reduced-motion / the screen-animations setting:
  * when off it draws one static wave segment and never animates.
  */
@@ -58,8 +61,13 @@ public class WavyProgressView extends View {
         activePaint.setStyle(Paint.Style.STROKE);
         activePaint.setStrokeWidth(TRACK_DP * density);
         activePaint.setStrokeCap(Paint.Cap.ROUND);
+        // Monochrome Glass: the active wave is ink (ieOnSurface) in Glass
+        // mode; Material keeps the theme accent. The track stays the muted
+        // secondary-container tone in both modes.
         activePaint.setColor(Appearance.color(context,
-                com.google.android.material.R.attr.colorPrimary));
+                Appearance.isMaterial3(context)
+                        ? com.google.android.material.R.attr.colorPrimary
+                        : R.attr.ieOnSurface));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         setLayerType(LAYER_TYPE_HARDWARE, null);
     }

@@ -306,7 +306,9 @@ public class AppearanceActivity extends AppCompatActivity {
     private TextView sectionLabel(Context ctx, String text) {
         TextView label = new TextView(ctx);
         label.setTextAppearance(R.style.TextAppearance_IE_Footnote);
-        label.setTextColor(Appearance.color(ctx, R.attr.iePrimary));
+        // Monochrome Glass: section labels are ink; Material keeps the accent label.
+        label.setTextColor(Appearance.color(ctx, Appearance.isMaterial3(ctx)
+                ? R.attr.iePrimary : R.attr.ieOnSurface));
         label.setText(text.toUpperCase(Locale.ROOT));
         label.setPadding(dp(8), dp(14), dp(8), dp(6));
         return label;
@@ -343,9 +345,15 @@ public class AppearanceActivity extends AppCompatActivity {
         row.setClickable(true);
         row.setFocusable(true);
 
+        // Monochrome Glass: the selected row's badge is a solid ink chip
+        // with an inverse glyph; Material keeps the accent badge.
+        boolean glass = !Appearance.isMaterial3(ctx);
         View badge = iconBadge(ctx, iconRes,
-                Appearance.color(ctx, selected ? R.attr.iePrimary : R.attr.ieSurfaceVariant),
-                Appearance.color(ctx, selected ? R.attr.ieOnPrimary
+                Appearance.color(ctx, selected
+                        ? (glass ? R.attr.ieOnSurface : R.attr.iePrimary)
+                        : R.attr.ieSurfaceVariant),
+                Appearance.color(ctx, selected
+                        ? (glass ? R.attr.ieSurface : R.attr.ieOnPrimary)
                         : com.google.android.material.R.attr.colorOnSurfaceVariant));
         row.addView(badge, new LinearLayout.LayoutParams(dp(36), dp(36)));
 
@@ -366,17 +374,17 @@ public class AppearanceActivity extends AppCompatActivity {
         textsLp.setMarginStart(dp(16));
         row.addView(texts, textsLp);
 
-        // Filled check circle (Mornye SettingsChoiceMark).
+        // Filled check circle (Mornye SettingsChoiceMark): ink in Glass, accent in Material.
         FrameLayout checkWrap = new FrameLayout(ctx);
         GradientDrawable checkBg = new GradientDrawable();
         checkBg.setShape(GradientDrawable.OVAL);
-        checkBg.setColor(Appearance.color(ctx, R.attr.iePrimary));
+        checkBg.setColor(Appearance.color(ctx, glass ? R.attr.ieOnSurface : R.attr.iePrimary));
         checkWrap.setBackground(checkBg);
         checkWrap.setVisibility(selected ? View.VISIBLE : View.INVISIBLE);
         ImageView check = new ImageView(ctx);
         check.setImageResource(R.drawable.ic_ui_check);
         check.setImageTintList(ColorStateList.valueOf(
-                Appearance.color(ctx, R.attr.ieOnPrimary)));
+                Appearance.color(ctx, glass ? R.attr.ieSurface : R.attr.ieOnPrimary)));
         checkWrap.addView(check, new FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER));
         checkWrap.setTag("appearance_check");
         checkWrap.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -455,12 +463,13 @@ public class AppearanceActivity extends AppCompatActivity {
 
         Slider slider = new Slider(ctx);
         if (Appearance.glassEffects(ctx)) {
+            // Monochrome Glass: slider track + thumb are ink, not the accent.
             slider.setTrackTintList(ColorStateList.valueOf(
-                    Appearance.color(ctx, R.attr.iePrimary)));
+                    Appearance.color(ctx, R.attr.ieOnSurface)));
             slider.setTrackInactiveTintList(ColorStateList.valueOf(
                     Appearance.color(ctx, R.attr.ieGlassFillRaised)));
             slider.setThumbTintList(ColorStateList.valueOf(
-                    Appearance.color(ctx, R.attr.iePrimary)));
+                    Appearance.color(ctx, R.attr.ieOnSurface)));
             slider.setTickTintList(ColorStateList.valueOf(
                     Appearance.color(ctx, R.attr.ieGlassFillRaised)));
         }
@@ -593,14 +602,15 @@ public class AppearanceActivity extends AppCompatActivity {
                 new int[]{checkedFg, uncheckedFg}));
         button.setIconTint(ColorStateList.valueOf(uncheckedFg));
         if (!Appearance.isMaterial3(ctx)) {
-            // Glass segmented: translucent track, saturated primary selection.
+            // Glass segmented: translucent track, solid ink selection with
+            // inverse label (prototype .chip[aria-pressed="true"]).
             button.setBackgroundTintList(new ColorStateList(
                     new int[][]{{android.R.attr.state_checked}, {}},
-                    new int[]{Appearance.color(ctx, R.attr.iePrimary),
+                    new int[]{Appearance.color(ctx, R.attr.ieOnSurface),
                             Appearance.color(ctx, R.attr.ieGlassFillRaised)}));
             button.setTextColor(new ColorStateList(
                     new int[][]{{android.R.attr.state_checked}, {}},
-                    new int[]{Appearance.color(ctx, R.attr.ieOnPrimary), uncheckedFg}));
+                    new int[]{Appearance.color(ctx, R.attr.ieSurface), uncheckedFg}));
             button.setStrokeColor(ColorStateList.valueOf(android.graphics.Color.TRANSPARENT));
             button.setStrokeWidth(0);
         }
@@ -802,8 +812,13 @@ public class AppearanceActivity extends AppCompatActivity {
         column.addView(sub);
 
         boolean night = Appearance.isNight(ctx);
+        // Monochrome Glass: the clarity demo backdrop is a greyscale gradient
+        // (ink → grey → surface) instead of the accent/teal/tan one — it
+        // still demonstrates translucency, with no colour in Glass mode.
         int[] gradientColors = {
-                Appearance.color(ctx, R.attr.iePrimary), 0xFF277F94, 0xFFC69756};
+                Appearance.color(ctx, R.attr.ieOnSurface),
+                Appearance.color(ctx, R.attr.ieOnSurfaceVariant),
+                Appearance.color(ctx, R.attr.ieSurface)};
         if (!night) {
             for (int i = 0; i < gradientColors.length; i++) {
                 gradientColors[i] = mixWhite(gradientColors[i], 0.4f);
@@ -855,12 +870,13 @@ public class AppearanceActivity extends AppCompatActivity {
 
         Slider slider = new Slider(ctx);
         if (Appearance.glassEffects(ctx)) {
+            // Monochrome Glass: clarity slider track + thumb are ink.
             slider.setTrackTintList(ColorStateList.valueOf(
-                    Appearance.color(ctx, R.attr.iePrimary)));
+                    Appearance.color(ctx, R.attr.ieOnSurface)));
             slider.setTrackInactiveTintList(ColorStateList.valueOf(
                     Appearance.color(ctx, R.attr.ieGlassFillRaised)));
             slider.setThumbTintList(ColorStateList.valueOf(
-                    Appearance.color(ctx, R.attr.iePrimary)));
+                    Appearance.color(ctx, R.attr.ieOnSurface)));
             slider.setTickTintList(ColorStateList.valueOf(
                     Appearance.color(ctx, R.attr.ieGlassFillRaised)));
         }
@@ -1073,7 +1089,7 @@ public class AppearanceActivity extends AppCompatActivity {
         ImageView destIcon = new ImageView(ctx);
         destIcon.setImageResource(R.drawable.ic_ui_home);
         destIcon.setImageTintList(ColorStateList.valueOf(
-                Appearance.color(ctx, R.attr.iePrimary)));
+                Appearance.color(ctx, R.attr.ieOnSurface)));
         dest.addView(destIcon, new LinearLayout.LayoutParams(dp(24), dp(24)));
         TextView destText = new TextView(ctx);
         destText.setTextAppearance(R.style.TextAppearance_IE_Body);
@@ -1113,14 +1129,17 @@ public class AppearanceActivity extends AppCompatActivity {
             item.setGravity(Gravity.CENTER_HORIZONTAL);
             item.setPadding(0, dp(6), 0, dp(6));
             if (selected) {
+                // Monochrome Glass: the selected nav item sits on a raised
+                // glass pill with an ink glyph/label (mirrors GlassNavPill,
+                // whose selected item is ieOnSurface).
                 GradientDrawable pill = new GradientDrawable();
                 pill.setShape(GradientDrawable.RECTANGLE);
                 pill.setCornerRadius(dp(20));
-                pill.setColor(Appearance.color(ctx, R.attr.iePrimaryContainer));
+                pill.setColor(Appearance.color(ctx, R.attr.ieGlassFillRaised));
                 item.setBackground(pill);
             }
             int tint = selected
-                    ? Appearance.color(ctx, R.attr.iePrimary)
+                    ? Appearance.color(ctx, R.attr.ieOnSurface)
                     : Appearance.color(ctx, R.attr.ieOnSurfaceVariant);
             ImageView icon = new ImageView(ctx);
             icon.setImageResource(selected && filled ? filledIcons[i] : icons[i]);

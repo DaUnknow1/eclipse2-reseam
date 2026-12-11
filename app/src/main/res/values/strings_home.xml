@@ -43,6 +43,7 @@
     <string name="glass_kpi_delta_ads_off">● Ads &amp; Tracking</string>
     <string name="glass_kpi_delta_downloader">↑ Downloader</string>
     <string name="glass_kpi_delta_hidden_requests">↑ Hidden requests</string>
+    <string name="glass_kpi_delta_older_than">Older than %1$s</string>
 
     <string name="home_action_launch">Launch</string>
     <string name="home_action_launch_instagram">Launch Instagram</string>
@@ -66,4 +67,39 @@
     <string name="home_status_module_unconfirmed_short">Unconfirmed</string>
     <string name="home_status_not_installed_short">Not installed</string>
     <string name="home_compat_value_short">%1$s</string>
+
+    <!-- v6 dashboard: big title, Module row + dialog -->
+    <string name="home_dashboard_title">Dashboard</string>
+    <string name="home_module_pill">Module</string>
+    <string name="home_module_dialog_title">Module status</string>
+    <string name="home_module_dialog_loaded">Module loaded</string>
+    <string name="home_module_dialog_unconfirmed">Module not confirmed — open Instagram and try again</string>
+    <string name="home_module_dialog_instagram">Instagram: %1$s</string>
+    <string name="home_module_dialog_package">Package: %1$s</string>
+
+    <!-- v6 dashboard (friend design): palette-driven gradient + cards.
+         "MyInsta" in the picture is the install's variant label — the real
+         label comes from CommonUtils.getVariantLabel (Official for the
+         official package). -->
+    <string name="glass_v6_title">Eclipse</string>
+    <string name="glass_v6_edit">Edit</string>
+    <string name="glass_v6_open">Open</string>
+    <string name="glass_v6_ig_label">Instagram · %1$s</string>
+    <string name="glass_v6_ig_plain">Instagram</string>
+    <string name="glass_v6_contributors_note">Maintained by @somilkhan · Original by @reso7200</string>
+    <string name="glass_v6_checked_on">Checked on %1$s</string>
+    <string name="glass_v6_privacy_count">%1$d of 4</string>
+    <string name="glass_v6_privacy_on">Privacy on</string>
+    <string name="glass_v6_updates_version">Eclipse v%1$s</string>
+    <string name="glass_v6_restart">Restart Instagram</string>
+    <string name="glass_v6_dm_seen">DM seen</string>
+    <string name="glass_v6_stories">Stories</string>
+    <string name="glass_v6_ads">Ads</string>
+    <string name="glass_v7_detected_apps">Detected Instagram apps \u203a</string>
+    <string name="glass_v7_detected_title">Detected Instagram apps</string>
+    <string name="glass_v7_detected_none">No supported Instagram app was detected on this device.</string>
+    <string name="glass_v7_detected_use">Use this</string>
+    <string name="glass_v7_detected_entry">%1$s \u00b7 %2$s \u2014 v%3$s</string>
+    <string name="glass_v6_backup_choice">Back up settings</string>
+    <string name="glass_v6_restore_choice">Restore settings</string>
 </resources>

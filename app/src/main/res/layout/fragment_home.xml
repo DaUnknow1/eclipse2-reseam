@@ -78,6 +78,19 @@
                 android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
+        <!-- Glass-only v4 big title (prototype "Dashboard"). GONE by default;
+             shown in Glass in HomeFragment; Material keeps the header title. -->
+        <TextView
+            android:id="@+id/home_dashboard_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="16dp"
+            android:text="@string/home_dashboard_title"
+            android:textSize="@dimen/glass_dashboard_title_text_size"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <!-- ============ STATUS CARD ============ -->
         <io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView
             android:id="@+id/instagram_status_card"
@@ -193,6 +206,30 @@
                             android:text="@string/checking_instagram"
                             android:textAlignment="viewStart"
                             android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+                        <!-- v4 Glass: divider + "Multiple versions detected"
+                             segment of the one status pill (shown in Glass
+                             only when several Instagram builds are installed;
+                             the pill tap then opens the version picker). -->
+                        <View
+                            android:id="@+id/home_status_pill_divider"
+                            android:layout_width="1dp"
+                            android:layout_height="16dp"
+                            android:layout_marginStart="10dp"
+                            android:background="?attr/ieSeparator"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/home_status_pill_multi"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:text="@string/multiple_versions_detected"
+                            android:textAlignment="viewStart"
+                            android:textAppearance="?attr/textAppearanceTitleSmall"
+                            android:visibility="gone" />
                     </LinearLayout>
 
                     <TextView
@@ -284,6 +321,7 @@
                         android:textColor="?attr/colorOnSurfaceVariant" />
 
                     <ImageView
+                        android:id="@+id/home_compat_chevron"
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         android:layout_marginStart="4dp"
@@ -335,6 +373,51 @@
             </LinearLayout>
         </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
 
+        <!-- Glass-only v4 row under the status card: Module pill (opens live
+             module status), right-aligned. (v5: the "v1.0" version pill is
+             gone.) GONE by default; shown + wired in Glass in HomeFragment. -->
+        <LinearLayout
+            android:id="@+id/home_module_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:id="@+id/home_module_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_pill_glass"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="18dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_ui_view_grid"
+                    app:tint="?attr/colorOnSurface" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/home_module_pill"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- Glass-only KPI segment (GlassSegmentedControl, built in
              HomeFragment.bindGlassKpis); gone in Material mode. -->
         <FrameLayout
@@ -342,21 +425,21 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/glass_kpi_gap"
-            android:layout_marginBottom="@dimen/glass_kpi_gap"
+            android:layout_marginBottom="@dimen/glass_segmented_margin_bottom"
             android:visibility="gone" />
 
-        <!-- Glass-only KPI strip (GlassKpiCard x4, built in HomeFragment.bindGlassKpis);
-             gone in Material mode so the layout is pixel-identical there. -->
-        <GridLayout
+        <!-- Glass-only KPI panel (GlassKpiPanel, two tiles in one row, built
+             in HomeFragment.bindGlassKpis); gone in Material mode so the
+             layout is pixel-identical there. -->
+        <FrameLayout
             android:id="@+id/home_glass_kpis"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:columnCount="2"
-            android:rowCount="2"
             android:visibility="gone" />
 
         <!-- ============ QUICK ACTIONS (redesigned: one primary, two secondary, one tertiary) ============ -->
         <TextView
+            android:id="@+id/home_quick_actions_label"
             style="@style/IeHomeSection"
             android:text="@string/home_section_quick_actions" />
 
@@ -434,6 +517,7 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/home_secondary_actions_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -610,6 +694,7 @@
                 android:tooltipText="@string/home_shortcuts_edit">
 
                 <ImageView
+                    android:id="@+id/home_shortcuts_edit_icon"
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:layout_gravity="center"
@@ -693,6 +778,7 @@
                     android:paddingEnd="12dp">
 
                     <ImageView
+                        android:id="@+id/home_logs_row_icon"
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:contentDescription="@null"
@@ -746,6 +832,7 @@
                     android:paddingEnd="12dp">
 
                     <ImageView
+                        android:id="@+id/home_backup_row_icon"
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:contentDescription="@null"

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v8 Glass dashboard: guide-card icon circle. Solid is the palette's
+     ieOnSurface, resolved against the dark palette variant the v6 layout
+     is inflated with — the same white circle as an ON toggle, never a
+     hardcoded hex. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="?attr/ieOnSurface" />
+</shape>

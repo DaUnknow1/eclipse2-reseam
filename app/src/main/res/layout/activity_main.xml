@@ -165,18 +165,10 @@
         android:maxWidth="480dp"
         app:ieMenu="@menu/bottom_navigation_menu" />
 
-    <!-- Material 3 style navigation (Appearance studio); shown instead of the pill. -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/material_navigation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="?attr/colorSurfaceContainer"
-        android:visibility="gone"
-        app:itemIconSize="22dp"
-        app:itemTextAppearanceActive="@style/TextAppearance.IE.NavLabelActive"
-        app:itemTextAppearanceInactive="@style/TextAppearance.IE.NavLabelInactive"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/bottom_navigation_menu" />
+    <!-- Single bottom nav in both modes: the GlassNavPill. Glass mode
+         renders it frosted (v7: restored after v6's text dock; less-glass
+         1.5dp blur, four tabs + theme moon); Material mode renders it as
+         a solid ink pill (setSolid). The stock BottomNavigationView was
+         deleted in v4. -->
 
 </FrameLayout>

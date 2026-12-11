@@ -80,7 +80,10 @@ public class IosSwitch extends MaterialSwitch {
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         material = !Appearance.glassEffects(context);
         offColor = Appearance.color(context, R.attr.ieSwitchTrackOff);
-        onColor = Appearance.color(context, R.attr.ieSwitchOn);
+        // Monochrome Glass: the "on" track is ink (prototype --switch-on is
+        // --ink: #121414 light / #F4F4F2 dark), not the palette accent. The
+        // Material branch returns early above, so this only ever paints Glass.
+        onColor = Appearance.color(context, R.attr.ieOnSurface);
         pos = isChecked() ? 1f : 0f;
         if (material) {
             // Stock Material 3 switch: keep the style's thumb/track drawables,
@@ -116,9 +119,9 @@ public class IosSwitch extends MaterialSwitch {
         ready = true;
     }
 
-    /** Override the "on" colour (e.g. theme customizer accent). 0 resets to systemGreen. */
+    /** Override the "on" colour. 0 resets to the monochrome Glass ink (ieOnSurface). */
     public void setOnColor(int color) {
-        onColor = color != 0 ? color : Appearance.color(getContext(), R.attr.ieSwitchOn);
+        onColor = color != 0 ? color : Appearance.color(getContext(), R.attr.ieOnSurface);
         invalidate();
     }
 

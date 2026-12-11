@@ -249,7 +249,8 @@ public final class TabReveal {
             setFocusable(false);
             this.cx = cx;
             this.cy = cy;
-            int accent = Appearance.color(c, io.github.somilkhan.instaeclipse2.R.attr.iePrimary);
+            // Monochrome Glass: the tab-reveal light ring is ink, not the accent.
+            int accent = Appearance.color(c, io.github.somilkhan.instaeclipse2.R.attr.ieOnSurface);
             int[] b = {accent, accent, accent};
             sweep = new SweepGradient(cx, cy, new int[]{b[0], b[1], b[2], b[1], b[0]}, null);
             glow.setStyle(Paint.Style.STROKE);

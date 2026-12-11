@@ -247,7 +247,8 @@ public final class CompanionEntrance {
             this.cy = cy;
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(1.5f * density);
-            paint.setColor(Appearance.color(context, io.github.somilkhan.instaeclipse2.R.attr.iePrimary));
+            // Monochrome Glass: the entrance ripple ring is ink, not the accent.
+            paint.setColor(Appearance.color(context, io.github.somilkhan.instaeclipse2.R.attr.ieOnSurface));
             setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 

@@ -17,6 +17,8 @@
     </declare-styleable>
     <declare-styleable name="GlassNavPill">
         <attr name="ieMenu" format="reference" />
+        <!-- Solid finish (Material mode): opaque ieOnSurface fill, no blur. -->
+        <attr name="ieSolid" format="boolean" />
     </declare-styleable>
     <!-- Companion palette tokens. Theme.InstaEclipse maps each attr to the default
          ie_* color; Appearance palette overlays remap them per palette. Code and

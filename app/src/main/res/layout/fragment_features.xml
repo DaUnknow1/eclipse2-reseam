@@ -105,11 +105,20 @@
                 android:textAppearance="?attr/textAppearanceBodyLarge" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- Prototype .view-toggle track pill (Glass only; in Material the wrapper
+             stays background-less so the pair looks exactly as before). -->
+        <LinearLayout
+            android:id="@+id/view_toggle_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
         <ImageButton
             android:id="@+id/btn_view_list"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginStart="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/menu_view_list"
             android:src="@drawable/ic_ui_view_list" />
@@ -121,6 +130,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/menu_view_grid"
             android:src="@drawable/ic_ui_view_grid" />
+        </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 

@@ -18,6 +18,7 @@ import org.robolectric.annotation.Config;
 
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill;
 
 /**
  * Appearance studio plumbing: defaults reproduce the original look, palette
@@ -152,20 +153,19 @@ public class AppearanceThemeTest {
     }
 
     @Test
-    public void material3StyleShowsStockNavBar() {
+    public void material3StyleShowsSolidNavPill() {
         Appearance.setStyle(base, Appearance.Style.MATERIAL3);
         org.robolectric.android.controller.ActivityController<io.github.somilkhan.instaeclipse2.MainActivity> controller =
                 org.robolectric.Robolectric.buildActivity(io.github.somilkhan.instaeclipse2.MainActivity.class);
         io.github.somilkhan.instaeclipse2.MainActivity activity = controller.create().get();
-        android.view.View pill = activity.findViewById(R.id.bottom_navigation);
-        android.view.View bar = activity.findViewById(R.id.material_navigation);
-        assertEquals(android.view.View.GONE, pill.getVisibility());
-        assertEquals(android.view.View.VISIBLE, bar.getVisibility());
+        // Unified nav: the same pill view in both styles; Material renders
+        // it solid, Glass keeps the frosted finish.
+        GlassNavPill pill = activity.findViewById(R.id.bottom_navigation);
+        assertEquals(android.view.View.VISIBLE, pill.getVisibility());
+        assertTrue("Material style must use the solid finish", pill.isSolid());
         activity.selectTab(R.id.nav_help);
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
-        assertEquals(R.id.nav_help, bar.getId() == R.id.material_navigation
-                ? ((com.google.android.material.bottomnavigation.BottomNavigationView) bar)
-                        .getSelectedItemId() : -1);
+        assertEquals(R.id.nav_help, pill.getSelectedItemId());
         controller.pause().stop().destroy();
     }
 

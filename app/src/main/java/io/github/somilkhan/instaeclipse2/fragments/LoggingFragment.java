@@ -231,6 +231,10 @@ public class LoggingFragment extends Fragment {
         adapter.colorError = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorError);
         adapter.colorWarn = Appearance.color(requireContext(), R.attr.ieLogWarn);
         adapter.colorOk = Appearance.color(requireContext(), R.attr.ieLogOk);
+        // Monochrome Glass: the level label/dot/text is ink (the ERROR/WARN/
+        // OK/INFO label text carries the meaning); Material keeps the semantic
+        // red/amber/green. INFO stays the grey variant in both modes.
+        adapter.glassLevelColor = Appearance.color(requireContext(), R.attr.ieOnSurface);
         // Level pill containers: error uses the M3 error-container tone; ok/warn/info are
         // blends of the level color over the surface container so they follow every palette.
         Context ctx = requireContext();
@@ -269,6 +273,12 @@ public class LoggingFragment extends Fragment {
         if (!Appearance.isMaterial3(requireContext())) {
             // Glass only: prototype .chip styling + 48dp touch targets on the tools.
             io.github.somilkhan.instaeclipse2.ui.glass.GlassChips.styleChipGroup(group);
+            // Monochrome Glass: the empty-state glyph is ink, not the coral XML tint.
+            View emptyIcon = view.findViewById(R.id.logs_empty_icon);
+            if (emptyIcon instanceof ImageView) {
+                ((ImageView) emptyIcon).setImageTintList(ColorStateList.valueOf(
+                        Appearance.color(requireContext(), R.attr.ieOnSurface)));
+            }
             int minTouch = getResources().getDimensionPixelSize(R.dimen.glass_chip_min_height);
             for (int id : new int[]{R.id.logs_refresh, R.id.logs_copy,
                     R.id.logs_save, R.id.logs_clear}) {
@@ -989,7 +999,7 @@ public class LoggingFragment extends Fragment {
         List<Entry> items = new ArrayList<>();
         int colorInfo, colorOk, colorWarn, colorError;
         int containerInfo, containerOk, containerWarn, containerError;
-        int glassPillColor, glassPillStroke;
+        int glassPillColor, glassPillStroke, glassLevelColor;
         int rowMaterialColor;
         boolean materialRows;
 
@@ -1046,6 +1056,11 @@ public class LoggingFragment extends Fragment {
                 case KIND_OK: fg = colorOk; container = containerOk; label = "OK"; break;
                 default: fg = colorInfo; container = containerInfo; label = "INFO"; break;
             }
+            // Monochrome Glass: ERROR/WARN/OK rows read in ink (the label
+            // text carries the level); INFO stays grey. Material keeps the
+            // semantic colours. The pill background is already the grey
+            // glassPillColor in Glass (see below).
+            if (!materialRows && e.kind != KIND_INFO) fg = glassLevelColor;
             holder.text.setTextColor(fg);
             holder.levelLabel.setText(label);
             holder.levelLabel.setTextColor(fg);

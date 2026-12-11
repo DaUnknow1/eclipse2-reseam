@@ -9,12 +9,12 @@
     <group android:rotation="8" android:pivotX="126" android:pivotY="63">
         <path android:pathData="M116.0 38.0h20.0a8.0 8.0 0 0 1 8.0 8.0v34.0a8.0 8.0 0 0 1 -8.0 8.0h-20.0a8.0 8.0 0 0 1 -8.0 -8.0v-34.0a8.0 8.0 0 0 1 8.0 -8.0Z" android:fillColor="?attr/colorSurface" android:strokeColor="?attr/colorOnSurfaceVariant" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     </group>
-    <path android:pathData="M24 44l26 38M138 44l-26 38" android:strokeColor="?attr/colorPrimary" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M24 44l26 38M138 44l-26 38" android:strokeColor="?attr/colorOnSurface" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     <path android:pathData="M50.0 57.0a31.0 31.0 0 1 1 62.0 0a31.0 31.0 0 1 1 -62.0 0Z" android:fillColor="?attr/colorSurfaceContainer" android:strokeColor="?attr/colorOnSurface" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     <path android:pathData="M61.0 57.0a20.0 20.0 0 1 1 40.0 0a20.0 20.0 0 1 1 -40.0 0Z" android:strokeColor="?attr/colorOnSurface" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-    <path android:pathData="M75.0 57.0a6.0 6.0 0 1 1 12.0 0a6.0 6.0 0 1 1 -12.0 0Z" android:fillColor="?attr/colorPrimary"/>
+    <path android:pathData="M75.0 57.0a6.0 6.0 0 1 1 12.0 0a6.0 6.0 0 1 1 -12.0 0Z" android:fillColor="?attr/colorOnSurface"/>
     <path android:pathData="M81 20v9M81 85v9M44 57h9M109 57h9" android:strokeColor="?attr/colorOutline" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     <path android:pathData="M140.1 94.0a1.9 1.9 0 1 1 3.8 0a1.9 1.9 0 1 1 -3.8 0Z" android:fillColor="?attr/colorOutline"/>
     <path android:pathData="M16.1 22.0a1.9 1.9 0 1 1 3.8 0a1.9 1.9 0 1 1 -3.8 0Z" android:fillColor="?attr/colorOutline"/>
-    <path android:pathData="M27.8 16.0a2.2 2.2 0 1 1 4.4 0a2.2 2.2 0 1 1 -4.4 0Z" android:fillColor="?attr/colorPrimary"/>
+    <path android:pathData="M27.8 16.0a2.2 2.2 0 1 1 4.4 0a2.2 2.2 0 1 1 -4.4 0Z" android:fillColor="?attr/colorOnSurface"/>
 </vector>

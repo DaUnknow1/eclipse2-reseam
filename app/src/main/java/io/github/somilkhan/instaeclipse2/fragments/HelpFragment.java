@@ -75,6 +75,15 @@ public class HelpFragment extends Fragment {
         view.findViewById(R.id.appearance_row).setOnClickListener(v ->
                 appearanceLauncher.launch(new Intent(requireContext(),
                         io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity.class)));
+        // Monochrome Glass: the Appearance-row palette glyph is ink, not the
+        // coral XML tint; Material keeps the XML tint.
+        if (!Appearance.isMaterial3(requireContext())) {
+            View appearanceIcon = view.findViewById(R.id.appearance_row_icon);
+            if (appearanceIcon instanceof ImageView) {
+                ((ImageView) appearanceIcon).setImageTintList(ColorStateList.valueOf(
+                        Appearance.color(requireContext(), R.attr.ieOnSurface)));
+            }
+        }
         TextView appearanceEntrySub = view.findViewById(R.id.appearance_entry_sub);
         appearanceEntrySub.setText(getString(Appearance.dynamicColor(requireContext())
                         ? R.string.appearance_palette_wallpaper
@@ -214,8 +223,10 @@ public class HelpFragment extends Fragment {
 
     private View faqRow(LinearLayout parentCard, CharSequence question, CharSequence answer) {
         Context ctx = parentCard.getContext();
-        int pad = dp(16);
-        int gutter = dp(20);
+        boolean glassFaq = !Appearance.isMaterial3(ctx);
+        // Prototype .faq-q: 17px 18px padding; .faq-a p: 0 18px 18px.
+        int pad = glassFaq ? dp(17) : dp(16);
+        int gutter = glassFaq ? dp(18) : dp(20);
 
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.VERTICAL);
@@ -224,13 +235,20 @@ public class HelpFragment extends Fragment {
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setMinimumHeight(dp(52));
-        header.setPadding(gutter, pad, dp(12), pad);
+        header.setPadding(gutter, pad, glassFaq ? dp(18) : dp(12), pad);
         header.setBackgroundResource(resolveResId(ctx, android.R.attr.selectableItemBackground));
         header.setClickable(true);
         header.setFocusable(true);
 
         TextView q = new TextView(ctx);
         q.setTextAppearance(R.style.TextAppearance_IE_Headline);
+        if (glassFaq) {
+            // Prototype .faq-q: 16px/600/-.01em (Headline is 15.5sp/500).
+            q.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                    getResources().getDimension(R.dimen.glass_faq_question_text_size));
+            q.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(ctx, 600));
+            q.setLetterSpacing(-0.01f);
+        }
         q.setTextColor(MaterialColors.getColor(parentCard, com.google.android.material.R.attr.colorOnSurface));
         q.setText(question.toString());
         header.addView(q, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -246,8 +264,15 @@ public class HelpFragment extends Fragment {
 
         TextView a = new TextView(ctx);
         a.setTextAppearance(R.style.TextAppearance_IE_Subhead);
+        if (glassFaq) {
+            // Prototype .faq-a p: 15px, 1.55 line height (Subhead is 12.5sp/1.15).
+            a.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                    getResources().getDimension(R.dimen.glass_faq_answer_text_size));
+            a.setLineSpacing(0f, 1.55f);
+        } else {
+            a.setLineSpacing(0f, 1.15f);
+        }
         a.setTextColor(MaterialColors.getColor(parentCard, com.google.android.material.R.attr.colorOnSurfaceVariant));
-        a.setLineSpacing(0f, 1.15f);
         a.setText(answer);
         a.setPadding(gutter, 0, gutter, pad);
         a.setVisibility(View.GONE);
@@ -267,21 +292,24 @@ public class HelpFragment extends Fragment {
             boolean animated = Appearance.screenAnimations(requireContext()) && !Motion.reduceMotion();
             if (animated) {
                 // Animate the whole card so rows below slide smoothly.
+                // Prototype .faq-a: grid-template-rows .45s var(--spring) in
+                // Glass; Material keeps its 200ms EMPHASIZED.
                 ViewGroup root = (ViewGroup) parentCard.getParent().getParent();
                 TransitionManager.beginDelayedTransition(root != null ? root : parentCard,
-                        new AutoTransition().setDuration(Motion.scaledDuration(200))
-                                .setInterpolator(Motion.EMPHASIZED));
+                        new AutoTransition().setDuration(Motion.scaledDuration(glassFaq ? 450 : 200))
+                                .setInterpolator(glassFaq ? Motion.POWER3_OUT : Motion.EMPHASIZED));
             }
             a.setVisibility(expand ? View.VISIBLE : View.GONE);
-            // Glass chevron: 90deg (not 180deg), 400ms EMPHASIZED; Material keeps
-            // 180deg / 200ms. Any prior chevron animation is cancelled first and
-            // the rotation is reset to the exact target on end/cancel.
-            boolean glassFaq = !Appearance.isMaterial3(requireContext());
+            // Glass chevron: 90deg (not 180deg), 400ms; prototype .faq-q .chev
+            // is transform .4s var(--spring), so POWER3_OUT per the token map.
+            // Material keeps 180deg / 200ms EMPHASIZED. Any prior chevron
+            // animation is cancelled first and the rotation is reset to the
+            // exact target on end/cancel.
             float targetRotation = expand ? (glassFaq ? 90f : 180f) : 0f;
             chevron.animate().cancel();
             if (animated) {
                 chevron.animate().rotation(targetRotation)
-                        .setInterpolator(Motion.EMPHASIZED)
+                        .setInterpolator(glassFaq ? Motion.POWER3_OUT : Motion.EMPHASIZED)
                         .setDuration(Motion.scaledDuration(glassFaq ? 400 : 200))
                         .withEndAction(() -> chevron.setRotation(targetRotation)).start();
             } else {

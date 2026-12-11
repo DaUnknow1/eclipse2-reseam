@@ -50,8 +50,10 @@ public final class GlassPress {
     private static void press(View v, float scale) {
         if (!animationsOn(v)) return;
         v.animate().cancel();
+        // Prototype :active transform .18s var(--spring); --spring maps to
+        // POWER3_OUT per the token map.
         v.animate().scaleX(scale).scaleY(scale)
-                .setInterpolator(Motion.EMPHASIZED)
+                .setInterpolator(Motion.POWER3_OUT)
                 .setDuration(Motion.scaledDuration(180)).start();
     }
 
@@ -62,7 +64,7 @@ public final class GlassPress {
         }
         v.animate().cancel();
         v.animate().scaleX(1f).scaleY(1f)
-                .setInterpolator(Motion.EMPHASIZED)
+                .setInterpolator(Motion.POWER3_OUT)
                 .setDuration(Motion.scaledDuration(180)).start();
     }
 

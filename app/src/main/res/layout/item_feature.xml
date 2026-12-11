@@ -9,6 +9,7 @@
     android:focusable="true">
 
     <LinearLayout
+        android:id="@+id/row_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="52dp"

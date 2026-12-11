@@ -16,7 +16,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
-import io.github.somilkhan.instaeclipse2.ui.glass.GlassKpiCard;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassKpiPanel;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassPress;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassSegmentedControl;
 
@@ -94,17 +94,20 @@ public class GlassComponentsTest {
     }
 
     @Test
-    public void kpiCardDeltaHiddenWhenNone() {
+    public void kpiPanelDeltaHiddenWhenNone() {
         AppCompatActivity activity = activity();
-        GlassKpiCard card = new GlassKpiCard(activity);
-        card.setLabel("Features enabled");
-        card.setValue("42");
-        card.setDelta(null, GlassKpiCard.DeltaKind.NONE);
-        View delta = ReflectionHelpers.getField(card, "deltaView");
+        GlassKpiPanel panel = new GlassKpiPanel(activity);
+        GlassKpiPanel.Tile other = new GlassKpiPanel.Tile("Instagram version", "451.0.0.20.80", true,
+                null, GlassKpiPanel.DeltaKind.NONE, null, null);
+        panel.bind(new GlassKpiPanel.Tile("Features enabled", "42", false,
+                null, GlassKpiPanel.DeltaKind.NONE, null, null), other, false);
+        Object leftTile = ReflectionHelpers.getField(panel, "leftTile");
+        View delta = ReflectionHelpers.getField(leftTile, "deltaView");
         assertEquals(View.GONE, delta.getVisibility());
-        card.setDelta("+3", GlassKpiCard.DeltaKind.UP);
+        panel.bind(new GlassKpiPanel.Tile("Features enabled", "42", false,
+                "+3", GlassKpiPanel.DeltaKind.UP, null, null), other, false);
         assertEquals(View.VISIBLE, delta.getVisibility());
         assertTrue(delta instanceof android.widget.TextView);
-        assertEquals("+3", ((android.widget.TextView) delta).getText().toString());
+        assertEquals("\u2191 +3", ((android.widget.TextView) delta).getText().toString());
     }
 }

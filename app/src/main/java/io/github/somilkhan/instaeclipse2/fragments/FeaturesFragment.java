@@ -42,6 +42,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.color.MaterialColors;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -83,6 +84,8 @@ public class FeaturesFragment extends Fragment {
     /** Main menu as two-per-row tiles (UI-only pref shared in name with the in-Instagram menu). */
     private boolean gridView;
     private ImageButton btnViewList, btnViewGrid;
+    /** Prototype .view-toggle track pill wrapping the two buttons (Glass only). */
+    private View viewToggleGroup;
     /** Blob badge next to the header title while a category sub-menu is open (Material). */
     private ImageView ivHeaderBlob;
     private android.animation.ObjectAnimator headerBlobAnimator;
@@ -96,6 +99,7 @@ public class FeaturesFragment extends Fragment {
     private String pendingNotificationFeatureKey;
     private ActivityResultLauncher<Intent> locationPickerLauncher;
     private ActivityResultLauncher<Intent> themeCustomizerLauncher;
+    private ActivityResultLauncher<Intent> appearanceLauncher;
 
     private String currentMenu = "main";
     /** Adapter view type of a Grid-view tile (main menu, grid on). */
@@ -249,6 +253,15 @@ public class FeaturesFragment extends Fragment {
                     if ("theme".equals(currentMenu)) loadThemeMenu();
                 });
 
+        // Appearance page: same pattern as HelpFragment — a RESULT_OK choice
+        // re-themes the whole companion, so the activity recreates to apply it.
+        appearanceLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(), result -> {
+                    if (result.getResultCode() == Activity.RESULT_OK && isAdded()) {
+                        requireActivity().recreate();
+                    }
+                });
+
         // Crash-report folder: only the companion writes there (CrashReportProvider), so it is
         // not pushed to Instagram.
         crashDirPickerLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
@@ -356,6 +369,7 @@ public class FeaturesFragment extends Fragment {
         fabSave = fragmentView.findViewById(R.id.fab_save);
 
         tilSearch = fragmentView.findViewById(R.id.til_search);
+        viewToggleGroup = fragmentView.findViewById(R.id.view_toggle_group);
         btnViewList = fragmentView.findViewById(R.id.btn_view_list);
         btnViewGrid = fragmentView.findViewById(R.id.btn_view_grid);
         btnViewList.setOnClickListener(v -> setGridView(false));
@@ -509,6 +523,8 @@ public class FeaturesFragment extends Fragment {
         ImageView ivScene;
         /** Grid tile content column (null on list rows). */
         View tileContent;
+        /** List-row content column (null on grid tiles): Glass sets its padding per row kind. */
+        View rowContent;
         ImageView ivChevron;
         ImageView ivInfo;
         MaterialSwitch swToggle;
@@ -524,6 +540,7 @@ public class FeaturesFragment extends Fragment {
             ivIcon = v.findViewById(R.id.iv_icon);
             ivScene = v.findViewById(R.id.iv_scene);
             tileContent = v.findViewById(R.id.tile_content);
+            rowContent = v.findViewById(R.id.row_content);
             swToggle = v.findViewById(R.id.sw_toggle);
             cardView = (io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView) v;
         }
@@ -594,7 +611,29 @@ public class FeaturesFragment extends Fragment {
             }
 
             if (holder instanceof HeaderViewHolder) {
-                ((HeaderViewHolder) holder).tvHeader.setText(item.title);
+                HeaderViewHolder headerHolder = (HeaderViewHolder) holder;
+                headerHolder.tvHeader.setText(item.title);
+                if (!Appearance.isMaterial3(headerHolder.tvHeader.getContext())) {
+                    // Prototype .group-label: 13px/600, .13em tracking, 2px side
+                    // margins, 14px below. Main-menu labels: 16px top on the first,
+                    // 30px below (featureList rule); sub-menu labels follow the plain
+                    // .group-label rule (6px first, 32px below). Set on every bind:
+                    // headers recycle between main and sub-menus.
+                    boolean mainMenu = "main".equals(currentMenu);
+                    boolean first = position == 0;
+                    headerHolder.tvHeader.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                            getResources().getDimension(R.dimen.glass_header_text_size));
+                    headerHolder.tvHeader.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(headerHolder.tvHeader.getContext(), 600));
+                    headerHolder.tvHeader.setLetterSpacing(0.13f);
+                    int headerTopRes = mainMenu
+                            ? (first ? R.dimen.glass_header_padding_top_first : R.dimen.glass_header_padding_top)
+                            : (first ? R.dimen.glass_header_padding_top_sub_first : R.dimen.glass_header_padding_top_sub);
+                    headerHolder.tvHeader.setPaddingRelative(
+                            getResources().getDimensionPixelSize(R.dimen.glass_header_padding_side),
+                            getResources().getDimensionPixelSize(headerTopRes),
+                            getResources().getDimensionPixelSize(R.dimen.glass_header_padding_side),
+                            getResources().getDimensionPixelSize(R.dimen.glass_header_padding_bottom));
+                }
             } else if (holder instanceof ItemViewHolder) {
                 ItemViewHolder itemHolder = (ItemViewHolder) holder;
 
@@ -641,7 +680,10 @@ public class FeaturesFragment extends Fragment {
                         else bindTileGlyph(itemHolder.ivIcon, item.iconRes, item.accentColor);
                     }
                 } else {
-                    bindIcon(itemHolder.ivIcon, item.iconRes, item.accentColor);
+                    // Main-menu rows are the prototype's .feat-list rows (52px icon);
+                    // sub-menu rows are the generic .row (36px icon).
+                    bindIcon(itemHolder.ivIcon, item.iconRes, item.accentColor,
+                            !material3 && item.isCategory);
                 }
 
                 // Glass grouped rows: master switches stand out with accent bold text.
@@ -672,6 +714,42 @@ public class FeaturesFragment extends Fragment {
                         if (itemHolder.tileContent != null) {
                             itemHolder.tileContent.setMinimumHeight(tileMinHeight);
                         }
+                        // Prototype .feat-card: centered 20px/600 title, 15px desc
+                        // (min 64px), padding 24px 14px 22px, 14px grid gap.
+                        itemHolder.tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                                getResources().getDimension(R.dimen.glass_feat_title_text_size));
+                        itemHolder.tvTitle.setLetterSpacing(-0.015f);
+                        itemHolder.tvTitle.setGravity(android.view.Gravity.CENTER);
+                        itemHolder.tvTitle.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+                        itemHolder.tvSubtitle.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                                getResources().getDimension(R.dimen.glass_feat_desc_text_size));
+                        itemHolder.tvSubtitle.setGravity(android.view.Gravity.CENTER);
+                        itemHolder.tvSubtitle.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+                        itemHolder.tvSubtitle.setMinHeight(getResources()
+                                .getDimensionPixelSize(R.dimen.glass_feat_desc_min_height));
+                        // Prototype .feat-card .card-desc margin-top: 6px
+                        // (the XML default is 4dp).
+                        ViewGroup.LayoutParams descLp = itemHolder.tvSubtitle.getLayoutParams();
+                        if (descLp instanceof ViewGroup.MarginLayoutParams) {
+                            ((ViewGroup.MarginLayoutParams) descLp).topMargin = getResources()
+                                    .getDimensionPixelSize(R.dimen.glass_feat_desc_margin_top);
+                            itemHolder.tvSubtitle.setLayoutParams(descLp);
+                        }
+                        if (itemHolder.tileContent != null) {
+                            itemHolder.tileContent.setPadding(
+                                    getResources().getDimensionPixelSize(R.dimen.glass_feat_card_padding_side),
+                                    getResources().getDimensionPixelSize(R.dimen.glass_feat_card_padding_top),
+                                    getResources().getDimensionPixelSize(R.dimen.glass_feat_card_padding_side),
+                                    getResources().getDimensionPixelSize(R.dimen.glass_feat_card_padding_bottom));
+                        }
+                        ViewGroup.MarginLayoutParams tileLp =
+                                (ViewGroup.MarginLayoutParams) itemHolder.itemView.getLayoutParams();
+                        if (tileLp != null) {
+                            int tileMargin = getResources()
+                                    .getDimensionPixelSize(R.dimen.glass_feat_tile_margin);
+                            tileLp.setMargins(tileMargin, tileMargin, tileMargin, tileMargin);
+                            itemHolder.itemView.setLayoutParams(tileLp);
+                        }
                     } else {
                         itemHolder.cardView.setRadius(getResources().getDimension(R.dimen.glass_group_radius));
                     }
@@ -681,11 +759,31 @@ public class FeaturesFragment extends Fragment {
                     itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(), 600));
                 } else {
                     int defaultTextColor = MaterialColors.getColor(itemHolder.itemView, com.google.android.material.R.attr.colorOnSurface);
-                    // Per-row accent title colors are a Glass-mode (iOS list) trait; in
-                    // Material mode titles stay stock onSurface (color lives in the icon badge).
-                    itemHolder.tvTitle.setTextColor(!material3 && item.textColor != 0 ? item.textColor : defaultTextColor);
-                    itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(),
-                            itemHolder.tvCount != null ? 600 : 400)); // tile titles are bold, as in Instagram's Grid view
+                    // Monochrome Glass: titles are always the default ink.
+                    // Per-row accent title colours (item.textColor, from the
+                    // builders' accent hexes — e.g. the red Extreme Mode row)
+                    // were a Glass-mode trait; Material never used them either
+                    // (titles stay stock onSurface there).
+                    itemHolder.tvTitle.setTextColor(defaultTextColor);
+                    if (material3) {
+                        itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(),
+                                itemHolder.tvCount != null ? 600 : 400)); // tile titles are bold, as in Instagram's Grid view
+                    } else if (itemHolder.tvCount != null) {
+                        // Tile titles are bold (see the tile branch above for size/spacing).
+                        itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(), 600));
+                    } else if (item.isCategory) {
+                        // Prototype .feat-list .row-title: 19px/600/-.015em.
+                        itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(), 600));
+                        itemHolder.tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                                getResources().getDimension(R.dimen.glass_feat_list_title_text_size));
+                        itemHolder.tvTitle.setLetterSpacing(-0.015f);
+                    } else {
+                        // Prototype .row-title: 16px/550/-.01em.
+                        itemHolder.tvTitle.setTypeface(io.github.somilkhan.instaeclipse2.ui.glass.Fonts.inter(itemHolder.itemView.getContext(), 550));
+                        itemHolder.tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                                getResources().getDimension(R.dimen.glass_row_title_text_size));
+                        itemHolder.tvTitle.setLetterSpacing(-0.01f);
+                    }
                 }
 
                 // Subtitle (category counts) + trailing chevron for rows that open a sub-menu
@@ -701,9 +799,14 @@ public class FeaturesFragment extends Fragment {
                     itemHolder.tvCount.setVisibility(sceneTile ? View.GONE
                             : count != null ? View.VISIBLE : View.GONE);
                     itemHolder.tvCount.setText(count);
-                    itemHolder.tvCount.setTextColor(MaterialColors.getColor(itemHolder.itemView, item.subtitleActive
-                            ? androidx.appcompat.R.attr.colorPrimary
-                            : com.google.android.material.R.attr.colorOnSurfaceVariant));
+                    // Monochrome Glass: an active count is ink (ieOnSurface),
+                    // not the palette accent; Material keeps colorPrimary.
+                    int countAttr = item.subtitleActive
+                            ? (!material3 ? R.attr.ieOnSurface
+                                    : androidx.appcompat.R.attr.colorPrimary)
+                            : com.google.android.material.R.attr.colorOnSurfaceVariant;
+                    itemHolder.tvCount.setTextColor(
+                            MaterialColors.getColor(itemHolder.itemView, countAttr));
                     rowSubtitle = desc;
                 } else if (item.description != null) {
                     rowSubtitle = rowSubtitle == null ? item.description : item.description + " · " + rowSubtitle;
@@ -716,13 +819,71 @@ public class FeaturesFragment extends Fragment {
                 if (rowSubtitle != null) {
                     itemHolder.tvSubtitle.setVisibility(View.VISIBLE);
                     itemHolder.tvSubtitle.setText(rowSubtitle);
-                    itemHolder.tvSubtitle.setTextColor(MaterialColors.getColor(itemHolder.itemView, item.subtitleActive && itemHolder.tvCount == null
-                            ? androidx.appcompat.R.attr.colorPrimary
-                            : com.google.android.material.R.attr.colorOnSurfaceVariant));
+                    if (!material3 && itemHolder.tvCount == null) {
+                        // Prototype subs: .feat-list 15px, generic .row 13.5px.
+                        // (Tile subs are sized in the tile branch above.)
+                        itemHolder.tvSubtitle.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                                getResources().getDimension(item.isCategory
+                                        ? R.dimen.glass_feat_list_sub_text_size
+                                        : R.dimen.glass_row_sub_text_size));
+                    }
+                    // Monochrome Glass: an active subtitle is ink
+                    // (ieOnSurface), not the palette accent; Material keeps
+                    // colorPrimary.
+                    int subAttr = item.subtitleActive && itemHolder.tvCount == null
+                            ? (!material3 ? R.attr.ieOnSurface
+                                    : androidx.appcompat.R.attr.colorPrimary)
+                            : com.google.android.material.R.attr.colorOnSurfaceVariant;
+                    itemHolder.tvSubtitle.setTextColor(
+                            MaterialColors.getColor(itemHolder.itemView, subAttr));
                 } else {
                     itemHolder.tvSubtitle.setVisibility(View.GONE);
                 }
                 itemHolder.ivChevron.setVisibility(item.isNav ? View.VISIBLE : View.GONE);
+                if (!material3 && itemHolder.tvCount == null && itemHolder.rowContent != null) {
+                    // Prototype row padding: .row 15px 16px, .feat-list .row 21px 18px;
+                    // chevron 18px / 21px. Set on every bind: holders recycle
+                    // between main-menu (feat-list) and sub-menu (generic) rows.
+                    boolean featList = item.isCategory;
+                    int padH = getResources().getDimensionPixelSize(featList
+                            ? R.dimen.glass_feat_list_row_padding_horizontal
+                            : R.dimen.glass_row_padding_horizontal);
+                    int padV = getResources().getDimensionPixelSize(featList
+                            ? R.dimen.glass_feat_list_row_padding_vertical
+                            : R.dimen.glass_row_padding_vertical);
+                    itemHolder.rowContent.setPaddingRelative(padH, padV, padH, padV);
+                    // Prototype flex gaps: .row 13px, .feat-list .row 16px
+                    // (the XML defaults are 14dp icon marginEnd / 12dp chevron
+                    // marginStart for both row kinds).
+                    int rowGap = getResources().getDimensionPixelSize(featList
+                            ? R.dimen.glass_feat_list_row_gap : R.dimen.glass_row_gap);
+                    ViewGroup.LayoutParams iconLp = itemHolder.ivIcon.getLayoutParams();
+                    if (iconLp instanceof ViewGroup.MarginLayoutParams) {
+                        ((ViewGroup.MarginLayoutParams) iconLp).setMarginEnd(rowGap);
+                        itemHolder.ivIcon.setLayoutParams(iconLp);
+                    }
+                    ViewGroup.LayoutParams chevLp = itemHolder.ivChevron.getLayoutParams();
+                    if (chevLp != null) {
+                        int chev = getResources().getDimensionPixelSize(featList
+                                ? R.dimen.glass_feat_list_chev_size : R.dimen.glass_row_chev_size);
+                        chevLp.width = chev;
+                        chevLp.height = chev;
+                        if (chevLp instanceof ViewGroup.MarginLayoutParams) {
+                            ((ViewGroup.MarginLayoutParams) chevLp).setMarginStart(rowGap);
+                        }
+                        itemHolder.ivChevron.setLayoutParams(chevLp);
+                    }
+                    // Prototype .row-sub margin-top 1px; .feat-list .row-sub 3px
+                    // (the XML default is 2dp for both).
+                    ViewGroup.LayoutParams subLp = itemHolder.tvSubtitle.getLayoutParams();
+                    if (subLp instanceof ViewGroup.MarginLayoutParams) {
+                        ((ViewGroup.MarginLayoutParams) subLp).topMargin = getResources()
+                                .getDimensionPixelSize(featList
+                                        ? R.dimen.glass_feat_list_sub_margin_top
+                                        : R.dimen.glass_row_sub_margin_top);
+                        itemHolder.tvSubtitle.setLayoutParams(subLp);
+                    }
+                }
                 if (itemHolder.ivInfo != null) {
                     boolean showInfo = item.info != null;
                     itemHolder.ivInfo.setVisibility(showInfo ? View.VISIBLE : View.GONE);
@@ -738,13 +899,26 @@ public class FeaturesFragment extends Fragment {
                 // Inset grouped list: rows of one group share a rounded container with inset
                 // separators (aligned with the title when the row has an icon).
                 float dp = getResources().getDisplayMetrics().density;
-                // Separator aligns with the title text: row paddingStart (20dp) plus,
-                // for icon rows, the icon box and its 14dp end margin (Material 40dp
-                // box, Glass 36dp box — see bindIcon; tile rows never draw one).
-                float separatorInset = item.iconRes != 0
-                        ? (20 + (material3 ? 40 : 36) + 14) * dp
-                        : 20 * dp;
-                itemHolder.cardView.setSeparatorInset(separatorInset);
+                if (material3) {
+                    // Separator aligns with the title text: row paddingStart (20dp) plus,
+                    // for icon rows, the icon box and its 14dp end margin (Material 40dp
+                    // box — see bindIcon; tile rows never draw one).
+                    float separatorInset = item.iconRes != 0
+                            ? (20 + 40 + 14) * dp
+                            : 20 * dp;
+                    itemHolder.cardView.setSeparatorInset(separatorInset);
+                } else if (itemHolder.tvCount == null) {
+                    // Prototype dividers: .row left 61px (16px with no icon);
+                    // .feat-list left 86px, right 18px (18px with no icon).
+                    // Tiles are standalone cards and never draw one.
+                    boolean featList = item.isCategory;
+                    float inset = getResources().getDimension(item.iconRes != 0
+                            ? (featList ? R.dimen.glass_divider_inset_feat_list : R.dimen.glass_divider_inset)
+                            : (featList ? R.dimen.glass_divider_inset_feat_list_plain : R.dimen.glass_divider_inset_plain));
+                    float end = featList
+                            ? getResources().getDimension(R.dimen.glass_divider_inset_feat_list_end) : 0f;
+                    itemHolder.cardView.setSeparatorInset(inset, end);
+                }
                 if (itemHolder.tvCount != null) itemHolder.cardView.setSegment(0, 1); // tiles are standalone cards
                 else itemHolder.cardView.setSegment(item.segmentPosition, Math.max(1, item.segmentSize));
 
@@ -928,9 +1102,12 @@ public class FeaturesFragment extends Fragment {
                     io.github.somilkhan.instaeclipse2.ui.glass.IconMap.ui(iconRes));
             if (icon != null) {
                 icon = icon.mutate();
+                // Monochrome Glass: the glyph is the tile's inverse (ieSurface
+                // on the ieOnSurface chip) in both themes; Material keeps its
+                // onPrimary glyph on the primaryContainer blob.
                 icon.setColorFilter(new android.graphics.PorterDuffColorFilter(material
                         ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimary)
-                        : android.graphics.Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN));
+                        : Appearance.color(ctx, R.attr.ieSurface), android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
             } else {
                 iconView.setImageDrawable(null);
@@ -951,9 +1128,12 @@ public class FeaturesFragment extends Fragment {
                     iconView.setBackground(fallbackBg);
                 }
             } else {
+                // Monochrome Glass: the glyph tile is a solid ink chip
+                // (ieOnSurface) in both themes — the per-category accent hex
+                // (A_APPEARANCE etc.) and the iePrimary fallback are ignored
+                // here; Material keeps its primaryContainer blob above.
                 android.graphics.drawable.GradientDrawable chipBg = new android.graphics.drawable.GradientDrawable();
-                chipBg.setColor(accentColor != 0 ? accentColor
-                        : Appearance.color(ctx, R.attr.iePrimary));
+                chipBg.setColor(Appearance.color(ctx, R.attr.ieOnSurface));
                 chipBg.setCornerRadius(iconView.getResources().getDisplayMetrics().density * 12);
                 iconView.setBackground(chipBg);
             }
@@ -1027,6 +1207,11 @@ public class FeaturesFragment extends Fragment {
         }
 
         private void bindIcon(ImageView iconView, int iconRes, int accentColor) {
+            bindIcon(iconView, iconRes, accentColor, false);
+        }
+
+        /** {@code large} is the prototype's .feat-list row icon (52dp, 16dp radius, 16dp padding). */
+        private void bindIcon(ImageView iconView, int iconRes, int accentColor, boolean large) {
             if (iconRes == 0) {
                 // Fully reset like bindTileGlyph: a recycled row must never leak the
                 // previous row's glyph, tint, padding or enlarged (Material) box.
@@ -1039,7 +1224,8 @@ public class FeaturesFragment extends Fragment {
                 if (resetLp != null) {
                     int resetSize = Appearance.isMaterial3(iconView.getContext())
                             ? Math.round(30 * iconView.getResources().getDisplayMetrics().density)
-                            : iconView.getResources().getDimensionPixelSize(R.dimen.glass_row_icon_size);
+                            : iconView.getResources().getDimensionPixelSize(large
+                                    ? R.dimen.glass_list_icon_size : R.dimen.glass_row_icon_size);
                     resetLp.width = resetSize;
                     resetLp.height = resetSize;
                     iconView.setLayoutParams(resetLp);
@@ -1055,9 +1241,13 @@ public class FeaturesFragment extends Fragment {
                     io.github.somilkhan.instaeclipse2.ui.glass.IconMap.ui(iconRes));
             if (icon != null) {
                 icon = icon.mutate();
+                // Monochrome Glass: the row glyph is ink on the grey ieIconTile
+                // box (prototype .row-icon). ieOnAccentTile resolves to the
+                // palette accent (coral); Material keeps its
+                // onSecondaryContainer glyph on the tonal blob.
                 icon.setColorFilter(new android.graphics.PorterDuffColorFilter(material
                         ? Appearance.color(ctx, com.google.android.material.R.attr.colorOnSecondaryContainer)
-                        : Appearance.color(ctx, R.attr.ieOnAccentTile),
+                        : Appearance.color(ctx, R.attr.ieOnSurface),
                         android.graphics.PorterDuff.Mode.SRC_IN));
                 iconView.setImageDrawable(icon);
             } else {
@@ -1093,16 +1283,20 @@ public class FeaturesFragment extends Fragment {
                 iconView.setPadding(pad, pad, pad, pad);
                 return;
             } else {
-                // Glass list icon: 36dp box, 11dp radius, 7dp padding (prototype .row-icon).
+                // Glass list icon: 36dp box, 11dp radius, 7dp padding (prototype .row-icon);
+                // .feat-list rows: 52dp box, 16dp radius, 16dp padding around the 19px glyph.
                 chipBg.setColor(Appearance.color(ctx, R.attr.ieIconTile));
-                chipBg.setCornerRadius(ctx.getResources().getDimension(R.dimen.glass_row_icon_corner_radius));
+                chipBg.setCornerRadius(ctx.getResources().getDimension(large
+                        ? R.dimen.glass_feat_list_icon_corner_radius : R.dimen.glass_row_icon_corner_radius));
                 if (lp != null) {
-                    int box = ctx.getResources().getDimensionPixelSize(R.dimen.glass_row_icon_size);
+                    int box = ctx.getResources().getDimensionPixelSize(large
+                            ? R.dimen.glass_list_icon_size : R.dimen.glass_row_icon_size);
                     lp.width = box;
                     lp.height = box;
                     iconView.setLayoutParams(lp);
                 }
-                int pad = ctx.getResources().getDimensionPixelSize(R.dimen.glass_row_icon_padding);
+                int pad = ctx.getResources().getDimensionPixelSize(large
+                        ? R.dimen.glass_feat_list_icon_padding : R.dimen.glass_row_icon_padding);
                 iconView.setPadding(pad, pad, pad, pad);
             }
             iconView.setBackground(chipBg);
@@ -1511,6 +1705,11 @@ public class FeaturesFragment extends Fragment {
 
         // Quick toggles live inside Ghost Mode; searchable, but not a main-menu row.
         c.add(new Category("qt", GROUP_HIDDEN, R.drawable.ic_tune, A_PRIVACY, getString(R.string.ig_dialog_section_quick_toggle), this::buildQuickTogglesDefs, this::loadQuickTogglesMenu));
+        // App Appearance sits last in getCategories() (so search still finds
+        // it) and is appended explicitly at the very bottom of the main menu
+        // in buildMainDefs() — after the Tools-group tool rows — instead of
+        // rendering in its Appearance-group position.
+        c.add(new Category("appstyle", GROUP_APPEARANCE, R.drawable.ic_ui_layers_tray, A_APPEARANCE, getString(R.string.feat_appstyle_title), this::buildAppStyleDefs, this::loadAppStyleMenu));
         return c;
     }
 
@@ -1546,6 +1745,9 @@ public class FeaturesFragment extends Fragment {
             List<FeatureItem> rows = new ArrayList<>();
             for (Category cat : categories) {
                 if (cat.group != g) continue;
+                // "appstyle" is appended explicitly below (last row of the
+                // Tools group), never in its Appearance-group position.
+                if ("appstyle".equals(cat.key)) continue;
                 FeatureItem nav = createNav(cat.iconRes, cat.accentHex, cat.title, cat.loader);
                 nav.category = cat;
                 applyCategorySubtitle(nav);
@@ -1557,6 +1759,17 @@ public class FeaturesFragment extends Fragment {
                 rows.add(createTool(R.drawable.ic_restart, "#FF9F0A", getString(R.string.ig_dialog_menu_restart), getString(R.string.tool_restart_sub), this::restartInstagram));
                 rows.add(createTool(R.drawable.ic_info, "#BF5AF2", getString(R.string.ig_dialog_menu_about), getString(R.string.tool_about_sub), this::showAboutDialog));
                 rows.add(createTool(R.drawable.ic_ui_shield, "#FF453A", getString(R.string.root_menu_title), rootMenuSubtitle(), this::loadRootMenu));
+                // App Appearance: the last tile of the main menu, after every
+                // tool row. Same key, icon, loader and (null) subtitle as
+                // before — only its position moved.
+                for (Category cat : categories) {
+                    if (!"appstyle".equals(cat.key)) continue;
+                    FeatureItem appStyle = createNav(cat.iconRes, cat.accentHex, cat.title, cat.loader);
+                    appStyle.category = cat;
+                    applyCategorySubtitle(appStyle);
+                    rows.add(appStyle);
+                    break;
+                }
             }
             for (FeatureItem row : rows) row.isCategory = true;
             defs.add(getString(groupTitles[g]));
@@ -1639,13 +1852,19 @@ public class FeaturesFragment extends Fragment {
     private void tintViewToggles() {
         if (btnViewList == null || btnViewGrid == null) return;
         android.content.Context ctx = btnViewList.getContext();
-        int on = MaterialColors.getColor(btnViewGrid, androidx.appcompat.R.attr.colorPrimary);
+        // Monochrome Glass: the selected view-toggle glyph is ink. `on` is
+        // only used by the Glass branch below (Material uses onGlyph).
+        int on = Appearance.color(ctx, R.attr.ieOnSurface);
         int off = MaterialColors.getColor(btnViewGrid, com.google.android.material.R.attr.colorOnSurfaceVariant);
         if (Appearance.isMaterial3(ctx)) {
             // Segmented pair: selected = primaryContainer pill, unselected = surfaceVariant pill.
             int selectedFill = Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer);
             int unselectedFill = Appearance.color(ctx, com.google.android.material.R.attr.colorSurfaceVariant);
             int onGlyph = Appearance.color(ctx, com.google.android.material.R.attr.colorOnPrimaryContainer);
+            if (viewToggleGroup != null) {
+                viewToggleGroup.setBackground(null);
+                viewToggleGroup.setPadding(0, 0, 0, 0);
+            }
             btnViewList.setBackground(segmentPillBackground(btnViewList, gridView ? unselectedFill : selectedFill));
             btnViewGrid.setBackground(segmentPillBackground(btnViewGrid, gridView ? selectedFill : unselectedFill));
             btnViewList.setColorFilter(gridView ? off : onGlyph);
@@ -1653,6 +1872,21 @@ public class FeaturesFragment extends Fragment {
         } else {
             btnViewList.setColorFilter(gridView ? off : on);
             btnViewGrid.setColorFilter(gridView ? on : off);
+            // Prototype .view-toggle: both buttons sit on one track pill
+            // (ieGlassFillRaised capsule, 4px padding); the selected button
+            // keeps its ieGlassFill capsule + elevation on top of it. The
+            // track is 56px tall (48px buttons + 2x4px padding), so its
+            // capsule radius is 28px, not the 24px chip radius.
+            if (viewToggleGroup != null) {
+                android.graphics.drawable.GradientDrawable trackBg =
+                        new android.graphics.drawable.GradientDrawable();
+                trackBg.setColor(Appearance.color(ctx, R.attr.ieGlassFillRaised));
+                trackBg.setCornerRadius(ctx.getResources().getDimension(R.dimen.glass_view_toggle_corner_radius));
+                viewToggleGroup.setBackground(trackBg);
+                int trackPad = ctx.getResources()
+                        .getDimensionPixelSize(R.dimen.glass_view_toggle_padding);
+                viewToggleGroup.setPadding(trackPad, trackPad, trackPad, trackPad);
+            }
             // Glass segmented pair: selected = ieGlassFill capsule + elevation,
             // unselected = transparent borderless. The newly selected toggle
             // pulses 1.0 -> 1.04 -> 1.0 (300ms EMPHASIZED); prior animation is
@@ -2863,6 +3097,65 @@ public class FeaturesFragment extends Fragment {
     }
 
 
+    private void loadAppStyleMenu() {
+        showMenu(getString(R.string.feat_appstyle_title), buildAppStyleDefs());
+        currentMenu = "appstyle";
+    }
+
+    private List<Object> buildAppStyleDefs() {
+        List<Object> defs = new ArrayList<>();
+        Appearance.Style current = Appearance.style(requireContext());
+
+        defs.add(getString(R.string.feat_appstyle_section_style));
+        defs.add(Arrays.asList(
+                // Same choice-row pattern as the theme preset rows: the active
+                // option names itself in the title ("Glass UI · Current").
+                createClickable(R.drawable.ic_ui_sparkle, A_APPEARANCE,
+                        styleRowTitle(R.string.feat_appstyle_glass, current == Appearance.Style.GLASS),
+                        () -> applyAppStyle(Appearance.Style.GLASS)),
+                createClickable(R.drawable.ic_ui_palette, A_APPEARANCE,
+                        styleRowTitle(R.string.feat_appstyle_material, current == Appearance.Style.MATERIAL3),
+                        () -> applyAppStyle(Appearance.Style.MATERIAL3))
+        ));
+
+        defs.add(getString(R.string.feat_appstyle_section_more));
+        defs.add(Arrays.asList(
+                createNav(R.drawable.ic_ui_layers_tray, A_APPEARANCE,
+                        getString(R.string.feat_appstyle_more), this::openAppearanceSettings)
+        ));
+
+        return defs;
+    }
+
+    /** Choice-row title: the active option names itself, like the theme preset rows. */
+    private String styleRowTitle(int labelRes, boolean active) {
+        String title = getString(labelRes);
+        return active ? title + " · " + getString(R.string.feat_appstyle_current) : title;
+    }
+
+    /**
+     * Applies a UI style exactly the way AppearanceActivity does:
+     * {@link Appearance#setStyle} persists the "style" key in the private
+     * "ie_appearance" prefs (companion-only, never synced into Instagram).
+     * Theme overlays — including the Material3 overlay that drives
+     * {@link Appearance#isMaterial3} — are applied in MainActivity.onCreate,
+     * so the activity recreates for the new style to take effect live; the
+     * same recreate HelpFragment does when the Appearance page returns
+     * RESULT_OK. Tapping the already-active style is a no-op.
+     */
+    private void applyAppStyle(Appearance.Style style) {
+        if (!isAdded()) return;
+        if (Appearance.style(requireContext()) == style) return;
+        Appearance.setStyle(requireContext(), style);
+        requireActivity().recreate();
+    }
+
+    /** Full Appearance page (palette, theme mode, clarity, …), launched the way HelpFragment does. */
+    private void openAppearanceSettings() {
+        appearanceLauncher.launch(new Intent(requireContext(), AppearanceActivity.class));
+    }
+
+
     private String lightModeLabel(int value) {
         if (value == 0) return getString(R.string.theme_light_same);
         if (value == -1) return getString(R.string.theme_light_stock);
@@ -3556,9 +3849,14 @@ public class FeaturesFragment extends Fragment {
                 .show();
     }
 
-    private void showAboutDialog() {
-        Context ctx = requireContext();
-        float d = getResources().getDisplayMetrics().density;
+    /**
+     * About dialog, shared with HomeFragment's "Official Version v1.0" pill:
+     * the static form builds the identical dialog from any fragment, and the
+     * instance form (the Features tab's About row) delegates to it.
+     */
+    public static void showAboutDialog(@NonNull Fragment fragment) {
+        Context ctx = fragment.requireContext();
+        float d = fragment.getResources().getDisplayMetrics().density;
         int onSurface = MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorOnSurface, Color.WHITE);
         int onVariant = MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorOnSurfaceVariant, Color.GRAY);
         int chipBg = MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorSecondaryContainer, Color.DKGRAY);
@@ -3617,9 +3915,9 @@ public class FeaturesFragment extends Fragment {
         // Link buttons.
         android.widget.LinearLayout links = new android.widget.LinearLayout(ctx);
         links.setOrientation(android.widget.LinearLayout.VERTICAL);
-        links.addView(aboutButton(ctx, R.drawable.ic_github_logo, getString(R.string.about_source), ExportBrand.GITHUB, d));
-        links.addView(aboutButton(ctx, R.drawable.ic_telegram_logo, getString(R.string.about_channel), ExportBrand.TELEGRAM, d));
-        links.addView(aboutButton(ctx, R.drawable.ic_github_logo, getString(R.string.about_contributors),
+        links.addView(aboutButton(ctx, R.drawable.ic_github_logo, fragment.getString(R.string.about_source), ExportBrand.GITHUB, d));
+        links.addView(aboutButton(ctx, R.drawable.ic_telegram_logo, fragment.getString(R.string.about_channel), ExportBrand.TELEGRAM, d));
+        links.addView(aboutButton(ctx, R.drawable.ic_github_logo, fragment.getString(R.string.about_contributors),
                 io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.CONTRIBUTORS_URL, d));
         android.widget.LinearLayout.LayoutParams llp = new android.widget.LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -3663,6 +3961,10 @@ public class FeaturesFragment extends Fragment {
         }
     }
 
+    private void showAboutDialog() {
+        showAboutDialog(this);
+    }
+
     private static String versionOf(Context ctx, String pkg) {
         try {
             String v = ctx.getPackageManager().getPackageInfo(pkg, 0).versionName;
@@ -3691,7 +3993,9 @@ public class FeaturesFragment extends Fragment {
         return chip;
     }
 
-    private View aboutButton(Context ctx, int iconRes, String label, String url, float d) {
+    // Static: the shared About dialog (FeaturesFragment.showAboutDialog) has
+    // no fragment instance, so its link buttons open URLs from a Context.
+    private static View aboutButton(Context ctx, int iconRes, String label, String url, float d) {
         com.google.android.material.button.MaterialButton b = new com.google.android.material.button.MaterialButton(ctx);
         // Tonal look (same as the Help tab's GitHub / Telegram buttons).
         int bg = MaterialColors.getColor(ctx, com.google.android.material.R.attr.colorSecondaryContainer, Color.DKGRAY);
@@ -3703,7 +4007,7 @@ public class FeaturesFragment extends Fragment {
         b.setIconResource(iconRes);
         b.setIconSize((int) (18 * d));
         b.setIconGravity(com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_START);
-        b.setOnClickListener(v -> openUrl(url));
+        b.setOnClickListener(v -> openUrl(ctx, url));
         android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = (int) (4 * d);
@@ -3711,11 +4015,17 @@ public class FeaturesFragment extends Fragment {
         return b;
     }
 
-    private void openUrl(String url) {
+    private static void openUrl(Context ctx, String url) {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            if (!(ctx instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            ctx.startActivity(intent);
         } catch (Exception ignored) {
         }
+    }
+
+    private void openUrl(String url) {
+        openUrl(requireContext(), url);
     }
 
     // =========================================================
@@ -3754,11 +4064,12 @@ public class FeaturesFragment extends Fragment {
             fabSave.setText(getString(R.string.feat_apply_count, stagedChanges.size()));
             boolean wasHidden = fabSave.getVisibility() != View.VISIBLE;
             if (isAdded() && !Appearance.isMaterial3(requireContext())) {
-                // Glass FAB: palette accent fill + on-accent text (prototype
-                // --accent maps to iePrimary; see mapping table).
+                // Glass FAB: solid ink fill + inverse text (prototype .apply /
+                // .action.solid is --ink on --bg) — black in light, white in
+                // dark. The coral iePrimary fill is gone in Glass mode.
                 fabSave.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                        Appearance.color(requireContext(), R.attr.iePrimary)));
-                fabSave.setTextColor(Appearance.color(requireContext(), R.attr.ieOnPrimary));
+                        Appearance.color(requireContext(), R.attr.ieOnSurface)));
+                fabSave.setTextColor(Appearance.color(requireContext(), R.attr.ieSurface));
             }
             fabSave.show();
             if (wasHidden && isAdded() && !Appearance.isMaterial3(requireContext())
@@ -3885,6 +4196,16 @@ public class FeaturesFragment extends Fragment {
                 new Intent("io.github.somilkhan.instaeclipse2.ACTION_REQUEST_PREFS")
                         .putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, prefsNonce),
                 "io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS", prefsReceiver);
+        // Prefs may have changed while away (e.g. toggled from inside Instagram,
+        // or from the Home dashboard's instant toggles): a staged value that now
+        // matches the cache is already applied — drop it so Apply cannot
+        // silently overwrite the external change.
+        if (localCache != null && !stagedChanges.isEmpty()) {
+            stagedChanges.entrySet().removeIf(e -> localCache.getBoolean(e.getKey(),
+                    io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.defaultOn(e.getKey()))
+                    == e.getValue());
+            updateStagedUi();
+        }
         // Prefs may have changed while away (e.g. toggled from inside Instagram): refresh counts
         refreshVisibleMenu();
         // Features default view may have changed in Appearance while away: re-sync.

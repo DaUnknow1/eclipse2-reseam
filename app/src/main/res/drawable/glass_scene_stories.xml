@@ -13,9 +13,9 @@
     <path android:pathData="M72.0 20.0h18.0a11.0 11.0 0 0 1 11.0 11.0v54.0a11.0 11.0 0 0 1 -11.0 11.0h-18.0a11.0 11.0 0 0 1 -11.0 -11.0v-54.0a11.0 11.0 0 0 1 11.0 -11.0Z" android:fillColor="?attr/colorSurfaceContainer" android:strokeColor="?attr/colorOnSurface" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     <path android:pathData="M71 31h20" android:strokeColor="?attr/colorOutline" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     <path android:pathData="M68.0 58.0a13.0 13.0 0 1 1 26.0 0a13.0 13.0 0 1 1 -26.0 0Z" android:fillColor="?attr/colorSurface" android:strokeColor="?attr/colorOnSurfaceVariant" android:strokeWidth="1.4" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-    <path android:pathData="M76.84 52.15l11.049999999999999 5.8500000000000005l-11.049999999999999 5.8500000000000005Z" android:fillColor="?attr/colorPrimary"/>
+    <path android:pathData="M76.84 52.15l11.049999999999999 5.8500000000000005l-11.049999999999999 5.8500000000000005Z" android:fillColor="?attr/colorOnSurface"/>
     <path android:pathData="M71 84h20" android:strokeColor="?attr/colorOutline" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     <path android:pathData="M140.1 94.0a1.9 1.9 0 1 1 3.8 0a1.9 1.9 0 1 1 -3.8 0Z" android:fillColor="?attr/colorOutline"/>
     <path android:pathData="M16.1 22.0a1.9 1.9 0 1 1 3.8 0a1.9 1.9 0 1 1 -3.8 0Z" android:fillColor="?attr/colorOutline"/>
-    <path android:pathData="M27.8 16.0a2.2 2.2 0 1 1 4.4 0a2.2 2.2 0 1 1 -4.4 0Z" android:fillColor="?attr/colorPrimary"/>
+    <path android:pathData="M27.8 16.0a2.2 2.2 0 1 1 4.4 0a2.2 2.2 0 1 1 -4.4 0Z" android:fillColor="?attr/colorOnSurface"/>
 </vector>

@@ -30,9 +30,10 @@ import io.github.somilkhan.instaeclipse2.R;
  * Deliberately NOT wired to any existing dialog call and NOT touching
  * {@link GlassDialogs} or the stock M3 dialog path: it is provided for future
  * Glass-only callers. Content: {@code ieDialogGlass} background with a 32dp
- * top radius, 40x5dp grab handle ({@code ieOutlineVariant} at 0.55 alpha),
- * 23sp/700 title, muted sub, 15.5sp rows with hairline dividers, and a capsule
- * Done button ({@code ieOnSurface} fill, {@code ieSurface} text, 48dp min
+ * radius on all corners and 12dp side/bottom insets, 40x5dp grab handle
+ * ({@code ieOnSurfaceVariant} at 0.55 alpha), 23sp/700 title, muted sub,
+ * 15.5sp rows with hairline dividers, and a capsule Done button
+ * ({@code ieOnSurface} fill, {@code ieSurface} text, 17sp/600, 58dp min
  * height). Slide-up is translateY 115%->0 over 550ms {@link Motion#POWER3_OUT}
  * (prototype {@code --spring} maps to POWER3_OUT per the token map); the
  * window dim is 0.32 light / 0.55 night (prototype {@code --scrim}).
@@ -65,7 +66,9 @@ public final class GlassSheet {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Appearance.color(ctx, R.attr.ieDialogGlass));
         float r = ctx.getResources().getDimension(R.dimen.glass_sheet_radius);
-        bg.setCornerRadii(new float[]{r, r, r, r, 0f, 0f, 0f, 0f});
+        // Prototype .sheet is inset 12px on the sides and bottom, so all four
+        // corners are rounded (not just the top two).
+        bg.setCornerRadii(new float[]{r, r, r, r, r, r, r, r});
         content.setBackground(bg);
         // Prototype sheet padding: 12px 22px 26px (top / sides / bottom).
         int padTop = ctx.getResources().getDimensionPixelSize(R.dimen.glass_sheet_padding_top);
@@ -77,8 +80,10 @@ public final class GlassSheet {
         View grab = new View(ctx);
         GradientDrawable grabBg = new GradientDrawable();
         grabBg.setCornerRadius(Float.MAX_VALUE);
+        // Prototype .sheet .grab: --faint at 0.55 opacity (ieOnSurfaceVariant
+        // is the closest token; ieOutlineVariant is nearly invisible).
         grabBg.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(
-                Appearance.color(ctx, R.attr.ieOutlineVariant), Math.round(255 * 0.55f)));
+                Appearance.color(ctx, R.attr.ieOnSurfaceVariant), Math.round(255 * 0.55f)));
         grab.setBackground(grabBg);
         LinearLayout.LayoutParams grabLp = new LinearLayout.LayoutParams(
                 ctx.getResources().getDimensionPixelSize(R.dimen.glass_sheet_grab_width),
@@ -149,12 +154,19 @@ public final class GlassSheet {
         MaterialButton done = new MaterialButton(ctx);
         done.setText(doneLabel != null && doneLabel.length() > 0
                 ? doneLabel : ctx.getString(android.R.string.ok));
-        done.setMinHeight(ctx.getResources().getDimensionPixelSize(R.dimen.glass_segmented_height));
+        // Prototype .sheet .action: 17px/600, ~58px tall.
+        done.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                ctx.getResources().getDimension(R.dimen.glass_sheet_done_text_size));
+        done.setTypeface(Fonts.inter(ctx, 600));
+        done.setMinHeight(ctx.getResources().getDimensionPixelSize(R.dimen.glass_sheet_done_min_height));
         done.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
                 Appearance.color(ctx, R.attr.ieOnSurface)));
         done.setTextColor(Appearance.color(ctx, R.attr.ieSurface));
+        // Prototype .sheet .action is a capsule (border-radius:999px); the
+        // radius is half the button's own min height, not the 48dp segmented
+        // height (which leaves a flat on the top/bottom edges at 58dp tall).
         done.setCornerRadius(Math.round(ctx.getResources().getDimension(
-                R.dimen.glass_segmented_height) / 2f));
+                R.dimen.glass_sheet_done_min_height) / 2f));
         LinearLayout.LayoutParams doneLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         doneLp.topMargin = ctx.getResources().getDimensionPixelSize(R.dimen.glass_sheet_done_margin_top);
@@ -163,6 +175,14 @@ public final class GlassSheet {
 
         dialog.setContentView(content);
         dialog.setSheetContent(content);
+        // Prototype .sheet: left/right/bottom 12px insets.
+        ViewGroup.LayoutParams contentLp = content.getLayoutParams();
+        if (contentLp instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) contentLp;
+            int sheetMargin = ctx.getResources().getDimensionPixelSize(R.dimen.glass_sheet_margin);
+            mlp.setMargins(sheetMargin, 0, sheetMargin, sheetMargin);
+            content.setLayoutParams(mlp);
+        }
         dialog.show();
         dialog.playEnter();
         return dialog;

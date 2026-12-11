@@ -22,7 +22,6 @@ import io.github.somilkhan.instaeclipse2.fragments.FeaturesFragment;
 import io.github.somilkhan.instaeclipse2.fragments.HelpFragment;
 import io.github.somilkhan.instaeclipse2.fragments.HomeFragment;
 import io.github.somilkhan.instaeclipse2.fragments.LoggingFragment;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill;
@@ -45,7 +44,6 @@ import io.github.somilkhan.instaeclipse2.utils.log.Logging;
 public class MainActivity extends AppCompatActivity {
 
     private GlassNavPill nav;
-    private BottomNavigationView materialNav;
     private boolean materialStyle;
     private String appliedSignature;
     private boolean hostStarted;
@@ -60,8 +58,6 @@ public class MainActivity extends AppCompatActivity {
             new io.github.somilkhan.instaeclipse2.ui.glass.CompanionEntrance();
     private boolean coldStart;
     private boolean entranceStarted;
-    /** True while the initial programmatic nav selection is being applied (no listener work). */
-    private boolean applyingInitialSelection;
     private View splashOverlay;
     private Runnable splashExit;
     private Runnable pendingEntrance;
@@ -129,13 +125,12 @@ public class MainActivity extends AppCompatActivity {
         View splash = findViewById(R.id.splash_overlay);
         splashOverlay = splash;
         if (splash != null) {
-            // The overlay must cover the nav chrome too, otherwise the pill /
-            // material bar sits visibly on top of the loading screen. Child
-            // index alone is not enough: the Material bar carries its own
-            // elevation (M3 level2 = 3dp), and elevated children draw above
-            // the splash regardless of index, so the layout also lifts the
-            // overlay above it (level5 = 12dp). bringToFront is re-asserted
-            // at begin/onResume while the splash shows (ensureSplashOnTop).
+            // The overlay must cover the nav chrome too, otherwise the pill
+            // sits visibly on top of the loading screen. Child index alone
+            // is not enough: elevated children draw above the splash
+            // regardless of index, so the layout also lifts the overlay
+            // above it (level5 = 12dp). bringToFront is re-asserted at
+            // begin/onResume while the splash shows (ensureSplashOnTop).
             splash.bringToFront();
             if (savedInstanceState != null) {
                 // Loading screen only on cold start: on recreate (returning
@@ -154,12 +149,22 @@ public class MainActivity extends AppCompatActivity {
                     staticBlob.setAlpha(1f);
                     staticBlob.setScaleX(1f);
                     staticBlob.setScaleY(1f);
+                    // Monochrome Glass: the launch blob is ink, not coral.
+                    if (!materialStyle && staticBlob instanceof android.widget.ImageView) {
+                        ((android.widget.ImageView) staticBlob).setImageTintList(
+                                android.content.res.ColorStateList.valueOf(Appearance.color(this,
+                                        R.attr.ieOnSurface)));
+                    }
                 }
                 View staticGlyph = splash.findViewById(R.id.splash_glyph);
                 if (staticGlyph instanceof android.widget.ImageView) {
+                    // Monochrome Glass: the glyph is the blob's inverse
+                    // (ieSurface on the ink blob); Material keeps onPrimary.
                     ((android.widget.ImageView) staticGlyph).setImageTintList(
                             android.content.res.ColorStateList.valueOf(Appearance.color(this,
-                                    com.google.android.material.R.attr.colorOnPrimary)));
+                                    materialStyle
+                                            ? com.google.android.material.R.attr.colorOnPrimary
+                                            : R.attr.ieSurface)));
                 }
                 splashExit = () -> {
                         splash.postDelayed(() -> {
@@ -185,6 +190,12 @@ public class MainActivity extends AppCompatActivity {
                     splashBlob.setAlpha(0f);
                     splashBlob.setScaleX(0.8f);
                     splashBlob.setScaleY(0.8f);
+                    // Monochrome Glass: the launch blob is ink, not coral.
+                    if (!materialStyle && splashBlob instanceof android.widget.ImageView) {
+                        ((android.widget.ImageView) splashBlob).setImageTintList(
+                                android.content.res.ColorStateList.valueOf(Appearance.color(this,
+                                        R.attr.ieOnSurface)));
+                    }
                 }
                 if (splashWavy != null) splashWavy.setAlpha(0f);
                 if (splashBadge != null) splashBadge.setAlpha(0f);
@@ -197,7 +208,12 @@ public class MainActivity extends AppCompatActivity {
                 // header glyph tint (LastWave iconForeground -> headerForeground).
                 // Glyph tint start matches the visible backdrop: white on the
                 // dark splash background, on-surface dark on a light one.
-                final int tintFrom = Appearance.isNight(this)
+                // Monochrome Glass: the glyph starts and lands as the blob's
+                // inverse (ieSurface on ink), matching the re-tinted header
+                // tile in HomeFragment.
+                final int tintFrom = !materialStyle
+                        ? Appearance.color(this, R.attr.ieSurface)
+                        : Appearance.isNight(this)
                         ? androidx.core.content.ContextCompat.getColor(this, R.color.white)
                         : Appearance.color(this, R.attr.ieOnSurface);
                 if (splashGlyph instanceof android.widget.ImageView) {
@@ -205,7 +221,9 @@ public class MainActivity extends AppCompatActivity {
                             android.content.res.ColorStateList.valueOf(tintFrom));
                 }
                 final int tintTo = Appearance.color(this,
-                        com.google.android.material.R.attr.colorOnPrimary);
+                        materialStyle
+                                ? com.google.android.material.R.attr.colorOnPrimary
+                                : R.attr.ieSurface);
                 splashExit = () -> startLaunchTimeline(splash, splashBg, splashBadge,
                         splashBlob, splashGlyph, splashWavy, tintFrom, tintTo);
                 splash.post(splashExit);
@@ -214,7 +232,7 @@ public class MainActivity extends AppCompatActivity {
                 splash.postDelayed(() -> {
                     if (!splashShowing) return;
                     splashShowing = false;
-                    View tile = findViewById(R.id.home_header_tile);
+                    View tile = launchHeaderTile();
                     if (tile != null) tile.setAlpha(1f);
                     launchHeaderTile = null;
                     dismissSplashOverlay(splash);
@@ -224,35 +242,32 @@ public class MainActivity extends AppCompatActivity {
 
         FrameLayout fragmentContainer = findViewById(R.id.fragment_container);
         nav = findViewById(R.id.bottom_navigation);
-        materialNav = findViewById(R.id.material_navigation);
         topBar = findViewById(R.id.top_app_bar);
         topTitle = findViewById(R.id.toolbar_title_name);
         if (materialStyle) {
-            nav.setVisibility(View.GONE);
-            materialNav.setVisibility(View.VISIBLE);
-            materialNav.setLabelVisibilityMode(Appearance.navLabels(this)
-                    ? com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_LABELED
-                    : com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_SELECTED);
+            // Material mode: the same pill, SOLID ink (ieOnSurface) — no
+            // blur source, no BottomNavigationView anymore (removed in v4).
+            // filledIcons still picks which menu is inflated, as before.
+            nav.setSolid(true);
             if (Appearance.filledIcons(this)) {
-                materialNav.getMenu().clear();
-                materialNav.inflateMenu(R.menu.bottom_navigation_menu_material);
+                nav.inflateMenu(R.menu.bottom_navigation_menu_material);
             }
-            materialNav.setOnItemSelectedListener(item -> {
-                // Initial/restore programmatic selection (below): the fragment
-                // is already shown directly, so just accept the selection
-                // without re-running showTab's fade or the icon bounce.
-                if (applyingInitialSelection) return true;
-                if (getSupportFragmentManager().isStateSaved()) {
-                    materialNav.setSelectedItemId(currentTab);
-                    return false;
-                }
-                showTab(item.getItemId(), true);
-                bounceNavIcon(item.getItemId());
-                return true;
-            });
         } else {
             nav.setBlurSource(fragmentContainer);
         }
+        // Glass: the frosted pill keeps its original finish (four tabs, no
+        // theme cell, no badge). Material: the same view renders solid via
+        // setSolid above, with the theme cell + count badge. The pill is
+        // visible + tappable in both styles.
+        if (!materialStyle) nav.setVisibility(View.VISIBLE);
+        nav.setOnThemeToggleListener(() -> {
+            // Pin the explicit opposite of the effective night, then
+            // recreate (same pattern as the App Appearance plate). From
+            // SYSTEM this is a one-way exit: back to SYSTEM via Appearance.
+            Appearance.setThemeMode(this, Appearance.isNight(this)
+                    ? Appearance.ThemeMode.LIGHT : Appearance.ThemeMode.DARK);
+            recreate();
+        });
         boolean night = Appearance.isNight(this);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!night);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(!night);
@@ -270,9 +285,6 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
         nav.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (b - t != ob - ot && currentRoot != null) applyContentInsets(currentRoot);
-        });
-        materialNav.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (b - t != ob - ot && currentRoot != null) applyContentInsets(currentRoot);
         });
 
@@ -303,20 +315,12 @@ public class MainActivity extends AppCompatActivity {
                     launchFlight ? Motion.scaledDuration(1900) : PREWARM_DELAY_MS);
         }
 
-        // Select Home only on a fresh launch. After recreation the pill restores its own
-        // selection (saved state), matching the fragment the FragmentManager restored.
-        // Re-tapping the current tab is a no-op inside the pill (keeps scroll/search state).
-        applyingInitialSelection = true;
-        try {
-            if (savedInstanceState == null) {
-                if (materialStyle) materialNav.setSelectedItemId(R.id.nav_home);
-                else nav.setSelectedItemId(R.id.nav_home);
-            } else if (materialStyle) {
-                // Fresh menu (labels/icons prefs) loses the restored selection; re-apply.
-                materialNav.setSelectedItemId(currentTab);
-            }
-        } finally {
-            applyingInitialSelection = false;
+        // Select Home only on a fresh launch. After recreation the pill
+        // restores its own selection (saved state), matching the fragment
+        // the FragmentManager restored. Re-tapping the current tab is a
+        // no-op inside the pill (keeps scroll/search state).
+        if (savedInstanceState == null) {
+            nav.setSelectedItemId(R.id.nav_home);
         }
 
         nav.setOnItemSelectedListener(id -> {
@@ -326,6 +330,7 @@ public class MainActivity extends AppCompatActivity {
             }
             showTab(id, true);
         });
+        updateNavBadge();
 
         if (savedInstanceState != null) {
             // The FragmentManager restored the visible tab's view during
@@ -444,6 +449,9 @@ public class MainActivity extends AppCompatActivity {
             pv.setScaleY(1f);
         }
         currentTab = navId;
+        // Keep the pill showing the same tab. The sync is silent, so this
+        // never re-enters the listener.
+        if (nav != null && nav.getSelectedItemId() != navId) nav.setSelectedItemIdSilent(navId);
         androidx.fragment.app.FragmentTransaction tx = fm.beginTransaction().setReorderingAllowed(true);
         for (Fragment f : fm.getFragments()) {
             if (f == target || f.getId() != R.id.fragment_container) continue;
@@ -505,7 +513,7 @@ public class MainActivity extends AppCompatActivity {
             ViewGroup stage = findViewById(R.id.content_stage);
             container.addView(snapshot, new FrameLayout.LayoutParams(-1, -1));
             v.bringToFront();
-            android.graphics.PointF center = nav.selectedCenterIn(stage);
+            android.graphics.PointF center = navCenterIn(stage);
             tabReveal.play(stage, container, java.util.Collections.singletonList(snapshot), v,
                     center.x, center.y, () -> {
                         container.removeView(snapshot);
@@ -613,6 +621,22 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
+     * The header logo tile the splash badge flies into. Material: the
+     * fragment_home header tile, exactly as before. Glass (v7): the v6
+     * dashboard's own logo tile next to the "Eclipse" title — the old
+     * header row is GONE under the friend-design dashboard, so aiming at
+     * it measured 0 width and the badge just faded out (the v6 bug). Falls
+     * back to the old tile if the Glass dashboard is not inflated yet.
+     */
+    private View launchHeaderTile() {
+        if (!materialStyle) {
+            View glassTile = findViewById(R.id.glass_v6_header_tile);
+            if (glassTile != null) return glassTile;
+        }
+        return findViewById(R.id.home_header_tile);
+    }
+
+    /**
      * LastWave-style launch: waits for the Home header tile to be laid out
      * (hiding it meanwhile), then runs the combined timeline. Falls back to
      * a plain fade if the header never measures.
@@ -620,7 +644,7 @@ public class MainActivity extends AppCompatActivity {
     private void startLaunchTimeline(View splash, View splashBg, View badge, View blob,
                                      View glyph, View wavy, int tintFrom, int tintTo) {
         if (isFinishing() || isDestroyed()) return;
-        View headerTile = findViewById(R.id.home_header_tile);
+        View headerTile = launchHeaderTile();
         boolean land = headerTile != null && currentTab == R.id.nav_home;
         if (headerTile != null) headerTile.setAlpha(0f);
         launchHeaderTile = headerTile;
@@ -878,7 +902,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         hostStarted = true;
-        if (nav != null && !materialStyle) nav.onHostStart();
+        if (nav != null) nav.onHostStart();
     }
 
     @Override
@@ -888,7 +912,7 @@ public class MainActivity extends AppCompatActivity {
         entrance.finish();
         finishMaterialEntrance();
         tabReveal.finish();
-        if (nav != null && !materialStyle) nav.onHostStop();
+        if (nav != null) nav.onHostStop();
         super.onStop();
     }
 
@@ -897,7 +921,7 @@ public class MainActivity extends AppCompatActivity {
         cancelSplash();
         entrance.finish();
         tabReveal.finish();
-        if (nav != null && !materialStyle) nav.onHostStop();
+        if (nav != null) nav.onHostStop();
         super.onDestroy();
     }
 
@@ -927,57 +951,32 @@ public class MainActivity extends AppCompatActivity {
         out.putInt(STATE_TAB, currentTab);
     }
 
-    /** Material nav icon animation: quick dip + emphasized settle on selection. */
-    private void bounceNavIcon(int navId) {
-        if (!hostStarted || materialNav == null || !Appearance.screenAnimations(this)
-                || Motion.reduceMotion()) return;
-        int index = -1;
-        for (int i = 0; i < TABS.length; i++) {
-            if (TABS[i] == navId) { index = i; break; }
-        }
-        if (index < 0 || !(materialNav.getChildAt(0) instanceof ViewGroup)) return;
-        ViewGroup menu = (ViewGroup) materialNav.getChildAt(0);
-        if (index >= menu.getChildCount()) return;
-        android.widget.ImageView icon = findIcon(menu.getChildAt(index));
-        if (icon == null) return;
-        // Without a layout there is no center to bounce around; scaling
-        // about the default top-left pivot looks like a glitch.
-        if (icon.getWidth() <= 0 || icon.getHeight() <= 0) return;
-        icon.setPivotX(icon.getWidth() / 2f);
-        icon.setPivotY(icon.getHeight() / 2f);
-        icon.animate().cancel();
-        icon.setScaleX(1f);
-        icon.setScaleY(1f);
-        icon.animate().scaleX(0.72f).scaleY(0.72f)
-                .setInterpolator(Motion.EMPHASIZED)
-                .setDuration(Motion.scaledDuration(90))
-                .withEndAction(() -> icon.animate().scaleX(1f).scaleY(1f)
-                        .setInterpolator(Motion.EMPHASIZED)
-                        .setDuration(Motion.scaledDuration(220)).start())
-                .start();
-    }
-
-    private static android.widget.ImageView findIcon(View v) {
-        if (v instanceof android.widget.ImageView) return (android.widget.ImageView) v;
-        if (v instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) v;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                android.widget.ImageView found = findIcon(group.getChildAt(i));
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-
     /** Selects a tab exactly like a user tap would (used by tests and deep links). */
     public void selectTab(int navId) {
-        if (materialStyle) materialNav.setSelectedItemId(navId);
-        else nav.setSelectedItemId(navId);
+        nav.setSelectedItemId(navId);
     }
 
-    /** The visible bottom chrome: glass pill or stock Material navigation bar. */
+    /**
+     * Sets the Features tab's count badge (enabled features). Called from
+     * HomeFragment.updateFeatureCount() whenever the count changes, and
+     * once from onCreate after the pill is set up.
+     */
+    public void updateNavBadge() {
+        if (nav == null) return;
+        Fragment home = getSupportFragmentManager().findFragmentByTag(tagFor(R.id.nav_home));
+        int count = home instanceof HomeFragment ? ((HomeFragment) home).getEnabledFeatureCount() : 0;
+        nav.setBadge(R.id.nav_features, count);
+    }
+
+    /** The bottom chrome: the single GlassNavPill in both modes (frosted
+     * in Glass, solid in Material). */
     private View navHost() {
-        return materialStyle ? materialNav : nav;
+        return nav;
+    }
+
+    /** Wave origin: the selected tab's centre on the pill. */
+    private android.graphics.PointF navCenterIn(View stage) {
+        return nav.selectedCenterIn(stage);
     }
 
     private void applyChromeInsets() {
@@ -985,21 +984,14 @@ public class MainActivity extends AppCompatActivity {
         View host = navHost();
         if (host == null) return;
         ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) host.getLayoutParams();
-        if (materialStyle) {
-            // Full-width bar pinned to the bottom edge (system gesture inset only).
-            lp.leftMargin = bars.left;
-            lp.rightMargin = bars.right;
-            lp.bottomMargin = bars.bottom;
-        } else {
-            int side = Math.round(Motion.dp(this, 22));
-            // Keep the pill a comfortable thumb width on tablets / landscape.
-            int maxW = Math.round(Motion.dp(this, 440));
-            int w = getResources().getDisplayMetrics().widthPixels - bars.left - bars.right;
-            int extra = Math.max(0, (w - 2 * side - maxW) / 2);
-            lp.leftMargin = bars.left + side + extra;
-            lp.rightMargin = bars.right + side + extra;
-            lp.bottomMargin = bars.bottom + gap;
-        }
+        int side = Math.round(Motion.dp(this, 22));
+        // Keep the pill a comfortable thumb width on tablets / landscape.
+        int maxW = Math.round(Motion.dp(this, 440));
+        int w = getResources().getDisplayMetrics().widthPixels - bars.left - bars.right;
+        int extra = Math.max(0, (w - 2 * side - maxW) / 2);
+        lp.leftMargin = bars.left + side + extra;
+        lp.rightMargin = bars.right + side + extra;
+        lp.bottomMargin = bars.bottom + gap;
         host.setLayoutParams(lp);
         topBar.setPadding(bars.left, bars.top, bars.right, 0);
         edge.setHeight(bars.top + Math.round(Motion.dp(this, 44 + 26)));
@@ -1013,10 +1005,10 @@ public class MainActivity extends AppCompatActivity {
 
     private int navHostHeight() {
         View host = navHost();
-        if (host == null) return Math.round(Motion.dp(this, materialStyle ? 80 : 66));
+        if (host == null) return Math.round(Motion.dp(this, 66));
         if (host.getHeight() > 0) return host.getHeight();
         // Not laid out yet (first frame): measure instead of trusting a fallback
-        // height, so content never scrolls underneath the stock nav bar.
+        // height, so content never scrolls underneath the pill.
         int w = getResources().getDisplayMetrics().widthPixels;
         host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
@@ -1040,6 +1032,15 @@ public class MainActivity extends AppCompatActivity {
 
     private void onContentView(View view) {
         currentRoot = view;
+        // v6 Glass: the dashboard top is always dark (palette gradient), so
+        // status- and navigation-bar icons must be light on Home in Glass
+        // mode, whatever the system night mode is. Other tabs keep the
+        // night-derived setting from onCreate.
+        boolean darkTop = !materialStyle && currentTab == R.id.nav_home;
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(!darkTop && !Appearance.isNight(this));
+        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightNavigationBars(!darkTop && !Appearance.isNight(this));
         // New screen: show the pill, reset the compact title.
         if (!materialStyle) nav.setMinimized(false);
         topBar.setAlpha(0f);
@@ -1075,7 +1076,7 @@ public class MainActivity extends AppCompatActivity {
                 if (materialStyle) {
                     playMaterialEntrance(view);
                 } else {
-                    entrance.play(findViewById(R.id.main), view, nav);
+                    entrance.play(findViewById(R.id.main), view, navHost());
                 }
             };
             // When the loading screen is showing, start the entrance as it
@@ -1119,8 +1120,8 @@ public class MainActivity extends AppCompatActivity {
                 animateEntrance(child, dy, delay);
                 delay += Motion.scaledDuration(50);
             }
-            if (materialNav != null) {
-                animateEntrance(materialNav, Motion.dp(this, 24), delay);
+            if (nav != null) {
+                animateEntrance(nav, Motion.dp(this, 24), delay);
             }
         });
     }

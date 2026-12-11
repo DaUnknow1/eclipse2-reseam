@@ -38,6 +38,8 @@ public class GlassCardView extends MaterialCardView {
     private int segmentPosition = 0;
     private int segmentSize = 1;
     private float separatorInset;
+    /** Right-end inset of the row separator (prototype .feat-list divider stops 18px short). */
+    private float separatorInsetEnd;
     private boolean sheen;
     private float baseRadius;
     private int specularColor;
@@ -108,7 +110,13 @@ public class GlassCardView extends MaterialCardView {
     }
 
     public void setSeparatorInset(float px) {
+        setSeparatorInset(px, 0f);
+    }
+
+    /** Row separator insets: {@code px} from the leading edge, {@code endPx} from the trailing edge. */
+    public void setSeparatorInset(float px, float endPx) {
         separatorInset = px;
+        separatorInsetEnd = endPx;
         invalidate();
     }
 
@@ -155,7 +163,8 @@ public class GlassCardView extends MaterialCardView {
         if (!last) {
             boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
             float y = h - separatorPaint.getStrokeWidth() / 2f;
-            float x0 = rtl ? 0 : separatorInset, x1 = rtl ? w - separatorInset : w;
+            float x0 = rtl ? separatorInsetEnd : separatorInset,
+                    x1 = rtl ? w - separatorInset : w - separatorInsetEnd;
             canvas.drawLine(x0, y, x1, y, separatorPaint);
         }
         canvas.restore();

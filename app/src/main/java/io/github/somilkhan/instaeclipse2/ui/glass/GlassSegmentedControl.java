@@ -28,6 +28,13 @@ import io.github.somilkhan.instaeclipse2.R;
  *
  * <p>The control is a {@link LinearLayout} whose single child is the track
  * {@link FrameLayout} holding the thumb view and the button row.</p>
+ *
+ * <p>Label colours crossfade over 300ms on a selection change (prototype
+ * {@code .segmented button { transition:color .3s }}); the weight change
+ * snaps, as in the prototype (only colour is transitioned there). The
+ * crossfade animator is cancelled and replaced on a re-select and on detach,
+ * and the final colours are always set directly, so state never depends on
+ * an animation finishing.</p>
  */
 public class GlassSegmentedControl extends LinearLayout {
 
@@ -44,6 +51,7 @@ public class GlassSegmentedControl extends LinearLayout {
 
     private int selected = 0;
     private ObjectAnimator thumbAnimator;
+    private android.animation.ValueAnimator labelColorAnimator;
     private OnSelectedListener listener;
 
     public GlassSegmentedControl(@NonNull Context context, @NonNull String[] labels) {
@@ -91,6 +99,8 @@ public class GlassSegmentedControl extends LinearLayout {
             final int index = i;
             TextView b = new TextView(context);
             b.setText(labels[i]);
+            b.setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                    getResources().getDimension(R.dimen.glass_segmented_text_size));
             b.setGravity(Gravity.CENTER);
             b.setMinHeight(minHeight);
             b.setMaxLines(2);
@@ -124,14 +134,80 @@ public class GlassSegmentedControl extends LinearLayout {
 
     private void applySelection(boolean animate) {
         Context ctx = getContext();
+        boolean instant = !animate || !Appearance.screenAnimations(ctx)
+                || Motion.reduceMotion();
         for (int i = 0; i < buttons.length; i++) {
             boolean sel = i == selected;
-            buttons[i].setTextColor(Appearance.color(ctx, sel
-                    ? R.attr.ieOnSurface : R.attr.ieOnSurfaceVariant));
             buttons[i].setTypeface(Fonts.inter(ctx, sel ? 600 : 500));
             buttons[i].setSelected(sel);
         }
+        if (instant) {
+            cancelLabelColorAnimation();
+            setLabelColors();
+        } else {
+            animateLabelColors();
+        }
         positionThumb(animate);
+    }
+
+    /** Selected {@code ieOnSurface}, unselected {@code ieOnSurfaceVariant}. */
+    private void setLabelColors() {
+        Context ctx = getContext();
+        for (int i = 0; i < buttons.length; i++) {
+            buttons[i].setTextColor(Appearance.color(ctx, i == selected
+                    ? R.attr.ieOnSurface : R.attr.ieOnSurfaceVariant));
+        }
+    }
+
+    /** 300ms crossfade between the old and new label colours. */
+    private void animateLabelColors() {
+        // Capture the current (possibly mid-blend) colours BEFORE cancelling
+        // the in-flight animator: its cancel callback snaps to the final
+        // colours, which would make this crossfade a no-op if read after.
+        final int[] from = new int[buttons.length];
+        for (int i = 0; i < buttons.length; i++) {
+            from[i] = buttons[i].getCurrentTextColor();
+        }
+        cancelLabelColorAnimation();
+        final int[] to = new int[buttons.length];
+        Context ctx = getContext();
+        for (int i = 0; i < buttons.length; i++) {
+            to[i] = Appearance.color(ctx, i == selected
+                    ? R.attr.ieOnSurface : R.attr.ieOnSurfaceVariant);
+        }
+        android.animation.ValueAnimator animator =
+                android.animation.ValueAnimator.ofFloat(0f, 1f);
+        labelColorAnimator = animator;
+        animator.setInterpolator(Motion.EMPHASIZED);
+        animator.setDuration(Motion.scaledDuration(300));
+        animator.addUpdateListener(va -> {
+            float t = (Float) va.getAnimatedValue();
+            for (int i = 0; i < buttons.length; i++) {
+                buttons[i].setTextColor(androidx.core.graphics.ColorUtils.blendARGB(
+                        from[i], to[i], t));
+            }
+        });
+        animator.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(android.animation.Animator animation) {
+                setLabelColors();
+                if (labelColorAnimator == animator) labelColorAnimator = null;
+            }
+
+            @Override
+            public void onAnimationCancel(android.animation.Animator animation) {
+                setLabelColors();
+                if (labelColorAnimator == animator) labelColorAnimator = null;
+            }
+        });
+        animator.start();
+    }
+
+    private void cancelLabelColorAnimation() {
+        if (labelColorAnimator != null) {
+            labelColorAnimator.cancel();
+            labelColorAnimator = null;
+        }
     }
 
     /** Moves the thumb over the selected button; no-op until the first layout. */
@@ -155,9 +231,11 @@ public class GlassSegmentedControl extends LinearLayout {
         if (instant) {
             thumb.setTranslationX(targetX);
         } else {
+            // Prototype .seg-thumb: transition:transform .45s var(--spring);
+            // --spring maps to POWER3_OUT per the token map.
             thumbAnimator = ObjectAnimator.ofFloat(thumb, View.TRANSLATION_X,
                     thumb.getTranslationX(), targetX);
-            thumbAnimator.setInterpolator(Motion.EMPHASIZED);
+            thumbAnimator.setInterpolator(Motion.POWER3_OUT);
             thumbAnimator.setDuration(Motion.scaledDuration(450));
             thumbAnimator.start();
         }
@@ -176,6 +254,8 @@ public class GlassSegmentedControl extends LinearLayout {
             thumbAnimator.cancel();
             thumbAnimator = null;
         }
+        cancelLabelColorAnimation();
+        setLabelColors();
         // Reset the thumb to the selected button so a re-attach never shows it adrift.
         thumb.setTranslationX(0f);
         super.onDetachedFromWindow();

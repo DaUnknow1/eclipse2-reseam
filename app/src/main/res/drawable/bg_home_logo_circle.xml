@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain monochrome circle for the Home header moon tile (v4 Glass): the
+     ic_blob flower/gear badge is replaced by a plain circle. Solid ieOnSurface
+     (ink in both themes), following the bg_circle_surface.xml convention. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="?attr/ieOnSurface" />
+</shape>
