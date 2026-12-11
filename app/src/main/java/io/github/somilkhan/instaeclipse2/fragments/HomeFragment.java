@@ -1902,6 +1902,7 @@ public class HomeFragment extends Fragment {
                     @Override
                     public void onGlobalLayout() {
                         contributorsContainer.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        if (!isAdded()) return;
                         int halfWidth = contributorsContainer.getWidth() / 2;
                         contributorsScroller = new AutoScroller(contributorsScroll, halfWidth);
                         contributorsScroller.attachTouchPause();
@@ -1914,6 +1915,7 @@ public class HomeFragment extends Fragment {
                     @Override
                     public void onGlobalLayout() {
                         specialThanksContainer.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        if (!isAdded()) return;
                         int halfWidth = specialThanksContainer.getWidth() / 2;
                         specialThanksScroller = new AutoScroller(specialThanksScroll, halfWidth);
                         specialThanksScroller.attachTouchPause();
@@ -1945,7 +1947,10 @@ public class HomeFragment extends Fragment {
         AutoScroller(HorizontalScrollView sv, int halfWidth) {
             this.sv = sv;
             this.halfWidth = halfWidth;
-            this.stepPxPerNs = SCROLL_SPEED_DP_PER_SEC * getResources().getDisplayMetrics().density / 1e9f;
+            // Density from the view's context, never the fragment: this runs
+            // from a layout callback that can fire after detach (recreate).
+            this.stepPxPerNs = SCROLL_SPEED_DP_PER_SEC
+                    * sv.getContext().getResources().getDisplayMetrics().density / 1e9f;
         }
 
         void start() {

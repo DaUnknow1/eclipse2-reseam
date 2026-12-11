@@ -1,5 +1,8 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
 
+import android.app.Activity;
+import android.app.Dialog;
+import android.os.Bundle;
 import android.view.Window;
 import android.view.WindowManager;
 
@@ -15,9 +18,11 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * user can take screenshots even when Instagram would normally block them.
  *
  * Instagram sets FLAG_SECURE on several windows (DM threads, stories, reels)
- * which causes the system to show "App doesn't allow screenshots". We intercept
- * both entry points before the flag reaches the WindowManager so no patching
- * of Instagram's internal classes is required.
+ * which causes the system to show "App doesn't allow screenshots" and renders
+ * secure surfaces black on virtual-display mirrors. We intercept both entry
+ * points before the flag reaches the WindowManager, and also strip it from
+ * live window attributes after Activity/Dialog creation (windows whose secure
+ * flag comes from their initial LayoutParams never pass through setFlags).
  */
 public class ScreenshotPermissionHook {
 
@@ -44,11 +49,40 @@ public class ScreenshotPermissionHook {
                         }
                     });
 
+            // Windows created with FLAG_SECURE in their initial LayoutParams
+            // (DM threads, message-action popups) never pass through
+            // setFlags/addFlags — strip it from the live attributes instead so
+            // screencap / virtual-display mirrors stop rendering them black.
+            XposedHelpers.findAndHookMethod(Activity.class, "onPostCreate",
+                    Bundle.class, new XC_MethodHook() {
+                        @Override
+                        protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                            if (!FeatureFlags.allowScreenshots) return;
+                            if (param.thisObject instanceof Activity act) stripSecure(act.getWindow());
+                        }
+                    });
+            XposedHelpers.findAndHookMethod(Dialog.class, "onCreate",
+                    Bundle.class, new XC_MethodHook() {
+                        @Override
+                        protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                            if (!FeatureFlags.allowScreenshots) return;
+                            if (param.thisObject instanceof Dialog d) stripSecure(d.getWindow());
+                        }
+                    });
+
             ModuleLog.line("(InstaEclipse | ScreenshotPermission): ✅ Hooked Window.setFlags + addFlags");
             FeatureStatusTracker.setHooked("AllowScreenshots");
 
         } catch (Throwable e) {
             ModuleLog.line("(InstaEclipse | ScreenshotPermission): ❌ " + e.getMessage());
         }
+    }
+
+    private static void stripSecure(Window window) {
+        if (window == null) return;
+        WindowManager.LayoutParams attrs = window.getAttributes();
+        if (attrs == null || (attrs.flags & WindowManager.LayoutParams.FLAG_SECURE) == 0) return;
+        attrs.flags &= ~WindowManager.LayoutParams.FLAG_SECURE;
+        window.setAttributes(attrs);
     }
 }
