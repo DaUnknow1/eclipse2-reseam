@@ -21,28 +21,7 @@
     </plurals>
 
     <!-- Glass KPI strip (HomeFragment.bindGlassKpis) -->
-    <string name="glass_kpi_features">Features enabled</string>
-    <string name="glass_kpi_version">Instagram version</string>
-    <string name="glass_kpi_ghost">Ghost Mode</string>
-    <string name="glass_kpi_downloader">Downloader</string>
     <string name="glass_kpi_no_value">\u2014</string>
-    <string name="glass_kpi_segment_overview">Overview</string>
-    <string name="glass_kpi_segment_ghost">Ghost</string>
-    <string name="glass_kpi_segment_media">Media</string>
-    <string name="glass_kpi_see_features">See features</string>
-    <string name="glass_kpi_see_status">See status</string>
-    <string name="glass_kpi_see_ghost">See Ghost Mode</string>
-    <string name="glass_kpi_see_downloader">See Downloader</string>
-    <string name="glass_kpi_see_ads">See Ads &amp; Tracking</string>
-    <string name="glass_kpi_see_messages">See Messages</string>
-    <string name="glass_kpi_delta_downloader_count">↑ %1$d Downloader</string>
-    <string name="glass_kpi_delta_seen_typing">↑ Seen · Typing</string>
-    <string name="glass_kpi_delta_posts_reels">↑ Posts · Reels</string>
-    <string name="glass_kpi_delta_ghost_mode">↑ Ghost Mode</string>
-    <string name="glass_kpi_delta_ads_on">↑ Ads &amp; Tracking</string>
-    <string name="glass_kpi_delta_ads_off">● Ads &amp; Tracking</string>
-    <string name="glass_kpi_delta_downloader">↑ Downloader</string>
-    <string name="glass_kpi_delta_hidden_requests">↑ Hidden requests</string>
     <string name="glass_kpi_delta_older_than">Older than %1$s</string>
 
     <string name="home_action_launch">Launch</string>
@@ -62,7 +41,6 @@
     <string name="home_shortcuts_locked_extreme">Locked by Extreme Mode</string>
     <string name="ig_toast_no_app_to_open">No app found to open this</string>
     <string name="home_update_row">Check for updates</string>
-    <string name="home_update_row_sub">Latest release, notes and download</string>
     <string name="home_status_module_active_short">Active</string>
     <string name="home_status_module_unconfirmed_short">Unconfirmed</string>
     <string name="home_status_not_installed_short">Not installed</string>
@@ -70,12 +48,6 @@
 
     <!-- v6 dashboard: big title, Module row + dialog -->
     <string name="home_dashboard_title">Dashboard</string>
-    <string name="home_module_pill">Module</string>
-    <string name="home_module_dialog_title">Module status</string>
-    <string name="home_module_dialog_loaded">Module loaded</string>
-    <string name="home_module_dialog_unconfirmed">Module not confirmed — open Instagram and try again</string>
-    <string name="home_module_dialog_instagram">Instagram: %1$s</string>
-    <string name="home_module_dialog_package">Package: %1$s</string>
 
     <!-- v6 dashboard (friend design): palette-driven gradient + cards.
          "MyInsta" in the picture is the install's variant label — the real

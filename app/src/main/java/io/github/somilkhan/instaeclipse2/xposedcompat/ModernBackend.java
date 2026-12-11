@@ -18,6 +18,8 @@ import io.github.libxposed.api.XposedInterface;
 public final class ModernBackend implements HookBackend {
 
     private static final String TAG = "InstaEclipse";
+    /** Shared attach-wait deadline: one 8s budget across all hooks, not per hook. */
+    private static volatile long attachDeadlineNanos;
     private final XposedInterface xposed;
 
     public ModernBackend(XposedInterface xposed) {
@@ -32,18 +34,26 @@ public final class ModernBackend implements HookBackend {
         // "libxposed API is not attached". Retry briefly (the install
         // already runs on a background thread) instead of losing the hook.
         XposedInterface.HookHandle handle;
-        long deadline = System.currentTimeMillis() + 8000;
         while (true) {
             try {
                 handle = xposed.hook(target)
                         .setPriority(callback.priority)
                         .intercept(chain -> intercept(chain, member, callback));
+                attachDeadlineNanos = 0;
                 break;
             } catch (IllegalStateException e) {
                 String msg = e.getMessage() != null ? e.getMessage() : "";
-                if (!msg.contains("not attached") || System.currentTimeMillis() >= deadline) throw e;
+                if (!msg.contains("not attached")) throw e;
+                long now = System.nanoTime();
+                long deadline = attachDeadlineNanos;
+                if (deadline == 0) {
+                    deadline = now + 8_000_000_000L;
+                    attachDeadlineNanos = deadline;
+                }
+                long remainingMs = (deadline - now) / 1_000_000;
+                if (remainingMs <= 0) throw e;
                 try {
-                    Thread.sleep(250);
+                    Thread.sleep(Math.min(250, remainingMs));
                 } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
                     throw e;

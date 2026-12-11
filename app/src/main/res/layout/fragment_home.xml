@@ -376,66 +376,13 @@
         <!-- Glass-only v4 row under the status card: Module pill (opens live
              module status), right-aligned. (v5: the "v1.0" version pill is
              gone.) GONE by default; shown + wired in Glass in HomeFragment. -->
-        <LinearLayout
-            android:id="@+id/home_module_row"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <LinearLayout
-                android:id="@+id/home_module_pill"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_pill_glass"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="18dp">
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_ui_view_grid"
-                    app:tint="?attr/colorOnSurface" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/home_module_pill"
-                    android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:textColor="?attr/colorOnSurface" />
-            </LinearLayout>
-        </LinearLayout>
 
         <!-- Glass-only KPI segment (GlassSegmentedControl, built in
              HomeFragment.bindGlassKpis); gone in Material mode. -->
-        <FrameLayout
-            android:id="@+id/home_glass_kpis_segment"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/glass_kpi_gap"
-            android:layout_marginBottom="@dimen/glass_segmented_margin_bottom"
-            android:visibility="gone" />
 
         <!-- Glass-only KPI panel (GlassKpiPanel, two tiles in one row, built
              in HomeFragment.bindGlassKpis); gone in Material mode so the
              layout is pixel-identical there. -->
-        <FrameLayout
-            android:id="@+id/home_glass_kpis"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone" />
 
         <!-- ============ QUICK ACTIONS (redesigned: one primary, two secondary, one tertiary) ============ -->
         <TextView

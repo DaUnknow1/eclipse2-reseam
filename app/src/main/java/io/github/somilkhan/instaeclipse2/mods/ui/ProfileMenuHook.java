@@ -101,9 +101,12 @@ public final class ProfileMenuHook {
     private static final String RIGHT_ROW_FIELD = "A07";
 
     private static final class BarState {
-        java.lang.ref.WeakReference<ViewGroup> rowRef;
-        Object user;
-        Object session;
+        volatile java.lang.ref.WeakReference<ViewGroup> rowRef;
+        volatile Object user;
+        volatile int generation;
+        volatile java.lang.ref.WeakReference<View> buttonRef;
+        volatile String lastMissName;
+        volatile long lastMissAtMs;
     }
 
     private static final java.util.Map<View, BarState> BAR_STATES =
@@ -127,7 +130,7 @@ public final class ProfileMenuHook {
     private static boolean hookProfileBar(DexKitBridge bridge, ClassLoader cl) {
         // Row filler (457 verified shape): static void(Activity, Context, UserSession,
         // IgLinearLayout, IgLinearLayout, X.0CEz, List, Function1).
-        List<MethodData> fills = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        List<MethodData> fills = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                 .paramTypes("android.app.Activity", "android.content.Context",
                         "com.instagram.common.session.UserSession",
                         "com.instagram.common.ui.base.IgLinearLayout",
@@ -139,7 +142,7 @@ public final class ProfileMenuHook {
             return false;
         }
         MethodData fill = fills.get(0);
-        List<MethodData> binders = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        List<MethodData> binders = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                 .declaredClass(PROFILE_ACTION_BAR)
                 .addInvoke(MethodMatcher.create().declaredClass(fill.getClassName()).name(fill.getName()))
                 .returnType("void")));
@@ -167,7 +170,7 @@ public final class ProfileMenuHook {
                 }
             }
         });
-        List<MethodData> callers = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+        List<MethodData> callers = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                 .addInvoke(MethodMatcher.create().declaredClass(PROFILE_ACTION_BAR).name(binderFinal.getName()))));
         int n = 0;
         for (MethodData md : callers) {
@@ -196,12 +199,29 @@ public final class ProfileMenuHook {
             return;
         }
         BarState s = stateOf(bar);
-        s.rowRef = new java.lang.ref.WeakReference<>(row);
-        s.session = session;
-        bar.post(() -> place(bar));
+        int gen;
+        synchronized (s) {
+            s.generation++;
+            gen = s.generation;
+            s.user = null;
+            s.rowRef = new java.lang.ref.WeakReference<>(row);
+        }
+        bar.post(() -> place(bar, gen));
+    }
+
+    /** Re-place every known bar's button (called after pref toggles sync in). */
+    public static void refreshAllBars() {
+        java.util.List<View> bars;
+        synchronized (BAR_STATES) {
+            bars = new java.util.ArrayList<>(BAR_STATES.keySet());
+        }
+        for (View bar : bars) {
+            if (bar != null) bar.post(() -> place(bar, -1));
+        }
     }
 
     private static void screenAfter(XC_MethodHook.MethodHookParam param) {
+        // Reflection reads are thread-safe; view work below is marshalled to main.
         Object screen = resolveScreen(param);
         Object barObj = screen != null ? fieldValueOfType(screen, PROFILE_ACTION_BAR) : null;
         if (!(barObj instanceof View bar)) {
@@ -209,20 +229,41 @@ public final class ProfileMenuHook {
             return;
         }
         Object model = fieldValueOfType(screen, USER_DETAIL_MODEL);
-        BarState s = stateOf(bar);
-        s.user = readUser(model);
-        String via = s.user != null ? "model" : "none";
-        if (s.user == null) {
-            // Fallback: header username + object-graph search (existing helpers).
-            Activity a = activityOf(bar.getContext());
-            String username = profileUsername(a);
-            if (username != null) {
-                s.user = findUser(a, username);
-                if (s.user != null) via = "findUser";
-            }
+        if (android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            bar.post(() -> finishScreen(bar, model));
+        } else {
+            finishScreen(bar, model);
         }
-        ModuleLog.line(TAG + "screen: model=" + (model != null) + " user=" + (s.user != null) + " via=" + via);
-        place(bar);
+    }
+
+    private static void finishScreen(View bar, Object model) {
+        BarState s = stateOf(bar);
+        String via = "none";
+        try {
+            Activity a = activityOf(bar.getContext());
+            String preferred = profileUsername(a);
+            s.user = readUser(model, preferred);
+            if (s.user != null) {
+                via = "model";
+            } else if (preferred != null) {
+                long now = android.os.SystemClock.elapsedRealtime();
+                boolean missCached = preferred.equals(s.lastMissName) && now - s.lastMissAtMs < 30_000;
+                if (!missCached) {
+                    s.user = findUser(a, preferred);
+                    if (s.user != null) {
+                        via = "findUser";
+                    } else {
+                        s.lastMissName = preferred;
+                        s.lastMissAtMs = now;
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ finishScreen: " + t);
+        } finally {
+            ModuleLog.line(TAG + "screen: model=" + (model != null) + " user=" + (s.user != null) + " via=" + via);
+            place(bar, -1);
+        }
     }
 
     private static Object resolveScreen(XC_MethodHook.MethodHookParam param) {
@@ -252,11 +293,13 @@ public final class ProfileMenuHook {
     }
 
     /** The account a profile screen's view model shows: direct User field, else
-     *  LiveData-style holder (getValue()) field, else holder's User field. */
-    private static Object readUser(Object model) {
+     *  LiveData-style holder (getValue()) field, else holder's User field.
+     *  When the header username is known, the candidate matching it wins. */
+    private static Object readUser(Object model, String preferredUsername) {
         if (model == null) return null;
+        java.util.List<Object> candidates = new java.util.ArrayList<>();
         Object direct = fieldValueOfType(model, USER);
-        if (direct != null) return direct;
+        if (direct != null) candidates.add(direct);
         for (Class<?> c = model.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
             for (Field f : SafeReflect.fields(c)) {
                 if (Modifier.isStatic(f.getModifiers())) continue;
@@ -266,7 +309,13 @@ public final class ProfileMenuHook {
                     v = f.get(model);
                 } catch (Throwable ignored) { continue; }
                 if (v == null) continue;
-                if (v.getClass().getName().equals(USER)) return v;
+                if (v.getClass().getName().equals(USER)) {
+                    if (!candidates.contains(v)) candidates.add(v);
+                    continue;
+                }
+                // Only probe getValue() on types that could hold a User (avoids
+                // invoking arbitrary getters on unrelated field objects).
+                if (!typeHasUserField(v.getClass())) continue;
                 Method gv = findNoArgMethod(v.getClass(), "getValue");
                 if (gv == null) continue;
                 Object holder;
@@ -274,12 +323,37 @@ public final class ProfileMenuHook {
                     holder = gv.invoke(v);
                 } catch (Throwable ignored) { continue; }
                 if (holder == null) continue;
-                if (holder.getClass().getName().equals(USER)) return holder;
+                if (holder.getClass().getName().equals(USER)) {
+                    if (!candidates.contains(holder)) candidates.add(holder);
+                    continue;
+                }
                 Object u = fieldValueOfType(holder, USER);
-                if (u != null) return u;
+                if (u != null && !candidates.contains(u)) candidates.add(u);
             }
         }
-        return null;
+        if (candidates.isEmpty()) return null;
+        if (preferredUsername != null && !preferredUsername.isEmpty()) {
+            for (Object cand : candidates) {
+                if (preferredUsername.equals(invokeUsername(cand))) return cand;
+            }
+        }
+        return candidates.get(0);
+    }
+
+    /** Type-level check: does this class (or a field type of it, one level) hold a User? */
+    private static boolean typeHasUserField(Class<?> cls) {
+        for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Field f : SafeReflect.fields(c)) {
+                Class<?> t = f.getType();
+                if (t.getName().equals(USER)) return true;
+                for (Class<?> d = t; d != null && d != Object.class; d = d.getSuperclass()) {
+                    for (Field hf : SafeReflect.fields(d)) {
+                        if (hf.getType().getName().equals(USER)) return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static ViewGroup rightRowOf(View bar) {
@@ -301,7 +375,10 @@ public final class ProfileMenuHook {
                     f.setAccessible(true);
                     Object v = f.get(bar);
                     if (v instanceof ViewGroup g) {
-                        if (containsClickableImage(g)) return g;
+                        if (containsClickableImage(g)) {
+                            ModuleLog.line(TAG + "right row fallback field=" + f.getName());
+                            return g;
+                        }
                         if (fallback == null) fallback = g;
                     }
                 } catch (Throwable ignored) { }
@@ -319,28 +396,55 @@ public final class ProfileMenuHook {
     }
 
     private static void place(View bar) {
-        try {
-            BarState s = stateOf(bar);
-            ViewGroup row = s.rowRef != null ? s.rowRef.get() : null;
-            if (row == null) return;
-            View existing = findButton(row);
-            if (!wantedNow() || s.user == null) {
-                if (existing != null) row.removeView(existing);
-                return;
-            }
-            if (existing != null) {
-                if (row.indexOfChild(existing) != 0) {
-                    row.removeView(existing);
-                    row.addView(existing, 0, params(row));
+        place(bar, -1);
+    }
+
+    private static void place(View bar, int gen) {
+        BarState s = stateOf(bar);
+        synchronized (s) {
+            try {
+                if (gen >= 0 && gen != s.generation) return;
+                ViewGroup row = s.rowRef != null ? s.rowRef.get() : null;
+                if (row == null) return;
+                // Remove our tracked button from wherever it currently lives
+                // (row may have been re-inflated) and sweep duplicates in row.
+                View tracked = s.buttonRef != null ? s.buttonRef.get() : null;
+                if (tracked != null && tracked.getParent() instanceof ViewGroup oldParent) {
+                    oldParent.removeView(tracked);
                 }
-                return;
+                View existing = null;
+                for (int i = row.getChildCount() - 1; i >= 0; i--) {
+                    View child = row.getChildAt(i);
+                    if (child instanceof ExtrasButton) {
+                        if (existing == null && child == tracked) {
+                            existing = child;
+                        } else {
+                            row.removeView(child);
+                        }
+                    }
+                }
+                if (existing == null) existing = findButton(row);
+                if (!wantedNow() || s.user == null) {
+                    if (existing != null) row.removeView(existing);
+                    s.buttonRef = null;
+                    return;
+                }
+                if (existing != null) {
+                    s.buttonRef = new java.lang.ref.WeakReference<>(existing);
+                    if (row.indexOfChild(existing) != 0) {
+                        row.removeView(existing);
+                        row.addView(existing, 0, params(row));
+                    }
+                    return;
+                }
+                View neighbor = row.getChildCount() > 0 ? row.getChildAt(0) : null;
+                View btn = createButton(row.getContext(), bar, neighbor);
+                row.addView(btn, 0, params(row));
+                s.buttonRef = new java.lang.ref.WeakReference<>(btn);
+                ModuleLog.line(TAG + "✅ extras button placed");
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "⚠️ place: " + t);
             }
-            View neighbor = row.getChildCount() > 0 ? row.getChildAt(0) : null;
-            View btn = createButton(row.getContext(), bar, neighbor);
-            row.addView(btn, 0, params(row));
-            ModuleLog.line(TAG + "✅ extras button placed");
-        } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ place: " + t);
         }
     }
 
@@ -433,14 +537,17 @@ public final class ProfileMenuHook {
             Object user = s.user;
             if (user == null || !wantedNow()) return;
             Activity a = activityOf(button.getContext());
-            if (a == null) return;
+            if (a == null || a.isFinishing() || a.isDestroyed()
+                    || !button.isAttachedToWindow() || button.getWindowToken() == null) return;
             String username = invokeUsername(user);
+            if (username == null) username = profileUsername(a);
+            final String usernameFinal = username;
             java.util.List<String> labels = new java.util.ArrayList<>();
             java.util.List<Runnable> actions = new java.util.ArrayList<>();
             if (FeatureFlags.profileMenuTools) {
                 if (username != null && !username.isEmpty()) {
                     labels.add(I18n.t(a, R.string.ig_profile_copy_username));
-                    actions.add(() -> copy(a, username));
+                    actions.add(() -> copy(a, usernameFinal));
                 }
                 String bio = null;
                 if (bioGetter != null) {
@@ -456,12 +563,12 @@ public final class ProfileMenuHook {
                 }
                 if (username != null && !username.isEmpty()) {
                     labels.add(I18n.t(a, R.string.ig_profile_download_all));
-                    actions.add(() -> io.github.somilkhan.instaeclipse2.mods.media.ProfileDownloadAll.start(a, username));
+                    actions.add(() -> io.github.somilkhan.instaeclipse2.mods.media.ProfileDownloadAll.start(a, usernameFinal));
                 }
             }
             if (FeatureFlags.profileAnalyzer) {
                 labels.add(I18n.t(a, R.string.ig_pa_analyze));
-                actions.add(() -> io.github.somilkhan.instaeclipse2.mods.misc.ProfileAnalyzer.start(a, user, username));
+                actions.add(() -> io.github.somilkhan.instaeclipse2.mods.misc.ProfileAnalyzer.start(a, user, usernameFinal));
             }
             if (labels.isEmpty()) {
                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a,
@@ -488,14 +595,9 @@ public final class ProfileMenuHook {
     }
 
     private static String invokeUsername(Object user) {
-        Method getter = io.github.somilkhan.instaeclipse2.utils.users.UserUtils.userUsernameGetter;
-        if (getter == null) return null;
-        try {
-            Object r = getter.invoke(user);
-            return r != null ? String.valueOf(r) : null;
-        } catch (Throwable ignored) {
-            return null;
-        }
+        // Validated chain (typed getter -> field read -> method scan), same as
+        // the rest of the module; null when nothing looks like a username.
+        return io.github.somilkhan.instaeclipse2.utils.users.UserUtils.callUsernameGetter(user);
     }
 
     private static Object fieldValueOfType(Object holder, String typeName) {

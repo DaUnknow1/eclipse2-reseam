@@ -14,6 +14,8 @@ import java.util.Set;
 public final class XposedBridge {
     public static final ClassLoader BOOTCLASSLOADER = XposedBridge.class.getClassLoader();
     private static volatile XposedInterface framework;
+    /** Shared attach-wait deadline: one 8s budget across all hooks, not per hook. */
+    private static volatile long attachDeadlineNanos;
     private XposedBridge() {}
     public static void attach(XposedInterface api) { framework = api; }
     public static XposedInterface framework() {
@@ -33,19 +35,27 @@ public final class XposedBridge {
         // The attach handshake can lag onModuleLoaded on first launch; retry
         // briefly instead of losing the hook (installs run off the main thread).
         XposedInterface.HookHandle handle;
-        long deadline = System.currentTimeMillis() + 8000;
         while (true) {
             try {
                 handle = framework().hook((Executable) member)
                         .setPriority(callback.priority)
                         .setExceptionMode(XposedInterface.ExceptionMode.PASSTHROUGH)
                         .intercept(chain -> invoke(callback, chain));
+                attachDeadlineNanos = 0;
                 break;
             } catch (IllegalStateException e) {
                 String msg = e.getMessage() != null ? e.getMessage() : "";
-                if (!msg.contains("not attached") || System.currentTimeMillis() >= deadline) throw e;
+                if (!msg.contains("not attached")) throw e;
+                long now = System.nanoTime();
+                long deadline = attachDeadlineNanos;
+                if (deadline == 0) {
+                    deadline = now + 8_000_000_000L;
+                    attachDeadlineNanos = deadline;
+                }
+                long remainingMs = (deadline - now) / 1_000_000;
+                if (remainingMs <= 0) throw e;
                 try {
-                    Thread.sleep(250);
+                    Thread.sleep(Math.min(250, remainingMs));
                 } catch (InterruptedException ie) {
                     Thread.currentThread().interrupt();
                     throw e;

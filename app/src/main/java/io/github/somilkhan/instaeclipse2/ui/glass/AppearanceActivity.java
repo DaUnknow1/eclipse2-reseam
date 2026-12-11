@@ -279,6 +279,13 @@ public class AppearanceActivity extends AppCompatActivity {
                     Appearance.applyStatusBarVisibility(this);
                     setResult(RESULT_OK);
                 }));
+        if (material) {
+            addRow(layoutCard, toggleRow(ctx, R.drawable.ic_ui_home,
+                    getString(R.string.appearance_nav_labels),
+                    getString(R.string.appearance_nav_labels_sub),
+                    Appearance.navLabels(ctx), true,
+                    on -> applyAppearance(() -> Appearance.setNavLabels(ctx, on))));
+        }
         addRow(layoutCard, featuresViewSegmented(ctx));
     }
 
@@ -638,17 +645,6 @@ public class AppearanceActivity extends AppCompatActivity {
                         io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS,
                         Context.MODE_PRIVATE)
                 .getBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, false);
-        MaterialButtonToggleGroup group = new MaterialButtonToggleGroup(ctx);
-        group.setSingleSelection(true);
-        group.setSelectionRequired(true);
-        int listId = View.generateViewId();
-        int gridId = View.generateViewId();
-        MaterialButton listButton = segmentedButton(ctx, getString(R.string.appearance_view_list));
-        listButton.setId(listId);
-        MaterialButton gridButton = segmentedButton(ctx, getString(R.string.appearance_view_grid));
-        gridButton.setId(gridId);
-        group.addView(listButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        group.addView(gridButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         if (!Appearance.isMaterial3(ctx)) {
             // Glass: sliding-thumb segmented control; same labels, same pref
             // writes (MENU_GRID) and callback as the Material toggle group.
@@ -663,6 +659,17 @@ public class AppearanceActivity extends AppCompatActivity {
             box.addView(seg);
             return box;
         }
+        MaterialButtonToggleGroup group = new MaterialButtonToggleGroup(ctx);
+        group.setSingleSelection(true);
+        group.setSelectionRequired(true);
+        int listId = View.generateViewId();
+        int gridId = View.generateViewId();
+        MaterialButton listButton = segmentedButton(ctx, getString(R.string.appearance_view_list));
+        listButton.setId(listId);
+        MaterialButton gridButton = segmentedButton(ctx, getString(R.string.appearance_view_grid));
+        gridButton.setId(gridId);
+        group.addView(listButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        group.addView(gridButton, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         group.check(grid ? gridId : listId);
         group.addOnButtonCheckedListener((g, checkedId, isChecked) -> {
             if (!isChecked) return;
@@ -1117,9 +1124,6 @@ public class AppearanceActivity extends AppCompatActivity {
 
         int[] icons = {R.drawable.ic_ui_home, R.drawable.ic_ui_features,
                 R.drawable.ic_ui_logs, R.drawable.ic_ui_help};
-        int[] filledIcons = {R.drawable.ic_ui_home_fill, R.drawable.ic_ui_features_fill,
-                R.drawable.ic_ui_logs_fill, R.drawable.ic_ui_help_fill};
-        boolean filled = Appearance.filledIcons(ctx);
         int[] labels = {R.string.home, R.string.features, R.string.logging, R.string.help};
         int selectedIndex = 1;
         for (int i = 0; i < icons.length; i++) {
@@ -1142,7 +1146,7 @@ public class AppearanceActivity extends AppCompatActivity {
                     ? Appearance.color(ctx, R.attr.ieOnSurface)
                     : Appearance.color(ctx, R.attr.ieOnSurfaceVariant);
             ImageView icon = new ImageView(ctx);
-            icon.setImageResource(selected && filled ? filledIcons[i] : icons[i]);
+            icon.setImageResource(icons[i]);
             icon.setImageTintList(ColorStateList.valueOf(tint));
             item.addView(icon, new LinearLayout.LayoutParams(dp(20), dp(20)));
             TextView label = new TextView(ctx);

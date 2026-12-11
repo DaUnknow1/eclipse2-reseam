@@ -247,11 +247,7 @@ public class MainActivity extends AppCompatActivity {
         if (materialStyle) {
             // Material mode: the same pill, SOLID ink (ieOnSurface) — no
             // blur source, no BottomNavigationView anymore (removed in v4).
-            // filledIcons still picks which menu is inflated, as before.
             nav.setSolid(true);
-            if (Appearance.filledIcons(this)) {
-                nav.inflateMenu(R.menu.bottom_navigation_menu_material);
-            }
         } else {
             nav.setBlurSource(fragmentContainer);
         }
@@ -833,17 +829,23 @@ public class MainActivity extends AppCompatActivity {
 
     /** Everything applied at create time; a mismatch on return means re-theme. */
     private String appearanceSignature() {
-        boolean grid = getSharedPreferences(
-                        io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_UI_PREFS,
-                        Context.MODE_PRIVATE)
-                .getBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, false);
-        return Appearance.palette(this).name() + '|' + Appearance.style(this).name()
-                + '|' + Appearance.amoled(this) + '|' + Appearance.interfaceSize(this)
-                + '|' + Appearance.navLabels(this) + '|' + Appearance.filledIcons(this)
-                + '|' + Appearance.glassClarity(this) + '|' + Appearance.glassOutlines(this)
-                + '|' + Appearance.themeMode(this).name() + '|' + Appearance.screenAnimations(this)
-                + '|' + Appearance.hideStatusBar(this)
-                + '|' + Appearance.dynamicColor(this) + '|' + grid;
+        // Only prefs that need a full recreate to take effect, scoped to the
+        // active style. Live-read prefs (screen animations, status-bar
+        // visibility, features grid) are deliberately excluded.
+        StringBuilder sb = new StringBuilder();
+        sb.append(Appearance.palette(this).name()).append('|')
+                .append(Appearance.style(this).name()).append('|')
+                .append(Appearance.themeMode(this).name()).append('|')
+                .append(Appearance.interfaceSize(this));
+        if (Appearance.isMaterial3(this)) {
+            sb.append('|').append(Appearance.amoled(this))
+                    .append('|').append(Appearance.dynamicColor(this))
+                    .append('|').append(Appearance.navLabels(this));
+        } else {
+            sb.append('|').append(Appearance.glassClarity(this))
+                    .append('|').append(Appearance.glassOutlines(this));
+        }
+        return sb.toString();
     }
 
     @Override

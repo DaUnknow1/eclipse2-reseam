@@ -7,9 +7,7 @@
     <!-- Radii -->
     <dimen name="glass_card_radius">28dp</dimen>
     <dimen name="glass_group_radius">26dp</dimen>
-    <dimen name="glass_person_radius">24dp</dimen>
     <dimen name="glass_sheet_radius">32dp</dimen>
-    <dimen name="glass_log_row_radius">12dp</dimen>
     <dimen name="glass_row_icon_corner_radius">11dp</dimen>
     <dimen name="glass_chip_corner_radius">24dp</dimen>
     <dimen name="glass_segmented_thumb_inset">5dp</dimen>
@@ -20,10 +18,8 @@
     <dimen name="glass_kpi_gap">8dp</dimen>
     <!-- Prototype .kpis gap is 12px; the 8dp above is the KPI card's inner
          horizontal padding (16dp = gap * 2), so the grid gap is its own token. -->
-    <dimen name="glass_kpi_grid_gap">12dp</dimen>
     <!-- v4: Launch + Get APK row above the KPI panel — both pills share this
          height (the secondary row's 56dp pills in fragment_home.xml). -->
-    <dimen name="glass_action_row_height">56dp</dimen>
 
     <!-- Icons -->
     <dimen name="glass_row_icon_size">36dp</dimen>
@@ -50,8 +46,6 @@
          so label + number + delta + link fit the compact panel at the
          default font scale; at larger font scales the panel grows (it is
          WRAP_CONTENT) instead of clipping. -->
-    <dimen name="glass_kpi_delta_padding_horizontal">10dp</dimen>
-    <dimen name="glass_kpi_delta_padding_vertical">5dp</dimen>
     <!-- Prototype .kpi-label info glyph (16px) + its 5px gap to the label. -->
     <dimen name="glass_kpi_label_icon_size">16dp</dimen>
     <dimen name="glass_kpi_label_icon_gap">5dp</dimen>
@@ -96,7 +90,6 @@
 
     <!-- Text sizes (prototype px at 1x density, expressed as sp) -->
     <!-- v4: smallest size the version number may shrink to when auto-fitting. -->
-    <dimen name="glass_kpi_version_min_text_size">11sp</dimen>
     <dimen name="glass_chip_text_size">14.5sp</dimen>
     <dimen name="glass_sheet_title_text_size">23sp</dimen>
     <dimen name="glass_sheet_sub_text_size">14.5sp</dimen>

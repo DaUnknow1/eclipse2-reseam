@@ -30,8 +30,6 @@
     <string name="appearance_glass_blur">Glass blur</string>
     <string name="appearance_nav_labels">Navigation bar labels</string>
     <string name="appearance_nav_labels_sub">Always show labels under icons</string>
-    <string name="appearance_filled_icons">Filled navigation icons</string>
-    <string name="appearance_filled_icons_sub">Use filled icons in the Material navigation bar</string>
     <string name="appearance_dynamic_color">Dynamic color</string>
     <string name="appearance_dynamic_color_sub">Use colors from your wallpaper</string>
     <string name="appearance_theme_section">Theme</string>

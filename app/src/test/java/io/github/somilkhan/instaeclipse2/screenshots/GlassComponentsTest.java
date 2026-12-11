@@ -16,7 +16,6 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
-import io.github.somilkhan.instaeclipse2.ui.glass.GlassKpiPanel;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassPress;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassSegmentedControl;
 
@@ -93,21 +92,4 @@ public class GlassComponentsTest {
         assertEquals(0f, view.getTranslationY(), 0.001f);
     }
 
-    @Test
-    public void kpiPanelDeltaHiddenWhenNone() {
-        AppCompatActivity activity = activity();
-        GlassKpiPanel panel = new GlassKpiPanel(activity);
-        GlassKpiPanel.Tile other = new GlassKpiPanel.Tile("Instagram version", "451.0.0.20.80", true,
-                null, GlassKpiPanel.DeltaKind.NONE, null, null);
-        panel.bind(new GlassKpiPanel.Tile("Features enabled", "42", false,
-                null, GlassKpiPanel.DeltaKind.NONE, null, null), other, false);
-        Object leftTile = ReflectionHelpers.getField(panel, "leftTile");
-        View delta = ReflectionHelpers.getField(leftTile, "deltaView");
-        assertEquals(View.GONE, delta.getVisibility());
-        panel.bind(new GlassKpiPanel.Tile("Features enabled", "42", false,
-                "+3", GlassKpiPanel.DeltaKind.UP, null, null), other, false);
-        assertEquals(View.VISIBLE, delta.getVisibility());
-        assertTrue(delta instanceof android.widget.TextView);
-        assertEquals("\u2191 +3", ((android.widget.TextView) delta).getText().toString());
-    }
 }

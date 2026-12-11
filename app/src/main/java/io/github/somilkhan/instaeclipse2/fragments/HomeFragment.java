@@ -55,9 +55,7 @@ import java.util.Map;
 
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView;
-import io.github.somilkhan.instaeclipse2.ui.glass.GlassKpiPanel;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassPress;
-import io.github.somilkhan.instaeclipse2.ui.glass.GlassSegmentedControl;
 import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 import io.github.somilkhan.instaeclipse2.utils.core.Contributor;
 
@@ -118,14 +116,6 @@ public class HomeFragment extends Fragment {
             "isDevEnabled", "removeBuildExpiredPopup"
     };
 
-    /** Keys of the Messages sub-menu (mirrors FeaturesFragment.buildMessagesDefs). */
-    private static final String[] MESSAGE_KEYS = {
-            "isGhostViewOnce", "permanentViewMode", "keepEphemeralMessages",
-            "keepUnsentMessages", "keepUnsentInChat", "showDeletedMessagesButton",
-            "keepEditHistory", "allowScreenshots", "jumpToFirstMessage",
-            "confirmCalls", "translateMessages", "bulkUnsend", "chatExport",
-            "hideNotesTray", "hideDmSuggestions", "hideDmBlend", "hideShareCreateGroup"
-    };
 
     /** Distraction keys FeaturesFragment locks while Extreme Mode is on. */
     private static final List<String> EXTREME_LOCKED = Arrays.asList(
@@ -189,11 +179,6 @@ public class HomeFragment extends Fragment {
     private View statusPillDivider;
     private TextView statusPillMulti;
     private TextView featuresCountText;
-    private android.widget.FrameLayout glassKpis;
-    private GlassKpiPanel glassKpiPanel;
-    private GlassSegmentedControl glassKpiSegmentControl;
-    private int glassKpiSegment;
-    private static final String STATE_KPI_SEGMENT = "glassKpiSegment";
 
     // ---- v6 Glass dashboard (friend design) -------------------------------
     // The v4/v5 Glass dashboard (status card, Module pill, two-tiles panel,
@@ -282,10 +267,6 @@ public class HomeFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
-        if (savedInstanceState != null) {
-            glassKpiSegment = Math.max(0, Math.min(2,
-                    savedInstanceState.getInt(STATE_KPI_SEGMENT, 0)));
-        }
         localCache = io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(requireContext());
 
         launchInstagramButton = view.findViewById(R.id.launch_instagram_button);
@@ -386,17 +367,14 @@ public class HomeFragment extends Fragment {
         // the backdrop blobs) after the first layout instead.
         view.post(() -> {
             if (!isAdded() || getView() != view) return;
-            setupContributorsAndSpecialThanks(view);
+            // Glass: the v6 dashboard replaced the old sections — skip the
+            // hidden contributors carousels entirely (no inflating ~680
+            // invisible views or avatar fetches on every Home creation).
+            if (v6Root == null) setupContributorsAndSpecialThanks(view);
             addDashboardDecor(view);
         });
 
         return view;
-    }
-
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putInt(STATE_KPI_SEGMENT, Math.max(0, Math.min(2, glassKpiSegment)));
     }
 
     @Override
@@ -433,9 +411,6 @@ public class HomeFragment extends Fragment {
     public void onDestroyView() {
         // Glass KPI panel lives in the destroyed view; drop the references so
         // the next bind rebuilds it instead of updating the old panel.
-        glassKpis = null;
-        glassKpiPanel = null;
-        glassKpiSegmentControl = null;
         v6Root = null;
         v6IgLabel = null;
         v6VersionMajor = null;
@@ -836,138 +811,12 @@ public class HomeFragment extends Fragment {
         return count;
     }
 
-    /** Enabled Ghost-mode keys (isGhost* + the ghost-adjacent privacy keys). */
-    private int countGhostFeatures() {
-        int count = 0;
-        for (String key : FEATURE_KEYS) {
-            boolean ghost = key.startsWith("isGhost") || "allowScreenshots".equals(key)
-                    || "permanentViewMode".equals(key) || "keepEphemeralMessages".equals(key)
-                    || "keepUnsentMessages".equals(key) || "keepEditHistory".equals(key)
-                    || "jumpToFirstMessage".equals(key);
-            if (ghost && isFeatureEnabled(key)) count++;
-        }
-        return count;
-    }
-
-    /** Enabled downloader keys (download/downloader keys + media-save helpers). */
-    private int countDownloaderFeatures() {
-        int count = 0;
-        for (String key : FEATURE_KEYS) {
-            boolean dl = key.contains("Download") || key.contains("downloader")
-                    || "copyMediaLink".equals(key) || "offerCopyImage".equals(key)
-                    || "offerMediaInfo".equals(key) || "offerPlaybackSpeed".equals(key)
-                    || "forceReelScrubber".equals(key) || "holdLeftSlowMotion".equals(key)
-                    || "maxUploadQuality".equals(key) || "saveInstants".equals(key)
-                    || "uploadInstants".equals(key) || "cacheStories".equals(key);
-            if (dl && isFeatureEnabled(key)) count++;
-        }
-        return count;
-    }
-
     private boolean isFeatureEnabled(String key) {
         return localCache.getBoolean(key,
                 io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.defaultOn(key));
     }
 
-    /** Enabled Messages-sub-menu keys (mirrors MESSAGE_KEYS). */
-    private int countMessagesFeatures() {
-        int count = 0;
-        for (String key : MESSAGE_KEYS) if (isFeatureEnabled(key)) count++;
-        return count;
-    }
-
-    // ---- v4 Module row + action re-parenting + Module dialog --------------
-    // Glass only; Material never shows the module row and keeps its own
-    // Quick Actions layout untouched.
-
-    /** Module pill -> live module status. (v5: the "v1.0" version pill is
-     * gone; About stays reachable from the Features tab's About entry.) */
-    private void wireModuleRow(View root) {
-        View modulePill = root.findViewById(R.id.home_module_pill);
-        if (modulePill != null) {
-            modulePill.setOnClickListener(v -> showModuleStatusDialog());
-        }
-    }
-
-    /**
-     * The v4 pictures want Launch + Get APK in ONE row ABOVE the KPI panel,
-     * but the XML has Launch full-width below the panel and Get APK in the
-     * secondary row with Restart. Re-parent at runtime: both pills move into
-     * a new horizontal row (each weight 1, 56dp tall, 8dp between them)
-     * inserted into the root LinearLayout immediately before
-     * {@code home_glass_kpis} (after the segment host). Restart stays in the
-     * secondary row below the panel, still wired — no action is removed.
-     * Runs after styleHomeActions() (pill styling) and before any listener
-     * is bound by field reference, so both survive re-parenting; the pill
-     * Views themselves are never recreated, only moved.
-     */
-    private void rearrangeGlassDashboard(View root) {
-        View launch = root.findViewById(R.id.launch_instagram_button);
-        View download = root.findViewById(R.id.download_instagram_button);
-        View kpis = root.findViewById(R.id.home_glass_kpis);
-        if (launch == null || download == null || kpis == null) return;
-        if (!(kpis.getParent() instanceof ViewGroup)) return;
-        ViewGroup parent = (ViewGroup) kpis.getParent();
-        if (launch.getParent() instanceof ViewGroup
-                && "glass_action_row".equals(((ViewGroup) launch.getParent()).getTag())) return;
-        ViewGroup launchParent = (ViewGroup) launch.getParent();
-        if (launchParent != null) launchParent.removeView(launch);
-        ViewGroup downloadParent = (ViewGroup) download.getParent();
-        if (downloadParent != null) downloadParent.removeView(download);
-        // Restart is alone in the secondary row now; drop its trailing gap
-        // so it spans the full width like the row above it.
-        View restart = root.findViewById(R.id.restart_instagram_button);
-        if (restart != null && restart.getLayoutParams() instanceof LinearLayout.LayoutParams) {
-            LinearLayout.LayoutParams restartLp =
-                    (LinearLayout.LayoutParams) restart.getLayoutParams();
-            restartLp.setMarginEnd(0);
-            restart.setLayoutParams(restartLp);
-        }
-        LinearLayout row = new LinearLayout(requireContext());
-        row.setTag("glass_action_row");
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        int gap = getResources().getDimensionPixelSize(R.dimen.glass_kpi_gap);
-        int height = getResources().getDimensionPixelSize(R.dimen.glass_action_row_height);
-        LinearLayout.LayoutParams launchLp = new LinearLayout.LayoutParams(0, height, 1f);
-        launchLp.setMarginEnd(gap);
-        launch.setLayoutParams(launchLp);
-        download.setLayoutParams(new LinearLayout.LayoutParams(0, height, 1f));
-        row.addView(launch);
-        row.addView(download);
-        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowLp.bottomMargin = getResources().getDimensionPixelSize(R.dimen.glass_kpi_grid_gap);
-        parent.addView(row, parent.indexOfChild(kpis), rowLp);
-    }
-
-    /**
-     * Live module status (same GlassDialogs pattern as bindCompat's dialog):
-     * loaded vs unconfirmed from the liveness ping, the installed Instagram
-     * version, and the active package. The Restart button appears only when
-     * there is an installed package to restart; it reuses restartInstagram().
-     */
-    private void showModuleStatusDialog() {
-        if (!isAdded()) return;
-        String state = moduleConfirmed ? getString(R.string.home_module_dialog_loaded)
-                : getString(R.string.home_module_dialog_unconfirmed);
-        String version = installedInstagramVersion != null && !installedInstagramVersion.isEmpty()
-                ? installedInstagramVersion : getString(R.string.glass_kpi_no_value);
-        String pkg = activePackage != null ? activePackage : getString(R.string.glass_kpi_no_value);
-        String message = state + "\n"
-                + getString(R.string.home_module_dialog_instagram, version) + "\n"
-                + getString(R.string.home_module_dialog_package, pkg);
-        com.google.android.material.dialog.MaterialAlertDialogBuilder builder =
-                GlassDialogs.builder(requireContext())
-                        .setTitle(R.string.home_module_dialog_title)
-                        .setMessage(message)
-                        .setPositiveButton(android.R.string.ok, null);
-        if (activePackage != null) {
-            builder.setNeutralButton(R.string.home_action_restart, (d, w) -> restartInstagram());
-        }
-        builder.show();
-    }
-
-    // ---- Glass KPI panel -------------------------------------------------------
+    // ---- Glass KPI panel refresh (v6 dashboard values) -----------------------
     // Glass only: Material mode keeps the segment + panel GONE, so the layout
     // is identical there. The segment switches the same two panel tiles
     // between Overview / Ghost / Media (prototype renderKpis, first two items
@@ -979,134 +828,14 @@ public class HomeFragment extends Fragment {
     }
 
     private void bindGlassKpis(View root) {
-        // Re-find on every bind: the fragment view is recreated (rotation /
-        // tab switch) while the fields survive, so a stale panel host would
-        // leave the new panel empty.
-        glassKpis = root.findViewById(R.id.home_glass_kpis);
-        View segmentHost = root.findViewById(R.id.home_glass_kpis_segment);
-        if (glassKpis == null || localCache == null) return;
+        if (localCache == null) return;
         if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(requireContext())) {
-            glassKpis.setVisibility(View.GONE);
-            if (segmentHost != null) segmentHost.setVisibility(View.GONE);
             return;
         }
-        // v6: the friend-design dashboard replaces the v4/v5 KPI panel.
-        // Refresh its values; the old panel code below is kept (unused in
-        // v6 Glass) for rollback and because GlassComponentsTest still
-        // references GlassKpiPanel.
-        if (v6Root != null) {
-            glassKpis.setVisibility(View.GONE);
-            if (segmentHost != null) segmentHost.setVisibility(View.GONE);
-            refreshGlassV6Dashboard();
-            return;
-        }
-        glassKpis.setVisibility(View.VISIBLE);
-        if (segmentHost != null) segmentHost.setVisibility(View.VISIBLE);
-        boolean firstBuild = glassKpiPanel == null || glassKpiPanel.getParent() != glassKpis;
-        if (firstBuild) {
-            glassKpis.removeAllViews();
-            glassKpiPanel = new GlassKpiPanel(requireContext());
-            glassKpis.addView(glassKpiPanel, new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
-        bindGlassKpiSegment(segmentHost);
-        bindGlassKpiTiles(firstBuild);
-    }
-
-    private void bindGlassKpiSegment(View segmentHost) {
-        if (!(segmentHost instanceof ViewGroup)) return;
-        ViewGroup host = (ViewGroup) segmentHost;
-        if (glassKpiSegmentControl == null || glassKpiSegmentControl.getParent() != host) {
-            host.removeAllViews();
-            glassKpiSegmentControl = new GlassSegmentedControl(requireContext(), new String[]{
-                    getString(R.string.glass_kpi_segment_overview),
-                    getString(R.string.glass_kpi_segment_ghost),
-                    getString(R.string.glass_kpi_segment_media)});
-            glassKpiSegmentControl.setSelected(glassKpiSegment, false);
-            glassKpiSegmentControl.setOnSelectedListener(index -> {
-                glassKpiSegment = index;
-                bindGlassKpiTiles(true);
-            });
-            host.addView(glassKpiSegmentControl, new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
-    }
-
-    private void bindGlassKpiTiles(boolean animate) {
-        if (localCache == null || glassKpiPanel == null) return;
-        View.OnClickListener openFeatures = v -> openFeaturesTab();
-        GlassKpiPanel.Tile left;
-        GlassKpiPanel.Tile right;
-        if (glassKpiSegment == 1) {
-            String ghostDelta = getString(R.string.glass_kpi_delta_ghost_mode);
-            boolean seenOn = isFeatureEnabled("isGhostSeen");
-            boolean typingOn = isFeatureEnabled("isGhostTyping");
-            left = new GlassKpiPanel.Tile(getString(R.string.ig_dialog_ghost_hide_dm_seen),
-                    onOff("isGhostSeen"), false,
-                    seenOn ? ghostDelta : null,
-                    seenOn ? GlassKpiPanel.DeltaKind.UP : GlassKpiPanel.DeltaKind.NONE,
-                    getString(R.string.glass_kpi_see_ghost), openFeatures);
-            right = new GlassKpiPanel.Tile(getString(R.string.ig_dialog_ghost_hide_typing),
-                    onOff("isGhostTyping"), false,
-                    typingOn ? ghostDelta : null,
-                    typingOn ? GlassKpiPanel.DeltaKind.UP : GlassKpiPanel.DeltaKind.NONE,
-                    getString(R.string.glass_kpi_see_ghost), openFeatures);
-        } else if (glassKpiSegment == 2) {
-            int downloaderCount = countDownloaderFeatures();
-            boolean postsOn = isFeatureEnabled("enablePostDownload");
-            left = new GlassKpiPanel.Tile(getString(R.string.ig_dialog_menu_downloader),
-                    String.valueOf(downloaderCount), false,
-                    downloaderCount > 0 ? getString(R.string.glass_kpi_delta_posts_reels) : null,
-                    downloaderCount > 0 ? GlassKpiPanel.DeltaKind.UP : GlassKpiPanel.DeltaKind.NONE,
-                    getString(R.string.glass_kpi_see_downloader), openFeatures);
-            right = new GlassKpiPanel.Tile(getString(R.string.ig_dialog_downloader_posts),
-                    onOff("enablePostDownload"), false,
-                    postsOn ? getString(R.string.glass_kpi_delta_downloader) : null,
-                    postsOn ? GlassKpiPanel.DeltaKind.UP : GlassKpiPanel.DeltaKind.NONE,
-                    getString(R.string.glass_kpi_see_downloader), openFeatures);
-        } else {
-            left = new GlassKpiPanel.Tile(getString(R.string.glass_kpi_features),
-                    String.valueOf(countEnabledFeatures()), false,
-                    // v4 de-dup: no "↑ N Downloader" chip here — the count
-                    // already shows in the Downloader tile (Media segment).
-                    null, GlassKpiPanel.DeltaKind.NONE,
-                    getString(R.string.glass_kpi_see_features), openFeatures);
-            right = bindVersionKpi(openFeatures);
-        }
-        glassKpiPanel.bind(left, right, animate);
+        if (v6Root != null) refreshGlassV6Dashboard();
     }
 
     /**
-     * Instagram tile: the version shows ONCE on this screen, as one clean
-     * number on one line — auto-fit shrinks it to fit the panel instead of
-     * wrapping mid-number. The only delta is "↓ Older than &lt;major&gt;"
-     * when the installed build is older than anything checked (the major
-     * comes from the recommended build); otherwise no delta — the compat
-     * status ("Older than checked") lives only in the status card's row.
-     */
-    private GlassKpiPanel.Tile bindVersionKpi(View.OnClickListener openFeatures) {
-        String version = installedInstagramVersion != null && !installedInstagramVersion.isEmpty()
-                ? installedInstagramVersion : getString(R.string.glass_kpi_no_value);
-        String delta = null;
-        GlassKpiPanel.DeltaKind kind = GlassKpiPanel.DeltaKind.NONE;
-        if (installedInstagramVersion != null && !installedInstagramVersion.isEmpty()
-                && io.github.somilkhan.instaeclipse2.utils.core.IgCompat.classify(installedInstagramVersion)
-                        == io.github.somilkhan.instaeclipse2.utils.core.IgCompat.Status.OLDER) {
-            String recommended = io.github.somilkhan.instaeclipse2.utils.core.IgCompat
-                    .recommendedFor(installedInstagramVersion);
-            String major = majorOf(recommended);
-            delta = major != null
-                    ? getString(R.string.glass_kpi_delta_older_than, major)
-                    : getString(R.string.home_compat_older);
-            kind = GlassKpiPanel.DeltaKind.DOWN;
-        }
-        return new GlassKpiPanel.Tile(getString(R.string.glass_kpi_version), version, true,
-                delta, kind, getString(R.string.glass_kpi_see_status),
-                v -> {
-                    if (activePackage != null) launchPackage(activePackage);
-                    else openFeatures.onClick(v);
-                });
-    }
 
     // ---- v6 Glass dashboard (friend design) -------------------------------
     // Every control is wired to a real existing backend — no dead buttons.
@@ -1507,10 +1236,6 @@ public class HomeFragment extends Fragment {
         return major;
     }
 
-    private String onOff(String key) {
-        return getString(isFeatureEnabled(key) ? R.string.feat_status_on : R.string.feat_status_off);
-    }
-
     private void openFeaturesTab() {
         if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
             ((io.github.somilkhan.instaeclipse2.MainActivity) getActivity())
@@ -1590,6 +1315,9 @@ public class HomeFragment extends Fragment {
 
     private void renderShortcuts() {
         if (shortcutsContainer == null) return;
+        // Glass: shortcuts live in the hidden shared layout; the v6 toggles
+        // read prefs directly. Skip rebuilding invisible rows every resume.
+        if (v6Root != null) return;
         shortcutsContainer.removeAllViews();
         List<String> pinned = getPinnedKeys();
         // Same rule as restore and the Features tab: a Focus Lock whose time is up no longer locks.

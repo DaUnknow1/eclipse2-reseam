@@ -997,6 +997,7 @@ public class Module {
                     prefs.edit().putBoolean(key, value).apply();
 
                     SettingsManager.loadAllFlags(ctx);
+                    io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
                     if ("airplaneMode".equals(key)) io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook.apply();
                     FeatureManager.refreshFeatureStatus();
                     IgThemeEngine.invalidate();
@@ -1013,6 +1014,7 @@ public class Module {
                     prefs.edit().putString(key, value).apply();
 
                     SettingsManager.loadAllFlags(ctx);
+                    io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
                     IgThemeEngine.invalidate();
                     IgThemeHook.refreshCurrentActivity();
 
@@ -1027,6 +1029,7 @@ public class Module {
                     prefs.edit().putInt(key, value).apply();
 
                     SettingsManager.loadAllFlags(ctx);
+                    io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
                     FeatureManager.refreshFeatureStatus();
                     IgThemeEngine.invalidate();
                     IgThemeHook.refreshCurrentActivity();

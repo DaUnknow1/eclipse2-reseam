@@ -238,15 +238,6 @@ public final class Appearance {
         prefs(ctx).edit().putBoolean("nav_labels", on).apply();
     }
 
-    /** Material 3 only: filled navigation icons (default) vs outline/selector icons. */
-    public static boolean filledIcons(Context ctx) {
-        return prefs(ctx).getBoolean("filled_icons", true);
-    }
-
-    public static void setFilledIcons(Context ctx, boolean on) {
-        prefs(ctx).edit().putBoolean("filled_icons", on).apply();
-    }
-
     /**
      * Glass only: clarity 0 (Tinted) .. 100 (Clear), Mornye-style. Default 50
      * keeps the previous blur factor of exactly 1.0.
