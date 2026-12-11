@@ -74,6 +74,18 @@ public final class ProfileMenuHook {
             };
             XposedBridge.hookAllMethods(PopupWindow.class, "showAsDropDown", onShow);
             XposedBridge.hookAllMethods(PopupWindow.class, "showAtLocation", onShow);
+            // 457 shows the profile menu as a bottom-sheet Dialog, not a
+            // PopupWindow — hook Dialog.show too and inject into its list.
+            try {
+                XposedBridge.hookAllMethods(android.app.Dialog.class, "show", new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                        if ((FeatureFlags.profileMenuTools || FeatureFlags.profileAnalyzer)
+                                && param.thisObject instanceof android.app.Dialog d) injectDialog(d, 0);
+                    }
+                });
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "dialog hook failed: " + t);
+            }
             FeatureStatusTracker.setHooked("ProfileMenuTools");
             ModuleLog.line(TAG + "✅ installed, bio getter=" + (bioGetter != null ? bioGetter.getName() : "none")
                     + ", flags tools=" + FeatureFlags.profileMenuTools + " analyzer=" + FeatureFlags.profileAnalyzer);
@@ -94,6 +106,88 @@ public final class ProfileMenuHook {
             return;
         } // not a profile's menu
         inject(pw, content, a, username, 0);
+    }
+
+    /**
+     * Bottom-sheet path (457 profile menu is a Dialog): find the sheet's options
+     * list (the dialog decor's biggest non-layout ViewGroup — its RecyclerView,
+     * whose androidx class is obfuscated) and append our rows right after it.
+     */
+    private static void injectDialog(android.app.Dialog dialog, int attempt) {
+        try {
+            android.view.Window window = dialog.getWindow();
+            if (window == null) return;
+            View decor = window.getDecorView();
+            if (decor == null) return;
+            if (decor.findViewWithTag(ROW_TAG) != null) return; // already injected
+            Activity a = activityOf(decor.getContext());
+            String username = profileUsername(a);
+            if (username == null) {
+                if (attempt == 0) ModuleLog.line(TAG + "dialog inject skip: no profile username resolved");
+                return;
+            }
+            ViewGroup list = findMenuList(decor);
+            View template = list != null && list.getChildCount() > 0 ? list.getChildAt(0) : null;
+            if (list == null || template == null || template.getHeight() == 0) {
+                if (attempt < 20) decor.postDelayed(() -> injectDialog(dialog, attempt + 1), 50);
+                else if (attempt == 20) ModuleLog.line(TAG + "dialog inject skip: no menu list/template for @" + username);
+                return;
+            }
+            if (!(list.getParent() instanceof ViewGroup parent)) return;
+            LinearLayout column = new LinearLayout(decor.getContext());
+            column.setOrientation(LinearLayout.VERTICAL);
+            if (FeatureFlags.profileMenuTools) {
+                column.addView(row(template, R.drawable.ic_content_copy, I18n.t(decor.getContext(), R.string.ig_profile_copy_username), () -> {
+                    dialog.dismiss();
+                    copy(a, username);
+                }));
+                column.addView(row(template, R.drawable.ic_content_copy, I18n.t(decor.getContext(), R.string.ig_profile_copy_bio), () -> {
+                    dialog.dismiss();
+                    String bio = bioOf(a, username);
+                    if (bio == null || bio.trim().isEmpty())
+                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_profile_no_bio), Toast.LENGTH_SHORT).show();
+                    else copy(a, bio.trim());
+                }));
+                column.addView(row(template, R.drawable.ic_download, I18n.t(decor.getContext(), R.string.ig_profile_download_all), () -> {
+                    dialog.dismiss();
+                    io.github.somilkhan.instaeclipse2.mods.media.ProfileDownloadAll.start(a, username);
+                }));
+            }
+            if (FeatureFlags.profileAnalyzer) {
+                column.addView(row(template, R.drawable.ic_search, I18n.t(decor.getContext(), R.string.ig_pa_analyze), () -> {
+                    dialog.dismiss();
+                    io.github.somilkhan.instaeclipse2.mods.misc.ProfileAnalyzer.start(a, findUser(a, username), username);
+                }));
+            }
+            int at = parent.indexOfChild(list);
+            parent.addView(column, at + 1, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            ModuleLog.line(TAG + "✅ injected dialog rows for @" + username);
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ dialog inject: " + t);
+        }
+    }
+
+    /** The options list inside a dialog decor: the ViewGroup with the most
+     *  children that is not a plain layout container (the obfuscated
+     *  RecyclerView), needing at least 4 visible rows. */
+    private static ViewGroup findMenuList(View root) {
+        java.util.ArrayDeque<View> st = new java.util.ArrayDeque<>();
+        st.push(root);
+        ViewGroup best = null;
+        int bestCount = 3;
+        while (!st.isEmpty()) {
+            View v = st.pop();
+            if (v instanceof ViewGroup g) {
+                if (!(g instanceof LinearLayout) && !(g instanceof android.widget.ScrollView)
+                        && !(g instanceof android.widget.FrameLayout) && g.getChildCount() > bestCount) {
+                    best = g;
+                    bestCount = g.getChildCount();
+                }
+                for (int i = g.getChildCount() - 1; i >= 0; i--) st.push(g.getChildAt(i));
+            }
+        }
+        return best;
     }
 
     /**
