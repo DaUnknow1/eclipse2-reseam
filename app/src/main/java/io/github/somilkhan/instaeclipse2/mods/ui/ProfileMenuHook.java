@@ -191,7 +191,10 @@ public final class ProfileMenuHook {
 
     private static void bound(View bar, Object session) {
         ViewGroup row = rightRowOf(bar);
-        if (row == null) return;
+        if (row == null) {
+            ModuleLog.line(TAG + "bound: right row not found on bar");
+            return;
+        }
         BarState s = stateOf(bar);
         s.rowRef = new java.lang.ref.WeakReference<>(row);
         s.session = session;
@@ -200,12 +203,25 @@ public final class ProfileMenuHook {
 
     private static void screenAfter(XC_MethodHook.MethodHookParam param) {
         Object screen = resolveScreen(param);
-        if (screen == null) return;
-        Object barObj = fieldValueOfType(screen, PROFILE_ACTION_BAR);
-        if (!(barObj instanceof View bar)) return;
+        Object barObj = screen != null ? fieldValueOfType(screen, PROFILE_ACTION_BAR) : null;
+        if (!(barObj instanceof View bar)) {
+            ModuleLog.line(TAG + "screen: resolved=" + (screen != null) + " bar=" + (barObj != null));
+            return;
+        }
         Object model = fieldValueOfType(screen, USER_DETAIL_MODEL);
         BarState s = stateOf(bar);
         s.user = readUser(model);
+        String via = s.user != null ? "model" : "none";
+        if (s.user == null) {
+            // Fallback: header username + object-graph search (existing helpers).
+            Activity a = activityOf(bar.getContext());
+            String username = profileUsername(a);
+            if (username != null) {
+                s.user = findUser(a, username);
+                if (s.user != null) via = "findUser";
+            }
+        }
+        ModuleLog.line(TAG + "screen: model=" + (model != null) + " user=" + (s.user != null) + " via=" + via);
         place(bar);
     }
 
@@ -217,7 +233,21 @@ public final class ProfileMenuHook {
                 if (a != null && a.getClass().getName().equals(USER_DETAIL)) return a;
             }
         }
-        if (self != null) return fieldValueOfType(self, USER_DETAIL);
+        if (self != null) {
+            Object byType = fieldValueOfType(self, USER_DETAIL);
+            if (byType != null) return byType;
+            // Synthetic delegate callers hold the screen in an Object-typed field.
+            for (Class<?> c = self.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                for (Field f : SafeReflect.fields(c)) {
+                    if (Modifier.isStatic(f.getModifiers())) continue;
+                    try {
+                        f.setAccessible(true);
+                        Object v = f.get(self);
+                        if (v != null && v.getClass().getName().equals(USER_DETAIL)) return v;
+                    } catch (Throwable ignored) { }
+                }
+            }
+        }
         return null;
     }
 
