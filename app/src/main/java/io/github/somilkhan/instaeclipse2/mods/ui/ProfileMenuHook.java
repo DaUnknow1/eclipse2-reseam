@@ -41,11 +41,11 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  * Profile ⋮ menu extras: Copy username, Copy bio, Download all posts (profileMenuTools) and
  * Analyze profile (profileAnalyzer, see ProfileAnalyzer).
  *
- * <p>The menu is a plain PopupWindow whose content holds Instagram's context menu
- * (context_menu_start_items). When one opens over a profile, three rows are added, cloned from
- * Instagram's own row so they match it. The username comes from the profile header; the bio from
- * the profile's User model (its "biography" getter, found by the field name's hash like the
- * module's other User getters).
+ * <p>Presentations vary by build/account: the menu may be a PopupWindow, a bottom-sheet
+ * Dialog, or an IGDS BottomSheetFragment — all three entry points are hooked and our rows
+ * are cloned from Instagram's own row so they match it. The username comes from the profile
+ * header; the bio from the profile's User model (its "biography" getter, found by the field
+ * name's hash like the module's other User getters).
  */
 public final class ProfileMenuHook {
 
@@ -85,6 +85,35 @@ public final class ProfileMenuHook {
                 });
             } catch (Throwable t) {
                 ModuleLog.line(TAG + "dialog hook failed: " + t);
+            }
+            // 457 also shows the profile menu as an IGDS BottomSheetFragment
+            // (a Fragment, no Dialog at all) — hook its onViewCreated by the
+            // kept class name and inject into the sheet view it created.
+            try {
+                Class<?> sheetClass = Class.forName(
+                        "com.instagram.igds.components.bottomsheet.BottomSheetFragment", false, cl);
+                Method onViewCreated = findMethod(sheetClass, "onViewCreated",
+                        View.class, android.os.Bundle.class);
+                if (onViewCreated != null) {
+                    XposedBridge.hookMethod(onViewCreated, new XC_MethodHook() {
+                        @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                            if ((FeatureFlags.profileMenuTools || FeatureFlags.profileAnalyzer)
+                                    && param.args != null && param.args.length > 0
+                                    && param.args[0] instanceof View sheetRoot) {
+                                Activity a = activityOf(sheetRoot.getContext());
+                                String username = profileUsername(a);
+                                if (username == null) {
+                                    ModuleLog.line(TAG + "sheet inject skip: no profile username resolved");
+                                    return;
+                                }
+                                injectIntoSheet(sheetRoot, a, username, null, 0);
+                            }
+                        }
+                    });
+                    ModuleLog.line(TAG + "✅ BottomSheetFragment hook installed");
+                }
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "sheet hook failed: " + t);
             }
             FeatureStatusTracker.setHooked("ProfileMenuTools");
             ModuleLog.line(TAG + "✅ installed, bio getter=" + (bioGetter != null ? bioGetter.getName() : "none")
@@ -126,11 +155,25 @@ public final class ProfileMenuHook {
                 if (attempt == 0) ModuleLog.line(TAG + "dialog inject skip: no profile username resolved");
                 return;
             }
+            injectIntoSheet(decor, a, username, dialog::dismiss, attempt);
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ dialog inject: " + t);
+        }
+    }
+
+    /**
+     * Append our rows right after the sheet's options list. Shared by the Dialog
+     * path and the BottomSheetFragment path; {@code dismiss} closes the sheet
+     * after a tap (null for fragment sheets, which stay up).
+     */
+    private static void injectIntoSheet(View decor, Activity a, String username, Runnable dismiss, int attempt) {
+        try {
+            if (decor.findViewWithTag(ROW_TAG) != null) return; // already injected
             ViewGroup list = findMenuList(decor);
             View template = list != null && list.getChildCount() > 0 ? list.getChildAt(0) : null;
             if (list == null || template == null || template.getHeight() == 0) {
-                if (attempt < 20) decor.postDelayed(() -> injectDialog(dialog, attempt + 1), 50);
-                else if (attempt == 20) ModuleLog.line(TAG + "dialog inject skip: no menu list/template for @" + username);
+                if (attempt < 20) decor.postDelayed(() -> injectIntoSheet(decor, a, username, dismiss, attempt + 1), 50);
+                else if (attempt == 20) ModuleLog.line(TAG + "sheet inject skip: no menu list/template for @" + username);
                 return;
             }
             if (!(list.getParent() instanceof ViewGroup parent)) return;
@@ -138,34 +181,46 @@ public final class ProfileMenuHook {
             column.setOrientation(LinearLayout.VERTICAL);
             if (FeatureFlags.profileMenuTools) {
                 column.addView(row(template, R.drawable.ic_content_copy, I18n.t(decor.getContext(), R.string.ig_profile_copy_username), () -> {
-                    dialog.dismiss();
+                    if (dismiss != null) dismiss.run();
                     copy(a, username);
                 }));
                 column.addView(row(template, R.drawable.ic_content_copy, I18n.t(decor.getContext(), R.string.ig_profile_copy_bio), () -> {
-                    dialog.dismiss();
+                    if (dismiss != null) dismiss.run();
                     String bio = bioOf(a, username);
                     if (bio == null || bio.trim().isEmpty())
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_profile_no_bio), Toast.LENGTH_SHORT).show();
                     else copy(a, bio.trim());
                 }));
                 column.addView(row(template, R.drawable.ic_download, I18n.t(decor.getContext(), R.string.ig_profile_download_all), () -> {
-                    dialog.dismiss();
+                    if (dismiss != null) dismiss.run();
                     io.github.somilkhan.instaeclipse2.mods.media.ProfileDownloadAll.start(a, username);
                 }));
             }
             if (FeatureFlags.profileAnalyzer) {
                 column.addView(row(template, R.drawable.ic_search, I18n.t(decor.getContext(), R.string.ig_pa_analyze), () -> {
-                    dialog.dismiss();
+                    if (dismiss != null) dismiss.run();
                     io.github.somilkhan.instaeclipse2.mods.misc.ProfileAnalyzer.start(a, findUser(a, username), username);
                 }));
             }
             int at = parent.indexOfChild(list);
             parent.addView(column, at + 1, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            ModuleLog.line(TAG + "✅ injected dialog rows for @" + username);
+            ModuleLog.line(TAG + "✅ injected sheet rows for @" + username);
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ dialog inject: " + t);
+            ModuleLog.line(TAG + "⚠️ sheet inject: " + t);
         }
+    }
+
+    private static Method findMethod(Class<?> cls, String name, Class<?>... paramTypes) {
+        for (Class<?> c = cls; c != null; c = c.getSuperclass()) {
+            try {
+                Method m = c.getDeclaredMethod(name, paramTypes);
+                m.setAccessible(true);
+                return m;
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+        return null;
     }
 
     /** The options list inside a dialog decor: the ViewGroup with the most
