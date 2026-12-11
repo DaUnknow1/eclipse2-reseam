@@ -989,6 +989,8 @@ Stay on this screen until it finishes.</string>
     <string name="ig_feat_sticker_download">Sticker download</string>
     <string name="ig_pa_analysis_of">Analysis · %1$s</string>
     <string name="ig_pa_analyze">Analyze profile</string>
+    <string name="ig_pa_actions">Profile actions</string>
+    <string name="ig_pa_nothing">Nothing to do for this profile</string>
     <string name="ig_pa_cant_open">Couldn\'t open @%1$s\'s followers list. A private account you don\'t follow can\'t be analyzed. Otherwise open their Followers list and tap Analyze.</string>
     <string name="ig_pa_counts">%1$d followers · %2$d following</string>
     <string name="ig_pa_ev_b_followed">@%1$s followed them</string>

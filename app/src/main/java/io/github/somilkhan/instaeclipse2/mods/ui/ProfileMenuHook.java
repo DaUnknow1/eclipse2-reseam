@@ -10,7 +10,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupWindow;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -24,6 +23,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Set;
 
 import io.github.somilkhan.instaeclipse2.R;
@@ -41,11 +41,12 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  * Profile ⋮ menu extras: Copy username, Copy bio, Download all posts (profileMenuTools) and
  * Analyze profile (profileAnalyzer, see ProfileAnalyzer).
  *
- * <p>Presentations vary by build/account: the menu may be a PopupWindow, a bottom-sheet
- * Dialog, or an IGDS BottomSheetFragment — all three entry points are hooked and our rows
- * are cloned from Instagram's own row so they match it. The username comes from the profile
- * header; the bio from the profile's User model (its "biography" getter, found by the field
- * name's hash like the module's other User getters).
+ * <p>Architecture follows HushGram's ProfileExtras design (GPL-3.0; see third-party/HushGram/NOTICE.md):
+ * hook the profile action bar binder and its call sites in the profile screen, keep per-bar state
+ * (right row + shown account), and put our own button first in the bar's right row. Its tap
+ * opens a PopupMenu with Copy username / Copy bio / Download all / Analyze profile. This is
+ * presentation-independent, unlike injecting rows into whatever menu surface Instagram shows.
+ * The username/bio come from the shown User model (bio getter found by the field name's hash).
  */
 public final class ProfileMenuHook {
 
@@ -67,287 +68,462 @@ public final class ProfileMenuHook {
                     break;
                 }
             }
-            XC_MethodHook onShow = new XC_MethodHook() {
-                @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if ((FeatureFlags.profileMenuTools || FeatureFlags.profileAnalyzer) && param.thisObject instanceof PopupWindow pw) inject(pw);
-                }
-            };
-            XposedBridge.hookAllMethods(PopupWindow.class, "showAsDropDown", onShow);
-            XposedBridge.hookAllMethods(PopupWindow.class, "showAtLocation", onShow);
-            // 457 shows the profile menu as a bottom-sheet Dialog, not a
-            // PopupWindow — hook Dialog.show too and inject into its list.
+            boolean hooked = false;
             try {
-                XposedBridge.hookAllMethods(android.app.Dialog.class, "show", new XC_MethodHook() {
-                    @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                        if ((FeatureFlags.profileMenuTools || FeatureFlags.profileAnalyzer)
-                                && param.thisObject instanceof android.app.Dialog d) injectDialog(d, 0);
-                    }
-                });
+                hooked = hookProfileBar(bridge, cl);
             } catch (Throwable t) {
-                ModuleLog.line(TAG + "dialog hook failed: " + t);
+                ModuleLog.line(TAG + "❌ bar hooks: " + t);
             }
-            // 457 also shows the profile menu as an IGDS BottomSheetFragment
-            // (a Fragment, no Dialog at all) — hook its onViewCreated by the
-            // kept class name and inject into the sheet view it created.
-            try {
-                Class<?> sheetClass = Class.forName(
-                        "com.instagram.igds.components.bottomsheet.BottomSheetFragment", false, cl);
-                Method onViewCreated = findMethod(sheetClass, "onViewCreated",
-                        View.class, android.os.Bundle.class);
-                if (onViewCreated != null) {
-                    XposedBridge.hookMethod(onViewCreated, new XC_MethodHook() {
-                        @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                            if ((FeatureFlags.profileMenuTools || FeatureFlags.profileAnalyzer)
-                                    && param.args != null && param.args.length > 0
-                                    && param.args[0] instanceof View sheetRoot) {
-                                Activity a = activityOf(sheetRoot.getContext());
-                                String username = profileUsername(a);
-                                if (username == null) {
-                                    ModuleLog.line(TAG + "sheet inject skip: no profile username resolved");
-                                    return;
-                                }
-                                injectIntoSheet(sheetRoot, a, username, null, 0);
-                            }
-                        }
-                    });
-                    ModuleLog.line(TAG + "✅ BottomSheetFragment hook installed");
-                }
-            } catch (Throwable t) {
-                ModuleLog.line(TAG + "sheet hook failed: " + t);
+            if (hooked) {
+                FeatureStatusTracker.setHooked("ProfileMenuTools");
+            } else if (FeatureFlags.profileMenuTools || FeatureFlags.profileAnalyzer) {
+                FeatureStatusTracker.setBroken("ProfileMenuTools");
             }
-            FeatureStatusTracker.setHooked("ProfileMenuTools");
             ModuleLog.line(TAG + "✅ installed, bio getter=" + (bioGetter != null ? bioGetter.getName() : "none")
-                    + ", flags tools=" + FeatureFlags.profileMenuTools + " analyzer=" + FeatureFlags.profileAnalyzer);
+                    + ", flags tools=" + FeatureFlags.profileMenuTools + " analyzer=" + FeatureFlags.profileAnalyzer
+                    + ", barHooked=" + hooked);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ " + t);
         }
     }
 
-    @SuppressLint("DiscouragedApi")
-    private static void inject(PopupWindow pw) {
-        View content = pw.getContentView();
-        if (content == null) return;
-        Activity a = activityOf(content.getContext());
-        String username = profileUsername(a);
-        if (username == null) {
-            ModuleLog.line(TAG + "inject skip: no profile username resolved (tools="
-                    + FeatureFlags.profileMenuTools + " analyzer=" + FeatureFlags.profileAnalyzer + ")");
-            return;
-        } // not a profile's menu
-        inject(pw, content, a, username, 0);
+    // ---- Profile action-bar extras (button beside the ⋮, own popup) ----
+    // Architecture following HushGram's ProfileExtras: hook the ProfileActionBar
+    // binder (bar + right row + session), hook its call sites in the profile
+    // screen (screen -> UserDetailViewModel -> User), then put our own button
+    // first in the bar's right row. Tap shows a PopupMenu with the actions.
+    // Presentation-independent: works whatever menu Instagram shows for ⋮.
+
+    private static final String PROFILE_ACTION_BAR = "com.instagram.profile.actionbar.ProfileActionBar";
+    private static final String USER_DETAIL = "com.instagram.profile.fragment.UserDetailFragment";
+    private static final String USER_DETAIL_MODEL = "com.instagram.profile.fragment.UserDetailViewModel";
+    private static final String IG_LINEAR_LAYOUT = "com.instagram.common.ui.base.IgLinearLayout";
+    private static final String RIGHT_ROW_FIELD = "A07";
+
+    private static final class BarState {
+        java.lang.ref.WeakReference<ViewGroup> rowRef;
+        Object user;
+        Object session;
     }
 
-    /**
-     * Bottom-sheet path (457 profile menu is a Dialog): find the sheet's options
-     * list (the dialog decor's biggest non-layout ViewGroup — its RecyclerView,
-     * whose androidx class is obfuscated) and append our rows right after it.
-     */
-    private static void injectDialog(android.app.Dialog dialog, int attempt) {
-        try {
-            android.view.Window window = dialog.getWindow();
-            if (window == null) return;
-            View decor = window.getDecorView();
-            if (decor == null) return;
-            if (decor.findViewWithTag(ROW_TAG) != null) return; // already injected
-            Activity a = activityOf(decor.getContext());
-            String username = profileUsername(a);
-            if (username == null) {
-                if (attempt == 0) ModuleLog.line(TAG + "dialog inject skip: no profile username resolved");
-                return;
+    private static final java.util.Map<View, BarState> BAR_STATES =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static BarState stateOf(View bar) {
+        synchronized (BAR_STATES) {
+            BarState s = BAR_STATES.get(bar);
+            if (s == null) {
+                s = new BarState();
+                BAR_STATES.put(bar, s);
             }
-            injectIntoSheet(decor, a, username, dialog::dismiss, attempt);
-        } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ dialog inject: " + t);
+            return s;
         }
     }
 
-    /**
-     * Append our rows right after the sheet's options list. Shared by the Dialog
-     * path and the BottomSheetFragment path; {@code dismiss} closes the sheet
-     * after a tap (null for fragment sheets, which stay up).
-     */
-    private static void injectIntoSheet(View decor, Activity a, String username, Runnable dismiss, int attempt) {
-        try {
-            if (decor.findViewWithTag(ROW_TAG) != null) return; // already injected
-            ViewGroup list = findMenuList(decor);
-            View template = list != null && list.getChildCount() > 0 ? list.getChildAt(0) : null;
-            if (list == null || template == null || template.getHeight() == 0) {
-                if (attempt < 20) decor.postDelayed(() -> injectIntoSheet(decor, a, username, dismiss, attempt + 1), 50);
-                else if (attempt == 20) ModuleLog.line(TAG + "sheet inject skip: no menu list/template for @" + username);
-                return;
-            }
-            if (!(list.getParent() instanceof ViewGroup parent)) return;
-            LinearLayout column = new LinearLayout(decor.getContext());
-            column.setOrientation(LinearLayout.VERTICAL);
-            if (FeatureFlags.profileMenuTools) {
-                column.addView(row(template, R.drawable.ic_content_copy, I18n.t(decor.getContext(), R.string.ig_profile_copy_username), () -> {
-                    if (dismiss != null) dismiss.run();
-                    copy(a, username);
-                }));
-                column.addView(row(template, R.drawable.ic_content_copy, I18n.t(decor.getContext(), R.string.ig_profile_copy_bio), () -> {
-                    if (dismiss != null) dismiss.run();
-                    String bio = bioOf(a, username);
-                    if (bio == null || bio.trim().isEmpty())
-                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_profile_no_bio), Toast.LENGTH_SHORT).show();
-                    else copy(a, bio.trim());
-                }));
-                column.addView(row(template, R.drawable.ic_download, I18n.t(decor.getContext(), R.string.ig_profile_download_all), () -> {
-                    if (dismiss != null) dismiss.run();
-                    io.github.somilkhan.instaeclipse2.mods.media.ProfileDownloadAll.start(a, username);
-                }));
-            }
-            if (FeatureFlags.profileAnalyzer) {
-                column.addView(row(template, R.drawable.ic_search, I18n.t(decor.getContext(), R.string.ig_pa_analyze), () -> {
-                    if (dismiss != null) dismiss.run();
-                    io.github.somilkhan.instaeclipse2.mods.misc.ProfileAnalyzer.start(a, findUser(a, username), username);
-                }));
-            }
-            int at = parent.indexOfChild(list);
-            parent.addView(column, at + 1, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            ModuleLog.line(TAG + "✅ injected sheet rows for @" + username);
-        } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ sheet inject: " + t);
-        }
+    private static boolean wantedNow() {
+        return FeatureFlags.profileMenuTools || FeatureFlags.profileAnalyzer;
     }
 
-    private static Method findMethod(Class<?> cls, String name, Class<?>... paramTypes) {
-        for (Class<?> c = cls; c != null; c = c.getSuperclass()) {
+    private static boolean hookProfileBar(DexKitBridge bridge, ClassLoader cl) {
+        // Row filler (457 verified shape): static void(Activity, Context, UserSession,
+        // IgLinearLayout, IgLinearLayout, X.0CEz, List, Function1).
+        List<MethodData> fills = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                .paramTypes("android.app.Activity", "android.content.Context",
+                        "com.instagram.common.session.UserSession",
+                        "com.instagram.common.ui.base.IgLinearLayout",
+                        "com.instagram.common.ui.base.IgLinearLayout",
+                        "X.0CEz", "java.util.List", "kotlin.jvm.functions.Function1")
+                .returnType("void")));
+        if (fills.isEmpty()) {
+            ModuleLog.line(TAG + "❌ row filler not found");
+            return false;
+        }
+        MethodData fill = fills.get(0);
+        List<MethodData> binders = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                .declaredClass(PROFILE_ACTION_BAR)
+                .addInvoke(MethodMatcher.create().declaredClass(fill.getClassName()).name(fill.getName()))
+                .returnType("void")));
+        Method binderMethod = null;
+        for (MethodData md : binders) {
             try {
-                Method m = c.getDeclaredMethod(name, paramTypes);
-                m.setAccessible(true);
-                return m;
-            } catch (NoSuchMethodException ignored) {
+                Method m = md.getMethodInstance(cl);
+                if (!Modifier.isStatic(m.getModifiers())) { binderMethod = m; break; }
+            } catch (Throwable ignored) { }
+        }
+        if (binderMethod == null) {
+            ModuleLog.line(TAG + "❌ ProfileActionBar binder not found");
+            return false;
+        }
+        final Method binderFinal = binderMethod;
+        XposedBridge.hookMethod(binderFinal, new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                try {
+                    if (param.thisObject instanceof View bar) {
+                        Object session = param.args != null && param.args.length > 0 ? param.args[0] : null;
+                        bound(bar, session);
+                    }
+                } catch (Throwable t) {
+                    ModuleLog.line(TAG + "⚠️ bound: " + t);
+                }
+            }
+        });
+        List<MethodData> callers = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                .addInvoke(MethodMatcher.create().declaredClass(PROFILE_ACTION_BAR).name(binderFinal.getName()))));
+        int n = 0;
+        for (MethodData md : callers) {
+            try {
+                Method cm = md.getMethodInstance(cl);
+                XposedBridge.hookMethod(cm, new XC_MethodHook() {
+                    @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                        try {
+                            screenAfter(param);
+                        } catch (Throwable t) {
+                            ModuleLog.line(TAG + "⚠️ screen: " + t);
+                        }
+                    }
+                });
+                n++;
+            } catch (Throwable ignored) { }
+        }
+        ModuleLog.line(TAG + "✅ bar binder=" + binderFinal.getName() + " callers=" + n);
+        return n > 0;
+    }
+
+    private static void bound(View bar, Object session) {
+        ViewGroup row = rightRowOf(bar);
+        if (row == null) return;
+        BarState s = stateOf(bar);
+        s.rowRef = new java.lang.ref.WeakReference<>(row);
+        s.session = session;
+        bar.post(() -> place(bar));
+    }
+
+    private static void screenAfter(XC_MethodHook.MethodHookParam param) {
+        Object screen = resolveScreen(param);
+        if (screen == null) return;
+        Object barObj = fieldValueOfType(screen, PROFILE_ACTION_BAR);
+        if (!(barObj instanceof View bar)) return;
+        Object model = fieldValueOfType(screen, USER_DETAIL_MODEL);
+        BarState s = stateOf(bar);
+        s.user = readUser(model);
+        place(bar);
+    }
+
+    private static Object resolveScreen(XC_MethodHook.MethodHookParam param) {
+        Object self = param.thisObject;
+        if (self != null && self.getClass().getName().equals(USER_DETAIL)) return self;
+        if (param.args != null) {
+            for (Object a : param.args) {
+                if (a != null && a.getClass().getName().equals(USER_DETAIL)) return a;
+            }
+        }
+        if (self != null) return fieldValueOfType(self, USER_DETAIL);
+        return null;
+    }
+
+    /** The account a profile screen's view model shows: direct User field, else
+     *  LiveData-style holder (getValue()) field, else holder's User field. */
+    private static Object readUser(Object model) {
+        if (model == null) return null;
+        Object direct = fieldValueOfType(model, USER);
+        if (direct != null) return direct;
+        for (Class<?> c = model.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Field f : SafeReflect.fields(c)) {
+                if (Modifier.isStatic(f.getModifiers())) continue;
+                Object v;
+                try {
+                    f.setAccessible(true);
+                    v = f.get(model);
+                } catch (Throwable ignored) { continue; }
+                if (v == null) continue;
+                if (v.getClass().getName().equals(USER)) return v;
+                Method gv = findNoArgMethod(v.getClass(), "getValue");
+                if (gv == null) continue;
+                Object holder;
+                try {
+                    holder = gv.invoke(v);
+                } catch (Throwable ignored) { continue; }
+                if (holder == null) continue;
+                if (holder.getClass().getName().equals(USER)) return holder;
+                Object u = fieldValueOfType(holder, USER);
+                if (u != null) return u;
             }
         }
         return null;
     }
 
-    /** The options list inside a dialog decor: the ViewGroup with the most
-     *  children that is not a plain layout container (the obfuscated
-     *  RecyclerView), needing at least 4 visible rows. */
-    private static ViewGroup findMenuList(View root) {
-        java.util.ArrayDeque<View> st = new java.util.ArrayDeque<>();
-        st.push(root);
-        ViewGroup best = null;
-        int bestCount = 3;
-        while (!st.isEmpty()) {
-            View v = st.pop();
-            if (v instanceof ViewGroup g) {
-                if (!(g instanceof LinearLayout) && !(g instanceof android.widget.ScrollView)
-                        && !(g instanceof android.widget.FrameLayout) && g.getChildCount() > bestCount) {
-                    best = g;
-                    bestCount = g.getChildCount();
-                }
-                for (int i = g.getChildCount() - 1; i >= 0; i--) st.push(g.getChildAt(i));
+    private static ViewGroup rightRowOf(View bar) {
+        try {
+            for (Class<?> c = bar.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                try {
+                    Field f = c.getDeclaredField(RIGHT_ROW_FIELD);
+                    f.setAccessible(true);
+                    Object v = f.get(bar);
+                    if (v instanceof ViewGroup g) return g;
+                } catch (NoSuchFieldException ignored) { }
+            }
+        } catch (Throwable ignored) { }
+        ViewGroup fallback = null;
+        for (Class<?> c = bar.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Field f : SafeReflect.fields(c)) {
+                if (Modifier.isStatic(f.getModifiers()) || !f.getType().getName().equals(IG_LINEAR_LAYOUT)) continue;
+                try {
+                    f.setAccessible(true);
+                    Object v = f.get(bar);
+                    if (v instanceof ViewGroup g) {
+                        if (containsClickableImage(g)) return g;
+                        if (fallback == null) fallback = g;
+                    }
+                } catch (Throwable ignored) { }
             }
         }
-        return best;
+        return fallback;
     }
 
-    /**
-     * The menu is a RecyclerView (context_menu_options_list) inside context_menu; its rows exist
-     * only after its first layout, so ours go in, above it, once it has laid out.
-     */
-    @SuppressLint("DiscouragedApi")
-    private static void inject(PopupWindow pw, View content, Activity a, String username, int attempt) {
-        try {
-            if (!pw.isShowing() && attempt > 0) return;
-            Context ctx = content.getContext();
-            String pkg = ctx.getPackageName();
-            android.content.res.Resources res = ctx.getResources();
-            View options = content.findViewById(res.getIdentifier("context_menu_options_list", "id", pkg));
-            if (!(options instanceof ViewGroup scroller) || !(scroller.getParent() instanceof LinearLayout list)) {
-                if (attempt == 0) ModuleLog.line(TAG + "inject skip: context_menu_options_list not found for @" + username);
-                return;
-            }
-            if (list.getOrientation() != LinearLayout.VERTICAL) {
-                // context_menu lays its parts side by side; here the list is its only shown part
-                for (int i = 0; i < list.getChildCount(); i++)
-                    if (list.getChildAt(i) != scroller && list.getChildAt(i).getVisibility() == View.VISIBLE) return;
-                list.setOrientation(LinearLayout.VERTICAL);
-            }
-            View template = scroller.getChildCount() > 0 && scroller.getChildAt(0).getHeight() > 0 ? scroller.getChildAt(0) : null;
-            if (list.findViewWithTag(ROW_TAG) != null) return;
-            if (template == null) {
-                if (attempt < 20) content.postDelayed(() -> inject(pw, content, a, username, attempt + 1), 50);
-                else ModuleLog.line(TAG + "inject skip: no template row after retries for @" + username);
-                return;
-            }
+    private static boolean containsClickableImage(View v) {
+        if (v instanceof ImageView iv && iv.isClickable()) return true;
+        if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) if (containsClickableImage(g.getChildAt(i))) return true;
+        }
+        return false;
+    }
 
-            // Our rows and Instagram's list go into one ScrollView, so they scroll together.
-            LinearLayout column = new LinearLayout(ctx);
-            column.setOrientation(LinearLayout.VERTICAL);
+    private static void place(View bar) {
+        try {
+            BarState s = stateOf(bar);
+            ViewGroup row = s.rowRef != null ? s.rowRef.get() : null;
+            if (row == null) return;
+            View existing = findButton(row);
+            if (!wantedNow() || s.user == null) {
+                if (existing != null) row.removeView(existing);
+                return;
+            }
+            if (existing != null) {
+                if (row.indexOfChild(existing) != 0) {
+                    row.removeView(existing);
+                    row.addView(existing, 0, params(row));
+                }
+                return;
+            }
+            View neighbor = row.getChildCount() > 0 ? row.getChildAt(0) : null;
+            View btn = createButton(row.getContext(), bar, neighbor);
+            row.addView(btn, 0, params(row));
+            ModuleLog.line(TAG + "✅ extras button placed");
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ place: " + t);
+        }
+    }
+
+    private static View findButton(ViewGroup row) {
+        for (int i = 0; i < row.getChildCount(); i++) {
+            if (row.getChildAt(i) instanceof ExtrasButton) return row.getChildAt(i);
+        }
+        return null;
+    }
+
+    private static ViewGroup.LayoutParams params(ViewGroup row) {
+        if (row instanceof LinearLayout) {
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.gravity = android.view.Gravity.CENTER_VERTICAL;
+            return lp;
+        }
+        return new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    private static View createButton(Context context, View bar, View neighbor) {
+        ExtrasButton button = new ExtrasButton(context);
+        button.setImageDrawable(new CircledChevronDrawable(
+                context.getResources().getDisplayMetrics().density, iconColor(context, neighbor)));
+        button.setScaleType(ImageView.ScaleType.CENTER);
+        if (neighbor != null) {
+            button.setPadding(neighbor.getPaddingLeft(), neighbor.getPaddingTop(),
+                    neighbor.getPaddingRight(), neighbor.getPaddingBottom());
+        } else {
+            int p = Math.round(10 * context.getResources().getDisplayMetrics().density);
+            button.setPadding(p, p, p, p);
+        }
+        button.setClickable(true);
+        button.setFocusable(true);
+        button.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        android.util.TypedValue ripple = new android.util.TypedValue();
+        if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)
+                && ripple.resourceId != 0) {
+            button.setBackgroundResource(ripple.resourceId);
+        }
+        button.setContentDescription(I18n.t(context, R.string.ig_pa_actions));
+        java.lang.ref.WeakReference<View> owner = new java.lang.ref.WeakReference<>(bar);
+        button.setOnClickListener(v -> press(v, owner.get()));
+        return button;
+    }
+
+    private static int iconColor(Context context, View neighbor) {
+        if (neighbor instanceof ImageView iv) {
+            try {
+                if (iv.getImageTintList() != null) return iv.getImageTintList().getDefaultColor();
+            } catch (Throwable ignored) { }
+        }
+        android.util.TypedValue tv = new android.util.TypedValue();
+        if (context.getTheme().resolveAttribute(android.R.attr.textColorPrimary, tv, true)) return tv.data;
+        boolean night = (context.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        return night ? android.graphics.Color.WHITE : android.graphics.Color.BLACK;
+    }
+
+    private static void press(View button, View bar) {
+        try {
+            if (button == null || bar == null) return;
+            BarState s = stateOf(bar);
+            Object user = s.user;
+            if (user == null || !wantedNow()) return;
+            Activity a = activityOf(button.getContext());
+            if (a == null) return;
+            String username = invokeUsername(user);
+            java.util.List<String> labels = new java.util.ArrayList<>();
+            java.util.List<Runnable> actions = new java.util.ArrayList<>();
             if (FeatureFlags.profileMenuTools) {
-                column.addView(row(template, R.drawable.ic_content_copy, I18n.t(ctx, R.string.ig_profile_copy_username), () -> {
-                    pw.dismiss();
-                    copy(a, username);
-                }));
-                column.addView(row(template, R.drawable.ic_content_copy, I18n.t(ctx, R.string.ig_profile_copy_bio), () -> {
-                    pw.dismiss();
-                    String bio = bioOf(a, username);
-                    if (bio == null || bio.trim().isEmpty())
-                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_profile_no_bio), Toast.LENGTH_SHORT).show();
-                    else copy(a, bio.trim());
-                }));
-                column.addView(row(template, R.drawable.ic_download, I18n.t(ctx, R.string.ig_profile_download_all), () -> {
-                    pw.dismiss();
-                    io.github.somilkhan.instaeclipse2.mods.media.ProfileDownloadAll.start(a, username);
-                }));
+                if (username != null && !username.isEmpty()) {
+                    labels.add(I18n.t(a, R.string.ig_profile_copy_username));
+                    actions.add(() -> copy(a, username));
+                }
+                String bio = null;
+                if (bioGetter != null) {
+                    try {
+                        Object b = bioGetter.invoke(user);
+                        if (b != null) bio = String.valueOf(b);
+                    } catch (Throwable ignored) { }
+                }
+                if (bio != null && !bio.isEmpty()) {
+                    final String bioText = bio;
+                    labels.add(I18n.t(a, R.string.ig_profile_copy_bio));
+                    actions.add(() -> copy(a, bioText));
+                }
+                if (username != null && !username.isEmpty()) {
+                    labels.add(I18n.t(a, R.string.ig_profile_download_all));
+                    actions.add(() -> io.github.somilkhan.instaeclipse2.mods.media.ProfileDownloadAll.start(a, username));
+                }
             }
             if (FeatureFlags.profileAnalyzer) {
-                column.addView(row(template, R.drawable.ic_search, I18n.t(ctx, R.string.ig_pa_analyze), () -> {
-                    pw.dismiss();
-                    io.github.somilkhan.instaeclipse2.mods.misc.ProfileAnalyzer.start(a, findUser(a, username), username);
-                }));
+                labels.add(I18n.t(a, R.string.ig_pa_analyze));
+                actions.add(() -> io.github.somilkhan.instaeclipse2.mods.misc.ProfileAnalyzer.start(a, user, username));
             }
-            int listHeight = scroller.getHeight();
-            int at = list.indexOfChild(scroller);
-            ViewGroup.LayoutParams old = scroller.getLayoutParams();
-            list.removeView(scroller);
-            scroller.setNestedScrollingEnabled(false);
-            // Instagram's list keeps a fixed size, so it is laid out once tall enough for every row,
-            // then trimmed to its last row: the ScrollView does all the scrolling.
-            column.addView(scroller, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 10_000));
-            scroller.post(() -> {
-                View last = scroller.getChildCount() > 0 ? scroller.getChildAt(scroller.getChildCount() - 1) : null;
-                if (last == null) return;
-                ViewGroup.LayoutParams rl = scroller.getLayoutParams();
-                rl.height = last.getBottom() + scroller.getPaddingBottom();
-                scroller.setLayoutParams(rl);
+            if (labels.isEmpty()) {
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a,
+                        I18n.t(a, R.string.ig_pa_nothing), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            android.widget.PopupMenu menu = new android.widget.PopupMenu(a, button);
+            for (int i = 0; i < labels.size(); i++) menu.getMenu().add(0, i, i, labels.get(i));
+            try {
+                menu.getClass().getMethod("setOptionalIconsVisible", boolean.class).invoke(menu, true);
+            } catch (Throwable ignored) { }
+            menu.setOnMenuItemClickListener(item -> {
+                try {
+                    actions.get(item.getItemId()).run();
+                } catch (Throwable t) {
+                    ModuleLog.line(TAG + "⚠️ press action: " + t);
+                }
+                return true;
             });
-            android.widget.ScrollView sv = new android.widget.ScrollView(ctx);
-            sv.setVerticalScrollBarEnabled(false);
-            sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
-            sv.addView(column);
-            LinearLayout.LayoutParams lp = old instanceof LinearLayout.LayoutParams l ? new LinearLayout.LayoutParams(l)
-                    : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.height = fitHeight(content, listHeight, column.getChildCount() * template.getHeight());
-            list.addView(sv, at, lp);
-            pw.update(); // the popup measures its new height
-            ModuleLog.line(TAG + "✅ injected rows for @" + username);
+            menu.show();
         } catch (Throwable t) {
-            ModuleLog.line(TAG + "⚠️ inject: " + t);
+            ModuleLog.line(TAG + "⚠️ press: " + t);
         }
     }
 
-    /** Height for the rows + list: all of it when it fits on screen, else what is left above the
-     *  screen's bottom (the ScrollView scrolls the rest). */
-    private static int fitHeight(View content, int listHeight, int extra) {
-        int[] loc = new int[2];
-        content.getLocationOnScreen(loc);
-        android.graphics.Rect frame = new android.graphics.Rect();
-        content.getRootView().getWindowVisibleDisplayFrame(frame);
-        int margin = (int) (16 * content.getResources().getDisplayMetrics().density);
-        int over = loc[1] + content.getHeight() + extra - frame.bottom + margin;
-        return over <= 0 ? ViewGroup.LayoutParams.WRAP_CONTENT : Math.max(listHeight + extra - over, extra);
+    private static String invokeUsername(Object user) {
+        Method getter = io.github.somilkhan.instaeclipse2.utils.users.UserUtils.userUsernameGetter;
+        if (getter == null) return null;
+        try {
+            Object r = getter.invoke(user);
+            return r != null ? String.valueOf(r) : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
-    /** x of {@code v} inside {@code ancestor} (layout positions, so the popup's open animation doesn't skew it). */
-    private static int leftIn(View v, View ancestor) {
-        int x = 0;
-        for (View c = v; c != null && c != ancestor; c = c.getParent() instanceof View p ? p : null) x += c.getLeft();
-        return x;
+    private static Object fieldValueOfType(Object holder, String typeName) {
+        if (holder == null) return null;
+        for (Class<?> c = holder.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Field f : SafeReflect.fields(c)) {
+                if (Modifier.isStatic(f.getModifiers()) || !f.getType().getName().equals(typeName)) continue;
+                try {
+                    f.setAccessible(true);
+                    Object v = f.get(holder);
+                    if (v != null) return v;
+                } catch (Throwable ignored) { }
+            }
+        }
+        return null;
+    }
+
+    private static Method findNoArgMethod(Class<?> cls, String name) {
+        for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
+            try {
+                Method m = c.getDeclaredMethod(name);
+                m.setAccessible(true);
+                return m;
+            } catch (NoSuchMethodException ignored) { }
+        }
+        return null;
+    }
+
+    private static final class ExtrasButton extends ImageView {
+        ExtrasButton(Context context) {
+            super(context);
+        }
+    }
+
+    /** Circled downward chevron (24dp grid), drawn in the bar icon colour. */
+    private static final class CircledChevronDrawable extends Drawable {
+        private final float unit;
+        private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+        CircledChevronDrawable(float density, int color) {
+            unit = density;
+            paint.setColor(color);
+            paint.setStrokeWidth(1.8f * density);
+            paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            paint.setStyle(android.graphics.Paint.Style.STROKE);
+        }
+
+        @Override
+        public void draw(android.graphics.Canvas canvas) {
+            android.graphics.Rect b = getBounds();
+            float x = b.exactCenterX();
+            float y = b.exactCenterY();
+            canvas.drawCircle(x, y, 9 * unit, paint);
+            canvas.drawLine(x - 4 * unit, y - 1.5f * unit, x, y + 2.5f * unit, paint);
+            canvas.drawLine(x, y + 2.5f * unit, x + 4 * unit, y - 1.5f * unit, paint);
+        }
+
+        @Override
+        public int getIntrinsicWidth() {
+            return Math.round(24 * unit);
+        }
+
+        @Override
+        public int getIntrinsicHeight() {
+            return Math.round(24 * unit);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            paint.setAlpha(alpha);
+            invalidateSelf();
+        }
+
+        @Override
+        public void setColorFilter(android.graphics.ColorFilter filter) {
+            paint.setColorFilter(filter);
+            invalidateSelf();
+        }
+
+        @Override
+        public int getOpacity() {
+            return android.graphics.PixelFormat.TRANSLUCENT;
+        }
     }
 
     private static Activity activityOf(Context c) {
@@ -356,55 +532,6 @@ public final class ProfileMenuHook {
             c = w.getBaseContext();
         }
         return UIHookManager.getCurrentActivity();
-    }
-
-    /** A row built like Instagram's template row: same padding, background, icon size and text style. */
-    private static View row(View template, int iconRes, String label, Runnable action) {
-        Context ctx = template.getContext();
-        LinearLayout row = new LinearLayout(ctx);
-        row.setTag(ROW_TAG);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(template.getHeight() > 0 ? template.getHeight() : template.getMinimumHeight());
-        Drawable bg = template.getBackground();
-        if (bg != null && bg.getConstantState() != null) row.setBackground(bg.getConstantState().newDrawable().mutate());
-        row.setClickable(true);
-        row.setFocusable(true);
-        TextView tplText = firstText(template);
-        ImageView tplIcon = firstImage(template);
-        int color = tplText != null ? tplText.getCurrentTextColor() : 0xFFFFFFFF;
-        // Instagram's row nests icon and label a few layouts deep; ours places them at the same
-        // on-screen offsets instead of copying each layer's padding.
-        int iconX = tplIcon != null ? leftIn(tplIcon, template) : 0;
-        int textX = tplText != null ? leftIn(tplText, template) : 0;
-        int left = tplIcon != null ? iconX : tplText != null ? textX : template.getPaddingLeft();
-        row.setPadding(Math.max(left, 0), 0, template.getPaddingRight(), 0);
-        if (tplIcon != null) {
-            ImageView icon = new ImageView(ctx);
-            Drawable d = io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.moduleIcon(iconRes, color);
-            if (d != null) icon.setImageDrawable(d);
-            ViewGroup.LayoutParams ilp = tplIcon.getLayoutParams();
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ilp != null && ilp.width > 0 ? ilp.width : tplIcon.getWidth(),
-                    ilp != null && ilp.height > 0 ? ilp.height : tplIcon.getHeight());
-            if (tplText != null) lp.rightMargin = Math.max(textX - iconX - tplIcon.getWidth(), 0);
-            icon.setPadding(tplIcon.getPaddingLeft(), tplIcon.getPaddingTop(), tplIcon.getPaddingRight(), tplIcon.getPaddingBottom());
-            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            row.addView(icon, lp);
-        }
-        TextView text = new TextView(ctx);
-        text.setText(label);
-        if (tplText != null) {
-            text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, tplText.getTextSize());
-            text.setTextColor(tplText.getTextColors());
-            text.setTypeface(tplText.getTypeface());
-            row.addView(text, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        } else row.addView(text);
-        row.setOnClickListener(v -> action.run());
-        ViewGroup.LayoutParams rlp = template.getLayoutParams();
-        row.setLayoutParams(rlp instanceof LinearLayout.LayoutParams l ? new LinearLayout.LayoutParams(l)
-                : new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        return row;
     }
 
     /** The open profile's username (its header title), or null when no profile is on screen. */
@@ -449,15 +576,6 @@ public final class ProfileMenuHook {
 
     /** The bio from the profile's User model: a User reachable from the shown fragments whose
      *  username matches the header. */
-    private static String bioOf(Activity a, String username) {
-        if (bioGetter == null) return null;
-        try {
-            Object user = findUser(a, username);
-            return user != null ? (String) bioGetter.invoke(user) : null;
-        } catch (Throwable t) {
-            return null;
-        }
-    }
 
     /**
      * Breadth-first from the shown lists' adapters (and the activity) through the Instagram objects
@@ -539,21 +657,5 @@ public final class ProfileMenuHook {
         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_comment_copied), Toast.LENGTH_SHORT).show();
     }
 
-    private static TextView firstText(View v) {
-        if (v instanceof TextView t) return t;
-        if (v instanceof ViewGroup g) for (int i = 0; i < g.getChildCount(); i++) {
-            TextView t = firstText(g.getChildAt(i));
-            if (t != null) return t;
-        }
-        return null;
-    }
 
-    private static ImageView firstImage(View v) {
-        if (v instanceof ImageView i) return i;
-        if (v instanceof ViewGroup g) for (int i = 0; i < g.getChildCount(); i++) {
-            ImageView im = firstImage(g.getChildAt(i));
-            if (im != null) return im;
-        }
-        return null;
-    }
 }
