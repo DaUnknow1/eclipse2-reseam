@@ -121,6 +121,9 @@ public class UIHookManager {
         // Fancy bio fonts: the bio's "Change font" button opens the module's font picker.
         io.github.somilkhan.instaeclipse2.mods.ui.FancyBioFontHook.watchActivity(activity);
 
+        // Story tray size: re-apply scaling on every resume (was never wired — dead path).
+        io.github.somilkhan.instaeclipse2.mods.ui.StoryTrayHook.watchActivity(activity);
+
         // Cache resource IDs once per IG install (string table lookup is non-trivial).
         ensureIdsCached(activity);
 

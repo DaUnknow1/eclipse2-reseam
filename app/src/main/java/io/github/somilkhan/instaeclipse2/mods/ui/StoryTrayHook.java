@@ -72,6 +72,10 @@ public final class StoryTrayHook {
             ModuleLog.line(TAG + "ring gradient hooks=" + hooked);
             if (hooked > 0) FeatureStatusTracker.setHooked("StoryRingColor");
             else ModuleLog.line(TAG + "❌ ring gradient factory not found");
+            // NOTE (457): home-tray rings are drawn by the Compose GradientSpinnerNode from its
+            // own color list — neither this legacy factory nor Segment(int,float,float,int) is
+            // invoked for them (verified on device with call probes: 0 hits across cold starts).
+            // The legacy swap still applies to surfaces using the View GradientSpinner.
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ ring: " + t);
         }

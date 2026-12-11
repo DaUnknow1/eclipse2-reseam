@@ -34,6 +34,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 public class DisableDoubleTapLikeHook {
 
     private final Set<String> hookedMethods = new HashSet<>();
+    private static boolean sFeedGestureHooked = false;
 
     // Feed like methods found via the split anchors (IG 447+), cached as a list.
     private static final String CACHE_FEED_SPLIT = "DoubleTapLikeFeedSplit";
@@ -52,13 +53,65 @@ public class DisableDoubleTapLikeHook {
             StackTraceElement[] stack = Thread.currentThread().getStackTrace();
             for (StackTraceElement frame : stack) {
                 String methodName = frame.getMethodName();
-                if ("onDoubleTap".equals(methodName) || "onDoubleTapEvent".equals(methodName)) {
+                String className = frame.getClassName();
+                // IG 457 routes feed (and clips) double-taps through the purge_26_q3
+                // GestureActionHandler, whose frames are obfuscated names — the old
+                // onDoubleTap-only gate missed them and the like went through.
+                if ("onDoubleTap".equals(methodName) || "onDoubleTapEvent".equals(methodName)
+                        || className.contains("GestureActionHandler")
+                        || methodName.contains("DoubleTap")) {
+                    ModuleLog.line("(InstaEclipse | DoubleTapLike): blocked via " + className + "." + methodName);
                     block(param);
                     return;
                 }
             }
         }
     };
+
+    // All OnDoubleTap listeners, gated at runtime to feed-media contexts (a View field
+    // whose ancestors include the feed RecyclerView). Consuming the gesture there stops
+    // the like at the source; other surfaces (photo zoom, reels, stories) keep theirs.
+    private static final XC_MethodHook FEED_GESTURE_HOOK = new XC_MethodHook() {
+        @Override
+        protected void beforeHookedMethod(MethodHookParam param) throws Throwable { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+            if (!FeatureFlags.disableDoubleTapLike) return;
+            if (!isFeedMediaContext(param.thisObject)) return;
+            ModuleLog.line("(InstaEclipse | DoubleTapLike): feed gesture blocked at "
+                    + param.method.getDeclaringClass().getName() + "." + param.method.getName());
+            param.setResult(true);
+        }
+    };
+
+    private static boolean isFeedMediaContext(Object target) {
+        if (target == null) return false;
+        try {
+            java.util.ArrayDeque<Object> queue = new java.util.ArrayDeque<>();
+            queue.add(target);
+            int seen = 0;
+            while (!queue.isEmpty() && seen++ < 24) {
+                Object cur = queue.poll();
+                if (cur == null) continue;
+                if (cur instanceof View v) {
+                    for (ViewParent p = v.getParent(); p instanceof View pv; p = pv.getParent()) {
+                        String cn = pv.getClass().getName();
+                        if (cn.contains("RecyclerView")) return true;
+                    }
+                    continue;
+                }
+                // One level of captured fields (anonymous listeners hold the outer instance).
+                for (Class<?> c = cur.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+                    for (Field f : c.getDeclaredFields()) {
+                        try {
+                            f.setAccessible(true);
+                            Object val = f.get(cur);
+                            if (val instanceof View || (val != null && val != cur && seen < 8)) queue.add(val);
+                        } catch (Throwable ignored) { }
+                    }
+                }
+            }
+        } catch (Throwable ignored) { }
+        return false;
+    }
 
     private static final XC_MethodHook REELS_GESTURE_HOOK = new XC_MethodHook() {
         @Override
@@ -81,13 +134,16 @@ public class DisableDoubleTapLikeHook {
 
             cachedFeedHooked = hookMethod(feedCached, HOOK)
                     | hookMethods(DexKitCache.loadMethods(CACHE_FEED_SPLIT, classLoader), HOOK) > 0;
+            List<Method> cachedGestures = DexKitCache.loadMethods("DoubleTapLikeGesturesV2", classLoader);
+            sFeedGestureHooked = hookMethods(cachedGestures, FEED_GESTURE_HOOK) > 0
+                    || "absent".equals(DexKitCache.loadString("DoubleTapLikeGesturesV2"));
             if (!cachedReelsHooked)
                 cachedReelsHooked = hookMethods(DexKitCache.loadMethods(CACHE_REELS_LIKE, classLoader), HOOK) > 0;
             if (!cachedReelsHooked) cachedReelsHooked = hookMethod(reelsCached, HOOK);
             if (!cachedReelsHooked)
                 cachedReelsHooked = hookMethods(reelsGestureCached, REELS_GESTURE_HOOK) > 0;
 
-            if (cachedFeedHooked && cachedReelsHooked) {
+            if (cachedFeedHooked && cachedReelsHooked && sFeedGestureHooked) {
                 ModuleLog.line("(InstaEclipse | DoubleTapLike): Hooked (cached)");
                 FeatureStatusTracker.setHooked("DisableDoubleTapLike");
                 return;
@@ -167,6 +223,26 @@ public class DisableDoubleTapLikeHook {
                 }
             } catch (Throwable e) {
                 ModuleLog.line("(InstaEclipse | DoubleTapLike): Reels like action: " + e.getMessage());
+            }
+        }
+
+        if (!sFeedGestureHooked) {
+            // IG 457 feed double-tap: blocking the like-toggle methods is not enough — the
+            // like still goes out through the gesture handler's own path. Block at the
+            // source: feed OnDoubleTap listeners that invoke the like toggle.
+            try {
+                List<Method> feedGestures = findFeedGestureMethods(bridge, classLoader);
+                if (hookMethods(feedGestures, FEED_GESTURE_HOOK) > 0) {
+                    DexKitCache.saveMethods("DoubleTapLikeGesturesV2", feedGestures);
+                    sFeedGestureHooked = true;
+                    feedHooked = true;
+                    ModuleLog.line("(InstaEclipse | DoubleTapLike): Feed gesture callbacks hooked: " + feedGestures.size());
+                } else {
+                    DexKitCache.saveString("DoubleTapLikeGesturesV2", "absent");
+                    sFeedGestureHooked = true;
+                }
+            } catch (Throwable e) {
+                ModuleLog.line("(InstaEclipse | DoubleTapLike): Feed gesture search: " + e.getMessage());
             }
         }
 
@@ -357,6 +433,29 @@ public class DisableDoubleTapLikeHook {
             }
             return found;
         }
+    }
+
+    /**
+     * Every OnDoubleTap(MotionEvent)boolean listener in the app. The feed listener cannot be
+     * fingerprinted statically on 457 (it delegates into the obfuscated gesture handler), so
+     * FEED_GESTURE_HOOK gates at runtime on the feed-media view context instead.
+     */
+    private List<Method> findFeedGestureMethods(DexKitBridge bridge, ClassLoader classLoader) {
+        List<Method> out = new ArrayList<>();
+        try {
+            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    .name("onDoubleTap")
+                    .paramTypes("android.view.MotionEvent")
+                    .returnType("boolean")))) {
+                try { out.add(md.getMethodInstance(classLoader)); }
+                catch (Throwable e) {
+                    ModuleLog.line("(InstaEclipse | DoubleTapLike): Gesture candidate skipped: " + e.getMessage());
+                }
+            }
+        } catch (Throwable e) {
+            ModuleLog.line("(InstaEclipse | DoubleTapLike): Gesture search failed: " + e.getMessage());
+        }
+        return out;
     }
 
     private List<Method> findReelsGestureMethods(DexKitBridge bridge, ClassLoader classLoader) {
