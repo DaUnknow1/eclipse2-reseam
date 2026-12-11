@@ -388,17 +388,42 @@ public final class ProfileMenuHook {
     }
 
     private static int iconColor(Context context, View neighbor) {
-        if (neighbor instanceof ImageView iv) {
+        ImageView iv = neighbor instanceof ImageView image ? image : firstImage(neighbor);
+        if (iv != null) {
             try {
                 if (iv.getImageTintList() != null) return iv.getImageTintList().getDefaultColor();
             } catch (Throwable ignored) { }
+            try {
+                if (iv.getColorFilter() != null) {
+                    android.graphics.PorterDuffColorFilter cf =
+                            (android.graphics.PorterDuffColorFilter) iv.getColorFilter();
+                    java.lang.reflect.Field f = cf.getClass().getDeclaredField("mColor");
+                    f.setAccessible(true);
+                    return f.getInt(cf);
+                }
+            } catch (Throwable ignored) { }
         }
         android.util.TypedValue tv = new android.util.TypedValue();
-        if (context.getTheme().resolveAttribute(android.R.attr.textColorPrimary, tv, true)) return tv.data;
+        if (context.getTheme().resolveAttribute(android.R.attr.textColorPrimary, tv, true)
+                && tv.type >= android.util.TypedValue.TYPE_FIRST_COLOR_INT
+                && tv.type <= android.util.TypedValue.TYPE_LAST_COLOR_INT) {
+            return tv.data;
+        }
         boolean night = (context.getResources().getConfiguration().uiMode
                 & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
         return night ? android.graphics.Color.WHITE : android.graphics.Color.BLACK;
+    }
+
+    private static ImageView firstImage(View v) {
+        if (v instanceof ImageView iv) return iv;
+        if (v instanceof ViewGroup g) {
+            for (int i = 0; i < g.getChildCount(); i++) {
+                ImageView found = firstImage(g.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     private static void press(View button, View bar) {
