@@ -27,12 +27,33 @@ public final class ModernBackend implements HookBackend {
     @Override
     public XC_MethodHook.Unhook hook(Member member, XC_MethodHook callback) {
         Executable target = (Executable) member;
-        XposedInterface.HookHandle handle = xposed.hook(target)
-                .setPriority(callback.priority)
-                .intercept(chain -> intercept(chain, member, callback));
+        // On first launch after an update the background hook install can
+        // race the framework's attach handshake: hook() then throws
+        // "libxposed API is not attached". Retry briefly (the install
+        // already runs on a background thread) instead of losing the hook.
+        XposedInterface.HookHandle handle;
+        long deadline = System.currentTimeMillis() + 8000;
+        while (true) {
+            try {
+                handle = xposed.hook(target)
+                        .setPriority(callback.priority)
+                        .intercept(chain -> intercept(chain, member, callback));
+                break;
+            } catch (IllegalStateException e) {
+                String msg = e.getMessage() != null ? e.getMessage() : "";
+                if (!msg.contains("not attached") || System.currentTimeMillis() >= deadline) throw e;
+                try {
+                    Thread.sleep(250);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
+        final XposedInterface.HookHandle hookHandle = handle;
         return new XC_MethodHook.Unhook() {
             @Override public Member getHookedMethod() { return member; }
-            @Override public void unhook() { handle.unhook(); }
+            @Override public void unhook() { hookHandle.unhook(); }
         };
     }
 
