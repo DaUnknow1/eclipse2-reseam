@@ -30,10 +30,28 @@ public final class XposedBridge {
         // PASSTHROUGH is deliberate: invoke() already isolates callback exceptions with legacy
         // semantics. Under PROTECTIVE the framework would treat a deliberate param.setThrowable()
         // (or an XC_MethodReplacement that throws) as a hooker failure and run the original instead.
-        XposedInterface.HookHandle handle = framework().hook((Executable) member)
-                .setPriority(callback.priority)
-                .setExceptionMode(XposedInterface.ExceptionMode.PASSTHROUGH)
-                .intercept(chain -> invoke(callback, chain));
+        // The attach handshake can lag onModuleLoaded on first launch; retry
+        // briefly instead of losing the hook (installs run off the main thread).
+        XposedInterface.HookHandle handle;
+        long deadline = System.currentTimeMillis() + 8000;
+        while (true) {
+            try {
+                handle = framework().hook((Executable) member)
+                        .setPriority(callback.priority)
+                        .setExceptionMode(XposedInterface.ExceptionMode.PASSTHROUGH)
+                        .intercept(chain -> invoke(callback, chain));
+                break;
+            } catch (IllegalStateException e) {
+                String msg = e.getMessage() != null ? e.getMessage() : "";
+                if (!msg.contains("not attached") || System.currentTimeMillis() >= deadline) throw e;
+                try {
+                    Thread.sleep(250);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
         HANDLES.computeIfAbsent(member, k -> java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>()))
                 .put(callback, handle);
         return callback.new Unhook(member, handle);

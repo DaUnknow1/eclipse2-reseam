@@ -71,7 +71,14 @@ public class BottomSheetHookUtil {
         // onCreate and onResume hooks are responsible for all UI setup and ghost emoji
         // updates. This hook exists only to locate the method; its body is intentionally
         // empty to avoid any per-call overhead.
-        XposedBridge.hookMethod(reflectMethod, new XC_MethodHook() { });
+        try {
+            XposedBridge.hookMethod(reflectMethod, new XC_MethodHook() { });
+        } catch (Throwable t) {
+            // Never let a failed hook install kill the host process (this runs
+            // on the background InstaEclipse-Init thread during startup).
+            ModuleLog.line("(InstaEclipse | BottomSheet): ❌ Hook failed: " + t);
+            return;
+        }
         ModuleLog.line("(InstaEclipse | BottomSheet): ✅ Hooked: " + reflectMethod.getDeclaringClass().getName() + "." + reflectMethod.getName());
     }
 }

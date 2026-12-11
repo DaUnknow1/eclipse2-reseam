@@ -886,7 +886,14 @@ public class Module {
                         ModuleLog.line("(InstaEclipse): first launch for this Instagram version or module build — installing hooks in background");
                         Thread t = new Thread(() -> {
                             long start = android.os.SystemClock.elapsedRealtime();
-                            installFeatureHooks.run();
+                            try {
+                                installFeatureHooks.run();
+                            } catch (Throwable th) {
+                                // An uncaught throw on this thread is a FATAL
+                                // crash of the host process — log and stop here.
+                                ModuleLog.line("(InstaEclipse): ❌ background hook installation failed: " + th);
+                                return;
+                            }
                             ModuleLog.line("(InstaEclipse): background hook installation took "
                                     + (android.os.SystemClock.elapsedRealtime() - start) + " ms");
                         }, "InstaEclipse-Init");

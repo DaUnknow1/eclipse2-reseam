@@ -26,6 +26,10 @@ public class ModernEntry extends XposedModule {
     public void onModuleLoaded(@NonNull ModuleLoadedParam param) {
         processName = param.getProcessName();
         XposedBridge.setBackend(new ModernBackend(this));
+        // The compat bridge (used directly by many mods) reads its framework
+        // from its own attach() registry — without this it stays null forever
+        // and every compat hook throws "libxposed API is not attached".
+        io.github.somilkhan.instaeclipse2.compat.XposedBridge.attach(this);
         ApplicationInfo self = getModuleApplicationInfo();
         Module.setModulePaths(self.sourceDir, self.nativeLibraryDir);
     }
