@@ -185,9 +185,16 @@ public class FeaturesFragment extends Fragment {
                         localCache.getBoolean("isExtremeMode", false),
                         localCache.getString("focusLockUntil", ""), System.currentTimeMillis());
                 Map<String, Object> restored = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.filterLocked(parsed, locked);
+                // Keys kept out by Extreme Mode / Focus Lock are reported in the
+                // confirm dialog, before anything is applied.
+                int lockedSkipped = parsed.size() - restored.size();
+                String restoreMessage = getString(R.string.restore_confirm_message, restored.size() + local.size());
+                if (lockedSkipped > 0) {
+                    restoreMessage += " " + getString(R.string.restore_locked_skipped, lockedSkipped);
+                }
                 io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
                         .setTitle(R.string.restore_confirm_title)
-                        .setMessage(getString(R.string.restore_confirm_message, restored.size() + local.size()))
+                        .setMessage(restoreMessage)
                         .setPositiveButton(android.R.string.ok, (dialog, which) -> applyRestore(local, restored))
                         .setNegativeButton(android.R.string.cancel, null)
                         .show();
@@ -3942,7 +3949,15 @@ public class FeaturesFragment extends Fragment {
         }
         String pkg = targets.contains(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.IG_PACKAGE_NAME)
                 ? io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.IG_PACKAGE_NAME : targets.get(0);
-        io.github.somilkhan.instaeclipse2.utils.root.RootUi.restartInstagram(this, pkg, null);
+        // Restarting kills the running app: confirm instead of doing it on one
+        // tap, like the Home tab's restart button.
+        io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
+                .setTitle(R.string.home_action_restart)
+                .setMessage(R.string.home_restart_confirm)
+                .setPositiveButton(android.R.string.ok, (dialog, which) ->
+                        io.github.somilkhan.instaeclipse2.utils.root.RootUi.restartInstagram(this, pkg, null))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     // =========================================================
@@ -4417,8 +4432,12 @@ public class FeaturesFragment extends Fragment {
                 toBroadcast.add(intent);
             }
             // Write first, then tell Instagram: if the process dies right after, the
-            // cache must already match what Instagram was told.
-            editor.commit();
+            // cache must already match what Instagram was told. No broadcast is
+            // sent unless the write succeeded.
+            if (!editor.commit()) {
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.restore_save_failed), Toast.LENGTH_SHORT).show();
+                return;
+            }
             for (Intent intent : toBroadcast) {
                 io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
             }

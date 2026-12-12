@@ -245,6 +245,8 @@
     <string name="theme_apply_color">Apply</string>
     <string name="theme_rgba_format">R %1$d  G %2$d  B %3$d  A %4$d</string>
     <string name="theme_alpha_format">Opacity: %1$d%%</string>
+    <string name="theme_alpha_label">Alpha</string>
+    <string name="theme_hex_invalid">Enter a valid hex colour (#RRGGBB or #AARRGGBB).</string>
     <string name="theme_slot_background">Background</string>
     <string name="theme_slot_surface">Surface</string>
     <string name="theme_slot_primary_text">Primary Text</string>

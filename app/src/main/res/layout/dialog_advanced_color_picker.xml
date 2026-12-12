@@ -152,12 +152,25 @@
         android:textAppearance="?attr/textAppearanceTitleSmall"
         android:textColor="?attr/colorOnSurfaceVariant" />
 
+    <TextView
+        android:id="@+id/color_hex_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="4dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="4dp"
+        android:text="@string/theme_hex_invalid"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorError"
+        android:visibility="gone" />
+
     <SeekBar
         android:id="@+id/color_alpha_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="4dp"
         android:minHeight="40dp"
+        android:contentDescription="@string/theme_alpha_label"
         android:progressTint="?attr/colorPrimary"
         android:thumbTint="?attr/colorPrimary" />
 

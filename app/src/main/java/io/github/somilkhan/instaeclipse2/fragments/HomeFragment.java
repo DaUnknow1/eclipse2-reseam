@@ -1227,7 +1227,9 @@ public class HomeFragment extends Fragment {
         }
     }
 
-    /** Restore result: same bounded read + parse + broadcast as FeaturesFragment. */
+    /** Restore result: same bounded read + parse as FeaturesFragment, then a
+     *  confirm-with-count dialog. Nothing is written or broadcast until the user
+     *  confirms; cancelling the dialog changes nothing. */
     private void onV6RestorePicked(Uri uri) {
         if (localCache == null || !isAdded()) return;
         try (InputStream is = requireContext().getContentResolver().openInputStream(uri)) {
@@ -1241,11 +1243,37 @@ public class HomeFragment extends Fragment {
                     localCache.getBoolean("isExtremeMode", false),
                     localCache.getString("focusLockUntil", ""), System.currentTimeMillis());
             Map<String, Object> restored = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.filterLocked(parsed, locked);
+            // Keys Extreme Mode / Focus Lock kept out of the restore are reported
+            // in the confirm dialog, before anything is applied.
+            int lockedSkipped = parsed.size() - restored.size();
+            String message = getString(R.string.restore_confirm_message, restored.size() + local.size());
+            if (lockedSkipped > 0) {
+                message += " " + getString(R.string.restore_locked_skipped, lockedSkipped);
+            }
+            io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
+                    .setTitle(R.string.restore_confirm_title)
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> applyV6Restore(local, restored))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        } catch (Exception e) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
+                    e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Applies a confirmed restore: writes first, then tells Instagram. The
+     *  broadcasts are queued while editing and only sent after commit()
+     *  succeeds, so Instagram is never told about values the cache rejected. */
+    private void applyV6Restore(Map<String, Object> local, Map<String, Object> restored) {
+        try {
+            if (!isAdded() || localCache == null) return;
             SharedPreferences.Editor editor = localCache.edit();
             for (Map.Entry<String, Object> entry : local.entrySet()) {
                 if (entry.getValue() instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) entry.getValue());
                 else editor.putString(entry.getKey(), (String) entry.getValue());
             }
+            java.util.List<Intent> toBroadcast = new java.util.ArrayList<>();
             for (Map.Entry<String, Object> entry : restored.entrySet()) {
                 String key = entry.getKey();
                 Object val = entry.getValue();
@@ -1261,9 +1289,17 @@ public class HomeFragment extends Fragment {
                     editor.putString(key, (String) val);
                     intent.putExtra("value", (String) val);
                 }
+                toBroadcast.add(intent);
+            }
+            if (!editor.commit()) {
+                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
+                        getString(R.string.restore_save_failed), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            makeLocalCacheWorldReadable();
+            for (Intent intent : toBroadcast) {
                 io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
             }
-            editor.apply();
             refreshGlassV6Dashboard();
             updateFeatureCount();
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),

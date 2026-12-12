@@ -23,6 +23,8 @@
     <string name="feat_count_off">Off</string>
     <string name="restore_confirm_title">Restore settings?</string>
     <string name="restore_confirm_message">Replace your current settings with %1$d values from the backup? This cannot be undone.</string>
+    <string name="restore_locked_skipped">%1$d locked setting(s) will be skipped.</string>
+    <string name="restore_save_failed">Couldn\'t save the restored settings. Nothing was sent to Instagram.</string>
     <string name="features_header_summary">%1$d settings · %2$d on</string>
     <string name="features_header_summary_desc">%1$s · %2$d on</string>
     <string name="features_header_summary_desc_off">%1$s · Off</string>

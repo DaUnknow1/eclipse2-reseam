@@ -27,6 +27,8 @@ public class AdvancedColorPickerDialog extends DialogFragment {
 
     private static final String ARG_TITLE = "title";
     private static final String ARG_COLOR = "color";
+    private static final String STATE_COLOR = "picked_color";
+    private static final String STATE_HEX = "picked_hex";
 
     public interface Listener {
         void onColorPicked(int color);
@@ -41,6 +43,8 @@ public class AdvancedColorPickerDialog extends DialogFragment {
     private SeekBar blueBar;
     private TextView rgbLabel;
     private TextView alphaLabel;
+    private TextView hexError;
+    private android.widget.Button applyButton;
     private boolean updating;
 
     public static AdvancedColorPickerDialog newInstance(String title, int color) {
@@ -55,7 +59,9 @@ public class AdvancedColorPickerDialog extends DialogFragment {
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         View view = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_advanced_color_picker, (ViewGroup) null);
-        int initialColor = requireArguments().getInt(ARG_COLOR, Color.WHITE);
+        int initialColor = savedInstanceState != null
+                ? savedInstanceState.getInt(STATE_COLOR, requireArguments().getInt(ARG_COLOR, Color.WHITE))
+                : requireArguments().getInt(ARG_COLOR, Color.WHITE);
         String title = requireArguments().getString(ARG_TITLE, getString(R.string.theme_pick_color));
 
         pickerView = view.findViewById(R.id.color_picker_view);
@@ -67,6 +73,7 @@ public class AdvancedColorPickerDialog extends DialogFragment {
         blueBar = view.findViewById(R.id.color_blue_bar);
         rgbLabel = view.findViewById(R.id.color_rgb_label);
         alphaLabel = view.findViewById(R.id.color_alpha_label);
+        hexError = view.findViewById(R.id.color_hex_error);
 
         hexInput.setFilters(new InputFilter[]{new InputFilter.LengthFilter(9)});
         alphaBar.setMax(255);
@@ -79,7 +86,14 @@ public class AdvancedColorPickerDialog extends DialogFragment {
         bindRgbBar(greenBar, 1);
         bindRgbBar(blueBar, 2);
 
-        return GlassDialogs.builder(requireContext())
+        // Rotation restore: put back the exact hex text (valid or not), so the
+        // watcher re-validates it and the error / Apply state matches.
+        if (savedInstanceState != null) {
+            String savedHex = savedInstanceState.getString(STATE_HEX);
+            if (savedHex != null) hexInput.setText(savedHex);
+        }
+
+        androidx.appcompat.app.AlertDialog dialog = GlassDialogs.builder(requireContext())
                 .setTitle(title)
                 .setView(view)
                 .setPositiveButton(R.string.theme_apply_color, (d, w) -> {
@@ -88,6 +102,37 @@ public class AdvancedColorPickerDialog extends DialogFragment {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
+        dialog.setOnShowListener(d -> {
+            applyButton = dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE);
+            updateHexValidity(hexInput.getText());
+        });
+        return dialog;
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (pickerView != null) outState.putInt(STATE_COLOR, pickerView.getColor());
+        if (hexInput != null) outState.putString(STATE_HEX, hexInput.getText().toString());
+    }
+
+    /** Inline hex feedback: invalid text shows the error line and disables Apply. */
+    private void updateHexValidity(CharSequence text) {
+        boolean valid = parseHex(text) != null;
+        if (hexError != null) hexError.setVisibility(valid ? View.GONE : View.VISIBLE);
+        if (applyButton != null) applyButton.setEnabled(valid);
+    }
+
+    private static Integer parseHex(CharSequence text) {
+        if (text == null) return null;
+        String raw = text.toString().trim();
+        if (raw.startsWith("#")) raw = raw.substring(1);
+        if (raw.length() != 6 && raw.length() != 8) return null;
+        try {
+            return raw.length() == 8 ? (int) Long.parseLong(raw, 16) : Color.parseColor("#FF" + raw);
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private void bindAlphaBar() {
@@ -140,16 +185,16 @@ public class AdvancedColorPickerDialog extends DialogFragment {
             @Override
             public void afterTextChanged(Editable s) {
                 if (updating) return;
-                String raw = s.toString().trim();
-                if (raw.startsWith("#")) raw = raw.substring(1);
-                if (raw.length() != 6 && raw.length() != 8) return;
-                try {
-                    int color = raw.length() == 8 ? (int) Long.parseLong(raw, 16) : Color.parseColor("#FF" + raw);
-                    updating = true;
-                    pickerView.setColor(color);
-                    syncUiFromColor(color);
-                    updating = false;
-                } catch (NumberFormatException ignored) {}
+                Integer color = parseHex(s);
+                if (color == null) {
+                    updateHexValidity(s);
+                    return;
+                }
+                updating = true;
+                pickerView.setColor(color);
+                syncUiFromColor(color);
+                updating = false;
+                updateHexValidity(s);
             }
         };
     }
@@ -178,6 +223,7 @@ public class AdvancedColorPickerDialog extends DialogFragment {
             hexInput.setText(String.format("#%08X", color));
             hexInput.setSelection(hexInput.getText().length());
             updating = false;
+            updateHexValidity(hexInput.getText());
         }
     }
 

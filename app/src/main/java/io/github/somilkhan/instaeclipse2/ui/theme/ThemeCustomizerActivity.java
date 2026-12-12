@@ -332,6 +332,12 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         } catch (Throwable ignored) {}
     }
 
+    // Picking a colour or a preset only stages the change in memory: it neither
+    // turns the enable switch on nor persists anything. The staged values are
+    // applied (persisted + broadcast) only when the user explicitly toggles the
+    // enable switch, whose listener calls persist(). Discard: leaving the
+    // screen drops staged picks, because onResume() reloads the persisted
+    // palette/preset from the cache (reloadPaletteState).
     @Override
     public void onColorPicked(int color) {
         if (pendingSlotKey == null) return;
@@ -340,7 +346,6 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         selectedPresetId = 0;
         presetAdapter.notifyDataSetChanged();
         slotAdapter.notifyDataSetChanged();
-        ensureEnabled();
         pendingSlotKey = null;
     }
 
@@ -348,16 +353,8 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         selectedPresetId = preset.id;
         customMode = false;
         workingPalette = preset.palette.copy();
-        if (!enableSwitch.isChecked()) enableSwitch.setChecked(true);
         presetAdapter.notifyDataSetChanged();
         slotAdapter.notifyDataSetChanged();
-        ensureEnabled();
-    }
-
-    /** Persists once: enabling the switch already persists through its listener. */
-    private void ensureEnabled() {
-        if (enableSwitch.isChecked()) persist();
-        else enableSwitch.setChecked(true);
     }
 
     private void openPicker(String slotKey, int color, String label) {

@@ -25,7 +25,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.LinearInterpolator;
 import android.widget.ImageView;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -165,6 +167,9 @@ public class LoggingFragment extends Fragment {
     /** Logs read with root from Instagram's data dir, for apps whose mirror file is missing. */
     private final Map<String, String> rootLogs = new HashMap<>();
     private boolean waitingForInstagram;
+    /** Last live request timed out with no reply: the status line says so instead of
+     *  claiming Instagram is simply not running. */
+    private boolean instagramTimedOut;
     private boolean noTargetInstalled;
     private Runnable pendingTimeout;
 
@@ -193,6 +198,7 @@ public class LoggingFragment extends Fragment {
             String body = intent.getStringExtra(CommonUtils.EXTRA_LOG_TEXT);
             liveReplies.put(src, body == null ? "" : body);
             cancelInstagramTimeout();
+            instagramTimedOut = false;
             waitingForInstagram = false;
             reload();
         }
@@ -371,6 +377,7 @@ public class LoggingFragment extends Fragment {
         Context ctx = getContext();
         if (ctx == null || listView == null) return;
         liveReplies.clear();
+        instagramTimedOut = false;
         reload();
 
         List<String> targets = findInstalledTargets(ctx);
@@ -398,6 +405,7 @@ public class LoggingFragment extends Fragment {
         pendingTimeout = () -> {
             pendingTimeout = null;
             waitingForInstagram = false;
+            instagramTimedOut = true;
             setProgress(false);
             updateStatus();
         };
@@ -731,8 +739,17 @@ public class LoggingFragment extends Fragment {
         listView.setVisibility(empty ? View.INVISIBLE : View.VISIBLE);
         if (empty) {
             boolean filtered = !p.all.isEmpty();
-            emptyTitle.setText(filtered ? R.string.logs_empty_filter_title : R.string.logs_empty_title);
-            emptyBody.setText(filtered ? R.string.logs_empty_filter_body : R.string.logs_empty_body);
+            if (filtered) {
+                emptyTitle.setText(R.string.logs_empty_filter_title);
+                emptyBody.setText(R.string.logs_empty_filter_body);
+            } else if (noTargetInstalled) {
+                // No supported Instagram at all: telling the user to open it would be wrong.
+                emptyTitle.setText(R.string.logs_status_none);
+                emptyBody.setText(R.string.logs_empty_no_target_body);
+            } else {
+                emptyTitle.setText(R.string.logs_empty_title);
+                emptyBody.setText(R.string.logs_empty_body);
+            }
             emptyRefresh.setVisibility(filtered ? View.GONE : View.VISIBLE);
         } else if (atBottom || wasEmpty || p.delta == null) {
             // Follow the tail unless the user scrolled up to read something.
@@ -745,6 +762,7 @@ public class LoggingFragment extends Fragment {
         int res;
         if (noTargetInstalled) res = R.string.logs_status_none;
         else if (!liveReplies.isEmpty()) res = R.string.logs_status_live;
+        else if (instagramTimedOut) res = R.string.logging_instagram_timeout;
         else if (!rootLogs.isEmpty() && !waitingForInstagram) res = R.string.logs_status_root;
         else if (!waitingForInstagram) res = R.string.logs_status_saved;
         else {
@@ -829,6 +847,16 @@ public class LoggingFragment extends Fragment {
         StringBuilder sb = new StringBuilder((int) chars);
         for (int i = start; i < items.size(); i++) sb.append(items.get(i).full).append('\n');
         return sb.toString();
+    }
+
+    /** Copies one entry (full timestamp) to the clipboard; shared by the long-press
+     *  menu and the accessibility Copy action on each row. */
+    private void copyLogEntry(View v, Entry e) {
+        ClipboardManager cm = (ClipboardManager) v.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText("Eclipse 2 log entry", e.full));
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(v.getContext(), R.string.logs_entry_copied, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void copyLogs() {
@@ -1083,17 +1111,43 @@ public class LoggingFragment extends Fragment {
                 holder.rowBg.setColor(glassPillColor);
                 holder.rowBg.setStroke(0, 0);
             }
+            // Visible affordance: long-press opens a small menu with Copy, instead
+            // of a hidden instant copy nobody can discover.
             View.OnLongClickListener copyEntry = v -> {
-                ClipboardManager cm = (ClipboardManager) v.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                if (cm != null) {
-                    cm.setPrimaryClip(ClipData.newPlainText("InstaEclipse log entry", e.full));
-                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(v.getContext(), R.string.logs_entry_copied, Toast.LENGTH_SHORT).show();
-                }
+                PopupMenu menu = new PopupMenu(v.getContext(), v);
+                menu.getMenu().add(0, 1, 0, R.string.logs_copy);
+                menu.setOnMenuItemClickListener(item -> {
+                    copyLogEntry(v, e);
+                    return true;
+                });
+                menu.show();
                 return true;
             };
             holder.itemView.setOnLongClickListener(copyEntry);
             holder.text.setOnLongClickListener(copyEntry);
             holder.pill.setOnLongClickListener(copyEntry);
+            // TalkBack affordance: a custom "Copy" action on the row and its text,
+            // so screen-reader users can copy an entry without long-pressing.
+            View.AccessibilityDelegate copyDelegate = new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                            AccessibilityNodeInfo.ACTION_COPY,
+                            host.getContext().getString(R.string.logs_copy)));
+                }
+
+                @Override
+                public boolean performAccessibilityAction(View host, int action, Bundle arguments) {
+                    if (action == AccessibilityNodeInfo.ACTION_COPY) {
+                        copyLogEntry(host, e);
+                        return true;
+                    }
+                    return super.performAccessibilityAction(host, action, arguments);
+                }
+            };
+            holder.itemView.setAccessibilityDelegate(copyDelegate);
+            holder.text.setAccessibilityDelegate(copyDelegate);
         }
 
         @Override
