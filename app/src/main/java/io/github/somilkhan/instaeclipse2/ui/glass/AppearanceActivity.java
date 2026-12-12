@@ -438,6 +438,8 @@ public class AppearanceActivity extends AppCompatActivity {
         toggle.setChecked(checked);
         toggle.setEnabled(enabled);
         toggle.setAlpha(enabled ? 1f : 0.38f);
+        // The switch is the row's only focusable node: name it after the row.
+        toggle.setContentDescription(title);
         toggle.setOnCheckedChangeListener((button, isChecked) -> onChange.onChange(isChecked));
         row.addView(toggle);
         return row;
@@ -760,9 +762,11 @@ public class AppearanceActivity extends AppCompatActivity {
                 int primary = paletteColor(ctx, palette, "primary", night);
                 int onPrimary = paletteColor(ctx, palette, "on_primary", night);
                 if (paletteColorRes(ctx, palette, "on_primary", night) == 0) {
-                    int lum = (299 * Color.red(primary) + 587 * Color.green(primary)
-                            + 114 * Color.blue(primary)) / 1000;
-                    onPrimary = lum > 140 ? Color.BLACK : Color.WHITE;
+                    onPrimary = io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ratio(
+                                    android.graphics.Color.WHITE, primary)
+                            >= io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ratio(
+                                    android.graphics.Color.BLACK, primary)
+                            ? android.graphics.Color.WHITE : android.graphics.Color.BLACK;
                 }
                 clipBg.setStroke(Math.max(1, dp(2)), primary);
                 FrameLayout checkWrap = new FrameLayout(ctx);

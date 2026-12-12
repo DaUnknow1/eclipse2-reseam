@@ -1522,6 +1522,7 @@ public class HomeFragment extends Fragment {
             final io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch sw =
                     new io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch(ctx);
             sw.setChecked(checked[i]);
+            sw.setContentDescription(ctx.getString(CATALOG.get(i).labelRes));
             sw.setOnCheckedChangeListener((btn, on) -> {
                 int count = 0;
                 for (boolean b : checked) if (b) count++;
