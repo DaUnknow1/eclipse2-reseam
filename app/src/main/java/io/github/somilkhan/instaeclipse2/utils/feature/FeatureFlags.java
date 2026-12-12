@@ -209,7 +209,6 @@ public class FeatureFlags {
     // Piko ports, batch 2
     public static volatile boolean hideStoryFollowButton = false; // hide Follow on stories of people you don't follow
     public static volatile boolean hideReelsFollowButton = false; // hide the inline Follow next to the author on Reels
-    public static volatile boolean loopStories = false; // replay the current story instead of advancing
     public static volatile boolean disableDisappearingSwipe = false; // swipe up in a chat can't turn ON vanish mode
     public static volatile boolean hideChatCallButtons = false; // hide audio/video call buttons in the chat header
     public static volatile boolean filterStoryTray = false; // filter the story tray by type / user

@@ -16,7 +16,6 @@
     <!-- Piko ports, batch 2 -->
     <string name="ig_feat_hide_story_follow">Hide Follow button on stories</string>
     <string name="ig_feat_hide_reels_follow">Hide Follow button on reels</string>
-    <string name="ig_feat_loop_stories">Loop stories (replay instead of moving on)</string>
     <string name="ig_feat_disable_disappearing_swipe">Disable swipe up for disappearing messages</string>
     <string name="ig_feat_hide_chat_call_buttons">Hide audio and video call buttons in chats</string>
     <string name="ig_feat_filter_story_tray">Filter stories tray</string>

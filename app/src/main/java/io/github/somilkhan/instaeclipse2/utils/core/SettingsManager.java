@@ -202,7 +202,6 @@ public class SettingsManager {
         editor.putBoolean("removeEmptyBottomSpace", FeatureFlags.removeEmptyBottomSpace);
         editor.putBoolean("hideStoryFollowButton", FeatureFlags.hideStoryFollowButton);
         editor.putBoolean("hideReelsFollowButton", FeatureFlags.hideReelsFollowButton);
-        editor.putBoolean("loopStories", FeatureFlags.loopStories);
         editor.putBoolean("disableDisappearingSwipe", FeatureFlags.disableDisappearingSwipe);
         editor.putBoolean("hideChatCallButtons", FeatureFlags.hideChatCallButtons);
         editor.putBoolean("filterStoryTray", FeatureFlags.filterStoryTray);
@@ -478,7 +477,6 @@ public class SettingsManager {
         FeatureFlags.removeEmptyBottomSpace = prefs.getBoolean("removeEmptyBottomSpace", false);
         FeatureFlags.hideStoryFollowButton = prefs.getBoolean("hideStoryFollowButton", false);
         FeatureFlags.hideReelsFollowButton = prefs.getBoolean("hideReelsFollowButton", false);
-        FeatureFlags.loopStories = prefs.getBoolean("loopStories", false);
         FeatureFlags.disableDisappearingSwipe = prefs.getBoolean("disableDisappearingSwipe", false);
         FeatureFlags.hideChatCallButtons = prefs.getBoolean("hideChatCallButtons", false);
         FeatureFlags.filterStoryTray = prefs.getBoolean("filterStoryTray", false);
