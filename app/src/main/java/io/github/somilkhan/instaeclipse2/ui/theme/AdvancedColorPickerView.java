@@ -46,6 +46,7 @@ public class AdvancedColorPickerView extends View {
     }
 
     private void init() {
+        setFocusable(true);
         cursorPaint.setStyle(Paint.Style.STROKE);
         cursorPaint.setStrokeWidth(4.0f);
         cursorPaint.setColor(Color.WHITE);
@@ -160,6 +161,44 @@ public class AdvancedColorPickerView extends View {
     @Override
     public boolean performClick() {
         return super.performClick();
+    }
+
+    // ---- accessibility: the hue strip is exposed as an adjustable SeekBar ----
+
+    @Override
+    public CharSequence getAccessibilityClassName() {
+        return "android.widget.SeekBar";
+    }
+
+    @Override
+    public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        info.setContentDescription("Hue, #" + String.format(java.util.Locale.ROOT, "%06X", getColor() & 0xFFFFFF));
+        info.setRangeInfo(android.view.accessibility.AccessibilityNodeInfo.RangeInfo.obtain(
+                android.view.accessibility.AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_FLOAT,
+                0f, 360f, hue));
+        info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);
+        info.addAction(android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);
+    }
+
+    @Override
+    public boolean performAccessibilityAction(int action, android.os.Bundle arguments) {
+        if (action == android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) {
+            setHue(hue + 15f);
+            return true;
+        }
+        if (action == android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) {
+            setHue(hue - 15f);
+            return true;
+        }
+        return super.performAccessibilityAction(action, arguments);
+    }
+
+    private void setHue(float value) {
+        hue = (value % 360f + 360f) % 360f;
+        updateShaders();
+        notifyChanged();
+        invalidate();
     }
 
     private void notifyChanged() {
