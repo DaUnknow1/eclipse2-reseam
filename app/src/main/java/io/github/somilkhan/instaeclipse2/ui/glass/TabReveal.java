@@ -155,6 +155,24 @@ public final class TabReveal {
         final Ring ring = new Ring(root.getContext(), cx, cy, dp);
         root.addView(ring, root.indexOfChild(stack) + 1, new ViewGroup.LayoutParams(-1, -1));
 
+        // RenderEffects are expensive to build; create the shader effects once and
+        // reuse them (uniforms still update per frame), caching blur chains by radius.
+        final RenderEffect rimEffect;
+        final RenderEffect pushEffect;
+        final RenderEffect[] blurCache = new RenderEffect[11];
+        final RenderEffect[] chainCache = new RenderEffect[11];
+        RenderEffect preparedRim = null, preparedPush = null;
+        try {
+            if (effectsEnabled[0] && Build.VERSION.SDK_INT >= 31) {
+                if (rim != null) preparedRim = RenderEffect.createRuntimeShaderEffect(rim, "content");
+                if (push != null) preparedPush = RenderEffect.createRuntimeShaderEffect(push, "content");
+            }
+        } catch (RuntimeException | LinkageError unsupportedEffect) {
+            effectsEnabled[0] = false;
+        }
+        rimEffect = preparedRim;
+        pushEffect = preparedPush;
+
         final ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
         a.setDuration(Motion.scaledDuration(900));
         a.setInterpolator(WAVE);
@@ -171,10 +189,10 @@ public final class TabReveal {
                 // Fuerza de la ola: plena casi todo el recorrido y se calma al final.
                 float force = 1f - t * t * t;
                 try {
-                if (effectsEnabled[0] && rim != null) {
+                if (effectsEnabled[0] && rimEffect != null) {
                     rim.setFloatUniform("radius", r[0]);
                     rim.setFloatUniform("amount", 26f * dp * force);
-                    page.setRenderEffect(RenderEffect.createRuntimeShaderEffect(rim, "content"));
+                    page.setRenderEffect(rimEffect);
                 }
                 for (View o : old) {
                     float k = 1f - 0.08f * t;
@@ -182,15 +200,24 @@ public final class TabReveal {
                     o.setScaleY(k);
                     o.setAlpha(1f - 0.55f * t);
                     if (effectsEnabled[0] && Build.VERSION.SDK_INT >= 31 && o.isHardwareAccelerated()) {
-                        RenderEffect e = null;
                         float b = 10f * dp * t;
-                        if (b >= 0.5f) e = RenderEffect.createBlurEffect(b, b, Shader.TileMode.CLAMP);
-                        if (push != null) {
+                        int bucket = Math.min(10, Math.max(0, Math.round(b / dp)));
+                        RenderEffect e = blurCache[bucket];
+                        if (e == null && bucket > 0) {
+                            float bb = bucket * dp;
+                            e = RenderEffect.createBlurEffect(bb, bb, Shader.TileMode.CLAMP);
+                            blurCache[bucket] = e;
+                        }
+                        if (pushEffect != null) {
                             // El radio de la ola en las coordenadas de la página vieja (que se encoge).
                             push.setFloatUniform("radius", r[0] / k);
                             push.setFloatUniform("amount", 48f * dp * force);
-                            RenderEffect pe = RenderEffect.createRuntimeShaderEffect(push, "content");
-                            e = e == null ? pe : RenderEffect.createChainEffect(e, pe);   // empuje y luego desenfoque
+                            RenderEffect chained = chainCache[bucket];
+                            if (chained == null) {
+                                chained = e == null ? pushEffect : RenderEffect.createChainEffect(e, pushEffect);   // empuje y luego desenfoque
+                                chainCache[bucket] = chained;
+                            }
+                            e = chained;
                         }
                         o.setRenderEffect(e);
                     }

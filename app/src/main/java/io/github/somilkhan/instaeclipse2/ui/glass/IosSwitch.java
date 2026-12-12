@@ -157,7 +157,8 @@ public class IosSwitch extends MaterialSwitch {
             invalidate();
             return;
         }
-        if (Motion.reduceMotion() || !isAttachedToWindow() || getWindowVisibility() != VISIBLE) {
+        if (Motion.reduceMotion() || !Appearance.screenAnimations(getContext())
+                || !isAttachedToWindow() || getWindowVisibility() != VISIBLE) {
             posSpring.cancel();
             pos = target;
             invalidate();
@@ -179,13 +180,23 @@ public class IosSwitch extends MaterialSwitch {
 
     private void setPressedVisual(boolean down) {
         if (material) return;
-        if (Motion.reduceMotion()) {
+        if (Motion.reduceMotion() || !Appearance.screenAnimations(getContext())) {
             pressSpring.cancel();
             press = down ? 1f : 0f;
             invalidate();
         } else {
             pressSpring.animateToFinalPosition(down ? 1000f : 0f);
         }
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (ready) {
+            // Rows recycle: never leave a spring animating a detached view.
+            posSpring.cancel();
+            pressSpring.cancel();
+        }
+        super.onDetachedFromWindow();
     }
 
     private boolean rtl() { return getLayoutDirection() == View.LAYOUT_DIRECTION_RTL; }

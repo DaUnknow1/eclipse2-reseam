@@ -155,6 +155,19 @@ public class HelpFragment extends Fragment {
         if (aboutBlobView != null) aboutBlobView.setRotation(0f);
     }
 
+    @Override
+    public void onPause() {
+        super.onPause();
+        // No point rotating behind the app switcher or another screen.
+        stopAboutBlobRotation();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (!isHidden() && aboutBlobView != null) startAboutBlobRotation(aboutBlobView);
+    }
+
     // ---- Blob badges / rotation -----------------------------------------------------------
 
     /**

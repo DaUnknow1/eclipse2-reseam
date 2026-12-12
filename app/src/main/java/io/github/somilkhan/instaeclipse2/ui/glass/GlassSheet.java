@@ -193,6 +193,7 @@ public final class GlassSheet {
         private View sheetContent;
         private ObjectAnimator exitAnimator;
         private boolean dismissing;
+        private ObjectAnimator enterAnimator;
 
         SheetDialog(@NonNull Context context) {
             super(context);
@@ -213,22 +214,19 @@ public final class GlassSheet {
                 float h = sheetContent.getHeight();
                 if (h <= 0) return;
                 sheetContent.setTranslationY(h * 1.15f);
-                ObjectAnimator enter = ObjectAnimator.ofFloat(
+                enterAnimator = ObjectAnimator.ofFloat(
                         sheetContent, View.TRANSLATION_Y, h * 1.15f, 0f);
-                enter.setInterpolator(Motion.POWER3_OUT);
-                enter.setDuration(Motion.scaledDuration(550));
-                enter.addListener(new AnimatorListenerAdapter() {
+                enterAnimator.setInterpolator(Motion.POWER3_OUT);
+                enterAnimator.setDuration(Motion.scaledDuration(550));
+                enterAnimator.addListener(new AnimatorListenerAdapter() {
                     @Override
                     public void onAnimationEnd(Animator animation) {
-                        sheetContent.setTranslationY(0f);
-                    }
-
-                    @Override
-                    public void onAnimationCancel(Animator animation) {
-                        sheetContent.setTranslationY(0f);
+                        // A dismiss may have taken over the translation.
+                        if (!dismissing && sheetContent != null) sheetContent.setTranslationY(0f);
+                        enterAnimator = null;
                     }
                 });
-                enter.start();
+                enterAnimator.start();
             });
         }
 
@@ -245,6 +243,12 @@ public final class GlassSheet {
                 return;
             }
             dismissing = true;
+            // Stop the enter animation without its end/cancel reset fighting the exit.
+            if (enterAnimator != null) {
+                enterAnimator.removeAllListeners();
+                enterAnimator.cancel();
+                enterAnimator = null;
+            }
             if (exitAnimator != null) exitAnimator.cancel();
             exitAnimator = ObjectAnimator.ofFloat(sheetContent, View.TRANSLATION_Y,
                     sheetContent.getTranslationY(), sheetContent.getHeight() * 1.15f);
@@ -268,6 +272,11 @@ public final class GlassSheet {
 
         @Override
         protected void onStop() {
+            if (enterAnimator != null) {
+                enterAnimator.removeAllListeners();
+                enterAnimator.cancel();
+                enterAnimator = null;
+            }
             if (exitAnimator != null) {
                 exitAnimator.cancel();
                 exitAnimator = null;

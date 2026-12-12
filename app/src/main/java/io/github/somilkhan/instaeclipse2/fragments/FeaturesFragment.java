@@ -4228,11 +4228,20 @@ public class FeaturesFragment extends Fragment {
                     .getBoolean(io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils.MENU_GRID, false);
             if (wantGrid != gridView) setGridView(wantGrid);
         }
+        // The rotation was stopped in onPause; restart it when the tab is visible again.
+        if (!isHidden() && !"main".equals(currentMenu) && ivHeaderBlob != null
+                && ivHeaderBlob.getVisibility() == View.VISIBLE && headerBlobAnimator == null) {
+            startHeaderBlobRotation();
+        }
     }
 
     @Override
     public void onDestroyView() {
         stopHeaderBlobRotation();
+        if (viewTogglePulse != null) {
+            viewTogglePulse.cancel();
+            viewTogglePulse = null;
+        }
         super.onDestroyView();
     }
 
@@ -4262,6 +4271,7 @@ public class FeaturesFragment extends Fragment {
     @Override
     public void onPause() {
         super.onPause();
+        stopHeaderBlobRotation();
         if (prefsReply != null) { prefsReply.cancel(); prefsReply = null; }
         if (configReply != null) { configReply.cancel(); configReply = null; }
         if (diagnosticReply != null) { diagnosticReply.cancel(); diagnosticReply = null; }
