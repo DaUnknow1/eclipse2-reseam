@@ -55,7 +55,7 @@ public class MaxUploadQualityHook {
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
                             io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                            if (!FeatureFlags.maxUploadQuality) return;
+                            if (!FeatureFlags.maxUploadQuality || param.hasThrowable()) return;
                             param.setResult(Boolean.TRUE);
                         }
                     });

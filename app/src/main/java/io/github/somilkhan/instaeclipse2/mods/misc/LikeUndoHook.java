@@ -272,6 +272,10 @@ public class LikeUndoHook {
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(act, I18n.t(act, R.string.ig_like_undo_cancelled), Toast.LENGTH_SHORT).show();
                     return;
                 }
+                if (act == null || act.isFinishing() || act.isDestroyed()) {
+                    ModuleLog.line(TAG + "like not sent: activity gone");
+                    return;
+                }
                 try {
                     REPLAYING.set(Boolean.TRUE);
                     XposedBridge.invokeOriginalMethod(method, self, args);

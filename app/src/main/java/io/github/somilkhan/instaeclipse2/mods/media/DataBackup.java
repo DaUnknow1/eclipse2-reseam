@@ -24,6 +24,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -118,6 +119,10 @@ public final class DataBackup {
     // ----- restore -----
 
     private static final Map<String, String[]> PENDING = new HashMap<>();
+    private static final Map<String, Long> PENDING_SINCE = new HashMap<>();
+    // Pieces arrive in one burst; an unfinished restore expires instead of holding
+    // up to 2000 x 120 KB in memory indefinitely.
+    private static final long PENDING_TIMEOUT_MS = 10 * 60 * 1000L;
 
     public static void registerRestoreReceiver(Context context) {
         BroadcastReceiver receiver = new BroadcastReceiver() {
@@ -128,16 +133,39 @@ public final class DataBackup {
                 if (id == null || piece == null || total <= 0 || total > 2000 || index < 0 || index >= total) return;
                 String[] parts;
                 synchronized (PENDING) {
+                    long now = System.currentTimeMillis();
+                    Iterator<Map.Entry<String, Long>> stale = PENDING_SINCE.entrySet().iterator();
+                    while (stale.hasNext()) {
+                        Map.Entry<String, Long> e = stale.next();
+                        if (now - e.getValue() > PENDING_TIMEOUT_MS) {
+                            PENDING.remove(e.getKey());
+                            stale.remove();
+                            ModuleLog.line(TAG + "restore pieces expired (timeout)");
+                        }
+                    }
                     parts = PENDING.get(id);
                     if (parts == null) {
                         PENDING.clear(); // one restore at a time
+                        PENDING_SINCE.clear();
                         parts = new String[total];
                         PENDING.put(id, parts);
+                        PENDING_SINCE.put(id, now);
+                        final String[] scheduled = parts;
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                            synchronized (PENDING) {
+                                if (PENDING.get(id) == scheduled) {
+                                    PENDING.remove(id);
+                                    PENDING_SINCE.remove(id);
+                                    ModuleLog.line(TAG + "restore pieces expired (timeout)");
+                                }
+                            }
+                        }, PENDING_TIMEOUT_MS);
                     }
                     if (parts.length != total) return;
                     parts[index] = piece;
                     for (String p : parts) if (p == null) return;
                     PENDING.remove(id);
+                    PENDING_SINCE.remove(id);
                 }
                 final String[] all = parts;
                 Context app = ctx.getApplicationContext();

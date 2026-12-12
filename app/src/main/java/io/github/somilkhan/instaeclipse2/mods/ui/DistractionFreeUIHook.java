@@ -219,7 +219,6 @@ public class DistractionFreeUIHook {
             if (c instanceof ViewGroup) inner = c.getClass();
         }
         if (inner == null) return;
-        pagerTouchHooked = true;
         io.github.somilkhan.instaeclipse2.compat.XC_MethodHook gate = new io.github.somilkhan.instaeclipse2.compat.XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
@@ -240,6 +239,7 @@ public class DistractionFreeUIHook {
                 n++;
             } catch (Throwable ignored) {}
         }
+        if (n > 0) pagerTouchHooked = true; // only mark done once a hook actually attached
         ModuleLog.line("(IE|DistractUI) main tab pager touch gate on " + inner.getName() + ": " + n);
     }
 

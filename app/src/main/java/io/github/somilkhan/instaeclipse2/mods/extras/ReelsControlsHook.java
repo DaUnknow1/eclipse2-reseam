@@ -59,7 +59,7 @@ public class ReelsControlsHook {
         XposedBridge.hookMethod(gate, new XC_MethodHook() {
             @Override
             protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                if (FeatureFlags.reelsAutoScroll) param.setResult(true);
+                if (FeatureFlags.reelsAutoScroll && !param.hasThrowable()) param.setResult(true);
             }
         });
         FeatureStatusTracker.setHooked("reelsAutoScroll");
@@ -103,7 +103,7 @@ public class ReelsControlsHook {
             XposedHelpers.findAndHookMethod(refresh, "onInterceptTouchEvent", android.view.MotionEvent.class, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if (FeatureFlags.reelsLockScroll) param.setResult(false);
+                    if (FeatureFlags.reelsLockScroll && !param.hasThrowable()) param.setResult(false);
                 }
             });
         } catch (Throwable t) {

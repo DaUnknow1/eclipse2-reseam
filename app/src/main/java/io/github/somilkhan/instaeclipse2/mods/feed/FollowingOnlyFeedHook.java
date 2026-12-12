@@ -170,7 +170,9 @@ public class FollowingOnlyFeedHook {
     }
 
     private static List<Method> findAdders(Method build) {
-        return adders(build.getParameterTypes()[builderIndex(build)]);
+        int idx = builderIndex(build);
+        if (idx < 0) return List.of();
+        return adders(build.getParameterTypes()[idx]);
     }
 
     /** Every non-static {@code void (String, String)} method declared on the request builder. */

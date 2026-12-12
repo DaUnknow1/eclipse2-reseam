@@ -33,6 +33,7 @@ public final class FeedRefreshConfirmHook {
     private static final String CONTAINER = "com.instagram.ui.widget.refresh.RefreshableNestedScrollingParent";
 
     private static int trayId = -1;
+    private static volatile boolean askPending;
 
     private FeedRefreshConfirmHook() {}
 
@@ -118,6 +119,12 @@ public final class FeedRefreshConfirmHook {
     }
 
     private static void ask(View view, Runnable refresh, Runnable cancel) {
+        boolean alreadyPending;
+        synchronized (FeedRefreshConfirmHook.class) {
+            alreadyPending = askPending;
+            if (!alreadyPending) askPending = true;
+        }
+        if (alreadyPending) { cancel.run(); return; } // one dialog at a time; end this spinner
         Context ctx = view.getContext();
         for (Context c = ctx; c instanceof android.content.ContextWrapper w; c = w.getBaseContext()) {
             if (c instanceof Activity) { ctx = c; break; }
@@ -126,7 +133,10 @@ public final class FeedRefreshConfirmHook {
             // Anything but Refresh (Cancel, ✕, back, a tap outside) ends the spinner.
             final boolean[] refreshed = {false};
             IeDialog dlg = new IeDialog(ctx).title(I18n.t(ctx, R.string.ig_confirm_refresh_question))
-                    .onDismiss(() -> { if (!refreshed[0]) cancel.run(); });
+                    .onDismiss(() -> {
+                        askPending = false;
+                        if (!refreshed[0]) cancel.run();
+                    });
             dlg.secondary(ctx.getString(android.R.string.cancel), null);
             dlg.primary(I18n.t(ctx, R.string.ig_confirm_refresh_action), () -> {
                 refreshed[0] = true;
@@ -134,6 +144,7 @@ public final class FeedRefreshConfirmHook {
             });
             dlg.show();
         } catch (Throwable t) {
+            askPending = false;
             ModuleLog.line(TAG + "⚠️ dialog: " + t);
             refresh.run();
         }

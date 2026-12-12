@@ -20,9 +20,7 @@ import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 public class TrackingLinkDisable {
 
     public void disableTrackingLinks(ClassLoader classLoader) throws Throwable {
-        FeatureStatusTracker.setHooked("DisableTrackingLinks");
-
-        // 1. Modern clipboard (ClipData) 
+        // 1. Modern clipboard (ClipData)
         Class<?> clipboardManagerClass = XposedHelpers.findClass("android.content.ClipboardManager", classLoader);
         XposedHelpers.findAndHookMethod(clipboardManagerClass, "setPrimaryClip",
                 Class.forName("android.content.ClipData"), new XC_MethodHook() {
@@ -35,11 +33,12 @@ public class TrackingLinkDisable {
                         if (item == null || item.getText() == null) return;
                         io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.probe("(IE|Track) setPrimaryClip intercepted");
                         String cleaned = rewrite(item.getText().toString());
-                        if (cleaned != null) param.args[0] = ClipData.newPlainText("URL", cleaned);
+                        if (cleaned != null) param.args[0] = withCleanedText(clipData, cleaned);
                     }
                 });
+        FeatureStatusTracker.setHooked("DisableTrackingLinks"); // path 1 attached above
 
-        // 2. Legacy clipboard (setText) -- IG's in-app "Copy link" button 
+        // 2. Legacy clipboard (setText) -- IG's in-app "Copy link" button
         try {
             Class<?> legacyClipboard = XposedHelpers.findClass("android.text.ClipboardManager", classLoader);
             XposedHelpers.findAndHookMethod(legacyClipboard, "setText", CharSequence.class, new XC_MethodHook() {
@@ -108,14 +107,40 @@ public class TrackingLinkDisable {
             android.content.ClipData cd = target.getClipData();
             if (cd != null && cd.getItemCount() > 0 && cd.getItemAt(0).getText() != null) {
                 String cleaned = rewrite(cd.getItemAt(0).getText().toString());
-                if (cleaned != null) target.setClipData(android.content.ClipData.newPlainText("URL", cleaned));
+                if (cleaned != null) target.setClipData(withCleanedText(cd, cleaned));
             }
         } catch (Throwable ignored) {}
     }
 
     /** Tracking-param stripping and/or the custom share domain are on. */
     static boolean active() {
-        return FeatureFlags.disableTrackingLinks || !FeatureFlags.customShareDomain.isEmpty();
+        return FeatureFlags.disableTrackingLinks
+                || (FeatureFlags.customShareDomain != null && !FeatureFlags.customShareDomain.isEmpty());
+    }
+
+    /** Copy of {@code src} with only the first item's text rewritten: original label,
+     *  mime types, first item's HTML/URI and every extra item are preserved. */
+    private static ClipData withCleanedText(ClipData src, String cleaned) {
+        ClipData.Item orig = src.getItemCount() > 0 ? src.getItemAt(0) : null;
+        android.content.ClipDescription desc = src.getDescription();
+        CharSequence label = desc != null && desc.getLabel() != null ? desc.getLabel() : "URL";
+        String[] mime = null;
+        if (desc != null) {
+            mime = new String[desc.getMimeTypeCount()];
+            for (int i = 0; i < mime.length; i++) {
+                mime[i] = desc.getMimeType(i);
+            }
+        }
+        ClipData.Item first = new ClipData.Item(cleaned,
+                orig != null ? orig.getHtmlText() : null,
+                orig != null ? orig.getIntent() : null,
+                orig != null ? orig.getUri() : null);
+        ClipData out = new ClipData(label, mime, first);
+        for (int i = 1; i < src.getItemCount(); i++) {
+            ClipData.Item item = src.getItemAt(i);
+            if (item != null) out.addItem(item);
+        }
+        return out;
     }
 
     /** Applies both link rewrites; null when nothing changed. */

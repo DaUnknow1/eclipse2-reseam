@@ -226,7 +226,7 @@ public class DevOptionsUnlockHook {
                 io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (!FeatureFlags.isDevEnabled) return;
                 if (EmployeeConfigOverride.beginCapture()) return; // let it run; forced in after
-                param.setResult(true);
+                if (!param.hasThrowable()) param.setResult(true);
                 recordEnabledGate();
             }
 
@@ -234,6 +234,7 @@ public class DevOptionsUnlockHook {
             protected void afterHookedMethod(MethodHookParam param) {
                 if (!FeatureFlags.isDevEnabled) return;
                 EmployeeConfigOverride.endCapture();
+                if (param.hasThrowable()) return;
                 if (!Boolean.TRUE.equals(param.getResult())) param.setResult(true);
                 recordEnabledGate();
             }
