@@ -367,8 +367,17 @@ public class FeaturesFragment extends Fragment {
             // Glass search: raised glass fill, 52dp min height (28dp corners already in layout).
             tilSearch.setBoxBackgroundColor(Appearance.color(requireContext(), R.attr.ieGlassFillRaised));
             tilSearch.setMinimumHeight(getResources().getDimensionPixelSize(R.dimen.glass_search_min_height));
+            // The stock Material hint/stroke are tuned for solid surfaces and wash out
+            // on the translucent glass capsule.
+            tilSearch.setHintTextColor(android.content.res.ColorStateList.valueOf(
+                    Appearance.color(requireContext(), R.attr.ieOnSurfaceVariant)));
+            tilSearch.setBoxStrokeColor(
+                    Appearance.color(requireContext(), R.attr.ieOutlineVariant));
         }
         etSearch = fragmentView.findViewById(R.id.et_search);
+        if (!Appearance.isMaterial3(requireContext())) {
+            etSearch.setTextColor(Appearance.color(requireContext(), R.attr.ieOnSurface));
+        }
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
