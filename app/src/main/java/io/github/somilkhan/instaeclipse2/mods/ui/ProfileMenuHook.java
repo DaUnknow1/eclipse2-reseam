@@ -412,45 +412,82 @@ public final class ProfileMenuHook {
                 if (tracked != null && tracked.getParent() instanceof ViewGroup oldParent) {
                     oldParent.removeView(tracked);
                 }
-                View existing = null;
-                for (int i = row.getChildCount() - 1; i >= 0; i--) {
-                    View child = row.getChildAt(i);
-                    if (child instanceof ExtrasButton) {
-                        if (existing == null && child == tracked) {
-                            existing = child;
-                        } else {
-                            row.removeView(child);
-                        }
-                    }
-                }
-                if (existing == null) existing = findButton(row);
-                if (!wantedNow() || s.user == null) {
-                    if (existing != null) row.removeView(existing);
+                if (!wantedNow()) {
+                    if (tracked != null && tracked.getParent() instanceof ViewGroup p) p.removeView(tracked);
                     s.buttonRef = null;
                     return;
                 }
-                if (existing != null) {
-                    s.buttonRef = new java.lang.ref.WeakReference<>(existing);
-                    if (row.indexOfChild(existing) != 0) {
-                        row.removeView(existing);
-                        row.addView(existing, 0, params(row));
-                    }
-                    return;
-                }
-                View neighbor = row.getChildCount() > 0 ? row.getChildAt(0) : null;
-                View btn = createButton(row.getContext(), bar, neighbor);
-                row.addView(btn, 0, params(row));
-                s.buttonRef = new java.lang.ref.WeakReference<>(btn);
-                ModuleLog.line(TAG + "✅ extras button placed");
+                // Wait for the bar's layout: the right row can be collapsed and the
+                // visible action row only has its final size after layout.
+                bar.post(() -> placeNow(bar, s, row));
             } catch (Throwable t) {
                 ModuleLog.line(TAG + "⚠️ place: " + t);
             }
         }
     }
 
-    private static View findButton(ViewGroup row) {
-        for (int i = 0; i < row.getChildCount(); i++) {
-            if (row.getChildAt(i) instanceof ExtrasButton) return row.getChildAt(i);
+    /**
+     * Runs after layout: puts the button in the right row, or in the visible action
+     * row when IG keeps the right row collapsed (457). The user is resolved lazily on
+     * click, so the button shows on every profile screen, own profile included.
+     */
+    private static void placeNow(View bar, BarState s, ViewGroup row) {
+        try {
+            if (!wantedNow() || !bar.isAttachedToWindow()) return;
+            ViewGroup target = row;
+            if (target == null || !target.isShown() || target.getHeight() == 0) {
+                ViewGroup visible = findVisibleActionRow(bar);
+                if (visible != null) target = visible;
+            }
+            if (target == null) return;
+            for (int i = target.getChildCount() - 1; i >= 0; i--) {
+                if (target.getChildAt(i) instanceof ExtrasButton) target.removeViewAt(i);
+            }
+            View anchor = target.getChildCount() > 0 ? target.getChildAt(0) : null;
+            View btn = createButton(target.getContext(), bar, anchor);
+            target.addView(btn, 0, params(target));
+            s.buttonRef = new java.lang.ref.WeakReference<>(btn);
+            ModuleLog.line(TAG + "✅ extras button placed");
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "⚠️ place: " + t);
+        }
+    }
+
+    /**
+     * The visible row holding the big Follow/Message pill buttons, or null. Structural
+     * signature only (IG draws the labels itself on 457): a shown row 36–72dp tall,
+     * below the toolbar, near full width, with >=2 children wider than 80dp. Depth- and
+     * budget-limited DFS — this runs on the main thread during profile layout.
+     */
+    private static ViewGroup findVisibleActionRow(View bar) {
+        float d = bar.getResources().getDisplayMetrics().density;
+        int screenW = bar.getResources().getDisplayMetrics().widthPixels;
+        java.util.ArrayDeque<Object[]> stack = new java.util.ArrayDeque<>();
+        stack.push(new Object[]{bar, 0});
+        int seen = 0;
+        while (!stack.isEmpty() && seen++ < 1200) {
+            Object[] top = stack.pop();
+            View v = (View) top[0];
+            int depth = top[1] instanceof Integer i ? i : 0;
+            if (v instanceof ViewGroup g) {
+                if (g.isShown() && g.getHeight() > 0 && depth <= 5) {
+                    float hDp = g.getHeight() / d;
+                    if (hDp >= 36 && hDp <= 72 && g.getChildCount() >= 2 && g.getWidth() > 0.7f * screenW) {
+                        int[] loc = new int[2];
+                        g.getLocationOnScreen(loc);
+                        if (loc[1] > 120 * d) {
+                            int wide = 0;
+                            for (int i = 0; i < g.getChildCount(); i++)
+                                if (g.getChildAt(i).getWidth() > 80 * d) wide++;
+                            if (wide >= 2) return g;
+                        }
+                    }
+                }
+                if (depth < 6) {
+                    for (int i = g.getChildCount() - 1; i >= 0; i--)
+                        stack.push(new Object[]{g.getChildAt(i), depth + 1});
+                }
+            }
         }
         return null;
     }
@@ -534,12 +571,17 @@ public final class ProfileMenuHook {
         try {
             if (button == null || bar == null) return;
             BarState s = stateOf(bar);
-            Object user = s.user;
-            if (user == null || !wantedNow()) return;
+            if (!wantedNow()) return;
             Activity a = activityOf(button.getContext());
             if (a == null || a.isFinishing() || a.isDestroyed()
                     || !button.isAttachedToWindow() || button.getWindowToken() == null) return;
-            String username = invokeUsername(user);
+            Object user = s.user;
+            if (user == null) {
+                user = findUser(a, profileUsername(a));
+                s.user = user;
+            }
+            final Object userFinal = user;
+            String username = user != null ? invokeUsername(user) : null;
             if (username == null) username = profileUsername(a);
             final String usernameFinal = username;
             java.util.List<String> labels = new java.util.ArrayList<>();
@@ -550,9 +592,9 @@ public final class ProfileMenuHook {
                     actions.add(() -> copy(a, usernameFinal));
                 }
                 String bio = null;
-                if (bioGetter != null) {
+                if (bioGetter != null && userFinal != null) {
                     try {
-                        Object b = bioGetter.invoke(user);
+                        Object b = bioGetter.invoke(userFinal);
                         if (b != null) bio = String.valueOf(b);
                     } catch (Throwable ignored) { }
                 }
@@ -566,9 +608,9 @@ public final class ProfileMenuHook {
                     actions.add(() -> io.github.somilkhan.instaeclipse2.mods.media.ProfileDownloadAll.start(a, usernameFinal));
                 }
             }
-            if (FeatureFlags.profileAnalyzer) {
+            if (FeatureFlags.profileAnalyzer && userFinal != null) {
                 labels.add(I18n.t(a, R.string.ig_pa_analyze));
-                actions.add(() -> io.github.somilkhan.instaeclipse2.mods.misc.ProfileAnalyzer.start(a, user, usernameFinal));
+                actions.add(() -> io.github.somilkhan.instaeclipse2.mods.misc.ProfileAnalyzer.start(a, userFinal, usernameFinal));
             }
             if (labels.isEmpty()) {
                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a,
