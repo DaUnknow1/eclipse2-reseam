@@ -11,13 +11,21 @@ import io.github.somilkhan.instaeclipse2.R;
 public final class Fonts {
     private Fonts() { }
 
+    /** One Typeface per weight: rows bind often and Typeface.create is expensive. */
+    private static final java.util.Map<Integer, Typeface> CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     /** @param weight 400 regular, 500 medium, 600 semibold, 700 bold. */
     public static Typeface inter(Context ctx, int weight) {
+        Typeface cached = CACHE.get(weight);
+        if (cached != null) return cached;
         Typeface base = null;
         try {
             base = ResourcesCompat.getFont(ctx, weight >= 700 ? R.font.inter_display : R.font.inter);
         } catch (Throwable ignored) { }
         if (base == null) base = Typeface.SANS_SERIF;
-        return Typeface.create(base, weight, false);
+        Typeface result = Typeface.create(base, weight, false);
+        CACHE.put(weight, result);
+        return result;
     }
 }

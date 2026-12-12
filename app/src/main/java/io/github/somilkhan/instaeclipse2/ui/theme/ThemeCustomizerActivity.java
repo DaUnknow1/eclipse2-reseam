@@ -332,10 +332,9 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         workingPalette.set(pendingSlotKey, color);
         customMode = true;
         selectedPresetId = 0;
-        if (!enableSwitch.isChecked()) enableSwitch.setChecked(true);
         presetAdapter.notifyDataSetChanged();
         slotAdapter.notifyDataSetChanged();
-        persist();
+        ensureEnabled();
         pendingSlotKey = null;
     }
 
@@ -346,7 +345,13 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         if (!enableSwitch.isChecked()) enableSwitch.setChecked(true);
         presetAdapter.notifyDataSetChanged();
         slotAdapter.notifyDataSetChanged();
-        persist();
+        ensureEnabled();
+    }
+
+    /** Persists once: enabling the switch already persists through its listener. */
+    private void ensureEnabled() {
+        if (enableSwitch.isChecked()) persist();
+        else enableSwitch.setChecked(true);
     }
 
     private void openPicker(String slotKey, int color, String label) {
