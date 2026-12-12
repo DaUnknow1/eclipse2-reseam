@@ -5056,8 +5056,12 @@ public class DialogUtils {
                             try {
                                 if (android.os.Build.VERSION.SDK_INT >= 30) {
                                     imeBottom = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
-                                } else {
+                                } else if (android.os.Build.VERSION.SDK_INT >= 29) {
+                                    // getSystemWindowInsets needs API 29.
                                     imeBottom = insets.getSystemWindowInsets().bottom;
+                                } else {
+                                    // API 28 fallback via the pre-29 WindowInsets getter.
+                                    imeBottom = insets.getSystemWindowInsetBottom();
                                 }
                             } catch (Throwable ignored) {}
                             int h = imeBottom > 0 ? Math.min(sheetH, Math.max(fullH - imeBottom, Math.round(fullH * 0.4f))) : sheetH;

@@ -8,6 +8,8 @@ import android.view.View;
 import android.view.accessibility.AccessibilityManager;
 import android.view.animation.PathInterpolator;
 
+import androidx.annotation.RequiresApi;
+
 /** Motion / haptics / accessibility helpers shared by the glass components. */
 public final class Motion {
     private Motion() { }
@@ -44,6 +46,16 @@ public final class Motion {
     /** Scales a duration by the Appearance animation-speed setting (50–150%). */
     public static long scaledDuration(long ms) {
         return Math.max(1L, Math.round(ms / Appearance.motionSpeed()));
+    }
+
+    /** System animator duration scale (API 33+); 1 when the platform does not expose it. */
+    public static float durationScale() {
+        return Build.VERSION.SDK_INT >= 33 ? durationScale33() : 1f;
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private static float durationScale33() {
+        return ValueAnimator.getDurationScale();
     }
 
     /** True when the user turned animations off (Settings › Accessibility › Remove animations). */

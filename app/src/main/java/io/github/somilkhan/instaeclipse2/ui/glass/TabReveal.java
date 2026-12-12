@@ -163,7 +163,8 @@ public final class TabReveal {
         final RenderEffect[] chainCache = new RenderEffect[11];
         RenderEffect preparedRim = null, preparedPush = null;
         try {
-            if (effectsEnabled[0] && Build.VERSION.SDK_INT >= 31) {
+            // Guard: createRuntimeShaderEffect needs API 33 (rim/push are also null below 33).
+            if (effectsEnabled[0] && Build.VERSION.SDK_INT >= 33) {
                 if (rim != null) preparedRim = RenderEffect.createRuntimeShaderEffect(rim, "content");
                 if (push != null) preparedPush = RenderEffect.createRuntimeShaderEffect(push, "content");
             }
@@ -192,7 +193,8 @@ public final class TabReveal {
                 // Fuerza de la ola: plena casi todo el recorrido y se calma al final.
                 float force = 1f - t * t * t;
                 try {
-                if (effectsEnabled[0] && rimEffect != null) {
+                // Guard: a non-null rimEffect/rim implies API 33+ shader creation above.
+                if (effectsEnabled[0] && rimEffect != null && Build.VERSION.SDK_INT >= 33) {
                     rim.setFloatUniform("radius", r[0]);
                     rim.setFloatUniform("amount", 26f * dp * force);
                     page.setRenderEffect(t >= 0.97f ? null : rimEffect);
@@ -213,7 +215,8 @@ public final class TabReveal {
                             e = RenderEffect.createBlurEffect(bb, bb, Shader.TileMode.CLAMP);
                             blurCache[bucket] = e;
                         }
-                        if (pushEffect != null) {
+                        // Guard: a non-null pushEffect/push implies API 33+ shader creation above.
+                        if (pushEffect != null && Build.VERSION.SDK_INT >= 33) {
                             // El radio de la ola en las coordenadas de la página vieja (que se encoge).
                             push.setFloatUniform("radius", r[0] / k);
                             push.setFloatUniform("amount", 48f * dp * force);

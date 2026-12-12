@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -350,7 +351,10 @@ public class AppearanceActivity extends AppCompatActivity {
             @Override
             public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
                 super.onInitializeAccessibilityNodeInfo(host, info);
-                info.setCollectionInfo(new AccessibilityNodeInfo.CollectionInfo(count, 1, false));
+                // CollectionInfo constructor needs API 30; older versions keep default node info.
+                if (Build.VERSION.SDK_INT >= 30) {
+                    info.setCollectionInfo(new AccessibilityNodeInfo.CollectionInfo(count, 1, false));
+                }
             }
         });
     }
@@ -419,8 +423,11 @@ public class AppearanceActivity extends AppCompatActivity {
                 info.setClassName(android.widget.RadioButton.class.getName());
                 info.setCheckable(true);
                 info.setChecked(selected);
-                info.setCollectionItemInfo(new AccessibilityNodeInfo.CollectionItemInfo(
-                        groupIndex, 0, 1, 1, false));
+                // CollectionItemInfo constructor needs API 30; older versions keep default node info.
+                if (Build.VERSION.SDK_INT >= 30) {
+                    info.setCollectionItemInfo(new AccessibilityNodeInfo.CollectionItemInfo(
+                            groupIndex, 0, 1, 1, false));
+                }
             }
         });
         row.setOnClickListener(v -> {
@@ -854,8 +861,11 @@ public class AppearanceActivity extends AppCompatActivity {
                     info.setClassName(android.widget.RadioButton.class.getName());
                     info.setCheckable(true);
                     info.setChecked(swatchSelected);
-                    info.setCollectionItemInfo(new AccessibilityNodeInfo.CollectionItemInfo(
-                            swatchIndex, 0, 1, 1, false));
+                    // CollectionItemInfo constructor needs API 30; older versions keep default node info.
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        info.setCollectionItemInfo(new AccessibilityNodeInfo.CollectionItemInfo(
+                                swatchIndex, 0, 1, 1, false));
+                    }
                 }
             });
             item.setOnClickListener(v -> {

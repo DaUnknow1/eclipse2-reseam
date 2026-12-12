@@ -528,6 +528,10 @@ public final class ProfileMenuHook {
         return button;
     }
 
+    // SoonBlockedPrivateApi rationale (mColor below): this cosmetic tint read is
+    // best-effort inside try/catch(Throwable) and falls through to the theme-colour
+    // fallback, so a future private-API block only loses the exact neighbour tint.
+    @SuppressLint("SoonBlockedPrivateApi")
     private static int iconColor(Context context, View neighbor) {
         ImageView iv = neighbor instanceof ImageView image ? image : firstImage(neighbor);
         if (iv != null) {
@@ -538,6 +542,7 @@ public final class ProfileMenuHook {
                 if (iv.getColorFilter() != null) {
                     android.graphics.PorterDuffColorFilter cf =
                             (android.graphics.PorterDuffColorFilter) iv.getColorFilter();
+                    // Best-effort only (see method rationale): wrapped in try/catch below.
                     java.lang.reflect.Field f = cf.getClass().getDeclaredField("mColor");
                     f.setAccessible(true);
                     return f.getInt(cf);
@@ -668,6 +673,11 @@ public final class ProfileMenuHook {
         return null;
     }
 
+    // AppCompatCustomView rationale: this marker subclass is created programmatically
+    // in the host process, never inflated from XML and never uses app:tint attributes,
+    // so the framework ImageView base is deliberate and avoids pulling AppCompat
+    // theme/attribute loading into the host app for a plain tinted button.
+    @SuppressLint("AppCompatCustomView")
     private static final class ExtrasButton extends ImageView {
         ExtrasButton(Context context) {
             super(context);

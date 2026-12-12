@@ -1,5 +1,6 @@
 package io.github.somilkhan.instaeclipse2.ui.glass;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.WallpaperManager;
 import android.content.Context;
@@ -376,6 +377,10 @@ public final class Appearance {
      * else the Android 12+ system accent, else a violet fallback. Cached for
      * the process (relaunch picks up a new wallpaper).
      */
+    // MissingPermission rationale: getDrawable() may require a wallpaper permission a
+    // normal app cannot hold; sampling below is optional and already wrapped in
+    // try/catch(Throwable), so a denial falls back to the system accent / violet seed.
+    @SuppressLint("MissingPermission")
     public static int wallpaperSeed(@NonNull Context ctx) {
         Integer cached = wallpaperSeedCache;
         if (cached != null) return cached;

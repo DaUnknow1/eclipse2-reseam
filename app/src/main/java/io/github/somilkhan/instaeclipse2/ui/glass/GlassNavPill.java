@@ -42,6 +42,7 @@ import android.widget.PopupMenu;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 
@@ -621,7 +622,7 @@ public class GlassNavPill extends View {
         }
         double dt = lastFrame < 0L ? 0d : Math.min((now - lastFrame) / 1e9, 0.1d);
         lastFrame = now;
-        float scale = ValueAnimator.getDurationScale();
+        float scale = Motion.durationScale();
         if (scale > 0f) dt /= scale;
         boolean moving = step(dt, now);
         invalidate();
@@ -862,7 +863,8 @@ public class GlassNavPill extends View {
         capsulePath.rewind();
         capsulePath.addRoundRect(0f, 0f, bar.width(), bar.height(), bar.height() / 2f,
                 bar.height() / 2f, Path.Direction.CW);
-        if (rimShader != null) {
+        // Guard: rimShader is only created on API 33+ in the constructor.
+        if (rimShader != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             rimShader.setFloatUniform("size", bar.width(), bar.height());
             rimShader.setFloatUniform("radius", bar.height() / 2f);
             float angle = (float) Math.toRadians(45);
@@ -899,7 +901,8 @@ public class GlassNavPill extends View {
         }
         boolean glass = !glassFailed && blurSource != null && backdrop != null
                 && canvas.isHardwareAccelerated() && Build.VERSION.SDK_INT >= 31;
-        if (glass && backdropDirty) {
+        // recordBackdrop is annotated @RequiresApi(31); this glass branch is its guard.
+        if (glass && backdropDirty && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
                 recordBackdrop();
             } catch (Throwable ignored) {
@@ -928,6 +931,8 @@ public class GlassNavPill extends View {
         canvas.restore();
     }
 
+    // Guard: only called from drawCapsule's glass branch, which requires API 31+.
+    @RequiresApi(Build.VERSION_CODES.S)
     private void recordBackdrop() {
         View source = blurSource;
         if (source == null || backdrop == null) return;
@@ -959,6 +964,8 @@ public class GlassNavPill extends View {
         backdropDirty = false;
     }
 
+    // Guard: only called from recordBackdrop, which is @RequiresApi(31).
+    @RequiresApi(Build.VERSION_CODES.S)
     private RenderEffect createBackdropEffect(int width, int height) {
         float blur = BACKDROP_BLUR_DP * density * BACKDROP_SCALE;
         ColorMatrix saturation = new ColorMatrix();

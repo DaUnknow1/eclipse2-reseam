@@ -172,7 +172,7 @@
     <style name="ThemeOverlay.IE.Dialog.Glass" parent="ThemeOverlay.IE.Dialog">
         <item name="backgroundTint">?attr/ieDialogGlass</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.IE.Dialog.Glass</item>
-        <item name="android:windowBlurBehindEnabled">false</item>
+        <item name="android:windowBlurBehindEnabled" tools:targetApi="31">false</item>
         <item name="listPreferredItemHeight">56dp</item>
     </style>
 </resources>

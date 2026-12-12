@@ -31,7 +31,7 @@
 
     <!-- Don't translate! -->
     <string name="instagram_logo" translatable="false">Instagram Logo</string>
-    <string name="instagram_info" translatable="false">instagram_info</string>
+    <string name="instagram_info">Instagram-Statusdetails</string>
 
     <!-- help -->
     <string name="help_amp_troubleshooting">Hilfe &amp; Fehlerbehebung</string>
