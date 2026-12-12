@@ -37,17 +37,23 @@ public class HideSuggestedFeedItemsHook {
      * class declares both Media-typed slots and Threads/TextApp-typed slots.
      * On IG 457 the hooked parser returns variant wrapper objects for most
      * units (Media nested inside them), so any unverified result type must
-     * pass through untouched — never null it.
+     * pass through untouched — never null it. {@code allFields} caches every
+     * accessible declared field for the one-level nested-Media search the
+     * liked-post check uses on wrapper-form units (same one-level field
+     * unwrap already used inside {@code isLiked}).
      */
     private static final class FeedItemShape {
         final boolean verifiedUnion;
         final Field[] mediaFields;
         final Field[] threadsFields;
+        final Field[] allFields;
 
-        FeedItemShape(boolean verifiedUnion, Field[] mediaFields, Field[] threadsFields) {
+        FeedItemShape(boolean verifiedUnion, Field[] mediaFields, Field[] threadsFields,
+                      Field[] allFields) {
             this.verifiedUnion = verifiedUnion;
             this.mediaFields = mediaFields;
             this.threadsFields = threadsFields;
+            this.allFields = allFields;
         }
     }
 
@@ -64,6 +70,7 @@ public class HideSuggestedFeedItemsHook {
     private static FeedItemShape resolveShape(Class<?> clazz) {
         List<Field> mediaFields = new ArrayList<>();
         List<Field> threadsFields = new ArrayList<>();
+        List<Field> allFields = new ArrayList<>();
         for (Field f : clazz.getDeclaredFields()) {
             String typeName = f.getType().getSimpleName();
             boolean isMedia = typeName.equals("Media");
@@ -73,17 +80,51 @@ public class HideSuggestedFeedItemsHook {
             // class names, unlike the surrounding obfuscated field names.
             boolean isThreadsUnit = typeName.contains("Threads")
                     || typeName.startsWith("TextApp") || typeName.startsWith("XDTTextApp");
-            if (!isMedia && !isThreadsUnit) continue;
             try {
                 f.setAccessible(true);
             } catch (Throwable ignored) {
                 continue;
             }
-            if (isMedia) mediaFields.add(f); else threadsFields.add(f);
+            allFields.add(f);
+            if (isMedia) mediaFields.add(f);
+            else if (isThreadsUnit) threadsFields.add(f);
         }
         boolean verifiedUnion = !mediaFields.isEmpty() && !threadsFields.isEmpty();
         return new FeedItemShape(verifiedUnion,
-                mediaFields.toArray(new Field[0]), threadsFields.toArray(new Field[0]));
+                mediaFields.toArray(new Field[0]), threadsFields.toArray(new Field[0]),
+                allFields.toArray(new Field[0]));
+    }
+
+    /** First non-null value among {@code target}'s Media-typed slots, or null. */
+    private static Object firstMediaValue(Object target, Field[] mediaFields) {
+        for (Field f : mediaFields) {
+            try {
+                Object value = f.get(target);
+                if (value != null) return value;
+            } catch (Throwable ignored) {}
+        }
+        return null;
+    }
+
+    /**
+     * One-level nested Media search for wrapper-form units: the first field
+     * value whose own class declares a Media-typed slot holding a non-null
+     * Media. Same slot criterion as the direct scan; depth is exactly one
+     * level (the unwrap {@code isLiked} already performs).
+     */
+    private static Object findNestedMedia(Object result, FeedItemShape shape) {
+        for (Field f : shape.allFields) {
+            Object nested;
+            try {
+                nested = f.get(result);
+            } catch (Throwable ignored) {
+                continue;
+            }
+            if (nested == null) continue;
+            Object media = firstMediaValue(nested, shapeFor(nested.getClass()).mediaFields);
+            if (media != null) return media;
+        }
+        return null;
     }
 
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
@@ -105,38 +146,53 @@ public class HideSuggestedFeedItemsHook {
                 FeedItemShape shape = shapeFor(result.getClass());
                 if (!shape.verifiedUnion) return;
 
-                // The parsed FeedItem is a large union type — exactly one of its many
-                // optional fields is populated per server-sent unit. A real post always
-                // has its Media field set; every suggestion/injection type (clips netego,
-                // suggested users, Threads cross-promo units, ...) leaves it null.
-                boolean hasMedia = false;
-                boolean isThreadsUnit = false;
-                Object media = null;
-                for (Field f : shape.mediaFields) {
-                    try {
-                        media = f.get(result);
-                        if (media != null) { hasMedia = true; break; }
-                    } catch (Throwable ignored) {}
-                }
-                for (Field f : shape.threadsFields) {
-                    try {
-                        if (f.get(result) != null) { isThreadsUnit = true; break; }
-                    } catch (Throwable ignored) {}
-                }
-
-                if (hasMedia) {
+                // Positive identification only (B10b DEV-1 retest): never null
+                // an item merely because its direct Media slot is empty. On
+                // IG 457 most units arrive as variant wrappers whose Media is
+                // nested one level down inside a payload field, so "direct
+                // Media == null" also matches ordinary posts — that reading
+                // emptied the whole cold feed. An item is nulled only when
+                // positively identified, in this precedence:
+                //  (a) direct Media slot populated -> a post; hidden only by
+                //      the liked-post rule below.
+                //  (b) a Threads/TextApp unit slot populated -> positively a
+                //      Threads cross-promo unit (the slot's type names it);
+                //      hidden only when hideThreadsSuggestions is on.
+                //  (c) liked post: a Media found direct (a) or nested one
+                //      level in a wrapper field AND has_liked true; hidden
+                //      only when hideLikedPosts is on.
+                // General suggestion units (clips_netego, suggested_users,
+                // ...) carry no per-item marker this codebase can read — those
+                // JSON keys only locate the parser in install() below — so
+                // they pass through untouched (fail-safe) instead of risking
+                // an empty feed. hideSuggestionsInFeed therefore no longer
+                // nulls anything by itself; see the retest report.
+                Object media = firstMediaValue(result, shape.mediaFields);
+                if (media != null) {
                     // Real post: only hidden when "Hide liked posts" is on and you already liked it.
                     // Applied at parse time, so a post liked now disappears on the next refresh.
                     if (FeatureFlags.hideLikedPosts && isLiked(media)) param.setResult(null);
                     return;
                 }
-                if (!FeatureFlags.hideSuggestionsInFeed && !FeatureFlags.hideThreadsSuggestions) return;
 
-                boolean shouldHide = isThreadsUnit ? FeatureFlags.hideThreadsSuggestions
-                                                    : FeatureFlags.hideSuggestionsInFeed;
-                if (!shouldHide) return;
+                boolean isThreadsUnit = false;
+                for (Field f : shape.threadsFields) {
+                    try {
+                        if (f.get(result) != null) { isThreadsUnit = true; break; }
+                    } catch (Throwable ignored) {}
+                }
+                if (isThreadsUnit) {
+                    if (FeatureFlags.hideThreadsSuggestions) param.setResult(null);
+                    return;
+                }
 
-                param.setResult(null);
+                if (!FeatureFlags.hideLikedPosts) return;
+                // Wrapper form with no direct Media: a nested Media proves a
+                // post (pass), unless that Media is positively liked (has_liked).
+                Object nestedMedia = findNestedMedia(result, shape);
+                if (nestedMedia != null && isLiked(nestedMedia)) param.setResult(null);
+                // No Media direct or nested, no Threads slot: unidentified
+                // unit — pass untouched.
             }
         };
 
