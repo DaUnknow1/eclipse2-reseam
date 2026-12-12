@@ -21,6 +21,9 @@ public final class Motion {
     /** Friend design's --spring-soft: cubic-bezier(0.22, 1, 0.36, 1). */
     public static final PathInterpolator SPRING_SOFT = new PathInterpolator(0.22f, 1f, 0.36f, 1f);
 
+    /** Friend design's --spring: cubic-bezier(0.32, 0.72, 0, 1) (detail push/pop). */
+    public static final PathInterpolator SPRING = new PathInterpolator(0.32f, 0.72f, 0f, 1f);
+
     /** HyperSpring's restrained curves, shared by companion-only entrance and chrome motion. */
     public static final PathInterpolator POWER3_OUT =
             new PathInterpolator(0.215f, 0.61f, 0.355f, 1f);

@@ -76,6 +76,8 @@ public class FeaturesFragment extends Fragment {
     private RecyclerView recyclerFeatures;
     private FeatureAdapter adapter;
     private TextView tvHeaderTitle;
+    private TextView tvHeaderSubtitle;
+    private android.widget.ImageView ivHeaderScene;
     private ImageButton btnBack;
     private ExtendedFloatingActionButton fabSave;
     /** In-flight Glass list/grid toggle pulse; cancelled before a new one starts. */
@@ -352,6 +354,8 @@ public class FeaturesFragment extends Fragment {
         installTopEdge();
 
         tvHeaderTitle = fragmentView.findViewById(R.id.tv_header_title);
+        tvHeaderSubtitle = fragmentView.findViewById(R.id.tv_header_subtitle);
+        ivHeaderScene = fragmentView.findViewById(R.id.iv_header_scene);
         ivHeaderBlob = fragmentView.findViewById(R.id.iv_header_blob);
         btnBack = fragmentView.findViewById(R.id.btn_back);
         fabSave = fragmentView.findViewById(R.id.fab_save);
@@ -1415,6 +1419,7 @@ public class FeaturesFragment extends Fragment {
 
         tvHeaderTitle.setText(title);
         applyHeaderTitleStyle(isMain);
+        bindHeaderDetail(isMain, displayList);
         updateHeaderCategoryPill(!isMain);
         btnBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
         ((View) tilSearch.getParent()).setVisibility(isMain ? View.VISIBLE : View.GONE);
@@ -1476,7 +1481,8 @@ public class FeaturesFragment extends Fragment {
         // app background first so the panel is opaque like the prototype's.
         host.setBackgroundColor(Appearance.color(requireContext(), R.attr.ieBackground));
         host.setClickable(true); // swallow input while the panel moves
-        parent.addView(host, new android.widget.FrameLayout.LayoutParams(
+        int insertAt = back ? parent.getChildCount() : parent.indexOfChild(content);
+        parent.addView(host, Math.max(0, insertAt), new android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         host.addView(snapshot, new android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -1494,21 +1500,38 @@ public class FeaturesFragment extends Fragment {
         final View overlay = panelOverlay;
         panelOverlay = null;
         if (content == null || overlay == null) return;
-        long duration = Motion.scaledDuration(420);
-        android.animation.ObjectAnimator anim;
-        if (back) {
-            // Old sub-menu slides out to the end, revealing the main menu underneath.
-            anim = android.animation.ObjectAnimator.ofFloat(overlay, View.TRANSLATION_X,
-                    0f, content.getWidth());
-        } else {
-            // New sub-menu slides in from the end over the main menu.
-            anim = android.animation.ObjectAnimator.ofFloat(content, View.TRANSLATION_X,
-                    content.getWidth(), 0f);
-        }
-        anim.setDuration(duration);
-        anim.setInterpolator(Motion.SPRING_SOFT);
-        anim.start();
-        overlay.postDelayed(() -> cleanupPanel(overlay), duration + 16);
+        long duration = Motion.scaledDuration(520);
+        float w = content.getWidth();
+        // Both layers move: the panel travels a full width, the screen behind it
+        // a third of the way (iOS-style parallax), so open and back are mirror images.
+        android.animation.ObjectAnimator panelAnim = back
+                ? android.animation.ObjectAnimator.ofFloat(overlay, View.TRANSLATION_X, 0f, w)
+                : android.animation.ObjectAnimator.ofFloat(content, View.TRANSLATION_X, w, 0f);
+        android.animation.ObjectAnimator underAnim = back
+                ? android.animation.ObjectAnimator.ofFloat(content, View.TRANSLATION_X, -w * 0.3f, 0f)
+                : android.animation.ObjectAnimator.ofFloat(overlay, View.TRANSLATION_X, 0f, -w * 0.3f);
+        android.animation.AnimatorSet set = new android.animation.AnimatorSet();
+        set.playTogether(panelAnim, underAnim);
+        set.setDuration(duration);
+        set.setInterpolator(Motion.SPRING);
+        set.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator a) { cleanupPanel(overlay); }
+            @Override public void onAnimationCancel(android.animation.Animator a) { cleanupPanel(overlay); }
+        });
+        if (back) content.setTranslationX(-w * 0.3f);
+        // Hardware layers keep the two big layers on the compositor while they move...
+        content.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        overlay.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        // ...and the animation starts only after the swapped-in list has laid out,
+        // so its first frames are not competing with the layout pass.
+        content.getViewTreeObserver().addOnPreDrawListener(
+                new android.view.ViewTreeObserver.OnPreDrawListener() {
+                    @Override public boolean onPreDraw() {
+                        content.getViewTreeObserver().removeOnPreDrawListener(this);
+                        set.start();
+                        return true;
+                    }
+                });
     }
 
     /** Drops a running panel animation (rapid navigation) without leaving a stray overlay. */
@@ -1520,6 +1543,7 @@ public class FeaturesFragment extends Fragment {
         }
         if (fragmentView != null) {
             fragmentView.animate().cancel();
+            fragmentView.setLayerType(View.LAYER_TYPE_NONE, null);
             fragmentView.setTranslationX(0f);
         }
     }
@@ -1528,6 +1552,7 @@ public class FeaturesFragment extends Fragment {
         if (overlay.getParent() instanceof ViewGroup p) p.removeView(overlay);
         if (fragmentView != null) {
             fragmentView.animate().cancel();
+            fragmentView.setLayerType(View.LAYER_TYPE_NONE, null);
             fragmentView.setTranslationX(0f);
         }
         if (panelBitmap != null) {
@@ -1541,15 +1566,58 @@ public class FeaturesFragment extends Fragment {
      * header never jumps to two lines when opening or going back.
      */
     private void applyHeaderTitleStyle(boolean main) {
-        int attr = main
-                ? com.google.android.material.R.attr.textAppearanceHeadlineLarge
-                : com.google.android.material.R.attr.textAppearanceTitleLarge;
+        // The prototype's detail h1 is the same display size as the main title
+        // (clamp(32px, 9vw, 40px)); only the line count is looser.
+        int attr = com.google.android.material.R.attr.textAppearanceHeadlineLarge;
         android.util.TypedValue tv = new android.util.TypedValue();
         if (tvHeaderTitle.getContext().getTheme().resolveAttribute(attr, tv, true) && tv.resourceId != 0) {
             tvHeaderTitle.setTextAppearance(tv.resourceId);
         }
-        tvHeaderTitle.setMaxLines(1);
+        tvHeaderTitle.setMaxLines(main ? 1 : 2);
         tvHeaderTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+    }
+
+    /**
+     * Detail header: summary line + category sticker (prototype .detail-head). The
+     * main menu keeps just the display title.
+     */
+    private void bindHeaderDetail(boolean isMain, java.util.List<FeatureItem> items) {
+        if (tvHeaderSubtitle != null) {
+            if (isMain) {
+                tvHeaderSubtitle.setVisibility(View.GONE);
+            } else {
+                int total = 0, on = 0;
+                for (FeatureItem item : items) {
+                    if (item.prefKey == null || item.type != FeatureItem.TYPE_SWITCH) continue;
+                    total++;
+                    if (getCurrentState(item.prefKey)) on++;
+                }
+                tvHeaderSubtitle.setText(getString(R.string.features_header_summary, total, on));
+                tvHeaderSubtitle.setVisibility(View.VISIBLE);
+            }
+        }
+        bindHeaderScene(isMain);
+        if (!isMain && ivHeaderScene != null) {
+            // Loaders call showMenu() and only then set currentMenu, so the first
+            // bind sees the previous menu: re-bind once the loader has finished.
+            ivHeaderScene.post(() -> {
+                if (isAdded() && ivHeaderScene != null) bindHeaderScene(false);
+            });
+        }
+    }
+
+    private void bindHeaderScene(boolean isMain) {
+        if (ivHeaderScene == null) return;
+        int scene = isMain || io.github.somilkhan.instaeclipse2.ui.glass.Appearance
+                .isMaterial3(requireContext()) ? 0
+                : io.github.somilkhan.instaeclipse2.ui.glass.GlassScenes.forCategory(currentMenu);
+        if (scene != 0) {
+            ivHeaderScene.setImageResource(scene);
+            ivHeaderScene.setVisibility(View.VISIBLE);
+        } else {
+            ivHeaderScene.setVisibility(View.GONE);
+            ivHeaderScene.setImageDrawable(null);
+        }
     }
 
     private void applyScrollRestore(int restoreFirst, int restoreTop) {        if (restoreFirst >= 0 && recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm) {

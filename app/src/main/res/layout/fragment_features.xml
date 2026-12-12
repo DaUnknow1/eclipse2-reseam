@@ -47,16 +47,45 @@
                 android:visibility="gone"
                 app:tint="?attr/colorPrimary" />
 
-            <TextView
-                android:id="@+id/tv_header_title"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                                android:accessibilityHeading="true"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text="@string/features"
-                android:textAppearance="?attr/textAppearanceHeadlineLarge" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_header_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:text="@string/features"
+                    android:textAppearance="?attr/textAppearanceHeadlineLarge" />
+
+                <TextView
+                    android:id="@+id/tv_header_subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Category sticker on the detail screen (prototype .detail-head .sticker). -->
+            <ImageView
+                android:id="@+id/iv_header_scene"
+                android:layout_width="76dp"
+                android:layout_height="76dp"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Search across every toggle of every sub-menu (main menu only): glass capsule,
