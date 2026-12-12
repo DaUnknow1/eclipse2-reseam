@@ -14,7 +14,9 @@ import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.RelativeLayout;
 import android.graphics.drawable.StateListDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -105,32 +107,66 @@ public class DialogUtils {
         grab.setLayoutParams(grabLp);
         outer.addView(grab);
 
-        // Top bar: close arrow, title with version chip, Support (community) button.
-        LinearLayout top = new LinearLayout(context);
-        top.setOrientation(LinearLayout.HORIZONTAL);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        top.setPadding(dp(context, 8), dp(context, 10), dp(context, 16), 0);
+        // Prototype .ig-sheet-head: centered moon badge + name + hint, close at the
+        // start and Support at the end.
+        RelativeLayout top = new RelativeLayout(context);
+        top.setPadding(dp(context, 8), dp(context, 8), dp(context, 8), 0);
         View close = glyph(context, R.drawable.ic_ui_arrow_back, "\u2190", C_TEXT, 24);
         close.setPadding(dp(context, 10), dp(context, 10), dp(context, 10), dp(context, 10));
-        close.setLayoutParams(new LinearLayout.LayoutParams(dp(context, 48), dp(context, 48)));
         close.setBackground(rowRipple(context, dp(context, 24)));
         close.setContentDescription(I18n.t(context, R.string.menu_close));
         close.setOnClickListener(v -> {
             if (currentDialog != null) { try { currentDialog.dismiss(); } catch (Exception ignored) {} currentDialog = null; }
         });
-        top.addView(close);
+        RelativeLayout.LayoutParams closeLp =
+                new RelativeLayout.LayoutParams(dp(context, 48), dp(context, 48));
+        closeLp.addRule(RelativeLayout.ALIGN_PARENT_START);
+        closeLp.addRule(RelativeLayout.CENTER_VERTICAL);
+        top.addView(close, closeLp);
+
+        LinearLayout center = new LinearLayout(context);
+        center.setOrientation(LinearLayout.VERTICAL);
+        center.setGravity(Gravity.CENTER_HORIZONTAL);
+        center.setPadding(dp(context, 56), 0, dp(context, 56), 0);
+        RelativeLayout.LayoutParams centerLp = new RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.WRAP_CONTENT);
+        centerLp.addRule(RelativeLayout.CENTER_HORIZONTAL);
+        top.addView(center, centerLp);
+
+        LinearLayout nameRow = new LinearLayout(context);
+        nameRow.setOrientation(LinearLayout.HORIZONTAL);
+        nameRow.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout moon = new FrameLayout(context);
+        GradientDrawable moonBg = new GradientDrawable();
+        moonBg.setShape(GradientDrawable.OVAL);
+        moonBg.setColor(C_TEXT);
+        moon.setBackground(moonBg);
+        LinearLayout.LayoutParams moonLp =
+                new LinearLayout.LayoutParams(dp(context, 30), dp(context, 30));
+        moonLp.setMarginEnd(dp(context, 9));
+        nameRow.addView(moon, moonLp);
+        View moonGlyph = glyph(context, R.drawable.ic_app_mark, "", C_SHEET, 18);
+        FrameLayout.LayoutParams moonGlyphLp =
+                new FrameLayout.LayoutParams(dp(context, 18), dp(context, 18));
+        moonGlyphLp.gravity = Gravity.CENTER;
+        moon.addView(moonGlyph, moonGlyphLp);
+
         TextView title = new TextView(context);
         title.setText(stripEdgeEmoji(I18n.t(context, R.string.ig_dialog_title)));
         title.setTextColor(C_TEXT);
-        title.setTextSize(22);
+        title.setTextSize(29);
+        title.setLetterSpacing(-0.03f);
         title.setTypeface(null, Typeface.BOLD);
         title.setSingleLine(true);
-        title.setPadding(dp(context, 4), 0, dp(context, 6), 0);
-        top.addView(title);
-        top.addView(statusChip(context, moduleVersion(context), C_TEXT2, null));
-        View spacer = new View(context);
-        spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
-        top.addView(spacer);
+        nameRow.addView(title);
+        center.addView(nameRow);
+
+        TextView hint = new TextView(context);
+        hint.setText(I18n.t(context, R.string.ig_dialog_subtitle));
+        hint.setTextColor(C_TEXT2);
+        hint.setTextSize(14.5f);
+        hint.setPadding(0, dp(context, 3), 0, dp(context, 13));
+        center.addView(hint);
         LinearLayout support = new LinearLayout(context);
         support.setOrientation(LinearLayout.HORIZONTAL);
         support.setGravity(Gravity.CENTER_VERTICAL);
@@ -153,7 +189,11 @@ public class DialogUtils {
         support.setContentDescription(supportText.getText());
         support.setClickable(true);
         support.setOnClickListener(v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.TELEGRAM));
-        top.addView(support);
+        RelativeLayout.LayoutParams supportLp = new RelativeLayout.LayoutParams(
+                RelativeLayout.LayoutParams.WRAP_CONTENT, dp(context, 40));
+        supportLp.addRule(RelativeLayout.ALIGN_PARENT_END);
+        supportLp.addRule(RelativeLayout.CENTER_VERTICAL);
+        top.addView(support, supportLp);
         outer.addView(top);
 
         // Compact header: one row of chips (Instagram version, hook health) instead of tagline + two rows.
@@ -745,7 +785,8 @@ public class DialogUtils {
         box.setOrientation(LinearLayout.HORIZONTAL);
         box.setGravity(Gravity.CENTER_VERTICAL);
         box.setPadding(dp(context, 13), dp(context, 6), dp(context, 13), dp(context, 6));
-        // The module version is already beside the title; only the Instagram version goes here.
+        // Prototype status pills: Eclipse version, Instagram version, then health.
+        box.addView(statusChip(context, I18n.t(context, R.string.menu_chip_eclipse, moduleVersion(context)), C_TEXT2, null));
         box.addView(statusChip(context, I18n.t(context, R.string.menu_chip_instagram, hostVersion(context)), C_TEXT2, null));
 
         java.util.Map<String, FeatureStatusTracker.HealthState> status = FeatureStatusTracker.getHealthStatus();
