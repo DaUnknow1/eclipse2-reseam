@@ -181,34 +181,12 @@ public class FeaturesFragment extends Fragment {
                         localCache.getBoolean("isExtremeMode", false),
                         localCache.getString("focusLockUntil", ""), System.currentTimeMillis());
                 Map<String, Object> restored = io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.filterLocked(parsed, locked);
-                SharedPreferences.Editor editor = localCache.edit();
-                // Companion-only prefs (crash reports, pinned shortcuts): stored here, never broadcast.
-                for (Map.Entry<String, Object> entry : local.entrySet()) {
-                    if (entry.getValue() instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) entry.getValue());
-                    else editor.putString(entry.getKey(), (String) entry.getValue());
-                }
-                for (Map.Entry<String, Object> entry : restored.entrySet()) {
-                    String key = entry.getKey();
-                    Object val = entry.getValue();
-                    Intent intent = new Intent(io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.actionFor(val));
-                    intent.putExtra("key", key);
-                    if (val instanceof Boolean) {
-                        editor.putBoolean(key, (Boolean) val);
-                        intent.putExtra("value", (boolean) (Boolean) val);
-                    } else if (val instanceof Integer) {
-                        editor.putInt(key, (Integer) val);
-                        intent.putExtra("value", (int) (Integer) val);
-                    } else {
-                        editor.putString(key, (String) val);
-                        intent.putExtra("value", (String) val);
-                    }
-                    io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
-                }
-                // Commit before broadcasting: if the process dies right after, the cache must
-                // already match what Instagram was told.
-                editor.commit();
-                refreshVisibleMenu();
-                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_settings_restored), Toast.LENGTH_SHORT).show();
+                io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
+                        .setTitle(R.string.restore_confirm_title)
+                        .setMessage(getString(R.string.restore_confirm_message, restored.size() + local.size()))
+                        .setPositiveButton(android.R.string.ok, (dialog, which) -> applyRestore(local, restored))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
             } catch (Exception e) {
                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
             }
@@ -2817,7 +2795,7 @@ public class FeaturesFragment extends Fragment {
 
     private void openInstagram() {
         Intent launch = requireContext().getPackageManager()
-                .getLaunchIntentForPackage(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.IG_PACKAGE_NAME);
+                .getLaunchIntentForPackage(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext()));
         if (launch != null) startActivity(launch);
         else io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(),
                 getString(R.string.not_installed_instagram), Toast.LENGTH_SHORT).show();
@@ -4156,6 +4134,47 @@ public class FeaturesFragment extends Fragment {
         refreshVisibleMenu();
     }
 
+    /** Applies a confirmed restore: writes first, then tells Instagram. */
+    private void applyRestore(Map<String, Object> local, Map<String, Object> restored) {
+        try {
+            if (!isAdded() || localCache == null) return;
+            SharedPreferences.Editor editor = localCache.edit();
+            // Companion-only prefs (crash reports, pinned shortcuts): stored here, never broadcast.
+            for (Map.Entry<String, Object> entry : local.entrySet()) {
+                if (entry.getValue() instanceof Boolean) editor.putBoolean(entry.getKey(), (Boolean) entry.getValue());
+                else editor.putString(entry.getKey(), (String) entry.getValue());
+            }
+            java.util.List<Intent> toBroadcast = new java.util.ArrayList<>();
+            for (Map.Entry<String, Object> entry : restored.entrySet()) {
+                String key = entry.getKey();
+                Object val = entry.getValue();
+                Intent intent = new Intent(io.github.somilkhan.instaeclipse2.utils.backup.SettingsRestore.actionFor(val));
+                intent.putExtra("key", key);
+                if (val instanceof Boolean) {
+                    editor.putBoolean(key, (Boolean) val);
+                    intent.putExtra("value", (boolean) (Boolean) val);
+                } else if (val instanceof Integer) {
+                    editor.putInt(key, (Integer) val);
+                    intent.putExtra("value", (int) (Integer) val);
+                } else {
+                    editor.putString(key, (String) val);
+                    intent.putExtra("value", (String) val);
+                }
+                toBroadcast.add(intent);
+            }
+            // Write first, then tell Instagram: if the process dies right after, the
+            // cache must already match what Instagram was told.
+            editor.commit();
+            for (Intent intent : toBroadcast) {
+                io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
+            }
+            refreshVisibleMenu();
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_settings_restored), Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void commitStagedChanges() {
         if (stagedChanges.isEmpty()) return;
 
@@ -4169,6 +4188,7 @@ public class FeaturesFragment extends Fragment {
 
         SharedPreferences.Editor editor = localCache.edit();
         if (ghostTouched) editor.putBoolean("isGhostModeEnabled", ghostMaster);
+        java.util.List<Intent> toBroadcast = new java.util.ArrayList<>();
         for (Map.Entry<String, Boolean> entry : stagedChanges.entrySet()) {
             String key = entry.getKey();
             boolean value = entry.getValue();
@@ -4178,10 +4198,13 @@ public class FeaturesFragment extends Fragment {
             Intent intent = new Intent("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF");
             intent.putExtra("key", key);
             intent.putExtra("value", value);
+            toBroadcast.add(intent);
+        }
+        // Write first, then broadcast (see restore above): the cache must match what IG was told.
+        editor.commit();
+        for (Intent intent : toBroadcast) {
             io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
         }
-        // Commit before broadcasting (see restore above): the cache must match what IG was told.
-        editor.commit();
         stagedChanges.clear();
         updateStagedUi();
         refreshVisibleMenu();

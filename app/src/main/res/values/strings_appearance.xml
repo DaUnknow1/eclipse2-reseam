@@ -63,4 +63,5 @@
     <string name="appearance_view_grid">Grid</string>
     <string name="appearance_view_grid_sub">Category tiles in two columns</string>
     <string name="appearance_selected">Selected</string>
+    <string name="theme_reset_confirm">Reset your custom colors to the default theme? This cannot be undone.</string>
 </resources>

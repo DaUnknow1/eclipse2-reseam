@@ -74,4 +74,5 @@
     <string name="glass_v7_detected_entry">%1$s \u00b7 %2$s \u2014 v%3$s</string>
     <string name="glass_v6_backup_choice">Back up settings</string>
     <string name="glass_v6_restore_choice">Restore settings</string>
+    <string name="home_restart_confirm">Restart Instagram now? Anything unsaved in the app (drafts, uploads in progress) can be lost.</string>
 </resources>

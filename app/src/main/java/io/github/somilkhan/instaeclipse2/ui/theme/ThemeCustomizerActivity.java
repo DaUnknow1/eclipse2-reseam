@@ -135,14 +135,20 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
             customContent.setVisibility(View.GONE);
         }
 
-        resetButton.setOnClickListener(v -> {
-            workingPalette = ThemePresets.getById(1).palette.copy();
-            customMode = true;
-            selectedPresetId = 0;
-            presetAdapter.notifyDataSetChanged();
-            slotAdapter.notifyDataSetChanged();
-            persist();
-        });
+        resetButton.setOnClickListener(v ->
+                io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(this)
+                        .setTitle(R.string.theme_reset_custom)
+                        .setMessage(R.string.theme_reset_confirm)
+                        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                            workingPalette = ThemePresets.getById(1).palette.copy();
+                            customMode = true;
+                            selectedPresetId = 0;
+                            presetAdapter.notifyDataSetChanged();
+                            slotAdapter.notifyDataSetChanged();
+                            persist();
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show());
     }
 
     @Override

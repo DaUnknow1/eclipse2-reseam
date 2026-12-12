@@ -1316,6 +1316,16 @@ public class HomeFragment extends Fragment {
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.not_installed_instagram), Toast.LENGTH_SHORT).show();
             return;
         }
+        // Restarting kills the running app: confirm instead of doing it on one tap.
+        io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
+                .setTitle(R.string.home_action_restart)
+                .setMessage(R.string.home_restart_confirm)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> doRestartInstagram(pkg))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void doRestartInstagram(String pkg) {
         setActionEnabled(restartInstagramButton, false);
         setActionEnabled(v6RestartButton, false);
         // The module is not confirmed in the new process until it answers the next ping.
