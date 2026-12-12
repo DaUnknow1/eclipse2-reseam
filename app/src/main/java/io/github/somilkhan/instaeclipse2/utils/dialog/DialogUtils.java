@@ -7,9 +7,11 @@ import android.app.AlertDialog;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.res.ColorStateList;
+import android.animation.ValueAnimator;
 import android.os.Bundle;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -25,7 +27,6 @@ import android.view.Window;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -40,6 +41,7 @@ import io.github.somilkhan.instaeclipse2.mods.devops.config.ConfigManager;
 import io.github.somilkhan.instaeclipse2.mods.ghost.ui.GhostEmojiManager;
 import io.github.somilkhan.instaeclipse2.mods.location.LocationPickerActivity;
 import io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager;
+import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 import io.github.somilkhan.instaeclipse2.utils.core.ModuleActivityLauncher;
 import io.github.somilkhan.instaeclipse2.utils.core.SettingsManager;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
@@ -267,7 +269,11 @@ public class DialogUtils {
         currentDialog = createFullScreenDialog(context, outer);
         int sheetPx = Math.round(context.getResources().getDisplayMetrics().heightPixels * 0.925f);
         outer.setTranslationY(sheetPx);
-        currentDialog.show();
+        if (!showPage(currentDialog)) {
+            currentDialog = previous;
+            outer.setTranslationY(0f);
+            return;
+        }
         outer.animate().translationY(0f)
                 .setDuration(550)
                 .setInterpolator(new android.view.animation.PathInterpolator(0.32f, 0.72f, 0f, 1f))
@@ -565,14 +571,38 @@ public class DialogUtils {
         eclipse.addView(createMenuRow(context, R.drawable.ic_timer, I18n.t(context, R.string.ig_dialog_section_auto_clear_cache), A_TOOLS, () -> showAutoClearCacheSection(context), null, "auto_clear_cache"));
         mainLayout.addView(eclipse);
 
-        // Footer Credit
+        // Footer: prototype .ig-foot credit line, then the centered .ig-close text button.
         TextView footer = new TextView(context);
-        footer.setText("@somilkhan  ·  " + moduleVersion(context));
+        footer.setText(I18n.t(context, R.string.ig_dialog_about_created_by));
         footer.setTextColor(C_TEXT2);
         footer.setTextSize(13);
-        footer.setPadding(16, 26, 16, 8);
+        footer.setPadding(dp(context, 16), dp(context, 24), dp(context, 16), 0);
         footer.setGravity(Gravity.CENTER_HORIZONTAL);
         mainLayout.addView(footer);
+
+        TextView closeText = new TextView(context);
+        closeText.setText(I18n.t(context, R.string.menu_close));
+        closeText.setTextColor(accent());
+        closeText.setTextSize(17);
+        closeText.setTypeface(null, Typeface.BOLD);
+        closeText.setGravity(Gravity.CENTER);
+        closeText.setPadding(dp(context, 26), dp(context, 10), dp(context, 26), dp(context, 10));
+        closeText.setMinHeight(dp(context, 48));
+        closeText.setBackground(rowRipple(context, dp(context, 12)));
+        closeText.setClickable(true);
+        closeText.setFocusable(true);
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        closeLp.gravity = Gravity.CENTER_HORIZONTAL;
+        closeLp.topMargin = dp(context, 26);
+        closeText.setLayoutParams(closeLp);
+        closeText.setOnClickListener(v -> {
+            if (currentDialog != null) {
+                try { currentDialog.dismiss(); } catch (Exception ignored) {}
+                currentDialog = null;
+            }
+        });
+        mainLayout.addView(closeText);
 
         return mainLayout;
     }
@@ -582,10 +612,11 @@ public class DialogUtils {
         TextView header = new TextView(context);
         header.setText(text == null ? "" : text.toUpperCase(java.util.Locale.getDefault()));
         header.setTextColor(C_TEXT2);
-        header.setTextSize(12);
-        header.setTypeface(null, Typeface.BOLD);
-        header.setLetterSpacing(0.08f);
-        header.setPadding(20, 22, 16, 10);
+        // Prototype .group-label: 13sp / 600 / .13em, 32/14 margins.
+        header.setTextSize(13);
+        header.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
+        header.setLetterSpacing(0.13f);
+        header.setPadding(dp(context, 2), dp(context, 32), dp(context, 2), dp(context, 14));
         return header;
     }
 
@@ -597,7 +628,15 @@ public class DialogUtils {
         groupBg.setColor(C_CARD);
         groupBg.setCornerRadius(R_CARD);
         group.setBackground(groupBg);
-        group.setPadding(6, 6, 6, 6);
+        // Prototype .group: no inner padding; rows carry their own 16dp inset.
+        group.setPadding(0, 0, 0, 0);
+        // Prototype .row + .row::before: 1px hairline, inset past the icon column.
+        GradientDrawable divider = new GradientDrawable();
+        divider.setColor(C_HAIRLINE);
+        divider.setSize(1, Math.max(1, dp(context, 1)));
+        group.setDividerDrawable(new android.graphics.drawable.InsetDrawable(
+                divider, dp(context, 61), 0, 0, 0));
+        group.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
         return group;
     }
 
@@ -886,12 +925,15 @@ public class DialogUtils {
         title.setText(stripEdgeEmoji(labelWithEmoji));
         title.setTextColor(C_TEXT);
         title.setTextSize(16);
+        // Prototype .row-title: 16sp / 550 / -.01em.
+        title.setTypeface(Typeface.create(Typeface.DEFAULT, 550, false));
+        title.setLetterSpacing(-0.01f);
         TextView descView = null;
         if (desc != null && !desc.isEmpty()) {
             descView = new TextView(context);
             descView.setText(desc);
             descView.setTextColor(C_TEXT2);
-            descView.setTextSize(13);
+            descView.setTextSize(13.5f);
         }
         TextView count = null;
         if (subtitleText != null) {
@@ -938,7 +980,8 @@ public class DialogUtils {
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(context, 8), dp(context, 10), dp(context, 8), dp(context, 10));
+        // Prototype .row: 15px 16px padding, 13dp icon gap.
+        row.setPadding(dp(context, 16), dp(context, 15), dp(context, 16), dp(context, 15));
         row.setClickable(true);
         row.setFocusable(true);
         row.setMinimumHeight(dp(context, 56));
@@ -976,7 +1019,8 @@ public class DialogUtils {
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(context, 8), dp(context, 9), dp(context, 10), dp(context, 9));
+        // Same prototype .row metrics as the main-menu rows (15/16 padding).
+        row.setPadding(dp(context, 16), dp(context, 15), dp(context, 16), dp(context, 15));
         row.setClickable(true);
         row.setFocusable(true);
         row.setMinimumHeight(dp(context, 48)); // touch target (A10 / Phase 4)
@@ -993,7 +1037,7 @@ public class DialogUtils {
             texts.addView(labelView);
             TextView sub = new TextView(context);
             sub.setText(subtitleText);
-            sub.setTextSize(12);
+            sub.setTextSize(13.5f);
             boolean off = subtitleText.equals(I18n.t(context, R.string.feat_count_off));
             // accent text kept readable on the card (WCAG AA 4.5:1)
             sub.setTextColor(off ? C_TEXT2 : io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ensure(
@@ -3994,16 +4038,18 @@ public class DialogUtils {
             if (event.getAction() == android.view.KeyEvent.ACTION_UP && !event.isCanceled()) backBtn.performClick();
             return true;
         });
-        currentDialog.show();
+        if (!showPage(currentDialog)) {
+            currentSectionTitle = null;
+            return;
+        }
         // Swap after the new page is up, so opening a section never flashes the app behind it.
         if (toHide != null) toHide.hide();
         if (toDismiss != null) { try { toDismiss.dismiss(); } catch (Exception ignored) {} }
     }
 
 
-    @SuppressLint("UseSwitchCompatOrMaterialCode")
     private static class ToggleRow extends LinearLayout {
-        private final Switch toggle;
+        private final PillSwitch toggle;
         private final TextView labelView;
         // The row's own listener (replaceable / clearable) plus extra observers that always run
         // after it, e.g. a master switch keeping itself in sync (see addMasterGroup).
@@ -4040,14 +4086,7 @@ public class DialogUtils {
             LayoutParams lp = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
             labelView.setLayoutParams(lp);
 
-            toggle = new Switch(context);
-            toggle.setChecked(checked);
-            toggle.setThumbTintList(new ColorStateList(
-                    new int[][]{new int[]{-android.R.attr.state_enabled}, new int[]{android.R.attr.state_checked}, new int[]{}},
-                    new int[]{Color.parseColor("#555555"), accent(), Color.parseColor("#FFFFFF")}));
-            toggle.setTrackTintList(new ColorStateList(
-                    new int[][]{new int[]{-android.R.attr.state_enabled}, new int[]{android.R.attr.state_checked}, new int[]{}},
-                    new int[]{Color.parseColor("#777777"), (accent() & 0x00FFFFFF) | 0x66000000, Color.parseColor("#CFD8DC")}));
+            toggle = new PillSwitch(context, checked);
             toggle.setClickable(false);
             toggle.setFocusable(false);
             toggle.setOnCheckedChangeListener((b, c) -> {
@@ -4108,6 +4147,81 @@ public class DialogUtils {
         }
     }
 
+    /**
+     * Prototype .switch: 52x32dp pill, 27dp knob (33dp while pressed), 19dp checked travel.
+     * Extends {@link CompoundButton} on purpose: checked state, change listeners, master-group
+     * sync and TalkBack's checked semantics stay the platform control's, only the drawing differs.
+     */
+    private static final class PillSwitch extends CompoundButton {
+        private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint knobPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float knobT; // 0 = off, 1 = on
+        private ValueAnimator animator;
+
+        PillSwitch(Context context, boolean checked) {
+            super(context);
+            setBackground(null);
+            setPadding(0, 0, 0, 0);
+            setMinWidth(0);
+            setMinHeight(0);
+            super.setChecked(checked);
+            knobT = checked ? 1f : 0f;
+        }
+
+        @Override public CharSequence getAccessibilityClassName() {
+            return "android.widget.Switch"; // TalkBack: "switch, on/off"
+        }
+
+        @Override protected void onMeasure(int widthSpec, int heightSpec) {
+            setMeasuredDimension(resolveSize(dp(getContext(), 52), widthSpec),
+                    resolveSize(dp(getContext(), 32), heightSpec));
+        }
+
+        @Override public void setChecked(boolean checked) {
+            boolean changed = isChecked() != checked;
+            super.setChecked(checked);
+            if (changed) animateKnob(checked ? 1f : 0f);
+        }
+
+        private void animateKnob(float target) {
+            if (animator != null) animator.cancel();
+            if (Motion.reduceMotion()) {
+                knobT = target;
+                invalidate();
+                return;
+            }
+            animator = ValueAnimator.ofFloat(knobT, target);
+            animator.setDuration(420);
+            animator.setInterpolator(Motion.SPRING);
+            animator.addUpdateListener(a -> { knobT = (float) a.getAnimatedValue(); invalidate(); });
+            animator.start();
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            float w = getWidth(), h = getHeight(), r = h / 2f;
+            trackPaint.setColor(!isEnabled() ? C_HAIRLINE : isChecked() ? accent() : C_PRESSED);
+            canvas.drawRoundRect(0, 0, w, h, r, r, trackPaint);
+
+            float knobH = dp(getContext(), 27);
+            float knobW = isPressed() ? dp(getContext(), 33) : knobH;
+            float top = (h - knobH) / 2f;
+            float travel = w - dp(getContext(), 3) * 2 - knobW;
+            float left = dp(getContext(), 3) + travel * knobT;
+            knobPaint.setColor(isEnabled() ? C_TEXT : C_TEXT2);
+            canvas.drawRoundRect(left, top, left + knobW, top + knobH, knobH / 2f, knobH / 2f, knobPaint);
+        }
+
+        @Override protected void drawableStateChanged() {
+            super.drawableStateChanged();
+            invalidate();
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            if (animator != null) { animator.cancel(); animator = null; }
+            super.onDetachedFromWindow();
+        }
+    }
+
     private static ToggleRow createSwitch(Context context, String label, boolean defaultState) {
         return new ToggleRow(context, label, defaultState);
     }
@@ -4133,11 +4247,12 @@ public class DialogUtils {
         int iconPad = dp(context, 8);
         iconView.setPadding(iconPad, iconPad, iconPad, iconPad);
         GradientDrawable chipBg = new GradientDrawable();
-        chipBg.setColor((accent & 0x00FFFFFF) | 0x33000000);
-        chipBg.setCornerRadius(12);
+        // Prototype .row-icon: neutral tile (the icon keeps the section accent as identity).
+        chipBg.setColor(C_PRESSED);
+        chipBg.setCornerRadius(dp(context, 11));
         iconView.setBackground(chipBg);
         LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36));
-        iconLp.rightMargin = dp(context, 14);
+        iconLp.rightMargin = dp(context, 13);
         iconView.setLayoutParams(iconLp);
         return iconView;
     }
@@ -4285,6 +4400,19 @@ public class DialogUtils {
     }
 
     /** Full-page window (main menu and section pages): fills the screen, content below the status bar. */
+    /** Shows a menu page; a failure must never leave the static menu state on a dead dialog. */
+    private static boolean showPage(AlertDialog dialog) {
+        try {
+            dialog.show();
+            return true;
+        } catch (Throwable t) {
+            try { dialog.dismiss(); } catch (Throwable ignored) { }
+            android.util.Log.e("Eclipse2", "menu page failed to show", t);
+            if (currentDialog == dialog) currentDialog = null;
+            return false;
+        }
+    }
+
     private static AlertDialog createFullScreenDialog(Context context, View contentView) {
         AlertDialog dialog = new AlertDialog(context, android.R.style.Theme_DeviceDefault_NoActionBar) {
             @Override
