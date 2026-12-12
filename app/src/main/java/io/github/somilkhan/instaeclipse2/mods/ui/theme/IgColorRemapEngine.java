@@ -31,8 +31,6 @@ public final class IgColorRemapEngine {
     // Light theme in light mode: resource id -> corrected color for name-mapped resources whose slot
     // would flip ink/paper (see keepLightPolarity). Null when not in that mode.
     private static volatile SparseIntArray resPolarityFix;
-    private static final java.util.concurrent.atomic.AtomicInteger moduleUiDepth =
-            new java.util.concurrent.atomic.AtomicInteger();
 
     private static volatile int fuzzyBg, fuzzySurface, fuzzyPrimary, fuzzySecondary, fuzzyButton, fuzzyLink, fuzzyDestructive;
     private static volatile boolean fuzzyDarkTheme;
@@ -40,19 +38,7 @@ public final class IgColorRemapEngine {
     private IgColorRemapEngine() {}
 
     public static boolean isBypassing() {
-        return BYPASS_DEPTH.get() > 0 || moduleUiDepth.get() > 0;
-    }
-
-    public static int getModuleUiDepth() {
-        return moduleUiDepth.get();
-    }
-
-    public static boolean shouldSkipRemap(Object hookTarget) {
-        return isBypassing() || isModuleUiTarget(hookTarget);
-    }
-
-    public static boolean isModuleUiTarget(Object target) {
-        return target instanceof View && isModuleUiView((View) target);
+        return BYPASS_DEPTH.get() > 0;
     }
 
     public static boolean isModuleUiView(View view) {
@@ -62,31 +48,9 @@ public final class IgColorRemapEngine {
         return false;
     }
 
-    public static void markModuleDialogView(View view) {
-        if (view != null) view.setTag(R.id.tag_module_dialog_root, Boolean.TRUE);
-    }
-
     private static View parentView(View view) {
         Object parent = view.getParent();
         return parent instanceof View ? (View) parent : null;
-    }
-
-    public static void enterModuleUi() {
-        moduleUiDepth.incrementAndGet();
-    }
-
-    public static void leaveModuleUi() {
-        moduleUiDepth.updateAndGet(d -> d > 0 ? d - 1 : 0);
-    }
-
-    public static void withBypass(Runnable action) {
-        int depth = BYPASS_DEPTH.get() + 1;
-        BYPASS_DEPTH.set(depth);
-        try {
-            action.run();
-        } finally {
-            BYPASS_DEPTH.set(depth - 1);
-        }
     }
 
     private static void enterBypass() {

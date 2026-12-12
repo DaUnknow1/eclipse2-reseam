@@ -16,7 +16,6 @@
     <string name="ie_hidden_save_failed">Could not save hidden-chat state. Nothing was changed.</string>
     <string name="ie_chat_features_disabled">Enable Hide Specific Chats or Keep Unsent Messages to use these actions.</string>
     <string name="ie_hidden_legacy">Unassigned legacy entries are preserved. They are not applied to any account. Open each intended conversation and hide it again to associate it safely.</string>
-    <string name="ie_account_unresolved">Could not identify the current account. No hidden-chat state was changed.</string>
     <string name="ie_download_quality">Download quality</string>
     <string name="ie_download_best">Best</string>
     <string name="ie_download_compatibility">Prefer videos that play everywhere</string>
@@ -34,7 +33,6 @@
     <string name="ie_download_item">Item %1$d</string>
     <string name="ie_download_ceiling">Best, up to %1$dp</string>
     <string name="ie_hidden_state_unavailable">Hidden-chat state could not be read. The saved file is preserved; no new changes will be made.</string>
-    <string name="ie_chat_gesture_hint">Long-press the conversation title, then choose Hide this chat. If unavailable, enable Show Hide Chat button and return to the chat. Current chat actions works only while that chat stays open behind these settings. Both header buttons are off by default and controlled independently. Hiding only filters supported inbox lists; search, notifications, sharing suggestions and direct entry may still expose chats.</string>
     <string name="ie_save_video_frame">Save video frame</string>
     <string name="ie_download_video">Download video</string>
     <string name="ie_frame_help">Choose a frame with the slider. Only the full-resolution PNG is saved; the temporary video is removed when you save or close.</string>

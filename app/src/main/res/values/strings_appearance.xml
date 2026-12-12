@@ -2,13 +2,11 @@
 <resources>
     <!-- Appearance studio (Help tab, companion app only; never synced to Instagram). -->
     <string name="appearance_title">Appearance</string>
-    <string name="appearance_preview_cd">Appearance preview</string>
     <string name="appearance_style">App style</string>
     <string name="appearance_style_glass">Glass UI</string>
     <string name="appearance_style_glass_sub">Translucent cards, floating pill, glass switches</string>
     <string name="appearance_style_material">Google Material 3</string>
     <string name="appearance_style_material_sub">Stock Material cards, navigation bar and switches</string>
-    <string name="appearance_interface">Interface</string>
     <string name="appearance_color">Color</string>
     <string name="appearance_palette_eclipse">Eclipse OLED</string>
     <string name="appearance_palette_midnight">Midnight</string>
@@ -27,7 +25,6 @@
     <string name="appearance_palette_mauve">Mauve</string>
     <string name="appearance_palette_teal">Teal</string>
     <string name="appearance_palette_wallpaper">Wallpaper</string>
-    <string name="appearance_glass_blur">Glass blur</string>
     <string name="appearance_nav_labels">Navigation bar labels</string>
     <string name="appearance_nav_labels_sub">Always show labels under icons</string>
     <string name="appearance_dynamic_color">Dynamic color</string>
@@ -59,9 +56,6 @@
     <string name="appearance_interface_size">Interface size</string>
     <string name="appearance_features_view">Features default view</string>
     <string name="appearance_view_list">List</string>
-    <string name="appearance_view_list_sub">One feature per row</string>
     <string name="appearance_view_grid">Grid</string>
-    <string name="appearance_view_grid_sub">Category tiles in two columns</string>
-    <string name="appearance_selected">Selected</string>
     <string name="theme_reset_confirm">Reset your custom colors to the default theme? This cannot be undone.</string>
 </resources>

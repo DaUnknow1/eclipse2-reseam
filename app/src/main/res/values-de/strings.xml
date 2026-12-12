@@ -4,48 +4,28 @@
     <string name="home">Startseite</string>
     <string name="features">Funktionen</string>
     <string name="help">Hilfe</string>
-    <string name="instagram_version">Version</string>
 
     <!-- home -->
-    <string name="module_disabled">Modul ist nicht aktiviert. Bitte aktiviere es.</string>
 	
-	<string name="module_status">Modulstatus:</string>
-    <string name="module_status_disabled">Modulstatus: Deaktiviert</string>
-    <string name="request_enable_module">Bitte aktiviere das Modul im Xposed Installer.</string>
-    <string name="module_status_enabled_no_root">Modulstatus: Aktiviert (Kein Root-Zugriff)</string>
-    <string name="request_enable_root">Root-Zugriff ist für den automatischen Neustart erforderlich. Manueller Neustart nötig.</string>
-    <string name="module_status_enabled">Modulstatus: Aktiviert</string>
-    <string name="module_active">Das Modul ist aktiv und funktioniert.</string>
 
     <string name="checking_instagram">Instagram wird überprüft</string>
     <string name="installed_instagram_version">Instagram ist installiert</string>
     <string name="not_installed_instagram">Instagram ist nicht installiert</string>
-    <string name="error_instagram">Fehler beim Überprüfen des Instagram-Status</string>
 
-    <string name="launch_instagram">Instagram starten</string>
-    <string name="download_apk">APK herunterladen</string>
     <string name="how_to_use">Anleitung</string>
     <string name="usage_instructions">Halte das Suchsymbol gedrückt</string>
     <string name="contributors">Mitwirkende</string>
     <string name="special_thanks">Besonderer Dank</string>
 
     <!-- Don't translate! -->
-    <string name="instagram_logo" translatable="false">Instagram Logo</string>
     <string name="instagram_info">Instagram-Statusdetails</string>
 
     <!-- help -->
-    <string name="help_amp_troubleshooting">Hilfe &amp; Fehlerbehebung</string>
-    <string name="find_updates_and_documentation">Finde Updates und Dokumentation.</string>
     <string name="go_to_github">Zu GitHub</string>
-    <string name="find_support">Support finden.</string>
     <string name="go_to_telegram">Zu Telegram</string>
-    <string name="instaeclipse_telegram_group" translatable="false">InstaEclipse Telegram Group</string>
 
 
     <!-- Don't translate! -->
-    <string name="instaeclipse_github" translatable="false">InstaEclipse GitHub</string>
-    <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">Häufig gestellte Fragen</string>
@@ -60,58 +40,24 @@
     <string name="module_not_working_title">Modul funktioniert immer noch nicht?</string>
 
     <!-- features -->
-    <string name="developer_options">Entwickleroptionen</string>
-    <string name="ghost_mode">Geistermodus</string>
-    <string name="distraction_free">Ablenkungsfrei</string>
-    <string name="remove_ads">Werbung entfernen</string>
-    <string name="remove_analytics">Analytik entfernen</string>
 
-    <string name="enable_disable_all">Alle aktivieren/deaktivieren</string>
 
     <!-- Don't translate! -->
-    <string name="hint" translatable="false">Hint</string>
 
     <!-- ghost -->
-    <string name="ghost_mode_options">Optionen für Geistermodus</string>
-    <string name="typing">Tippstatus</string>
     <string name="story">Story</string>
-    <string name="view_once">Einmal ansehen</string>
     <string name="live">Live</string>
-    <string name="direct_messages">Direktnachrichten</string>
-    <string name="disable_typing">Tippstatus</string>
-    <string name="screen_shot">Screenshot</string>
 
     <!-- developer_options -->
-    <string name="developer_options_guide">Anleitung für Entwickleroptionen</string>
-    <string name="dev_options_version_req">Nur mit Beta-/Alpha-Versionen verwenden!</string>
-    <string name="dev_options_req">Stelle sicher, dass du angemeldet bist!</string>
 
-    <string name="dev_options_1">1. Öffne Instagram und halte die Home-Taste gedrückt.</string>
-    <string name="dev_options_2">2. Gehe zu Entwickleroptionen > MetaConfig Einstellungen &amp; Overrides.</string>
-    <string name="dev_options_3">3. Suche nach „Employee“ und aktiviere folgende Optionen:</string>
-    <string name="dev_options_4">4. Deaktiviere abschließend die Entwickleroptionen im Modul, um App-Abstürze zu vermeiden.</string>
 
 
     <!-- Don't translate! -->
     <string name="is_employee" translatable="false">• is employee</string>
-    <string name="is_employee_or_test_user" translatable="false">• is employee or test user</string>
-    <string name="employee_options" translatable="false">• employee options</string>
 
     <!-- distraction free -->
-    <string name="distraction_free_options">Optionen für ablenkungsfreien Modus</string>
-    <string name="disable_stories">Stories deaktivieren</string>
-    <string name="disable_feed">Feed deaktivieren</string>
-    <string name="disable_reels">Reels deaktivieren</string>
-    <string name="disable_explore">Entdecken deaktivieren</string>
-    <string name="disable_comments">Kommentare deaktivieren</string>
 
     <!-- Miscellaneous -->
-    <string name="misc">Sonstiges</string>
-    <string name="miscellaneous_options">Sonstige Optionen</string>
-    <string name="story_flipping">Story-Wechsel deaktivieren</string>
-    <string name="video_autoplay">Video-Autoplay deaktivieren</string>
-    <string name="follower_toast">Follower-Benachrichtigung anzeigen</string>
-    <string name="hooked_methods_toast">Aktivierte Funktionen anzeigen</string>
 
     <!-- contributor card -->
     <string name="contributor_name">Name des Mitwirkenden</string>
@@ -125,20 +71,15 @@
     <string name="ig_dialog_cancel">Abbrechen</string>
     <string name="ig_dialog_menu_dev_options">Entwickleroptionen</string>
     <string name="ig_dialog_menu_ghost_settings">Geistermodus-Einstellungen</string>
-    <string name="ig_dialog_menu_ad_analytics">Werbung/Analytics blockieren</string>
     <string name="ig_dialog_menu_clean_feed">Sauberer Feed</string>
     <string name="ig_dialog_menu_distraction_free">Ablenkungsfreies Instagram</string>
-    <string name="ig_dialog_menu_misc">Weitere Funktionen</string>
     <string name="ig_dialog_menu_downloader">Downloader</string>
     <string name="ig_dialog_menu_backup_restore">Sichern &amp; Wiederherstellen</string>
     <string name="ig_dialog_menu_about">Über</string>
     <string name="ig_dialog_menu_restart">App neu starten</string>
     <string name="ig_dialog_section_dev_options">Entwickleroptionen</string>
     <string name="ig_dialog_section_ghost_mode">Geistermodus</string>
-    <string name="ig_dialog_section_ad_analytics">Werbung/Analytics blockieren</string>
-    <string name="ig_dialog_section_clean_feed">Sauberer Feed</string>
     <string name="ig_dialog_section_distraction_free">Ablenkungsfreies Instagram</string>
-    <string name="ig_dialog_section_misc">Sonstiges</string>
     <string name="ig_dialog_section_downloader">Downloader</string>
     <string name="ig_dialog_section_downloader_settings">Downloader-Einstellungen</string>
     <string name="ig_dialog_section_backup_restore">Sichern &amp; Wiederherstellen</string>
@@ -267,7 +208,6 @@
     <string name="ig_comment_select_title">Zum Kopieren auswählen</string>
     <string name="ig_comment_copy_selected">Auswahl kopieren</string>
     <string name="ig_toast_comment_copied">✅ In die Zwischenablage kopiert!</string>
-    <string name="ig_dialog_downloader_settings">Downloader-Einstellungen</string>
     <string name="ig_dialog_downloader_posts">Beiträge herunterladen</string>
     <string name="ig_dialog_downloader_stories">Stories herunterladen</string>
     <string name="ig_dialog_downloader_reels">Reels herunterladen</string>
@@ -279,8 +219,6 @@
     <string name="ig_dialog_backup_settings">Einstellungen sichern</string>
     <string name="ig_dialog_restore_settings">Einstellungen wiederherstellen</string>
     <string name="ig_dialog_backup_failed">Backup konnte nicht erstellt werden: %1$s</string>
-    <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
     <string name="ig_dialog_restart_message">⚠️ App-Cache leeren und neu starten?</string>
     <string name="ig_dialog_clear_cache">Hooks-Cache leeren</string>
     <string name="ig_dialog_section_clear_cache">Hooks-Cache leeren</string>
@@ -308,7 +246,6 @@
     <string name="ig_toast_restore_failed">Wiederherstellung fehlgeschlagen: %1$s</string>
 
     <!-- Toast: Download folder -->
-    <string name="ig_toast_download_folder_set">Download-Ordner: %1$s</string>
     <string name="ig_toast_download_folder_updated">Download-Ordner aktualisiert!</string>
     <string name="ig_toast_download_folder_reset">Download-Ordner zurückgesetzt</string>
 
@@ -355,8 +292,6 @@
     <string name="apply_changes">Änderungen übernehmen</string>
 
     <!-- features fragment section headers -->
-    <string name="feat_categories">Kategorien:</string>
-    <string name="feat_tools">Werkzeuge:</string>
     <string name="feat_features">Funktionen:</string>
     <string name="feat_config">Konfiguration:</string>
     <string name="feat_options">Optionen:</string>
@@ -387,7 +322,6 @@
     <string name="ig_update_message">Eine neue Version (%1$s) ist verfügbar. Jetzt aktualisieren?</string>
     <string name="ig_update_button">Aktualisieren</string>
     <string name="ig_update_later">Später</string>
-    <string name="ig_update_error_message">Update-Prüfung fehlgeschlagen. Bitte später erneut versuchen.</string>
     <!-- Custom Theme -->
     <string name="ig_dialog_menu_theme">Individuelles Design</string>
     <string name="theme_title">Individuelles Design</string>
@@ -395,8 +329,6 @@
     <string name="theme_customize">Design anpassen…</string>
     <string name="theme_section_presets">Vorlagen</string>
     <string name="theme_section_custom">Eigene Farben</string>
-    <string name="theme_collapse_section">Abschnitt einklappen</string>
-    <string name="theme_expand_section">Abschnitt ausklappen</string>
     <string name="theme_reset_custom">Auf Standard zurücksetzen</string>
     <string name="theme_saved">Design gespeichert</string>
     <string name="theme_pick_color">Farbe auswählen</string>
@@ -427,20 +359,10 @@
     <string name="feat_group_tools">Werkzeuge</string>
     <string name="ig_dialog_subtitle">Tippe auf einen Bereich, um ihn einzurichten</string>
     <string name="ig_dialog_menu_location">Standort</string>
-    <string name="ig_dialog_menu_quality">Videoqualität</string>
     <string name="logging">Protokolle</string>
-    <string name="logging_clear">Leeren</string>
     <string name="logging_copy">Kopieren</string>
-    <string name="logging_copied">In die Zwischenablage kopiert</string>
-    <string name="logging_companion">Eclipse 2</string>
-    <string name="logging_instagram">Instagram</string>
     <string name="logging_instagram_timeout">Instagram hat nicht rechtzeitig geantwortet. Es werden nur die Eclipse 2-Protokolle angezeigt.</string>
-    <string name="logging_no_target">Installiere zuerst eine unterstützte Instagram-App.</string>
-    <string name="logging_empty_reply">(leerer Puffer – öffne Instagram mit aktiviertem Modul)</string>
-    <string name="logging_placeholder">Noch keine Protokolle geladen.</string>
-    <string name="logging_lines_format">%1$d Zeilen</string>
     <string name="ig_dialog_section_location">Standort</string>
-    <string name="ig_dialog_section_quality">Videoqualität</string>
     <string name="ig_dialog_quality_force_reels">Reels-Qualität erzwingen</string>
     <string name="ig_dialog_quality_auto">Automatisch</string>
     <string name="ig_dialog_quality_360">360p</string>
@@ -455,8 +377,6 @@
     <string name="ig_dialog_location_spoof_enable">GPS-Standort fälschen</string>
     <string name="ig_dialog_location_pick">Standort auf Karte wählen</string>
     <string name="ig_dialog_location_unset">Kein Standort festgelegt</string>
-    <string name="ig_dialog_location_current">Aktuell: %1$.4f, %2$.4f</string>
-    <string name="loc_picker_title">Standort wählen</string>
     <string name="loc_picker_search_hint">Stadt, Adresse oder Ort suchen</string>
     <string name="loc_picker_use">Diesen Standort verwenden</string>
     <string name="loc_picker_search_failed">Standort nicht gefunden</string>
@@ -495,7 +415,6 @@
     <string name="ig_download_choice_title">Herunterladen</string>
     <string name="ig_download_choice_video">Video</string>
     <string name="ig_download_choice_audio">Nur Audio (.m4a)</string>
-    <string name="ig_download_choice_save">Auf Gerät speichern</string>
     <string name="ig_download_choice_copy_image">Bild kopieren</string>
     <string name="ig_dialog_downloader_offer_copy_image">„Bild kopieren“ zum Beitragsmenü hinzufügen</string>
     <string name="ig_toast_copy_image_video">Diese Folie ist ein Video — nichts zu kopieren</string>
@@ -508,8 +427,6 @@
     <string name="ig_hide_chats_empty">Keine verborgenen Chats. Öffne einen Chat und tippe auf die Auge-aus-Schaltfläche, um ihn zu verbergen.</string>
     <string name="ig_hide_chats_unhide">Einblenden</string>
     <string name="ig_hide_chats_hint">Um einen Chat zu verbergen, öffne ihn und tippe in der Kopfzeile auf die Auge-aus-Schaltfläche.</string>
-    <string name="ig_lock_passcode_hint">Lege deinen Code direkt in Instagram fest (öffne das Eclipse 2-Menü → Sperre).</string>
-    <string name="ig_theme_font_hint">Wähle deine Schrift- &amp; Emoji-Dateien direkt in Instagram aus (Eclipse 2-Menü → Individuelles Design).</string>
     <string name="ig_hide_chat_hidden">Chat verborgen – er verschwindet aus deinem Postfach</string>
     <string name="ig_hide_chat_unhidden">Chat wieder eingeblendet</string>
     <string name="ig_hide_chat_no_thread">Dieser Chat konnte nicht erkannt werden</string>
@@ -518,7 +435,6 @@
     <string name="ig_story_cache_view">Zwischengespeicherte Stories ansehen</string>
     <string name="ig_story_cache_empty">Noch keine zwischengespeicherten Stories. Aktiviere dies und sieh dir einige Stories an – sie werden hier 24 Stunden lang aufbewahrt.</string>
     <string name="ig_story_cache_clear">Zwischengespeicherte Stories löschen</string>
-    <string name="ig_story_cache_count">%1$d zwischengespeicherte Stories</string>
     <string name="ig_story_cache_saving">Zwischengespeicherte Story wird gespeichert…</string>
     <string name="ig_story_cache_saved">Zwischengespeicherte Story gespeichert</string>
     <string name="ig_story_cache_save_fail">Zwischengespeicherte Story konnte nicht gespeichert werden</string>
@@ -535,7 +451,6 @@
     <string name="ig_dialog_unsent_unknown_chat">Unbekannter Chat</string>
     <string name="ig_dialog_clean_feed_hide_threads">Threads-Vorschläge verbergen</string>
     <string name="ig_dialog_clean_feed_hide_liked">Bereits gelikte Beiträge verbergen</string>
-    <string name="ig_nav_settings_title">Navigationseinstellungen</string>
     <string name="ig_nav_name_home">Startseite</string>
     <string name="ig_nav_name_reels">Reels</string>
     <string name="ig_nav_name_create">Erstellen</string>
@@ -543,7 +458,6 @@
     <string name="ig_nav_name_activity">Aktivität</string>
     <string name="ig_nav_name_profile">Profil</string>
     <string name="ig_nav_name_search">Suche</string>
-    <string name="ig_nav_tabs_title">Navigations-Tabs verbergen</string>
     <string name="ig_nav_tab_home">Start-Tab verbergen</string>
     <string name="ig_nav_tab_reels">Reels-Tab verbergen</string>
     <string name="ig_nav_tab_create">Erstellen-Tab verbergen</string>
@@ -600,7 +514,6 @@
     <string name="ig_locked_coll_need_passcode">Lege zuerst einen Code fest: Eclipse 2-Einstellungen in Instagram, Sperre</string>
     <string name="ig_saved_on_profile">Gespeichert-Button in deinem Profil (Instagram neu starten)</string>
     <string name="ig_saved_on_profile_button">Gespeichert</string>
-    <string name="ig_nav_tab_search">Suche</string>
     <string name="ig_nav_tab_order">Tab-Reihenfolge</string>
     <string name="ig_nav_tab_order_hint">Ordne die untere Leiste mit den Pfeilen neu an. Verborgene Tabs behalten ihren Platz. Wird wirksam, sobald du zu Instagram zurückkehrst.</string>
     <string name="ig_nav_tab_order_reset">Zurücksetzen</string>
@@ -611,13 +524,10 @@
     <string name="ig_share_dl_saving">Eclipse 2: %1$d Datei(en) werden gespeichert…</string>
     <string name="ig_share_dl_not_found">Eclipse 2: Beitrag konnte nicht geladen werden</string>
     <string name="ig_thread_menu">Eclipse 2-Chataktionen</string>
-    <string name="ig_unsent_messages">Zurückgezogene Nachrichten</string>
-    <string name="ig_hide_chat_toggle">Chat aus-/einblenden</string>
     <string name="ig_chat_export_working">Geladene Nachrichten werden exportiert…</string>
     <string name="ig_chat_export_done">%1$d Nachrichten nach %2$s exportiert</string>
     <string name="ig_chat_export_load_all">Zuerst den ganzen Chat laden (springt zur ersten Nachricht)</string>
     <string name="ig_chat_export_media">Medien in den Export-Ordner herunterladen</string>
-    <string name="ig_chat_export_media_progress">Medien werden heruntergeladen %1$d/%2$d…</string>
     <string name="ig_chat_export_done_media">%1$d Nachrichten und %2$d Mediendateien nach %3$s exportiert</string>
     <string name="ig_export_media_saved">Export gespeichert — %1$d Mediendatei(en) in %2$s</string>
     <string name="ig_feat_edit_history">Bearbeitungsverlauf</string>
@@ -633,7 +543,6 @@
     <string name="ig_media_info_copy">Kopieren</string>
     <string name="ig_dialog_misc_comment_search">Kommentare durchsuchen</string>
     <string name="ig_comment_search">Kommentare suchen</string>
-    <string name="ig_comment_search_hint">%1$d geladene Kommentare durchsuchen</string>
     <string name="ig_comment_search_load_all">Alle laden</string>
     <string name="ig_comment_search_stop">Stopp</string>
     <string name="ig_comment_search_field_hint">Nach Name oder Wörtern suchen</string>
@@ -683,10 +592,4 @@ Bleibe auf diesem Bildschirm, bis es fertig ist.</string>
     <string name="ig_dialog_confirm_follow">Vor dem Folgen nachfragen</string>
     <string name="ig_dialog_confirm_unfollow">Vor dem Entfolgen oder Zurückziehen einer Anfrage nachfragen</string>
     <string name="ig_confirm_follow_title">Diesem Profil folgen?</string>
-    <string name="ig_confirm_unfollow_title">Diesem Profil nicht mehr folgen?</string>
-    <string name="ig_confirm_cancel_request_title">Folgeanfrage zurückziehen?</string>
-    <string name="ig_confirm_follow_action">Folgen</string>
-    <string name="ig_confirm_unfollow_action">Nicht mehr folgen</string>
-    <string name="ig_confirm_cancel_request_action">Zurückziehen</string>
-    <string name="ig_confirm_follow_keep">Nicht jetzt</string>
 </resources>

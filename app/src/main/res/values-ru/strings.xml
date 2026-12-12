@@ -7,27 +7,15 @@
     <string name="help">Помощь</string>
 
     <!-- home -->
-    <string name="instagram_version">Версия</string>
-    <string name="module_disabled">Модуль не включен. Пожалуйста включите его.</string>
 
-    <string name="module_status">Статус модуля:</string>
 
-    <string name="module_status_disabled">Статус модуля: Выключен</string>
-    <string name="request_enable_module">Пожалуйста включите модуль в Xposed Installer.</string>
 
-    <string name="module_status_enabled_no_root">Статус модуля: Включен (Без рут доступа)</string>
-    <string name="request_enable_root">Рут доступ требуется для авто-перезагрузки. Требуется ручная перезагрузка.</string>
 
-    <string name="module_status_enabled">Статус модуля: Включен</string>
-    <string name="module_active">Модуль включен и работает.</string>
 
     <string name="checking_instagram">Проверка Instagram</string>
     <string name="installed_instagram_version">Instagram установлен - Версия: </string>
     <string name="not_installed_instagram">Instagram не установлен.</string>
-    <string name="error_instagram">Ошибка проверки статуса Instagram.</string>
 
-    <string name="launch_instagram">Запустить Instagram</string>
-    <string name="download_apk">Скачать APK</string>
     <string name="how_to_use">Как использовать</string>
     <string name="module_not_working_title">Модуль всё ещё не работает?</string>
 
@@ -38,15 +26,10 @@
     <!-- Don't translate! -->
 
     <!-- help -->
-    <string name="help_amp_troubleshooting">Помощь &amp; Поддержка</string>
-    <string name="find_updates_and_documentation">Найти обновления и документацию.</string>
     <string name="go_to_github">Перейти в GitHub</string>
-    <string name="find_support">Найти поддержку.</string>
     <string name="go_to_telegram">Перейти в Telegram</string>
 
     <!-- Don't translate! -->
-    <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">Часто задаваемые вопросы (FAQ)</string>
@@ -58,58 +41,27 @@
     <string name="faq_6">6. Режим Без Отвлечений включен, но контент все еще присуствует?\n- Остановите Instagram и очистите кэш.</string>
 
     <!-- features -->
-    <string name="developer_options">Режим Разработчика</string>
-    <string name="ghost_mode">Режим Призрака</string>
-    <string name="distraction_free">Режим Без Отвлечений</string>
-    <string name="remove_ads">Убрать рекламу</string>
-    <string name="remove_analytics">Убрать аналитику</string>
 
-    <string name="enable_disable_all">Включить/Выключить все</string>
 
     <!-- Don't translate! -->
 
     <!-- ghost -->
-    <string name="ghost_mode_options">Настройки Режима Призрака</string>
-    <string name="typing">Печатание</string>
     <string name="story">История</string>
-    <string name="view_once">Просмотреть один раз</string>
     <string name="live">Прямой эфир</string>
-    <string name="direct_messages">Личные сообщения</string>
-    <string name="disable_typing">Не отправлять "печатает"</string>
 
     <!-- developer_options -->
-    <string name="screen_shot">Скриншот</string>
-    <string name="developer_options_guide">Инструкция для Режима Разработчика</string>
-    <string name="dev_options_version_req">Используйте только с Alpha/Beta версиями!</string>
-    <string name="dev_options_req">Убидитесь, что вы вошли в аккаунт!</string>
 
-    <string name="dev_options_1">1. Откройте Instagram и удерживайте кнопку с Домиком.</string>
-    <string name="dev_options_2">2. Перейдите в Developer Options > MetaConfig Settings &amp; Overrides.</string>
-    <string name="dev_options_3">3. Найдите \'Employee\' и включите следующие опции:</string>
-    <string name="dev_options_4">4. И наконец, выключите Режим Разработчика в модуле, чтобы Instagram не вылетал.</string>
 
     <!-- Don't translate! -->
 
     <!-- distraction free -->
-    <string name="distraction_free_options">Настройки Режима Без Отвлечений</string>
-    <string name="disable_stories">Выключить Истории</string>
-    <string name="disable_feed">Выключить Ленту</string>
-    <string name="disable_reels">Выключить Reels</string>
-    <string name="disable_explore">Выключить Explore</string>
-    <string name="disable_comments">Выключить Комментарии</string>
 
     <!-- Miscellaneous -->
-    <string name="misc">Разное</string>
-    <string name="miscellaneous_options">Дополнительные параметры</string>
-    <string name="story_flipping">Отключить пролистывание историй</string>
-    <string name="video_autoplay">Отключить автоматическое воспроизведение видео</string>
 
     <!-- contributor card -->
-    <string name="hooked_methods_toast">Активированные функции</string>
     <string name="contributor_name">Имя участника</string>
 
     <!-- Toast -->
-    <string name="follower_toast">Статус подписки</string>
 
     <!-- Dialog strings -->
     <string name="ig_dialog_close">Закрыть</string>
@@ -120,20 +72,15 @@
     <string name="ig_dialog_cancel">Отмена</string>
     <string name="ig_dialog_menu_dev_options">Параметры разработчика</string>
     <string name="ig_dialog_menu_ghost_settings">Настройки режима призрака</string>
-    <string name="ig_dialog_menu_ad_analytics">Блокировка рекламы/аналитики</string>
     <string name="ig_dialog_menu_clean_feed">Чистая лента</string>
     <string name="ig_dialog_menu_distraction_free">Instagram без отвлечений</string>
-    <string name="ig_dialog_menu_misc">Прочие функции</string>
     <string name="ig_dialog_menu_downloader">Загрузчик</string>
     <string name="ig_dialog_menu_backup_restore">Резервное копирование</string>
     <string name="ig_dialog_menu_about">О приложении</string>
     <string name="ig_dialog_menu_restart">Перезапустить приложение</string>
     <string name="ig_dialog_section_dev_options">Параметры разработчика</string>
     <string name="ig_dialog_section_ghost_mode">Режим призрака</string>
-    <string name="ig_dialog_section_ad_analytics">Блокировка рекламы/аналитики</string>
-    <string name="ig_dialog_section_clean_feed">Чистая лента</string>
     <string name="ig_dialog_section_distraction_free">Instagram без отвлечений</string>
-    <string name="ig_dialog_section_misc">Прочее</string>
     <string name="ig_dialog_section_downloader">Загрузчик</string>
     <string name="ig_dialog_section_downloader_settings">Настройки загрузчика</string>
     <string name="ig_dialog_section_backup_restore">Резервное копирование</string>
@@ -262,7 +209,6 @@
     <string name="ig_comment_select_title">Выбрать для копирования</string>
     <string name="ig_comment_copy_selected">Копировать выбранное</string>
     <string name="ig_toast_comment_copied">✅ Скопировано в буфер обмена!</string>
-    <string name="ig_dialog_downloader_settings">Настройки загрузчика</string>
     <string name="ig_dialog_downloader_posts">Загружать публикации</string>
     <string name="ig_dialog_downloader_stories">Загружать истории</string>
     <string name="ig_dialog_downloader_reels">Загружать Reels</string>
@@ -274,8 +220,6 @@
     <string name="ig_dialog_backup_settings">Резервное копирование настроек</string>
     <string name="ig_dialog_restore_settings">Восстановить настройки</string>
     <string name="ig_dialog_backup_failed">Не удалось создать резервную копию: %1$s</string>
-    <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
     <string name="ig_dialog_restart_message">⚠️ Очистить кэш приложения и перезапустить?</string>
     <string name="ig_dialog_clear_cache">Очистить кэш хуков</string>
     <string name="ig_dialog_section_clear_cache">Очистить кэш хуков</string>
@@ -303,7 +247,6 @@
     <string name="ig_toast_restore_failed">Ошибка восстановления: %1$s</string>
 
     <!-- Toast: Download folder -->
-    <string name="ig_toast_download_folder_set">Папка загрузок: %1$s</string>
     <string name="ig_toast_download_folder_updated">Папка загрузок обновлена!</string>
     <string name="ig_toast_download_folder_reset">Папка загрузок сброшена до стандартной</string>
 
@@ -350,8 +293,6 @@
     <string name="apply_changes">Применить изменения</string>
 
     <!-- features fragment section headers -->
-    <string name="feat_categories">Категории:</string>
-    <string name="feat_tools">Инструменты:</string>
     <string name="feat_features">Функции:</string>
     <string name="feat_config">Конфигурация:</string>
     <string name="feat_options">Параметры:</string>
@@ -381,7 +322,6 @@
     <string name="ig_update_message">Доступна новая версия (%1$s). Обновить сейчас?</string>
     <string name="ig_update_button">Обновить</string>
     <string name="ig_update_later">Позже</string>
-    <string name="ig_update_error_message">Не удалось проверить обновления. Повторите попытку позже.</string>
     <!-- Custom Theme -->
     <string name="ig_dialog_menu_theme">Своя Тема</string>
     <string name="theme_title">Своя Тема</string>
@@ -389,8 +329,6 @@
     <string name="theme_customize">Настроить Тему…</string>
     <string name="theme_section_presets">Пресеты</string>
     <string name="theme_section_custom">Свои Цвета</string>
-    <string name="theme_collapse_section">Свернуть раздел</string>
-    <string name="theme_expand_section">Развернуть раздел</string>
     <string name="theme_reset_custom">Сбросить по Умолчанию</string>
     <string name="theme_saved">Тема сохранена</string>
     <string name="theme_pick_color">Выберите цвет</string>
@@ -419,20 +357,10 @@
     <string name="feat_group_tools">Инструменты</string>
     <string name="ig_dialog_subtitle">Нажмите на раздел для настройки</string>
     <string name="ig_dialog_menu_location">Местоположение</string>
-    <string name="ig_dialog_menu_quality">Качество видео</string>
     <string name="logging">Логи</string>
-    <string name="logging_clear">Очистить</string>
     <string name="logging_copy">Копировать</string>
-    <string name="logging_copied">Скопировано в буфер обмена</string>
-    <string name="logging_companion">Eclipse 2</string>
-    <string name="logging_instagram">Instagram</string>
     <string name="logging_instagram_timeout">Instagram не ответил вовремя. Показаны только логи Eclipse 2.</string>
-    <string name="logging_no_target">Сначала установите поддерживаемое приложение Instagram.</string>
-    <string name="logging_empty_reply">(буфер пуст — откройте Instagram с включённым модулем)</string>
-    <string name="logging_placeholder">Логи ещё не загружены.</string>
-    <string name="logging_lines_format">%1$d строк</string>
     <string name="ig_dialog_section_location">Местоположение</string>
-    <string name="ig_dialog_section_quality">Качество видео</string>
     <string name="ig_dialog_quality_force_reels">Принудительное качество Reels</string>
     <string name="ig_dialog_quality_auto">Авто</string>
     <string name="ig_dialog_quality_360">360p</string>
@@ -447,8 +375,6 @@
     <string name="ig_dialog_location_spoof_enable">Подменять GPS-местоположение</string>
     <string name="ig_dialog_location_pick">Выбрать место на карте</string>
     <string name="ig_dialog_location_unset">Место не задано</string>
-    <string name="ig_dialog_location_current">Текущее: %1$.4f, %2$.4f</string>
-    <string name="loc_picker_title">Выбор места</string>
     <string name="loc_picker_search_hint">Поиск города, адреса или места</string>
     <string name="loc_picker_use">Использовать это место</string>
     <string name="loc_picker_search_failed">Место не найдено</string>
@@ -487,7 +413,6 @@
     <string name="ig_download_choice_title">Скачать</string>
     <string name="ig_download_choice_video">Видео</string>
     <string name="ig_download_choice_audio">Только аудио (.m4a)</string>
-    <string name="ig_download_choice_save">Сохранить на устройство</string>
     <string name="ig_download_choice_copy_image">Копировать изображение</string>
     <string name="ig_dialog_downloader_offer_copy_image">Добавить «Копировать изображение» в меню публикации</string>
     <string name="ig_toast_copy_image_video">Этот слайд — видео, копировать нечего</string>
@@ -500,8 +425,6 @@
     <string name="ig_hide_chats_empty">Скрытых чатов нет. Откройте чат и нажмите значок перечёркнутого глаза, чтобы скрыть его.</string>
     <string name="ig_hide_chats_unhide">Показать</string>
     <string name="ig_hide_chats_hint">Чтобы скрыть чат, откройте его и нажмите значок перечёркнутого глаза в заголовке беседы.</string>
-    <string name="ig_lock_passcode_hint">Задайте код-пароль прямо в Instagram (откройте меню Eclipse 2 → Блокировка).</string>
-    <string name="ig_theme_font_hint">Выберите файлы шрифта &amp; эмодзи прямо в Instagram (меню Eclipse 2 → Своя Тема).</string>
     <string name="ig_hide_chat_hidden">Чат скрыт — он исчезнет из вашего списка</string>
     <string name="ig_hide_chat_unhidden">Чат снова показан</string>
     <string name="ig_hide_chat_no_thread">Не удалось определить этот чат</string>
@@ -510,7 +433,6 @@
     <string name="ig_story_cache_view">Просмотр кэшированных историй</string>
     <string name="ig_story_cache_empty">Кэшированных историй пока нет. Включите это, затем просмотрите несколько историй — они будут храниться здесь 24 часа.</string>
     <string name="ig_story_cache_clear">Очистить кэшированные истории</string>
-    <string name="ig_story_cache_count">%1$d кэшированных историй</string>
     <string name="ig_story_cache_saving">Сохранение кэшированной истории…</string>
     <string name="ig_story_cache_saved">Кэшированная история сохранена</string>
     <string name="ig_story_cache_save_fail">Не удалось сохранить кэшированную историю</string>
@@ -527,7 +449,6 @@
     <string name="ig_dialog_unsent_unknown_chat">Неизвестный чат</string>
     <string name="ig_dialog_clean_feed_hide_threads">Скрыть рекомендации Threads</string>
     <string name="ig_dialog_clean_feed_hide_liked">Скрывать публикации, которые вам уже понравились</string>
-    <string name="ig_nav_settings_title">Настройки навигации</string>
     <string name="ig_nav_name_home">Главная</string>
     <string name="ig_nav_name_reels">Reels</string>
     <string name="ig_nav_name_create">Создать</string>
@@ -535,7 +456,6 @@
     <string name="ig_nav_name_activity">Активность</string>
     <string name="ig_nav_name_profile">Профиль</string>
     <string name="ig_nav_name_search">Поиск</string>
-    <string name="ig_nav_tabs_title">Скрыть вкладки навигации</string>
     <string name="ig_nav_tab_home">Скрыть вкладку «Главная»</string>
     <string name="ig_nav_tab_reels">Скрыть вкладку Reels</string>
     <string name="ig_nav_tab_create">Скрыть вкладку «Создать»</string>
@@ -591,7 +511,6 @@
     <string name="ig_locked_coll_need_passcode">Сначала задайте код-пароль: настройки Eclipse 2 в Instagram, Блокировка</string>
     <string name="ig_saved_on_profile">Кнопка «Сохранённое» в вашем профиле (перезапустите Instagram)</string>
     <string name="ig_saved_on_profile_button">Сохранённое</string>
-    <string name="ig_nav_tab_search">Поиск</string>
     <string name="ig_nav_tab_order">Порядок вкладок</string>
     <string name="ig_nav_tab_order_hint">Используйте стрелки, чтобы изменить порядок нижней панели. Скрытые вкладки сохраняют своё место. Изменения вступят в силу после возврата в Instagram.</string>
     <string name="ig_nav_tab_order_reset">Сбросить</string>
@@ -602,13 +521,10 @@
     <string name="ig_share_dl_saving">Eclipse 2: сохранение %1$d файл(ов)…</string>
     <string name="ig_share_dl_not_found">Eclipse 2: не удалось загрузить эту публикацию</string>
     <string name="ig_thread_menu">Действия с чатом Eclipse 2</string>
-    <string name="ig_unsent_messages">Неотправленные сообщения</string>
-    <string name="ig_hide_chat_toggle">Скрыть / показать чат</string>
     <string name="ig_chat_export_working">Экспорт загруженных сообщений…</string>
     <string name="ig_chat_export_done">Экспортировано %1$d сообщений в %2$s</string>
     <string name="ig_chat_export_load_all">Сначала загрузите весь чат (переход к первому сообщению)</string>
     <string name="ig_chat_export_media">Скачивать медиа в папку экспорта</string>
-    <string name="ig_chat_export_media_progress">Загрузка медиа %1$d/%2$d…</string>
     <string name="ig_chat_export_done_media">Экспортировано %1$d сообщений и %2$d медиафайлов в %3$s</string>
     <string name="ig_export_media_saved">Экспорт сохранён — %1$d медиафайл(ов) в %2$s</string>
     <string name="ig_feat_edit_history">История правок</string>
@@ -624,7 +540,6 @@
     <string name="ig_media_info_copy">Копировать</string>
     <string name="ig_dialog_misc_comment_search">Поиск по комментариям</string>
     <string name="ig_comment_search">Поиск по комментариям</string>
-    <string name="ig_comment_search_hint">Поиск по %1$d загруженным комментариям</string>
     <string name="ig_comment_search_load_all">Загрузить все</string>
     <string name="ig_comment_search_stop">Остановить</string>
     <string name="ig_comment_search_field_hint">Поиск по имени или словам</string>
@@ -674,10 +589,4 @@
     <string name="ig_dialog_confirm_follow">Спрашивать перед подпиской</string>
     <string name="ig_dialog_confirm_unfollow">Спрашивать перед отпиской или отменой запроса</string>
     <string name="ig_confirm_follow_title">Подписаться на этот профиль?</string>
-    <string name="ig_confirm_unfollow_title">Отписаться от этого профиля?</string>
-    <string name="ig_confirm_cancel_request_title">Отозвать запрос на подписку?</string>
-    <string name="ig_confirm_follow_action">Подписаться</string>
-    <string name="ig_confirm_unfollow_action">Отписаться</string>
-    <string name="ig_confirm_cancel_request_action">Отозвать</string>
-    <string name="ig_confirm_follow_keep">Не сейчас</string>
 </resources>

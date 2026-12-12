@@ -9,10 +9,6 @@
     <string name="home_backup_row">Backup &amp; restore</string>
     <string name="home_backup_row_sub">Settings backup lives in Features</string>
 
-    <string name="home_status_installed">Installed</string>
-    <string name="home_status_not_installed">Not installed</string>
-    <string name="home_status_module_active">Module active</string>
-    <string name="home_status_module_unconfirmed">Module status unconfirmed</string>
     <string name="home_status_version">Version %1$s</string>
     <string name="home_status_no_version">Install Instagram to use Eclipse 2</string>
     <!-- Count of user-facing switches currently on (HomeFragment.countEnabledFeatures);
@@ -28,16 +24,13 @@
 
     <!-- Glass KPI strip (HomeFragment.bindGlassKpis) -->
     <string name="glass_kpi_no_value">\u2014</string>
-    <string name="glass_kpi_delta_older_than">Older than %1$s</string>
 
-    <string name="home_action_launch">Launch</string>
     <string name="home_action_launch_instagram">Launch Instagram</string>
     <string name="home_action_restart">Restart</string>
     <string name="home_action_download">Get APK</string>
     <string name="home_action_launch_eyebrow">Quick action</string>
     <string name="home_action_restart_eyebrow">Instagram</string>
     <string name="home_action_download_eyebrow">Package</string>
-    <string name="home_restart_done">Instagram restarted</string>
 
     <string name="home_shortcuts_edit">Edit shortcuts</string>
     <string name="home_shortcuts_dialog_title">Pin shortcuts</string>
@@ -53,14 +46,11 @@
     <string name="home_compat_value_short">%1$s</string>
 
     <!-- v6 dashboard: big title, Module row + dialog -->
-    <string name="home_dashboard_title">Dashboard</string>
 
     <!-- v6 dashboard (friend design): palette-driven gradient + cards.
          "MyInsta" in the picture is the install's variant label — the real
          label comes from CommonUtils.getVariantLabel (Official for the
          official package). -->
-    <string name="glass_v6_title">Eclipse</string>
-    <string name="glass_v6_edit">Edit</string>
     <string name="glass_v6_open">Open</string>
     <string name="glass_v6_ig_label">Instagram · %1$s</string>
     <string name="glass_v6_ig_plain">Instagram</string>
@@ -70,9 +60,6 @@
     <string name="glass_v6_privacy_on">Privacy on</string>
     <string name="glass_v6_updates_version">Eclipse v%1$s</string>
     <string name="glass_v6_restart">Restart Instagram</string>
-    <string name="glass_v6_dm_seen">DM seen</string>
-    <string name="glass_v6_stories">Stories</string>
-    <string name="glass_v6_ads">Ads</string>
     <string name="glass_v7_detected_apps">Detected Instagram apps \u203a</string>
     <string name="glass_v7_detected_title">Detected Instagram apps</string>
     <string name="glass_v7_detected_none">No supported Instagram app was detected on this device.</string>

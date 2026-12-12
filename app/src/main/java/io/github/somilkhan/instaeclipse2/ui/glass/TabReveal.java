@@ -285,9 +285,11 @@ public final class TabReveal {
             this.cx = cx;
             this.cy = cy;
             // Monochrome Glass: the tab-reveal light ring is ink, not the accent.
+            // Stops vary in alpha (same ink) so the spin in onDraw reads as a moving sheen;
+            // uniform stops made the rotation invisible.
             int accent = Appearance.color(c, io.github.somilkhan.instaeclipse2.R.attr.ieOnSurface);
-            int[] b = {accent, accent, accent};
-            sweep = new SweepGradient(cx, cy, new int[]{b[0], b[1], b[2], b[1], b[0]}, null);
+            int soft = androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 90);
+            sweep = new SweepGradient(cx, cy, new int[]{accent, soft, accent, soft, accent}, null);
             glow.setStyle(Paint.Style.STROKE);
             glow.setStrokeWidth(16f * dp);
             glow.setShader(sweep);

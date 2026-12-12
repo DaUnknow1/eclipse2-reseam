@@ -15,7 +15,6 @@
     <string name="feat_staged_review_discard">Discard</string>
     <string name="feat_staged_review_discard_confirm">Discard all %1$d unapplied changes?</string>
     <string name="feat_apply_count">Apply (%1$d)</string>
-    <string name="feat_status_restart">Restart Instagram to apply</string>
     <string name="feat_download_notifications_title">Allow download notifications?</string>
     <string name="feat_download_notifications_body">Android requires notification permission so download progress can be shown. You can still manage downloads without allowing notifications.</string>
     <string name="feat_download_notifications_denied">Notification permission not granted; download setting was not changed.</string>
