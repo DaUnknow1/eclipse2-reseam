@@ -952,7 +952,7 @@ public class HomeFragment extends Fragment {
         }
 
         // The dashboard's TextViews act as buttons: give TalkBack the right role.
-        for (int id : new int[]{R.id.glass_v6_edit, R.id.glass_v6_open, R.id.glass_v6_checked_on,
+        for (int id : new int[]{R.id.glass_v6_avatar, R.id.glass_v6_open, R.id.glass_v6_checked_on,
                 R.id.glass_v6_detected_apps, R.id.glass_v6_check_now, R.id.glass_v6_backup,
                 R.id.glass_v6_restart, R.id.glass_v6_get_apk}) {
             markAsButton(v6Root.findViewById(id));
@@ -964,16 +964,31 @@ public class HomeFragment extends Fragment {
                 if (activePackage != null) launchPackage(activePackage);
             });
         }
-        // Edit -> Appearance settings. There is no dashboard / Instagram-label
-        // edit surface in the app, so Edit opens the screen that owns the
-        // dashboard's look (style, theme mode, palette) — the same screen
-        // the Features tab's App Appearance entry opens.
-        View edit = v6Root.findViewById(R.id.glass_v6_edit);
-        if (edit != null) {
-            edit.setOnClickListener(v -> {
-                try {
-                    startActivity(new Intent(requireContext(), AppearanceActivity.class));
-                } catch (Throwable ignored) {}
+        // App version under the brand name, from the build (never hard-coded).
+        TextView appVersion = v6Root.findViewById(R.id.glass_v6_app_version);
+        if (appVersion != null) {
+            appVersion.setText(getString(R.string.home_app_version_format,
+                    io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME));
+        }
+        // Avatar chip -> the two things the old Edit pill reached plus About.
+        View avatar = v6Root.findViewById(R.id.glass_v6_avatar);
+        if (avatar != null) {
+            avatar.setOnClickListener(v -> {
+                android.widget.PopupMenu menu = new android.widget.PopupMenu(requireContext(), v);
+                menu.getMenu().add(0, 1, 0, getString(R.string.appearance_title));
+                menu.getMenu().add(0, 2, 1, getString(R.string.ig_dialog_menu_about));
+                menu.setOnMenuItemClickListener(item -> {
+                    if (item.getItemId() == 1) {
+                        try {
+                            startActivity(new Intent(requireContext(), AppearanceActivity.class));
+                        } catch (Throwable ignored) { }
+                    } else {
+                        io.github.somilkhan.instaeclipse2.fragments.FeaturesFragment
+                                .showAboutDialog(HomeFragment.this);
+                    }
+                    return true;
+                });
+                menu.show();
             });
         }
         // Check now -> the Eclipse update check (same as the update row).

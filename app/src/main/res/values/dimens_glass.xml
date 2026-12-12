@@ -200,6 +200,10 @@
     <dimen name="glass_v6_progress_radius">4dp</dimen>
     <!-- v7: Glass header logo tile, same size as Material's home_header_tile. -->
     <dimen name="glass_v7_header_tile_size">40dp</dimen>
+    <dimen name="glass_v6_header_tile_size">46dp</dimen>
+    <dimen name="glass_v6_header_tile_radius">14dp</dimen>
+    <dimen name="glass_v6_header_avatar_size">46dp</dimen>
+    <dimen name="glass_v6_header_version_text_size">12sp</dimen>
     <dimen name="glass_v7_header_glyph_size">24dp</dimen>
     <dimen name="glass_v7_header_tile_gap">12dp</dimen>
     <!-- v8: "How to use" guide card restored to the Glass dashboard

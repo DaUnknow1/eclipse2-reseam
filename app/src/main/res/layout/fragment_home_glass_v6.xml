@@ -27,10 +27,10 @@
 
         <FrameLayout
             android:id="@+id/glass_v6_header_tile"
-            android:layout_width="@dimen/glass_v7_header_tile_size"
-            android:layout_height="@dimen/glass_v7_header_tile_size"
+            android:layout_width="@dimen/glass_v6_header_tile_size"
+            android:layout_height="@dimen/glass_v6_header_tile_size"
             android:layout_marginEnd="@dimen/glass_v7_header_tile_gap"
-            android:background="@drawable/bg_home_logo_circle">
+            android:background="@drawable/bg_home_logo_tile">
 
             <ImageView
                 android:layout_width="@dimen/glass_v7_header_glyph_size"
@@ -41,30 +41,40 @@
                 app:tint="?attr/ieSurface" />
         </FrameLayout>
 
-        <TextView
-            android:id="@+id/glass_v6_title"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:tag="ie_large_title"
-            android:text="@string/glass_v6_title"
-            android:textColor="?attr/ieOnSurface"
-            android:textSize="@dimen/glass_v6_title_text_size"
-            android:textStyle="bold" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/glass_v6_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:tag="ie_large_title"
+                android:text="@string/app_name"
+                android:textColor="?attr/ieOnSurface"
+                android:textSize="@dimen/glass_v6_title_text_size"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/glass_v6_app_version"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/ieOnSurfaceVariant"
+                android:textSize="@dimen/glass_v6_header_version_text_size" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/glass_v6_edit"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/glass_chip_min_height"
-            android:background="@drawable/glass_v6_pill_raised"
+            android:id="@+id/glass_v6_avatar"
+            android:layout_width="@dimen/glass_v6_header_avatar_size"
+            android:layout_height="@dimen/glass_v6_header_avatar_size"
+            android:background="@drawable/bg_home_avatar_circle"
             android:clickable="true"
+            android:contentDescription="@string/home_avatar_desc"
             android:focusable="true"
-            android:paddingStart="@dimen/glass_v6_pill_padding_h"
-            android:paddingTop="@dimen/glass_v6_pill_padding_v"
-            android:paddingEnd="@dimen/glass_v6_pill_padding_h"
-            android:paddingBottom="@dimen/glass_v6_pill_padding_v"
-            android:text="@string/glass_v6_edit"
+            android:gravity="center"
+            android:text="@string/home_avatar_initials"
             android:textColor="?attr/ieOnSurface"
             android:textSize="@dimen/glass_v6_pill_text_size" />
     </LinearLayout>
@@ -209,11 +219,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/glass_v6_section_gap"
+        android:baselineAligned="false"
         android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="fill_vertical"
             android:layout_weight="1"
             android:background="@drawable/glass_v6_card_dark"
             android:orientation="vertical"
@@ -247,7 +259,8 @@
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="fill_vertical"
             android:layout_weight="1"
             android:background="@drawable/glass_v6_card_accent"
             android:orientation="vertical"

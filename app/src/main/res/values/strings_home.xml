@@ -79,4 +79,7 @@
     <string name="glass_v6_toggle_typing">Hide typing</string>
     <string name="glass_v6_toggle_stories">Hide stories</string>
     <string name="glass_v6_toggle_ads">Block ads</string>
+    <string name="home_app_version_format">Version %1$s</string>
+    <string name="home_avatar_initials" translatable="false">E2</string>
+    <string name="home_avatar_desc">Appearance and about</string>
 </resources>
