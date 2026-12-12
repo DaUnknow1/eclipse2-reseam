@@ -89,8 +89,21 @@ public class DialogUtils {
 
         LinearLayout outer = new LinearLayout(context);
         outer.setOrientation(LinearLayout.VERTICAL);
-        outer.setBackgroundColor(C_SHEET);
+        // Prototype .ig-sheet: 30dp top corners and a grab handle.
+        GradientDrawable sheetBg = new GradientDrawable();
+        sheetBg.setColor(C_SHEET);
+        float sheetR = dp(context, 30);
+        sheetBg.setCornerRadii(new float[]{sheetR, sheetR, sheetR, sheetR, 0, 0, 0, 0});
+        outer.setBackground(sheetBg);
         outer.setFitsSystemWindows(true);
+
+        View grab = new View(context);
+        grab.setBackground(roundedColor((C_TEXT2 & 0x00FFFFFF) | 0x99000000, dp(context, 3)));
+        LinearLayout.LayoutParams grabLp = new LinearLayout.LayoutParams(dp(context, 42), dp(context, 5));
+        grabLp.gravity = Gravity.CENTER_HORIZONTAL;
+        grabLp.topMargin = dp(context, 10);
+        grab.setLayoutParams(grabLp);
+        outer.addView(grab);
 
         // Top bar: close arrow, title with version chip, Support (community) button.
         LinearLayout top = new LinearLayout(context);
@@ -212,7 +225,13 @@ public class DialogUtils {
         // Show the new page first, then drop the old one: no blank frame between pages.
         AlertDialog previous = currentDialog;
         currentDialog = createFullScreenDialog(context, outer);
+        int sheetPx = Math.round(context.getResources().getDisplayMetrics().heightPixels * 0.925f);
+        outer.setTranslationY(sheetPx);
         currentDialog.show();
+        outer.animate().translationY(0f)
+                .setDuration(550)
+                .setInterpolator(new android.view.animation.PathInterpolator(0.32f, 0.72f, 0f, 1f))
+                .start();
         if (previous != null) { try { previous.dismiss(); } catch (Exception ignored) {} }
         mainScroll = new java.lang.ref.WeakReference<>(scrollView);
         final int restore = mainScrollY;
@@ -4238,6 +4257,12 @@ public class DialogUtils {
                     w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM
                             | android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
                     w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+                    // Prototype .ig-sheet: rises from the bottom, 92.5% tall, 30dp top corners.
+                    w.setGravity(android.view.Gravity.BOTTOM);
+                    int sheetH = Math.round(context.getResources().getDisplayMetrics().heightPixels * 0.925f);
+                    w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, sheetH);
+                    w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                    w.setDimAmount(0.45f);
                 }
             }
         };
