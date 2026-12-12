@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+## 1.0.0 (versionCode 27) — for Instagram 457.0.0.55.73
+
+First 1.0.0 release. This section carries forward the 0.10.0 material below, with the
+release identity corrected to `1.0.0` (versionCode 27). On-device validation is still
+in progress; see "Known device status" — this release does not claim every feature
+was verified on a device.
+
+### Highlights
+
+- **Modern Xposed framework:** migrated to libxposed API 102. Requires an LSPosed build with API 102 support.
+- **Redesigned Eclipse menu:** full-page layout, search, List/Grid view, section descriptions and counts, plus pinned Backup, About and Advanced actions.
+- **More control over Instagram:** new privacy, feed, profile, messaging and gesture options. All new switches are off by default.
+- **Companion app updater:** check releases from Help → About, read release notes before downloading, choose stable or pre-release updates, and track or cancel downloads. Downloads are checked for integrity, package, version and signing certificate before Android's install confirmation.
+- **Community links:** quick access to the GitHub repository and Telegram group from Help.
+
+### Compatibility
+
+- Instagram **457.0.0.55.73**
+- Requires an LSPosed build that supports **libxposed API 102**.
+- Full feature parity with other modules is not claimed. See the parity document for scope and remaining work.
+
+### Known device status
+
+- **Story ring colour — FAIL (device-confirmed):** story tray rings stay Instagram's pink/white despite the custom ring colour setting being set. The current hooks do not reach the node that draws the rings.
+- **Home feed load — triage pending (device-confirmed symptom):** in one device session, home feed posts never rendered (skeleton placeholders through scroll and pull-to-refresh, while the story tray and profile loaded). Whether this is the module or the account/server side is not yet isolated; a flag-by-flag triage is scheduled. Do not treat feed features as device-verified until that triage closes.
+- **Profile "download all posts" — ANR (device-confirmed):** collecting posts for a profile could freeze Instagram ("isn't responding"). This is a known issue, not fixed by this release identity change; a fix is planned separately.
+- **Still to verify on device:** Instagram hook behavior, injected menu actions, diagnostics and the updater's download, verification and installation flow.
+
 ## 0.10.0 (versionCode 25) — for Instagram 457.0.0.55.73
 
 > **Beta release.** CI build and offline compatibility checks passed (776 unit tests). On-device validation is still in progress: the Help → About updater entry and Update Manager screen have been verified on a POCO device; Instagram-side hooks and the updater's download/install flow still need testing.

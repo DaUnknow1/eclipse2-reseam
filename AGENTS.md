@@ -45,7 +45,7 @@ Dual Xposed backend: legacy API 82 + modern 102 via `xposedcompat/` wrappers.
 
 ## Verification
 - Per-hook verify via `tools/hook-verify`
-- Unit tests must pass (795 baseline)
+- Unit tests: 750 authored `@Test` methods at HEAD `355f6650` (116 files); 743 runnable on aarch64 after the build's own 7 exclusions (`app/build.gradle:89-99`); baseline run on ARM: 632 passed, 109 ARM-blocked (Robolectric/conscrypt `UnsatisfiedLinkError: libc.so.6`), 2 skipped. A full pass claim requires an x86_64/CI machine where the Robolectric native helper loads. Counts must not regress on a machine where they can run.
 - `assembleDebug` must succeed
 - Parity gate: every Coldberg feature mapped to Eclipse 2 equivalent
 
