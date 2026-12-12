@@ -3,7 +3,9 @@
   Lint baseline -- MissingTranslation ONLY (plan B7 in docs/audit/master-fix-plan-1.0.0.md).
   Why: 947 default strings x 19 locale folders; Android falls back to English for a
   missing locale string at runtime, so users are not broken. This file pins the
-  current translation debt (629 entries) instead of translating the bulk for 1.0.0.
+  current translation debt (471 entries; 158 pins whose strings were
+  removed from the default values were pruned for 1.0.0 and re-verified
+  by a lint rerun) instead of translating the bulk for 1.0.0.
   Scope: MissingTranslation entries only; no other check id is baselined here.
   Expiry: a NEW untranslated string fails the build. Regenerate only in a reviewed
   commit that re-counts the delta -- never silently to hide a new miss.
@@ -161,16 +163,6 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;ig_dialog_copy_profile_username&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_dialog_copy_profile_username&quot;>Copy username on profile long-press&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="522"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;ig_menu_search_hint&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;ig_menu_search_hint&quot;>Search settings&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -187,46 +179,6 @@
         <location
             file="src/main/res/values/strings.xml"
             line="538"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ie_clone_section&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ie_clone_section&quot;>Clone apps&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="766"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ie_clone_hint&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ie_clone_hint&quot;>Clones are signed by their makers, not by Instagram. Trust one to give it live settings sync, downloads to your folder and config import. Its signing key is pinned: if it changes, trust it again.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="767"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ie_clone_trusted&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ie_clone_trusted&quot;>Trusted · %1$s&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="768"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ie_clone_not_trusted&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ie_clone_not_trusted&quot;>Not trusted · %1$s&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="769"
             column="13"/>
     </issue>
     <issue
@@ -277,56 +229,6 @@
         <location
             file="src/main/res/values/strings.xml"
             line="774"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ie_crash_reports_section&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ie_crash_reports_section&quot;>Crash reports&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="775"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ie_crash_reports&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ie_crash_reports&quot;>Save a report when Instagram crashes&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="776"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ie_crash_reports_hint&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ie_crash_reports_hint&quot;>Java crashes are saved right away; native crashes and freezes (ANR) on the next Instagram start. Includes the stack trace and the last Eclipse 2 log lines.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="777"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ie_crash_folder_default&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ie_crash_folder_default&quot;>Folder: same as download folder&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="778"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ie_crash_folder_reset&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ie_crash_folder_reset&quot;>Use download folder&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="779"
             column="13"/>
     </issue>
     <issue
@@ -1821,72 +1723,12 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;iv_info&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;iv_info&quot;>Info&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="937"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;menu_quality&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;menu_quality&quot;>Quality&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
             line="938"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;check_updates_button&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;check_updates_button&quot;>Check for Updates&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="939"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;issues_button&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;issues_button&quot;>Issues&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="940"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;logs_share&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;logs_share&quot;>Share Logs&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="941"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;logs_share_title&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;logs_share_title&quot;>Share Module Logs&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="942"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;logs_share_subject&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;logs_share_subject&quot;>Eclipse 2 Module Logs&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="943"
             column="13"/>
     </issue>
     <issue
@@ -2041,116 +1883,6 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;background_access_allow&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;background_access_allow&quot;>Allow&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="959"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;background_access_later&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;background_access_later&quot;>Later&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="960"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;background_access_message&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;background_access_message&quot;>Downloads to your folder are saved by this app, started from Instagram. If the phone keeps it asleep, they go to Download instead. Allow it to run unrestricted. On Samsung also keep it out of Sleeping apps; on Xiaomi turn on Autostart.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="961"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;background_access_title&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;background_access_title&quot;>Let Eclipse 2 run in the background&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="962"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;folder_access_lost_choose&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;folder_access_lost_choose&quot;>Choose folder&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="963"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;folder_access_lost_message&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;folder_access_lost_message&quot;>Eclipse 2 no longer has access to your download folder (this happens after reinstalling or clearing data), so downloads go to Download. Choose the folder again to fix it.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="964"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;folder_access_lost_title&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;folder_access_lost_title&quot;>Choose your download folder again&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="965"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;help_vector_sub&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;help_vector_sub&quot;>Rooted? Use this version&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="966"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;help_vector_title&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;help_vector_title&quot;>Vector (JingMatrix)&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="967"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;home_action_check_updates&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;home_action_check_updates&quot;>Check for updates&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="968"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;home_update_up_to_date&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;home_update_up_to_date&quot;>You\&apos;re up to date.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="969"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;ig_confirm_follow_message&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;ig_confirm_follow_message&quot;>Follow @%1$s?&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -2211,16 +1943,6 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;ig_data_backup&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_data_backup&quot;>Back Up Data (deleted messages, analyzed profiles…)&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="976"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;ig_data_backup_failed&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;ig_data_backup_failed&quot;>Backup failed&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -2241,82 +1963,12 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;ig_data_restore&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_data_restore&quot;>Restore Data&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="979"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;ig_data_restore_done&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;ig_data_restore_done&quot;>Restored %1$d files. Restarting Instagram…&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
             line="980"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_dialog_rescan_message_both&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_dialog_rescan_message_both&quot;>Instagram and Eclipse 2 were updated — the hooks cache was cleared automatically and Eclipse 2 is re-scanning.\n\nThis can take up to about 5 minutes. With Vector, reboot the device after an Eclipse 2 update so the new module actually loads.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="981"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_dialog_rescan_message_first&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_dialog_rescan_message_first&quot;>Eclipse 2 is scanning this Instagram build for the first time.\n\nThis can take up to about 5 minutes. The “active” counter is only reliable once the scan finishes.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="982"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_dialog_rescan_message_ig&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_dialog_rescan_message_ig&quot;>Instagram was updated — the hooks cache was cleared automatically and Eclipse 2 is re-scanning.\n\nThis can take up to about 5 minutes. The “active” counter is only reliable once the scan finishes.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="983"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_dialog_rescan_message_module&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_dialog_rescan_message_module&quot;>Eclipse 2 was updated — the hooks cache was cleared automatically and is being rebuilt.\n\nThis can take up to about 5 minutes. With Vector, reboot the device after an Eclipse 2 update so the new module actually loads.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="984"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_dialog_rescan_title&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_dialog_rescan_title&quot;>Hooks re-scan&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="985"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_dl_companion_fallback&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_dl_companion_fallback&quot;>Couldn\&apos;t reach the Eclipse 2 app, so this was saved to Download. To use your folder, let Eclipse 2 run in the background: not in Sleeping apps (Samsung), autostart on (Xiaomi), battery unrestricted.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="986"
             column="13"/>
     </issue>
     <issue
@@ -2831,16 +2483,6 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;ig_profile_no_bio&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_profile_no_bio&quot;>This profile has no bio&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="1038"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;ig_profile_spoofer_photo_in_app&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;ig_profile_spoofer_photo_in_app&quot;>Opens the Eclipse 2 app to choose the photo.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -2887,26 +2529,6 @@
         <location
             file="src/main/res/values/strings.xml"
             line="1044"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;module_description&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;module_description&quot;>Enhance your Instagram experience&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="1045"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ie_save_cover_image&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ie_save_cover_image&quot;>Save cover image&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="1046"
             column="13"/>
     </issue>
     <issue
@@ -3041,16 +2663,6 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;appearance_preview_cd&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;appearance_preview_cd&quot;>Appearance preview&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_appearance.xml"
-            line="5"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;appearance_style&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;appearance_style&quot;>App style&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
@@ -3097,16 +2709,6 @@
         <location
             file="src/main/res/values/strings_appearance.xml"
             line="10"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;appearance_interface&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;appearance_interface&quot;>Interface&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_appearance.xml"
-            line="11"
             column="13"/>
     </issue>
     <issue
@@ -3287,16 +2889,6 @@
         <location
             file="src/main/res/values/strings_appearance.xml"
             line="29"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;appearance_glass_blur&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;appearance_glass_blur&quot;>Glass blur&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_appearance.xml"
-            line="30"
             column="13"/>
     </issue>
     <issue
@@ -3611,42 +3203,12 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;appearance_view_list_sub&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;appearance_view_list_sub&quot;>One feature per row&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_appearance.xml"
-            line="62"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;appearance_view_grid&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;appearance_view_grid&quot;>Grid&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_appearance.xml"
             line="63"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;appearance_view_grid_sub&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;appearance_view_grid_sub&quot;>Category tiles in two columns&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_appearance.xml"
-            line="64"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;appearance_selected&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;appearance_selected&quot;>Selected&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_appearance.xml"
-            line="65"
             column="13"/>
     </issue>
     <issue
@@ -3667,16 +3229,6 @@
         <location
             file="src/main/res/values/strings_catalog.xml"
             line="3"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;badge_new_a11y&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;badge_new_a11y&quot;>New in this version&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="4"
             column="13"/>
     </issue>
     <issue
@@ -3781,486 +3333,6 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;cat_hide_composer_camera&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_composer_camera&quot;>Hide camera button&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="16"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_composer_camera_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_composer_camera_s&quot;>Removes the camera shortcut from the chat message bar.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="17"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_composer_gallery&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_composer_gallery&quot;>Hide gallery button&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="18"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_composer_gallery_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_composer_gallery_s&quot;>Removes the photo picker shortcut from the chat message bar.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="19"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_composer_voice&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_composer_voice&quot;>Hide voice message button&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="20"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_composer_voice_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_composer_voice_s&quot;>Removes the microphone so voice notes can\&apos;t be sent by accident.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="21"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_composer_sticker&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_composer_sticker&quot;>Hide sticker button&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="22"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_composer_sticker_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_composer_sticker_s&quot;>Removes the sticker and GIF search shortcut from the message bar.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="23"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_reels_tab&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_reels_tab&quot;>Hide Reels tab&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="25"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_reels_tab_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_reels_tab_s&quot;>Profiles open with only the tabs you keep.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="26"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_reposts_tab&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_reposts_tab&quot;>Hide Reposts tab&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="27"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_reposts_tab_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_reposts_tab_s&quot;>Drops the reposts grid from profiles.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="28"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_tagged_tab&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_tagged_tab&quot;>Hide Tagged tab&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="29"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_tagged_tab_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_tagged_tab_s&quot;>Drops the photos-of-you grid from profiles.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="30"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_note_bubble&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_note_bubble&quot;>Hide note bubble on profiles&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="31"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_note_bubble_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_note_bubble_s&quot;>Hides the note that floats above a profile picture.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="32"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_pull_to_refresh&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_pull_to_refresh&quot;>Turn off pull to refresh&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="34"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_pull_to_refresh_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_pull_to_refresh_s&quot;>Pulling down on Home, Explore or Reels no longer reloads the page.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="35"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_swipe_to_navigate&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_swipe_to_navigate&quot;>Turn off swiping between tabs&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="36"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_swipe_to_navigate_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_swipe_to_navigate_s&quot;>Sideways swipes no longer jump to the camera or the inbox.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="37"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_home_retap_refresh&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_home_retap_refresh&quot;>Keep Home in place on re-tap&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="38"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_home_retap_refresh_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_home_retap_refresh_s&quot;>Tapping Home again won\&apos;t scroll up and reload your feed.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="39"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_back_leaves_home&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_back_leaves_home&quot;>Back on Home closes Instagram&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="40"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_back_leaves_home_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_back_leaves_home_s&quot;>Back sends Instagram to the background instead of scrolling the feed to the top.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="41"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_pinch_zoom&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_pinch_zoom&quot;>Turn off pinch to zoom&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="42"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_pinch_zoom_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_pinch_zoom_s&quot;>Stops accidental zooms on photos and videos.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="43"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_long_press_preview&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_long_press_preview&quot;>Turn off long-press previews&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="44"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_long_press_preview_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_long_press_preview_s&quot;>Holding a grid post no longer pops up a preview.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="45"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_story_swipe_reply&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_story_swipe_reply&quot;>Turn off swipe up to reply on stories&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="46"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_story_swipe_reply_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_story_swipe_reply_s&quot;>Swiping up on a story no longer opens the reply box. Tap the reply field to reply.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="47"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_hdr_boost&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_hdr_boost&quot;>Turn off HDR brightness boost&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="48"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_disable_hdr_boost_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_disable_hdr_boost_s&quot;>HDR videos and photos stop making the screen flash brighter. Android 15 or newer with an HDR screen.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="49"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_comments_without_keyboard&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_comments_without_keyboard&quot;>Open comments without the keyboard&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="50"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_comments_without_keyboard_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_comments_without_keyboard_s&quot;>The keyboard no longer pops up over the comments. Tap the comment field when you want to write.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="51"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_interest_prompt&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_interest_prompt&quot;>Hide interest prompts&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="52"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_interest_prompt_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_interest_prompt_s&quot;>Removes the &quot;Interested?&quot; card Instagram shows under some posts.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="53"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_confirm_refresh&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_confirm_refresh&quot;>Confirm before pull to refresh&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="54"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_confirm_refresh_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_confirm_refresh_s&quot;>Asks before a pull reloads Feed, Explore or Reels, so a stray swipe keeps your place.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="55"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_confirm_refresh_q&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_confirm_refresh_q&quot;>Refresh this page? You\&apos;ll lose your place.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="56"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_confirm_refresh_yes&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_confirm_refresh_yes&quot;>Refresh&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="57"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_fullscreen_home&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_fullscreen_home&quot;>Full screen Home&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="58"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_fullscreen_home_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_fullscreen_home_s&quot;>Hides the status and navigation bars on Home. Swipe from an edge to show them for a moment.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="59"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_fullscreen_reels&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_fullscreen_reels&quot;>Full screen Reels&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="60"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_fullscreen_reels_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_fullscreen_reels_s&quot;>Hides the status and navigation bars in Reels. Swipe from an edge to show them for a moment.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="61"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_privacy_recent_searches&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_privacy_recent_searches&quot;>Don\&apos;t save recent searches&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="62"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_privacy_recent_searches_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_privacy_recent_searches_s&quot;>Accounts, tags, places and keywords you open from search stay out of Recent. Items already there stay until you clear them.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="63"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_split_media_by_type&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_split_media_by_type&quot;>Sort downloads by type&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="64"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_split_media_by_type_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_split_media_by_type_s&quot;>Saves photos, videos and audio in separate Photos, Videos and Audio folders.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="65"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;ig_open_links_here&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;ig_open_links_here&quot;>Open Instagram links here&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -4291,86 +3363,6 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;cat_exact_active_time&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_exact_active_time&quot;>Exact active time&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="69"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_exact_active_time_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_exact_active_time_s&quot;>Shows when someone was last active as a time, such as Active at 15:42, in the inbox and chat header.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="70"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_accurate_active_status&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_accurate_active_status&quot;>Accurate active status&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="71"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_accurate_active_status_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_accurate_active_status_s&quot;>Shows Active now only while the person is online, instead of for about 6 more minutes after they leave.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="72"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_active_at&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_active_at&quot;>Active at %1$s&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="73"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_active_yesterday_at&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_active_yesterday_at&quot;>Active yesterday at %1$s&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="74"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_note_reshare&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_note_reshare&quot;>Hide sharing posts to Notes&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="75"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_note_reshare_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_note_reshare_s&quot;>Removes the option to share a post or reel as a note.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="76"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;ig_dialog_dev_open_ig&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;ig_dialog_dev_open_ig&quot;>Open Instagram developer options&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -4387,206 +3379,6 @@
         <location
             file="src/main/res/values/strings_catalog.xml"
             line="79"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_follow_button&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_follow_button&quot;>Hide Follow buttons in the feed&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="81"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_follow_button_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_follow_button_s&quot;>Removes the Follow and Subscribe buttons from post headers.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="82"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_like_button&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_like_button&quot;>Hide the Like button in the feed&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="83"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_like_button_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_like_button_s&quot;>Removes the heart under posts. Double-tap still works unless disabled.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="84"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_activity_bubbles&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_activity_bubbles&quot;>Hide activity bubbles&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="85"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_activity_bubbles_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_activity_bubbles_s&quot;>Removes the faces shown for collaborators and friends who liked a post.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="86"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_audio_icon&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_audio_icon&quot;>Hide the audio icon on posts&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="87"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_audio_icon_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_audio_icon_s&quot;>Removes the sound icon in post headers.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="88"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_made_with_edits&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_made_with_edits&quot;>Hide Made with Edits labels&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="89"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_made_with_edits_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_made_with_edits_s&quot;>Removes the Edits attribution under reels in the feed.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="90"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_captions&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_captions&quot;>Hide captions in the feed&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="91"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_feed_captions_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_feed_captions_s&quot;>Removes the caption text under posts and reels.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="92"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_song&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_song&quot;>Hide profile song&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="93"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_song_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_song_s&quot;>Removes the music chip from profile headers.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="94"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_bio_links&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_bio_links&quot;>Hide bio links&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="95"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_bio_links_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_bio_links_s&quot;>Removes the link row from profile headers.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="96"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_interests&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_interests&quot;>Hide interests and category&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="97"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_interests_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_interests_s&quot;>Removes the interests row and the business category.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="98"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_banners&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_banners&quot;>Hide profile banners&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="99"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;cat_hide_profile_banners_s&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;cat_hide_profile_banners_s&quot;>Removes the banner chips shown in profile headers.&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_catalog.xml"
-            line="100"
             column="13"/>
     </issue>
     <issue
@@ -4711,16 +3503,6 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;feat_status_restart&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;feat_status_restart&quot;>Restart Instagram to apply&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_features.xml"
-            line="18"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;feat_download_notifications_title&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;feat_download_notifications_title&quot;>Allow download notifications?&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -4821,242 +3603,12 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;ig_feat_hide_feed_share&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_hide_feed_share&quot;>Hide share button on posts&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="9"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_hide_feed_save&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_hide_feed_save&quot;>Hide save button on posts&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="10"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_hide_feed_repost&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_hide_feed_repost&quot;>Hide repost button on posts&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="11"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_hide_feed_like_count&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_hide_feed_like_count&quot;>Hide like count on posts&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="12"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_disable_highlights&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_disable_highlights&quot;>Hide highlights on profiles&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="13"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_hide_hidden_requests&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_hide_hidden_requests&quot;>Hide \&quot;Hidden requests\&quot; in message requests&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="14"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_remove_bottom_space&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_remove_bottom_space&quot;>Remove empty space under the tab bar&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="15"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_hide_story_follow&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_hide_story_follow&quot;>Hide Follow button on stories&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="17"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_hide_reels_follow&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_hide_reels_follow&quot;>Hide Follow button on reels&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="18"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_disable_disappearing_swipe&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_disable_disappearing_swipe&quot;>Disable swipe up for disappearing messages&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="19"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_hide_chat_call_buttons&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_hide_chat_call_buttons&quot;>Hide audio and video call buttons in chats&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="20"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_filter_story_tray&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_filter_story_tray&quot;>Filter stories tray&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="21"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_story_filter_types&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_story_filter_types&quot;>Story types to hide&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="22"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_story_filter_users&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_story_filter_users&quot;>Accounts to hide (verified / unverified)&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="23"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_custom_like_animation&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_custom_like_animation&quot;>Custom like animation&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="24"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_like_animation_pick&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_like_animation_pick&quot;>Like animation&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="25"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_like_animation_random&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_like_animation_random&quot;>Random&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="26"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_story_ring_size&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_story_ring_size&quot;>Custom story ring size&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="27"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_story_ring_size_value&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_story_ring_size_value&quot;>Story ring size&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="28"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;ig_feat_restart_needed&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;ig_feat_restart_needed&quot;>Restart Instagram to apply&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_hidebuttons.xml"
             line="29"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_resume_reels&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_resume_reels&quot;>Resume reels where you left off&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="30"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_external_downloader&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_external_downloader&quot;>Open in external downloader (menu row)&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="31"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_external_downloader_pkg&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_external_downloader_pkg&quot;>External downloader app package&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="32"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_external_downloader_pkg_hint&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_external_downloader_pkg_hint&quot;>Leave empty to pick an app each time&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="33"
             column="13"/>
     </issue>
     <issue
@@ -5071,42 +3623,12 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;ig_external_downloader_no_link&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_external_downloader_no_link&quot;>No link found for this post&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="35"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_mark_read_after_reply&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_mark_read_after_reply&quot;>Mark chat as read when you reply&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="36"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;ig_feat_mark_read_after_reply_hint&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;ig_feat_mark_read_after_reply_hint&quot;>Works with Ghost seen on: reading stays hidden until you send a message in that chat.&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_hidebuttons.xml"
             line="37"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;ig_feat_any&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;ig_feat_any&quot;>None (all)&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_hidebuttons.xml"
-            line="38"
             column="13"/>
     </issue>
     <issue
@@ -5241,16 +3763,6 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;home_status_module_unconfirmed&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;home_status_module_unconfirmed&quot;>Module status unconfirmed&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_home.xml"
-            line="15"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;home_status_framework_unsupported_short&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;home_status_framework_unsupported_short&quot;>Unsupported framework&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -5287,16 +3799,6 @@
         <location
             file="src/main/res/values/strings_home.xml"
             line="30"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;glass_kpi_delta_older_than&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;glass_kpi_delta_older_than&quot;>Older than %1$s&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_home.xml"
-            line="31"
             column="13"/>
     </issue>
     <issue
@@ -5391,36 +3893,6 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;home_dashboard_title&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;home_dashboard_title&quot;>Dashboard&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_home.xml"
-            line="56"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;glass_v6_title&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;glass_v6_title&quot;>Eclipse&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_home.xml"
-            line="62"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;glass_v6_edit&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;glass_v6_edit&quot;>Edit&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_home.xml"
-            line="63"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
         message="&quot;glass_v6_open&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
         errorLine1="    &lt;string name=&quot;glass_v6_open&quot;>Open&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~">
@@ -5507,36 +3979,6 @@
         <location
             file="src/main/res/values/strings_home.xml"
             line="72"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;glass_v6_dm_seen&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;glass_v6_dm_seen&quot;>DM seen&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_home.xml"
-            line="73"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;glass_v6_stories&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;glass_v6_stories&quot;>Stories&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_home.xml"
-            line="74"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;glass_v6_ads&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;glass_v6_ads&quot;>Ads&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_home.xml"
-            line="75"
             column="13"/>
     </issue>
     <issue
@@ -5917,26 +4359,6 @@
         <location
             file="src/main/res/values/strings_menu.xml"
             line="27"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;tool_patch_diagnostics&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;tool_patch_diagnostics&quot;>Run patch diagnostics&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_menu.xml"
-            line="28"
-            column="13"/>
-    </issue>
-    <issue
-        id="MissingTranslation"
-        message="&quot;tool_patch_diagnostics_sub&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;tool_patch_diagnostics_sub&quot;>Test enabled patches inside the running Instagram process&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings_menu.xml"
-            line="29"
             column="13"/>
     </issue>
     <issue

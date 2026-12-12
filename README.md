@@ -22,7 +22,7 @@
 
 ---
 
-Eclipse 2 is an Xposed module for Instagram on Android 9 and newer, built on the modern libxposed API 102 with a legacy API 82 fallback, so it loads on current and older Vector/LSPosed builds. It adds privacy switches, media downloads, feed cleanup and theming, all controlled from a menu inside Instagram, and it comes with a companion app for status, logs and settings backup. It runs on rooted phones through Vector or LSPosed, and on unrooted phones through LSPatch.
+Eclipse 2 is an Xposed module for Instagram on Android 9 and newer, built on the modern libxposed API 102. The legacy framework is not silently supported in 1.0.0: on an older framework the module logs one unsupported message and installs nothing, so you never get a half-working feature set (see [Compatibility](#compatibility)). It adds privacy switches, media downloads, feed cleanup and theming, all controlled from a menu inside Instagram, and it comes with a companion app for status, logs and settings backup. It runs on rooted phones through Vector or LSPosed, and on unrooted phones through LSPatch.
 
 **[Download the latest APK](https://github.com/somilkhan/Eclipse-2/releases/latest)**. If Eclipse 2 is useful to you, a star on this repo helps other people find it.
 
@@ -30,17 +30,20 @@ Eclipse 2 is an Xposed module for Instagram on Android 9 and newer, built on the
 >
 > **Coming from the original InstaEclipse?** Eclipse 2 has its own package name (`io.github.somilkhan.instaeclipse2`), so it installs next to the original. Settings do not carry over: back them up in the old app, restore them here, enable the new module in LSPosed, and re-patch Instagram if you use LSPatch.
 
-## What's new in 1.0 stable
+## What's new in 1.0.0
+
+Version **1.0.0** (versionCode 27), tested against Instagram **457.0.0.55.73**.
 
 - **Device spoofing.** Choose what device Instagram sees (real device, Pixel, or Galaxy S26 class) from the in-Instagram Quality menu; applies on the next Instagram start.
 - **Profile tools.** Profile spoofer (own name, username, bio, post/follower/following counts, verified badge and avatar — shown only on this phone, with a photo picker in the companion app), a profile analyzer with watchlist that tracks other profiles' follower changes, post-count editing, and profile-menu tools (copy username/bio, download a whole profile).
 - **Confirmations.** Ask before calling, liking or following, and ask before pull-to-refresh reloads the home feed.
-- **Feed and stories.** Rounded feed post corners, story tray size and unseen-ring color (solid or gradient of up to four colors), don't save searches, hide Instants and DM inbox suggestions, and Back on the scrolled home feed now leaves Instagram.
+- **Feed and stories.** Rounded feed post corners, story tray size, and unseen-ring color on legacy surfaces only (solid or gradient of up to four colors; the home tray still follows Instagram — see Known issues below), don't save searches, hide Instants and DM inbox suggestions, and Back on the scrolled home feed now leaves Instagram.
 - **Downloads.** DM sticker/GIF downloads, plus the existing whole-profile, story, reel and DM media downloads.
 - **Optional root actions.** In the companion app (Features → Root, off by default): restart Instagram, clear the DexKit cache, read the module log and collect crash reports without opening App info.
-- **Dual Xposed backend.** libxposed API 102 with a legacy API 82 fallback for older framework builds.
+- **Modern framework only.** libxposed API 102 is the supported path in 1.0.0. A legacy framework gets one clear unsupported log line and no feature installs — update to a 102-capable Vector, LSPosed or LSPatch build instead of running half-supported.
+- **Loop stories removed.** The old loop-stories switch was a stub with no hook behind it, so it did nothing. It has been removed rather than shipped as if it worked; it is no longer in the menu.
 
-**Validation status for 1.0:** builds cleanly and the offline unit tests pass; the newly ported hooks have not yet had a device pass. See [Compatibility](#compatibility) and the [device test checklist](docs/testing/DEVICE_TEST_SCRIPTS.md).
+**Validation status for 1.0.0:** the app builds cleanly. Unit tests: 750 authored `@Test` methods; 743 runnable on aarch64 after the build's own 7 exclusions; the baseline run on ARM passed 632, with 109 ARM-blocked by the Robolectric/conscrypt native helper (`UnsatisfiedLinkError: libc.so.6`) and 2 skipped. A full-pass claim needs an x86_64/CI machine where that native helper loads, so this page does not claim one. On a device (build `ec9a48a9`, 2026-12-13, Instagram 457.0.0.55.73): the companion app, in-Instagram menu, chat export and whole-profile download passed; see Known issues for the features that did **not** pass. See [Compatibility](#compatibility) and the [device test checklist](docs/testing/DEVICE_TEST_SCRIPTS.md).
 
 ## What's new in 0.10.0
 
@@ -48,7 +51,7 @@ Eclipse 2 is an Xposed module for Instagram on Android 9 and newer, built on the
 - **Redesigned Eclipse menu.** Full-page layout, search, List/Grid views, section descriptions and counts, and pinned Backup, About and Advanced actions.
 - **More Instagram controls.** New privacy, messaging, feed, profile and gesture options; new switches are off by default.
 - **Theme library.** Eight named themes—Porcelain, Ocean, Midnight, Pastel, Forest, Earth, Amber and Slate—with light and dark palettes.
-- **Safer hook handling.** Per-feature isolation, diagnostics, startup lookup caching and crash-aware pause/safe-mode behavior.
+- **Safer hook handling.** Per-feature isolation with distinct failure logs, diagnostics and startup lookup caching. (A former crash-guard system that never actually ran was removed for 1.0.0 rather than claimed.)
 - **Built-in update manager.** Open Help → About → Check for updates to review release notes, choose the release channel, download with progress/cancel, and verify the APK before Android's confirmation screen.
 - **Community and accessibility.** GitHub and Telegram links in Help, plus larger touch targets and improved TalkBack support.
 
@@ -125,7 +128,7 @@ Everything here is a switch in the menu. Tap a section to open it.
 | Log unsent messages | When someone unsends a message, keep a private copy, grouped per chat and named after it |
 | Edit history | See every earlier version of a message that was edited |
 | Chat export | Export a chat to a readable HTML page with replies, reactions, edit history and optional media |
-| Jump to first message | Scroll a chat all the way back to its first message |
+| Jump to first message | Scroll a chat all the way back to its first message (**known issue on Instagram 457** — the menu entry works, but the jump does not reach the first message yet; see Known issues) |
 | Voice message downloads | Save voice messages, named by sender |
 | Translate messages | Send a message to your translator app from its long press menu (under More) |
 | Unsend multiple messages | Long press one of your messages, then More, Unsend multiple: check your messages right in the chat and unsend them all at once |
@@ -158,7 +161,6 @@ All chat tools live in one Eclipse 2 button in the chat header, next to the back
 | Disable story auto swipe | Stories stop advancing on their own |
 | Download a whole highlight | From the highlight's long press menu |
 | Hide the Follow button | Remove Follow from story headers |
-| Loop stories | Replay the current story instead of moving on |
 | Filter the story tray | Hide tray items by story type, or by verified or unverified accounts |
 | Story ring size | Make the story tray rings 40% to 160% of normal |
 
@@ -357,18 +359,28 @@ All chat tools live in one Eclipse 2 button in the chat header, next to the back
 
 | | |
 |---|---|
-| **Release target** | Instagram `457.0.0.55.73` (stable), hooks checked offline, not device-tested yet |
+| **Release target** | Instagram `457.0.0.55.73` (stable), version **1.0.0** (versionCode 27); hooks checked offline and exercised on a device (see below) |
 | **Also checked offline** | Instagram `458.0.0.0.67` (alpha), not device-tested yet |
-| **Device-tested** | Companion app only: Help → About updater entry and Update Manager screen. Instagram hooks are not device-tested yet. |
+| **Device-tested** | On Instagram 457.0.0.55.73 (build `ec9a48a9`, 2026-12-13, cooled and logged session): companion app (Home, Features, updater entry), in-Instagram menu (list, section, back navigation), chat export, and whole-profile download (no ANR, new file written). A green offline hook check proves hooks attach; it does not by itself prove runtime behaviour. |
 | **Also works in** | Instafel and InstaAlpha, including their clone apps |
 | **Get a checked version** | [457.0.0.55.73 (stable)](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-457-0-0-55-73-release/) or [458.0.0.0.67 (alpha)](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-458-0-0-0-67-release/) on APKMirror |
-| **Survives updates** | Yes, DexKit finds what it needs at runtime |
+| **Survives updates** | DexKit finds what it needs at runtime. Note: a transient empty DexKit lookup result is persisted until the cache is healed — an Instagram version change or clearing the cache (Features → Root → Clear DexKit cache) forces a fresh lookup, so a "not found" right after an update may need a cache clear before it needs a code change. |
 | **Android** | 9 and newer |
-| **Framework** | libxposed API 102: [Vector](https://github.com/JingMatrix/Vector/releases/latest) 2.2 or newer, official LSPosed 2.1 or newer, or [LSPatch](https://github.com/JingMatrix/LSPatch/releases/latest) 1.0 or newer. Old LSPosed 1.x builds can't load it |
+| **Framework** | libxposed API 102 only: [Vector](https://github.com/JingMatrix/Vector/releases/latest) 2.2 or newer, official LSPosed 2.1 or newer, or [LSPatch](https://github.com/JingMatrix/LSPatch/releases/latest) 1.0 or newer. Old LSPosed 1.x builds can't load it. On a legacy framework, 1.0.0 logs one unsupported message and installs no features — updating the framework is the fix, not toggling switches |
+| **Unit tests** | 750 authored `@Test` methods; 743 runnable on aarch64 after the build's own 7 exclusions (`app/build.gradle`); baseline ARM run: 632 passed, 109 ARM-blocked (Robolectric/conscrypt `UnsatisfiedLinkError: libc.so.6`), 2 skipped. A full-pass claim requires an x86_64/CI machine where the Robolectric native helper loads; counts must not regress on a machine where they can run. |
 
 "Checked offline" means every hook lookup was run against that exact APK with the [hook checker](tools/hook-verify/README.md); it does not mean someone used the feature on a phone. The full list of builds, results and known failures is in [docs/COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md). The Home screen shows where your installed Instagram stands.
 
-A big Instagram update can still knock a feature out until it is patched. The menu inside Instagram shows how many features are active (for example "62/62 active"); tap it to see which ones could not attach. If something breaks right after an update, check the [Telegram group](https://t.me/Eclipse2discussion) first.
+### Known issues in 1.0.0
+
+Honest list — these are **not** verified working, so they are not sold as such anywhere above:
+
+- **Jump to first message — FAIL on Instagram 457 (device-confirmed).** The chat menu entry opens, but the message list is not found and the fallback swipe opens Instagram's disappearing-messages sheet instead of jumping. Export still works.
+- **Unseen story ring color on the home tray — FAIL (device-confirmed).** With a custom color set, home-tray rings stay Instagram's pink/white; the current hooks do not reach the node that draws them. The setting is labelled "legacy surfaces only; home tray follows Instagram" in the menu, and that is the honest scope.
+- **Home feed with "Hide suggestions" on — fix landed, device re-verify pending.** Device triage isolated `hideSuggestionsInFeed` as the cause of a skeleton-only feed on 457; a type-guarded filter fix has landed in code, but the cooled device re-check is still outstanding, so feed hiding is not claimed device-verified. Turning the switch off restores the feed.
+- **Menu counts mean different things on each surface.** The companion Home number counts switches that are on; the in-Instagram pill (Runtime / Installed / Pending / Failed) counts registered hooks by evidence state. The two numbers are labelled definitions, not two counts of the same thing, so a small difference between them is expected.
+
+A big Instagram update can still knock a feature out until it is patched. The menu inside Instagram shows its Runtime / Installed / Pending / Failed hook-evidence pill; tap it to see which ones could not attach. If something breaks right after an update, check the [Telegram group](https://t.me/Eclipse2discussion) first.
 
 ---
 
@@ -438,7 +450,7 @@ Updates and tips:
 Disable and enable the module again in Vector, LSPosed or LSPatch, then force stop and reopen Instagram. Features → Run patch diagnostics shows which features attached inside Instagram.
 
 **The module does not show up, or shows as unsupported.**
-Eclipse 2 0.10.0 needs libxposed API 102. Update to Vector 2.2+, LSPosed 2.1+ or LSPatch 1.0+, and re-patch Instagram if you use LSPatch.
+Eclipse 2 1.0.0 needs libxposed API 102; there is no legacy fallback in 1.0.0. Update to Vector 2.2+, LSPosed 2.1+ or LSPatch 1.0+, and re-patch Instagram if you use LSPatch. On an older framework the module logs one unsupported message and installs nothing.
 
 **The text in the Eclipse 2 menus is missing.**
 Turn off Hide My Applist (HMA) for Instagram. Eclipse 2 reads its text from its own app, and HMA hides it.
@@ -530,6 +542,15 @@ python3 tools/menu/gen_menu_index.py --check           # in-Instagram menu searc
 ```
 
 CI runs all of these on every pull request, then scans the APK for legacy Xposed references and checks 16 KB native-library alignment.
+
+### Hook-maintenance rules (condensed — full version in [CONTRIBUTING.md](CONTRIBUTING.md))
+
+- **Installs are one line, own try.** Every feature install in `Module.installFeatureHooks` is exactly one parsable line in its own `try/catch (Throwable)` with a distinct log line. Never share a try between installs, and never split an install across lines — the hook checker and the isolation test parse that shape.
+- **Bridge choice first.** `compat.*` means modern libxposed 102 only (the 1.0.0 supported path); `xposedcompat.*` means dual legacy+modern. No new hook may silently assume the other bridge: with modern-only support, new hooks use `compat.*` unless a deliberate dual decision is recorded.
+- **Callback contract.** A throwing before-callback still runs the original; a throwing after-callback restores the prior outcome. Code posted to a `Handler`/`View.post` or run from layout listeners is outside that protection and needs its own try/catch plus attached/finishing checks. After-hooks that call `setResult` must check `param.hasThrowable()` first.
+- **Hot paths stay cheap.** Never hook `TextView.setText` / `ImageView.setImage*` without a cheap id/class/text pre-filter before any posting or tree walk, and never do file IO or collection walks on the main thread (background executor + snapshot, post results back). Resolve ids through the cached `ResIds`, debounce layout listeners and remove them on detach, and give tree walks a visited budget.
+- **DexKit / reflection discipline.** Check `DexKitCache` first, then `DexKitQueryCache` (not raw bridge lookups), save descriptors, and log ❌ on every failed lookup. Use `SafeReflect` for Instagram classes. Remember: a transient empty DexKit result is persisted as truth until an Instagram version change or a manual cache clear heals it.
+- **Status honesty.** Only call `FeatureStatusTracker.setHooked` after a hook actually attached; otherwise mark it broken with a reason. Per-hook verification is `IG_APK=<ig457.apk> tools/hook-verify/run.sh --filter '<Key>'` plus, for behaviour claims, a cooled device pass — an offline attach PASS alone is not a behaviour claim. Gesture behaviour has no `GestureHooks` class; see [docs/GESTURE_HOOKS_MAPPING.md](docs/GESTURE_HOOKS_MAPPING.md).
 
 | Document | What it covers |
 |---|---|

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home dashboard: Coldberg layout length (header row, status card, Quick Actions,
+<!-- Home dashboard: layout length (header row, status card, Quick Actions,
      shortcuts, manage, how-to, contributors) rendered in Eclipse 2 glass.
      MainActivity pads the scroller for the status bar and the floating nav pill
      (tag ie_scroll) and fades the compact title in as the large title passes

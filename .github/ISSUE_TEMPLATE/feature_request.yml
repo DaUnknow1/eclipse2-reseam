@@ -21,6 +21,31 @@ body:
         - label: I understand that submitting duplicate requests or ignoring this checklist may result in being blocked from the repo.
           required: true
 
+  - type: input
+    id: instaeclipse_version
+    attributes:
+      label: Eclipse 2 Version
+      placeholder: e.g. 1.0.0
+    validations:
+      required: false
+
+  - type: input
+    id: instagram_version
+    attributes:
+      label: Instagram Version
+      placeholder: e.g. 457.0.0.55.73 (from APKMirror)
+    validations:
+      required: false
+
+  - type: input
+    id: framework_version
+    attributes:
+      label: Framework & Version
+      description: Eclipse 2 1.0.0 needs libxposed API 102 (for example Vector 2.2, LSPosed 2.1 or LSPatch 1.0).
+      placeholder: e.g. LSPosed 2.1 (libxposed API 102)
+    validations:
+      required: false
+
   - type: textarea
     id: summary
     attributes:
