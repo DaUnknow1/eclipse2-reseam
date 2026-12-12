@@ -7,7 +7,9 @@ import org.luckypray.dexkit.result.MethodData;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
@@ -29,6 +31,61 @@ public class HideSuggestedFeedItemsHook {
     /** IG 458+: no typed getter; read "has_liked" through the model's generic accessor. */
     private static volatile Class<?> hashedMediaClass;
 
+    /**
+     * Per-result-class reflection shape, resolved once per class (2.11 cache).
+     * {@code verifiedUnion} is the type guard (2.6): only the FeedItem union
+     * class declares both Media-typed slots and Threads/TextApp-typed slots.
+     * On IG 457 the hooked parser returns variant wrapper objects for most
+     * units (Media nested inside them), so any unverified result type must
+     * pass through untouched — never null it.
+     */
+    private static final class FeedItemShape {
+        final boolean verifiedUnion;
+        final Field[] mediaFields;
+        final Field[] threadsFields;
+
+        FeedItemShape(boolean verifiedUnion, Field[] mediaFields, Field[] threadsFields) {
+            this.verifiedUnion = verifiedUnion;
+            this.mediaFields = mediaFields;
+            this.threadsFields = threadsFields;
+        }
+    }
+
+    private static final ConcurrentHashMap<Class<?>, FeedItemShape> SHAPES = new ConcurrentHashMap<>();
+
+    private static FeedItemShape shapeFor(Class<?> clazz) {
+        FeedItemShape shape = SHAPES.get(clazz);
+        if (shape != null) return shape;
+        shape = resolveShape(clazz);
+        FeedItemShape prev = SHAPES.putIfAbsent(clazz, shape);
+        return prev != null ? prev : shape;
+    }
+
+    private static FeedItemShape resolveShape(Class<?> clazz) {
+        List<Field> mediaFields = new ArrayList<>();
+        List<Field> threadsFields = new ArrayList<>();
+        for (Field f : clazz.getDeclaredFields()) {
+            String typeName = f.getType().getSimpleName();
+            boolean isMedia = typeName.equals("Media");
+            // Threads-in-feed cross-promo unit types (ThreadsInFeedUnit...,
+            // TextApp...UnitDictImpl, XDTTextApp...UnitDictImpl) — matched by
+            // simple name since these are stable, unobfuscated GraphQL-generated
+            // class names, unlike the surrounding obfuscated field names.
+            boolean isThreadsUnit = typeName.contains("Threads")
+                    || typeName.startsWith("TextApp") || typeName.startsWith("XDTTextApp");
+            if (!isMedia && !isThreadsUnit) continue;
+            try {
+                f.setAccessible(true);
+            } catch (Throwable ignored) {
+                continue;
+            }
+            if (isMedia) mediaFields.add(f); else threadsFields.add(f);
+        }
+        boolean verifiedUnion = !mediaFields.isEmpty() && !threadsFields.isEmpty();
+        return new FeedItemShape(verifiedUnion,
+                mediaFields.toArray(new Field[0]), threadsFields.toArray(new Field[0]));
+    }
+
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
         XC_MethodHook filterHook = new XC_MethodHook() {
             @Override
@@ -39,6 +96,15 @@ public class HideSuggestedFeedItemsHook {
                 Object result = param.getResult();
                 if (result == null) return;
 
+                // Type guard (2.6): only ever null results of the verified
+                // FeedItem union class. Unverified result types (e.g. the
+                // variant wrappers IG 457 returns instead of the union) are
+                // passed through untouched — nulling them removed every real
+                // post from the cold-parsed feed. Field handles come from the
+                // per-class cache (2.11); no per-item reflection scan.
+                FeedItemShape shape = shapeFor(result.getClass());
+                if (!shape.verifiedUnion) return;
+
                 // The parsed FeedItem is a large union type — exactly one of its many
                 // optional fields is populated per server-sent unit. A real post always
                 // has its Media field set; every suggestion/injection type (clips netego,
@@ -46,24 +112,16 @@ public class HideSuggestedFeedItemsHook {
                 boolean hasMedia = false;
                 boolean isThreadsUnit = false;
                 Object media = null;
-                for (Field f : result.getClass().getDeclaredFields()) {
-                    String typeName = f.getType().getSimpleName();
-                    if (typeName.equals("Media")) {
-                        try {
-                            f.setAccessible(true);
-                            media = f.get(result);
-                            if (media != null) { hasMedia = true; break; }
-                        } catch (Throwable ignored) {}
-                    } else if (typeName.contains("Threads") || typeName.startsWith("TextApp") || typeName.startsWith("XDTTextApp")) {
-                        // Threads-in-feed cross-promo unit types (ThreadsInFeedUnit...,
-                        // TextApp...UnitDictImpl, XDTTextApp...UnitDictImpl) — matched by
-                        // simple name since these are stable, unobfuscated GraphQL-generated
-                        // class names, unlike the surrounding obfuscated field names.
-                        try {
-                            f.setAccessible(true);
-                            if (f.get(result) != null) isThreadsUnit = true;
-                        } catch (Throwable ignored) {}
-                    }
+                for (Field f : shape.mediaFields) {
+                    try {
+                        media = f.get(result);
+                        if (media != null) { hasMedia = true; break; }
+                    } catch (Throwable ignored) {}
+                }
+                for (Field f : shape.threadsFields) {
+                    try {
+                        if (f.get(result) != null) { isThreadsUnit = true; break; }
+                    } catch (Throwable ignored) {}
                 }
 
                 if (hasMedia) {
