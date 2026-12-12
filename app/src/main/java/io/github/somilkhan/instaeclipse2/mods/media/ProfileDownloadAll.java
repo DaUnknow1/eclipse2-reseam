@@ -39,6 +39,8 @@ public final class ProfileDownloadAll {
     /** Single thread: gathers/captures never overlap, so {@code known} stays confined to it. */
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
     private static final long TICK_MS = 600, IDLE_MS = 6000, SPACING_MS = 700;
+    /** Confirm button alpha while the post-collect guard delay runs. */
+    private static final float CONFIRM_GUARD_ALPHA = 0.4f;
     private static boolean busy;
 
     private ProfileDownloadAll() {}
@@ -204,7 +206,7 @@ public final class ProfileDownloadAll {
         dlg.show();
         // This dialog opens where the Stop button was: a late tap on Stop must not start downloads.
         go.setEnabled(false);
-        go.setAlpha(0.4f);
+        go.setAlpha(CONFIRM_GUARD_ALPHA);
         MAIN.postDelayed(() -> { go.setEnabled(true); go.setAlpha(1f); }, 800);
     }
 

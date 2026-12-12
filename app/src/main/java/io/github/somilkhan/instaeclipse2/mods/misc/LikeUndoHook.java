@@ -50,6 +50,8 @@ public class LikeUndoHook {
     private static final String TAG = "(InstaEclipse | LikeUndo): ";
     private static final String CACHE_KEY = "LikeUndoSender";
     private static final long DELAY_MS = 4000;
+    private static final float BAR_TEXT_SP = 15f; // undo bar text size
+    private static final int BAR_BG = 0xEE262626; // undo bar background
     private static final ThreadLocal<Boolean> REPLAYING = new ThreadLocal<>();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -296,12 +298,12 @@ public class LikeUndoHook {
             TextView tv = new TextView(act);
             tv.setText(I18n.t(act, R.string.ig_like_undo_bar));
             tv.setTextColor(Color.WHITE);
-            tv.setTextSize(15);
+            tv.setTextSize(BAR_TEXT_SP);
             tv.setGravity(Gravity.CENTER);
             int ph = (int) (16 * d), pv = (int) (12 * d);
             tv.setPadding(ph, pv, ph, pv);
             GradientDrawable bg = new GradientDrawable();
-            bg.setColor(0xEE262626);
+            bg.setColor(BAR_BG);
             bg.setCornerRadius(12 * d);
             tv.setBackground(bg);
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(

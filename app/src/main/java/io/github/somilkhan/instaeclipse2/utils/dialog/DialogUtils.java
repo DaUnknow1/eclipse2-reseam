@@ -76,7 +76,7 @@ public class DialogUtils {
     private static final int C_DANGER   = 0xFFFF453A; // destructive accent (close, delete)
     private static final int C_GRAB     = 0xFF626664; // grab handle: opaque muted grey on C_SHEET
     // Primary/interactive accent (back, links, toggles): the custom theme's accent when one is on.
-    private static int accent() { return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(0xFF0A84FF); }
+    private static int accent() { return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(C_PRIMARY); }
 
     /** Section accent palette — assigned per thematic group so each menu section has its own hue. */
     private static final String A_APPEARANCE = "#FF375F"; // vivid pink/red
@@ -84,6 +84,54 @@ public class DialogUtils {
     private static final String A_MEDIA      = "#FF9F0A"; // amber
     private static final String A_SOCIAL     = "#BF5AF2"; // purple
     private static final String A_TOOLS      = "#8E8E93"; // neutral gray
+
+    // Semantic accent strings reused by the row builders below (parseColor'd there):
+    // the section hues A_* above, plus the shared primary/danger/success/feed hues.
+    private static final String A_PRIMARY  = "#0A84FF"; // primary blue (dev, misc, backup)
+    private static final String A_DANGER   = "#FF453A"; // destructive red (string twin of C_DANGER)
+    private static final String A_SUCCESS  = "#30D158"; // success green (string twin of C_SUCCESS)
+    private static final String A_FEED     = "#64D2FF"; // clean-feed section
+    private static final String A_LOCATION = "#FFD60A"; // location section
+    private static final String A_THEME    = "#FF2D55"; // theme/font/emoji section
+    private static final String A_TELEGRAM = "#29B6F6"; // About links
+
+    // Opaque int twins where a site needs an int colour rather than a parseColor string.
+    private static final int C_PRIMARY          = 0xFF0A84FF; // accent() fallback blue
+    private static final int C_SUCCESS          = 0xFF30D158; // health chip "installed" green
+    private static final int C_MEDIA            = 0xFFFF9F0A; // health chip warning amber
+    private static final int C_PRIMARY_ALPHA_80 = 0xCC0A84FF; // cached-story save button bg
+    private static final int C_SOCIAL_ALPHA_20  = 0x33BF5AF2; // About halo: social hue at 20% alpha
+    // Alpha suffixes OR'd onto an RGB colour (masking the alpha byte off first); the mask stays raw at call sites.
+    private static final int C_BLACK_ALPHA_14 = 0x24000000;
+    private static final int C_BLACK_ALPHA_20 = 0x33000000;
+    private static final int C_BLACK_ALPHA_25 = 0x40000000;
+    private static final int C_BLACK_ALPHA_33 = 0x55000000;
+    private static final int C_WHITE_ALPHA_20 = 0x33FFFFFF;
+
+    // Disabled/dimmed view alphas (setAlpha sites).
+    private static final float ALPHA_DISABLED = 0.4f;
+    private static final float ALPHA_DIMMED   = 0.38f;
+
+    // Text sizes (sp), mirroring the companion type scale steps; values are the exact
+    // literals the call sites used. One step per distinct size the in-IG sheets use.
+    private static final float SMALL_LABEL_SP    = 11f;   // tiny labels, status badges
+    private static final float CAPTION_SP        = 12f;   // captions, meta lines, footers
+    private static final float FOOTNOTE_SP       = 13f;   // footnotes, group labels, chips, hints
+    private static final float DESCRIPTION_SP    = 13.5f; // row descriptions and subtitles
+    private static final float LABEL_SP          = 14f;   // labels, empty-state and button text
+    private static final float SUBTITLE_SP       = 14.5f; // sheet subtitle
+    private static final float BODY_SP           = 15f;   // body text and row descriptions
+    private static final float ROW_TITLE_SP      = 16f;   // row titles, search field, dialog messages
+    private static final float ACTION_LABEL_SP   = 17f;   // close and action-row labels
+    private static final float GLYPH_SP          = 18f;   // checkmark and row icon glyphs
+    private static final float MESSAGE_SP        = 18f;   // standalone dialog message text
+    private static final float LIST_ROW_TITLE_SP = 19f;   // list-row titles
+    private static final float TILE_TITLE_SP     = 20f;   // grid tile titles
+    private static final float GLYPH_LARGE_SP    = 20f;   // reorder arrow glyphs
+    private static final float PIN_INPUT_SP      = 20f;   // centred PIN/number entry text
+    private static final float SECTION_TITLE_SP  = 24f;   // section and About titles
+    private static final float TITLE_SP          = 29f;   // main sheet title
+    private static final float BACK_GLYPH_SP     = 30f;   // section back arrow glyph
 
     /** Remembers List vs Grid for the main menu (a UI choice only, not a feature flag). Also read by the companion's FeaturesFragment. */
     public static final String MENU_UI_PREFS = "eclipse2_menu_ui", MENU_GRID = "grid";
@@ -155,7 +203,7 @@ public class DialogUtils {
         TextView title = new TextView(context);
         title.setText(stripEdgeEmoji(I18n.t(context, R.string.ig_dialog_title)));
         title.setTextColor(C_TEXT);
-        title.setTextSize(29);
+        title.setTextSize(TITLE_SP);
         title.setLetterSpacing(-0.03f);
         title.setTypeface(null, Typeface.BOLD);
         title.setSingleLine(true);
@@ -175,7 +223,7 @@ public class DialogUtils {
         TextView hint = new TextView(context);
         hint.setText(I18n.t(context, R.string.ig_dialog_subtitle));
         hint.setTextColor(C_TEXT2);
-        hint.setTextSize(14.5f);
+        hint.setTextSize(SUBTITLE_SP);
         hint.setPadding(0, dp(context, 3), 0, dp(context, 13));
         LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -355,7 +403,7 @@ public class DialogUtils {
         TextView label = new TextView(context);
         label.setText(I18n.t(context, labelRes));
         label.setTextColor(color);
-        label.setTextSize(11);
+        label.setTextSize(SMALL_LABEL_SP);
         label.setSingleLine(true); // label kept for accessibility only; the icon carries the meaning
         box.setContentDescription(I18n.t(context, labelRes));
         box.setSelected(active);
@@ -476,7 +524,7 @@ public class DialogUtils {
         field.setHint(I18n.t(context, R.string.ig_menu_search_hint));
         field.setHintTextColor(C_TEXT2);
         field.setTextColor(C_TEXT);
-        field.setTextSize(16);
+        field.setTextSize(ROW_TITLE_SP);
         field.setBackground(null);
         field.setPadding(0, dp(context, 10), 0, dp(context, 10));
         field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
@@ -609,7 +657,7 @@ public class DialogUtils {
                 scroll.getLocationOnScreen(sloc);
                 scroll.scrollTo(0, Math.max(0, scroll.getScrollY() + (loc[1] - sloc[1]) - dp(context, 12)));
                 android.graphics.drawable.Drawable prev = target.getForeground();
-                target.setForeground(new ColorDrawable((accent() & 0x00FFFFFF) | 0x33000000));
+                target.setForeground(new ColorDrawable((accent() & 0x00FFFFFF) | C_BLACK_ALPHA_20));
                 target.postDelayed(() -> { try { target.setForeground(prev); } catch (Throwable ignored) {} }, 1500);
             } catch (Throwable ignored) {}
         });
@@ -673,7 +721,7 @@ public class DialogUtils {
             TextView none = new TextView(context);
             none.setText(I18n.t(context, R.string.ig_menu_search_empty));
             none.setTextColor(C_TEXT2);
-            none.setTextSize(14);
+            none.setTextSize(LABEL_SP);
             none.setGravity(Gravity.CENTER);
             none.setPadding(dp(context, 16), dp(context, 24), dp(context, 16), dp(context, 24));
             list.addView(none);
@@ -825,7 +873,7 @@ public class DialogUtils {
         TextView footer = new TextView(context);
         footer.setText(I18n.t(context, R.string.ig_dialog_about_created_by));
         footer.setTextColor(C_TEXT2);
-        footer.setTextSize(13);
+        footer.setTextSize(FOOTNOTE_SP);
         footer.setPadding(dp(context, 16), dp(context, 24), dp(context, 16), 0);
         footer.setGravity(Gravity.CENTER_HORIZONTAL);
         mainLayout.addView(footer);
@@ -833,7 +881,7 @@ public class DialogUtils {
         TextView closeText = new TextView(context);
         closeText.setText(I18n.t(context, R.string.menu_close));
         closeText.setTextColor(accent());
-        closeText.setTextSize(17);
+        closeText.setTextSize(ACTION_LABEL_SP);
         closeText.setTypeface(null, Typeface.BOLD);
         closeText.setGravity(Gravity.CENTER);
         closeText.setPadding(dp(context, 26), dp(context, 10), dp(context, 26), dp(context, 10));
@@ -863,7 +911,7 @@ public class DialogUtils {
         header.setText(text == null ? "" : text.toUpperCase(java.util.Locale.getDefault()));
         header.setTextColor(C_TEXT2);
         // Prototype .group-label: 13sp / 600 / .13em, 32/14 margins.
-        header.setTextSize(13);
+        header.setTextSize(FOOTNOTE_SP);
         header.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
         header.setLetterSpacing(0.13f);
         header.setPadding(dp(context, 2), dp(context, 32), dp(context, 2), dp(context, 14));
@@ -1147,7 +1195,7 @@ public class DialogUtils {
         int total = status.size();
         if (total > 0) {
             int color = !failed.isEmpty() ? C_DANGER
-                    : (!installed.isEmpty() || !unverified.isEmpty()) ? 0xFFFF9F0A : 0xFF30D158;
+                    : (!installed.isEmpty() || !unverified.isEmpty()) ? C_MEDIA : C_SUCCESS;
             String summary = I18n.t(context, R.string.menu_health_summary,
                     runtime.size(), installed.size(), unverified.size(), failed.size());
             View health = statusChip(context, "●  " + summary, color, v -> {
@@ -1174,7 +1222,7 @@ public class DialogUtils {
         chip.setText(text);
         chip.setTextColor(textColor);
         // Prototype .ig-pill: 13sp / 550, 14/7 padding, full pill radius, hairline border.
-        chip.setTextSize(13);
+        chip.setTextSize(FOOTNOTE_SP);
         chip.setTypeface(Typeface.create(Typeface.DEFAULT, 550, false));
         chip.setSingleLine(true);
         chip.setPadding(dp(context, 14), dp(context, 7), dp(context, 14), dp(context, 7));
@@ -1298,7 +1346,7 @@ public class DialogUtils {
         TextView title = new TextView(context);
         title.setText(stripEdgeEmoji(labelWithEmoji));
         title.setTextColor(C_TEXT);
-        title.setTextSize(16);
+        title.setTextSize(ROW_TITLE_SP);
         // Prototype .row-title: 16sp / 550 / -.01em.
         title.setTypeface(Typeface.create(Typeface.DEFAULT, 550, false));
         title.setLetterSpacing(-0.01f);
@@ -1307,14 +1355,14 @@ public class DialogUtils {
             descView = new TextView(context);
             descView.setText(desc);
             descView.setTextColor(C_TEXT2);
-            descView.setTextSize(13.5f);
+            descView.setTextSize(DESCRIPTION_SP);
         }
         TextView count = null;
         if (subtitleText != null) {
             count = new TextView(context);
             count.setText(subtitleText);
             count.setTextColor(countColor);
-            count.setTextSize(12);
+            count.setTextSize(CAPTION_SP);
             count.setSingleLine(true);
         }
 
@@ -1332,7 +1380,7 @@ public class DialogUtils {
             tile.setForeground(rowRipple(context, dp(context, 28)));
             tile.setClickable(true);
             tile.setFocusable(true);
-            title.setTextSize(20);
+            title.setTextSize(TILE_TITLE_SP);
             title.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
             title.setLetterSpacing(-0.015f);
             title.setLineSpacing(0, 1.22f);
@@ -1365,7 +1413,7 @@ public class DialogUtils {
                 tile.addView(chip);
             }
             if (descView != null) {
-                descView.setTextSize(15);
+                descView.setTextSize(BODY_SP);
                 descView.setLineSpacing(0, 1.42f);
                 descView.setGravity(Gravity.CENTER);
                 descView.setMinHeight(dp(context, 64));
@@ -1394,7 +1442,7 @@ public class DialogUtils {
         row.setFocusable(true);
         row.setMinimumHeight(dp(context, 56));
         row.setBackground(rowRipple(context, dp(context, 16)));
-        title.setTextSize(19);
+        title.setTextSize(LIST_ROW_TITLE_SP);
         title.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
         title.setLetterSpacing(-0.015f);
 
@@ -1403,7 +1451,7 @@ public class DialogUtils {
         texts.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         texts.addView(title);
         if (descView != null) {
-            descView.setTextSize(15);
+            descView.setTextSize(BODY_SP);
             descView.setLineSpacing(0, 1.42f);
             descView.setMaxLines(2);
             descView.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -1422,7 +1470,7 @@ public class DialogUtils {
         row.addView(chip);
         row.addView(texts);
         if (count != null) {
-            count.setTextSize(13);
+            count.setTextSize(FOOTNOTE_SP);
             count.setTypeface(Typeface.create(Typeface.DEFAULT, 650, false));
             count.setPadding(dp(context, 8), 0, dp(context, 2), 0);
             // The count is unbounded text ("9 on · Tab order changed", doubled at 2x font scale):
@@ -1457,7 +1505,7 @@ public class DialogUtils {
 
         TextView labelView = new TextView(context);
         labelView.setText(label);
-        labelView.setTextSize(16);
+        labelView.setTextSize(ROW_TITLE_SP);
         labelView.setTextColor(C_TEXT);
         View labelBlock = labelView;
         if (subtitleText != null) {
@@ -1466,7 +1514,7 @@ public class DialogUtils {
             texts.addView(labelView);
             TextView sub = new TextView(context);
             sub.setText(subtitleText);
-            sub.setTextSize(13.5f);
+            sub.setTextSize(DESCRIPTION_SP);
             boolean off = subtitleText.equals(I18n.t(context, R.string.feat_count_off));
             // accent text kept readable on the card (WCAG AA 4.5:1)
             sub.setTextColor(off ? C_TEXT2 : io.github.somilkhan.instaeclipse2.utils.ui.Contrast.ensure(
@@ -1516,15 +1564,15 @@ public class DialogUtils {
 
         // Create switches for customizing what gets toggled
         ToggleRow[] toggleSwitches = new ToggleRow[]{
-                createSwitch(context, R.drawable.ic_eye_off, "#5E5CE6", I18n.t(context, R.string.ig_dialog_quick_hide_seen),           FeatureFlags.quickToggleSeen),
-                createSwitch(context, R.drawable.ic_chat, "#5E5CE6", I18n.t(context, R.string.ig_dialog_quick_hide_typing),         FeatureFlags.quickToggleTyping),
-                createSwitch(context, R.drawable.ic_camera, "#5E5CE6", I18n.t(context, R.string.ig_dialog_quick_disable_screenshot),  FeatureFlags.quickToggleScreenshot),
-                createSwitch(context, R.drawable.ic_eye_off, "#5E5CE6", I18n.t(context, R.string.ig_dialog_quick_hide_view_once),      FeatureFlags.quickToggleViewOnce),
-                createSwitch(context, R.drawable.ic_story_ring, "#5E5CE6", I18n.t(context, R.string.ig_dialog_quick_hide_story_seen),     FeatureFlags.quickToggleStory),
-                createSwitch(context, R.drawable.ic_live, "#5E5CE6", I18n.t(context, R.string.ig_dialog_quick_hide_live_seen),      FeatureFlags.quickToggleLive),
-                createSwitch(context, R.drawable.ic_timer, "#5E5CE6", I18n.t(context, R.string.ig_dialog_quick_keep_ephemeral),      FeatureFlags.quickToggleEphemeral),
-                createSwitch(context, R.drawable.ic_eye, "#5E5CE6", I18n.t(context, R.string.ig_dialog_quick_permanent_view),      FeatureFlags.quickTogglePermanentView),
-                createSwitch(context, R.drawable.ic_camera, "#5E5CE6", I18n.t(context, R.string.ig_dialog_quick_allow_screenshots),   FeatureFlags.quickToggleAllowScreenshots)};
+                createSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_seen),           FeatureFlags.quickToggleSeen),
+                createSwitch(context, R.drawable.ic_chat, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_typing),         FeatureFlags.quickToggleTyping),
+                createSwitch(context, R.drawable.ic_camera, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_disable_screenshot),  FeatureFlags.quickToggleScreenshot),
+                createSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_view_once),      FeatureFlags.quickToggleViewOnce),
+                createSwitch(context, R.drawable.ic_story_ring, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_story_seen),     FeatureFlags.quickToggleStory),
+                createSwitch(context, R.drawable.ic_live, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_hide_live_seen),      FeatureFlags.quickToggleLive),
+                createSwitch(context, R.drawable.ic_timer, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_keep_ephemeral),      FeatureFlags.quickToggleEphemeral),
+                createSwitch(context, R.drawable.ic_eye, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_permanent_view),      FeatureFlags.quickTogglePermanentView),
+                createSwitch(context, R.drawable.ic_camera, A_PRIVACY, I18n.t(context, R.string.ig_dialog_quick_allow_screenshots),   FeatureFlags.quickToggleAllowScreenshots)};
 
         // Create Enable/Disable All switch
         ToggleRow enableAllSwitch = createSwitch(context, I18n.t(context, R.string.ig_dialog_enable_disable_all), areAllEnabled(toggleSwitches));
@@ -1754,7 +1802,7 @@ public class DialogUtils {
         LinearLayout layout = createSwitchLayout(context);
 
         // Developer Mode Switch
-        ToggleRow devModeSwitch = createSwitch(context, R.drawable.ic_terminal, "#0A84FF", I18n.t(context, R.string.ig_dialog_dev_enable), FeatureFlags.isDevEnabled);
+        ToggleRow devModeSwitch = createSwitch(context, R.drawable.ic_terminal, A_PRIMARY, I18n.t(context, R.string.ig_dialog_dev_enable), FeatureFlags.isDevEnabled);
         devModeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             FeatureFlags.isDevEnabled = isChecked;
             SettingsManager.saveAllFlags();
@@ -1766,9 +1814,9 @@ public class DialogUtils {
         // Opens Instagram's own internal developer settings (deep link settings_devoptions). The
         // screen is an on-demand module that Instagram may download the first time it opens.
         layout.addView(withNew(context, createActionRow(context, R.drawable.ic_ui_external,
-                I18n.t(context, R.string.ig_dialog_dev_open_ig), "#0A84FF", v -> openInstagramDevOptions(context)), true));
+                I18n.t(context, R.string.ig_dialog_dev_open_ig), A_PRIMARY, v -> openInstagramDevOptions(context)), true));
 
-        layout.addView(createActionRow(context, R.drawable.ic_download, I18n.t(context, R.string.ig_dialog_dev_import), "#30D158", v -> {
+        layout.addView(createActionRow(context, R.drawable.ic_download, I18n.t(context, R.string.ig_dialog_dev_import), A_SUCCESS, v -> {
             Activity instagramActivity = UIHookManager.getCurrentActivity();
             if (instagramActivity != null && !instagramActivity.isFinishing()) {
                 Intent importIntent = new Intent();
@@ -1786,7 +1834,7 @@ public class DialogUtils {
             }
         }));
 
-        layout.addView(createActionRow(context, R.drawable.ic_upload, I18n.t(context, R.string.ig_dialog_dev_export), "#0A84FF", v -> {
+        layout.addView(createActionRow(context, R.drawable.ic_upload, I18n.t(context, R.string.ig_dialog_dev_export), A_PRIMARY, v -> {
             Activity instagramActivity = UIHookManager.getCurrentActivity();
             if (instagramActivity != null && !instagramActivity.isFinishing()) {
                 try {
@@ -1812,7 +1860,7 @@ public class DialogUtils {
             }
         }));
 
-        layout.addView(createActionRow(context, R.drawable.ic_restart, I18n.t(context, R.string.ig_dialog_dev_restore_default_config), "#FF9F0A", v -> {
+        layout.addView(createActionRow(context, R.drawable.ic_restart, I18n.t(context, R.string.ig_dialog_dev_restore_default_config), A_MEDIA, v -> {
             IeDialog dlg = new IeDialog(context)
                     .title(I18n.t(context, R.string.ig_dialog_dev_restore_default_config))
                     .message(I18n.t(context, R.string.ig_dialog_dev_restore_default_config_confirm));
@@ -1824,7 +1872,7 @@ public class DialogUtils {
 
         layout.addView(createDivider(context));
 
-        ToggleRow buildExpiredSwitch = createSwitch(context, R.drawable.ic_block, "#FF453A", I18n.t(context, R.string.ig_dialog_dev_remove_build_expired), FeatureFlags.removeBuildExpiredPopup);
+        ToggleRow buildExpiredSwitch = createSwitch(context, R.drawable.ic_block, A_DANGER, I18n.t(context, R.string.ig_dialog_dev_remove_build_expired), FeatureFlags.removeBuildExpiredPopup);
         buildExpiredSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             FeatureFlags.removeBuildExpiredPopup = isChecked;
             SettingsManager.saveAllFlags();
@@ -1868,13 +1916,13 @@ public class DialogUtils {
                 : (threadId != null ? threadId : "unknown");
 
         if (!entries.isEmpty()) {
-            layout.addView(createActionRow(context, R.drawable.ic_upload, I18n.t(context, R.string.ig_dialog_unsent_export), "#0A84FF", v -> {
+            layout.addView(createActionRow(context, R.drawable.ic_upload, I18n.t(context, R.string.ig_dialog_unsent_export), A_PRIMARY, v -> {
                 String path = exportUnsentJson(context, who, entries);
                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, path != null
                         ? I18n.t(context, R.string.ig_dialog_unsent_exported, path)
                         : I18n.t(context, R.string.ig_toast_download_failed, "export"), Toast.LENGTH_LONG).show();
             }));
-            layout.addView(createActionRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_dialog_unsent_clear), "#FF453A", v -> {
+            layout.addView(createActionRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_dialog_unsent_clear), A_DANGER, v -> {
                 try {
                     IeDialog dlg = new IeDialog(context)
                             .title(I18n.t(context, R.string.ig_dialog_unsent_clear))
@@ -1905,7 +1953,7 @@ public class DialogUtils {
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setColor(C_CARD);
                 bg.setCornerRadius(dp(context, 26));
-                bg.setStroke(Math.max(1, dp(context, 1)), 0x33FFFFFF);
+                bg.setStroke(Math.max(1, dp(context, 1)), C_WHITE_ALPHA_20);
                 row.setBackground(bg);
 
                 LinearLayout meta = new LinearLayout(context);
@@ -1914,7 +1962,7 @@ public class DialogUtils {
                 sender.setText(e.sender);
                 if (e.sender.isEmpty()) sender.setVisibility(View.GONE);
                 sender.setTextColor(accent());
-                sender.setTextSize(13);
+                sender.setTextSize(FOOTNOTE_SP);
                 sender.setTypeface(Typeface.DEFAULT_BOLD);
                 sender.setSingleLine(true);
                 sender.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -1922,21 +1970,21 @@ public class DialogUtils {
                 TextView when = new TextView(context);
                 when.setText(fmt.format(new java.util.Date(e.time)));
                 when.setTextColor(C_TEXT2);
-                when.setTextSize(12);
+                when.setTextSize(CAPTION_SP);
                 when.setPadding(e.sender.isEmpty() ? 0 : dp(context, 8), 0, 0, 0);
                 meta.addView(when);
 
                 TextView body = new TextView(context);
                 body.setText(e.text);
                 body.setTextColor(C_TEXT);
-                body.setTextSize(15);
+                body.setTextSize(BODY_SP);
                 body.setPadding(0, dp(context, 5), 0, 0);
                 body.setTextIsSelectable(true);
                 row.addView(meta);
                 row.addView(body);
 
                 row.addView(createActionRow(context, R.drawable.ic_delete,
-                        I18n.t(context, R.string.ie_unsent_remove_copy), "#FF453A", v -> {
+                        I18n.t(context, R.string.ie_unsent_remove_copy), A_DANGER, v -> {
                     IeDialog confirmation = new IeDialog(context)
                             .title(I18n.t(context, R.string.ie_unsent_remove_copy))
                             .message(I18n.t(context, R.string.ie_unsent_remove_copy_confirm));
@@ -2065,12 +2113,12 @@ public class DialogUtils {
             }
             final String display = name;
             foldersCard.addView(createActionRow(context, R.drawable.ic_folder,
-                    display + "   (" + count + ")", "#5E5CE6",
+                    display + "   (" + count + ")", A_PRIVACY,
                     v -> showThreadUnsent(context, threadId.isEmpty() ? null : threadId, display)));
         }
         layout.addView(foldersCard);
 
-        layout.addView(createActionRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_dialog_unsent_clear), "#FF453A", v -> {
+        layout.addView(createActionRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_dialog_unsent_clear), A_DANGER, v -> {
             try {
                 IeDialog dlg = new IeDialog(context)
                         .title(I18n.t(context, R.string.ig_dialog_unsent_clear))
@@ -2275,7 +2323,7 @@ public class DialogUtils {
     private static void showGhostOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
-        layout.addView(createActionRow(context, R.drawable.ic_tune, I18n.t(context, R.string.ig_dialog_customize_quick_toggle), "#5E5CE6", v -> showGhostQuickToggleOptions(context)));
+        layout.addView(createActionRow(context, R.drawable.ic_tune, I18n.t(context, R.string.ig_dialog_customize_quick_toggle), A_PRIVACY, v -> showGhostQuickToggleOptions(context)));
 
         // Each ghost toggle applies at once and refreshes the ghost emoji next to the inbox.
         Runnable refreshGhostEmoji = () -> {
@@ -2285,22 +2333,22 @@ public class DialogUtils {
             }
         };
         addMasterGroup(context, layout,
-                flagSwitch(context, R.drawable.ic_eye_off, "#5E5CE6", R.string.ig_dialog_ghost_hide_dm_seen, "isGhostSeen", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_ghost_hide_typing, "isGhostTyping", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_story_ring, "#5E5CE6", R.string.ig_dialog_ghost_hide_story_views, "isGhostStory", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_live, "#5E5CE6", R.string.ig_dialog_ghost_hide_live_presence, "isGhostLive", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_camera, "#5E5CE6", R.string.ig_dialog_ghost_bypass_screenshot, "isGhostScreenshot", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_camera, "#5E5CE6", R.string.ig_dialog_ghost_allow_screenshots_dms, "allowScreenshots", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_eye_off, "#5E5CE6", R.string.ig_dialog_ghost_hide_view_once, "isGhostViewOnce", refreshGhostEmoji),
-                flagSwitch(context, R.drawable.ic_eye, "#5E5CE6", R.string.ig_dialog_ghost_permanent_view_once, "permanentViewMode", refreshGhostEmoji));
+                flagSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, R.string.ig_dialog_ghost_hide_dm_seen, "isGhostSeen", refreshGhostEmoji),
+                flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_hide_typing, "isGhostTyping", refreshGhostEmoji),
+                flagSwitch(context, R.drawable.ic_story_ring, A_PRIVACY, R.string.ig_dialog_ghost_hide_story_views, "isGhostStory", refreshGhostEmoji),
+                flagSwitch(context, R.drawable.ic_live, A_PRIVACY, R.string.ig_dialog_ghost_hide_live_presence, "isGhostLive", refreshGhostEmoji),
+                flagSwitch(context, R.drawable.ic_camera, A_PRIVACY, R.string.ig_dialog_ghost_bypass_screenshot, "isGhostScreenshot", refreshGhostEmoji),
+                flagSwitch(context, R.drawable.ic_camera, A_PRIVACY, R.string.ig_dialog_ghost_allow_screenshots_dms, "allowScreenshots", refreshGhostEmoji),
+                flagSwitch(context, R.drawable.ic_eye_off, A_PRIVACY, R.string.ig_dialog_ghost_hide_view_once, "isGhostViewOnce", refreshGhostEmoji),
+                flagSwitch(context, R.drawable.ic_eye, A_PRIVACY, R.string.ig_dialog_ghost_permanent_view_once, "permanentViewMode", refreshGhostEmoji));
 
         // Outside the master switch: last-seen spoofing and airplane mode.
         layout.addView(createDivider(context));
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_eye, "#5E5CE6", R.string.ig_dialog_ghost_read_receipt_chats, "readReceiptChats"),
-                flagSwitch(context, R.drawable.ic_timer, "#5E5CE6", R.string.ig_dialog_misc_spoof_last_seen, "spoofLastSeen"),
+                flagSwitch(context, R.drawable.ic_eye, A_PRIVACY, R.string.ig_dialog_ghost_read_receipt_chats, "readReceiptChats"),
+                flagSwitch(context, R.drawable.ic_timer, A_PRIVACY, R.string.ig_dialog_misc_spoof_last_seen, "spoofLastSeen"),
                 // Airplane mode takes effect at once: stop / restart the live MQTT connection.
-                extraSwitch(context, "#5E5CE6", "airplaneMode", io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook::apply)));
+                extraSwitch(context, A_PRIVACY, "airplaneMode", io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook::apply)));
 
         registerSectionToggleRows("ghost", layout);
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_ghost_mode), layout, () -> {});
@@ -2310,29 +2358,29 @@ public class DialogUtils {
     private static void showMessagesOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_timer, "#5E5CE6", R.string.ig_dialog_ghost_keep_disappearing, "keepEphemeralMessages"),
-                flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_ghost_keep_unsent, "keepUnsentMessages", () -> {
+                flagSwitch(context, R.drawable.ic_timer, A_PRIVACY, R.string.ig_dialog_ghost_keep_disappearing, "keepEphemeralMessages"),
+                flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_keep_unsent, "keepUnsentMessages", () -> {
                     io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook.onSettingsChanged();
                     io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.refreshAll();
                 }),
-                flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ie_keep_unsent_in_chat, "keepUnsentInChat",
+                flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ie_keep_unsent_in_chat, "keepUnsentInChat",
                         io.github.somilkhan.instaeclipse2.mods.ghost.KeepUnsentMessagesHook::onSettingsChanged),
-                flagSwitch(context, R.drawable.ic_delete, "#5E5CE6", R.string.ie_show_deleted_button, "showDeletedMessagesButton",
+                flagSwitch(context, R.drawable.ic_delete, A_PRIVACY, R.string.ie_show_deleted_button, "showDeletedMessagesButton",
                         io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook::refreshAll),
-                createActionRow(context, R.drawable.ic_chat, I18n.t(context, R.string.ie_chat_actions), "#5E5CE6",
+                createActionRow(context, R.drawable.ic_chat, I18n.t(context, R.string.ie_chat_actions), A_PRIVACY,
                         v -> io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.show(activityOf(context))),
-                createActionRow(context, R.drawable.ic_chat, I18n.t(context, R.string.ig_dialog_unsent_title), "#5E5CE6", v -> showUnsentMessages(context)),
-                flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_ghost_edit_history, "keepEditHistory"),
-                flagSwitch(context, R.drawable.ic_jump_first, "#5E5CE6", R.string.ig_dialog_ghost_jump_first, "jumpToFirstMessage"),
-                flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_translate_messages, "translateMessages"),
-                flagSwitch(context, R.drawable.ic_chat, "#5E5CE6", R.string.ig_dialog_bulk_unsend, "bulkUnsend"),
-                flagSwitch(context, R.drawable.ic_download, "#5E5CE6", R.string.ig_dialog_ghost_chat_export, "chatExport"),
-                flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_dialog_distraction_hide_notes_tray, "hideNotesTray"),
-                flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_dialog_hide_dm_blend, "hideDmBlend"),
-                flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_dialog_misc_hide_share_create_group, "hideShareCreateGroup"),
-                flagSwitch(context, R.drawable.ic_ui_phone_check, "#5E5CE6", R.string.ig_call_confirm, "confirmCalls"),
-                flagSwitch(context, R.drawable.ic_block, "#5E5CE6", R.string.ig_hide_dm_suggestions, "hideDmSuggestions"),
-                flagSwitch(context, R.drawable.ic_ui_bolt_off, "#5E5CE6", R.string.ig_hide_instants, "hideInstants")));
+                createActionRow(context, R.drawable.ic_chat, I18n.t(context, R.string.ig_dialog_unsent_title), A_PRIVACY, v -> showUnsentMessages(context)),
+                flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_ghost_edit_history, "keepEditHistory"),
+                flagSwitch(context, R.drawable.ic_jump_first, A_PRIVACY, R.string.ig_dialog_ghost_jump_first, "jumpToFirstMessage"),
+                flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_translate_messages, "translateMessages"),
+                flagSwitch(context, R.drawable.ic_chat, A_PRIVACY, R.string.ig_dialog_bulk_unsend, "bulkUnsend"),
+                flagSwitch(context, R.drawable.ic_download, A_PRIVACY, R.string.ig_dialog_ghost_chat_export, "chatExport"),
+                flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_dialog_distraction_hide_notes_tray, "hideNotesTray"),
+                flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_dialog_hide_dm_blend, "hideDmBlend"),
+                flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_dialog_misc_hide_share_create_group, "hideShareCreateGroup"),
+                flagSwitch(context, R.drawable.ic_ui_phone_check, A_PRIVACY, R.string.ig_call_confirm, "confirmCalls"),
+                flagSwitch(context, R.drawable.ic_block, A_PRIVACY, R.string.ig_hide_dm_suggestions, "hideDmSuggestions"),
+                flagSwitch(context, R.drawable.ic_ui_bolt_off, A_PRIVACY, R.string.ig_hide_instants, "hideInstants")));
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ig_feat_mark_read_after_reply_hint)));
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ie_keep_unsent_in_chat_hint)));
         registerSectionToggleRows("messages", layout);
@@ -2344,20 +2392,20 @@ public class DialogUtils {
         LinearLayout layout = createSwitchLayout(context);
 
         LinearLayout adCard = addMasterGroup(context, layout,
-                flagSwitch(context, R.drawable.ic_shield, "#FF453A", R.string.ig_dialog_ad_block_ads, "isAdBlockEnabled"),
-                flagSwitch(context, R.drawable.ic_shield, "#FF453A", R.string.ig_dialog_ad_block_analytics, "isAnalyticsBlocked"),
-                flagSwitch(context, R.drawable.ic_link, "#FF453A", R.string.ig_dialog_ad_disable_tracking, "disableTrackingLinks"),
-                flagSwitch(context, R.drawable.ic_link, "#FF453A", R.string.ig_dialog_open_links_externally, "openLinksExternally"));
+                flagSwitch(context, R.drawable.ic_shield, A_DANGER, R.string.ig_dialog_ad_block_ads, "isAdBlockEnabled"),
+                flagSwitch(context, R.drawable.ic_shield, A_DANGER, R.string.ig_dialog_ad_block_analytics, "isAnalyticsBlocked"),
+                flagSwitch(context, R.drawable.ic_link, A_DANGER, R.string.ig_dialog_ad_disable_tracking, "disableTrackingLinks"),
+                flagSwitch(context, R.drawable.ic_link, A_DANGER, R.string.ig_dialog_open_links_externally, "openLinksExternally"));
         // The master group's card ends with the custom share-domain row, as before.
-        adCard.addView(createActionRow(context, R.drawable.ic_link, shareDomainLabel(context), "#FF453A",
+        adCard.addView(createActionRow(context, R.drawable.ic_link, shareDomainLabel(context), A_DANGER,
                 v -> showShareDomainDialog(context, (TextView) findFirstText(v))));
 
         // Outside the master switch.
         layout.addView(createDivider(context));
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_sparkle, "#FF453A", R.string.ig_dialog_misc_remove_meta_ai, "removeMetaAI"),
-                flagSwitch(context, R.drawable.ic_ui_search_off, "#FF453A", R.string.ig_disable_search_history, "disableSearchHistory"),
-                extraSwitch(context, "#FF453A", "hideOnboardingPrompts")));
+                flagSwitch(context, R.drawable.ic_sparkle, A_DANGER, R.string.ig_dialog_misc_remove_meta_ai, "removeMetaAI"),
+                flagSwitch(context, R.drawable.ic_ui_search_off, A_DANGER, R.string.ig_disable_search_history, "disableSearchHistory"),
+                extraSwitch(context, A_DANGER, "hideOnboardingPrompts")));
 
         registerSectionToggleRows("ads", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_ads_tracking), layout, () -> {});
@@ -2369,14 +2417,14 @@ public class DialogUtils {
         LinearLayout layout = createSwitchLayout(context);
 
         // Child switches
-        ToggleRow extremeModeSwitch = createSwitch(context, R.drawable.ic_block, "#FF453A", I18n.t(context, R.string.ig_dialog_distraction_extreme_mode), FeatureFlags.isExtremeMode);
+        ToggleRow extremeModeSwitch = createSwitch(context, R.drawable.ic_block, A_DANGER, I18n.t(context, R.string.ig_dialog_distraction_extreme_mode), FeatureFlags.isExtremeMode);
         extremeModeSwitch.markCountExcluded(); // mode master, not a feature switch (see b4 count definition)
-        ToggleRow disableStoriesSwitch = createSwitch(context, R.drawable.ic_story_ring, "#30D158", I18n.t(context, R.string.ig_dialog_distraction_disable_stories), FeatureFlags.disableStories);
-        ToggleRow disableFeedSwitch = createSwitch(context, R.drawable.ic_block, "#30D158", I18n.t(context, R.string.ig_dialog_distraction_disable_feed), FeatureFlags.disableFeed);
-        ToggleRow disableReelsSwitch = createSwitch(context, R.drawable.ic_movie, "#30D158", I18n.t(context, R.string.ig_dialog_distraction_disable_reels), FeatureFlags.disableReels);
-        ToggleRow onlyInDMSwitch = createSwitch(context, R.drawable.ic_movie, "#30D158", I18n.t(context, R.string.ig_dialog_distraction_disable_reels_except_dm), FeatureFlags.disableReelsExceptDM);
-        ToggleRow disableExploreSwitch = createSwitch(context, R.drawable.ic_search, "#30D158", I18n.t(context, R.string.ig_dialog_distraction_disable_explore), FeatureFlags.disableExplore);
-        ToggleRow disableCommentsSwitch = createSwitch(context, R.drawable.ic_chat, "#30D158", I18n.t(context, R.string.ig_dialog_distraction_disable_comments), FeatureFlags.disableComments);
+        ToggleRow disableStoriesSwitch = createSwitch(context, R.drawable.ic_story_ring, A_SUCCESS, I18n.t(context, R.string.ig_dialog_distraction_disable_stories), FeatureFlags.disableStories);
+        ToggleRow disableFeedSwitch = createSwitch(context, R.drawable.ic_block, A_SUCCESS, I18n.t(context, R.string.ig_dialog_distraction_disable_feed), FeatureFlags.disableFeed);
+        ToggleRow disableReelsSwitch = createSwitch(context, R.drawable.ic_movie, A_SUCCESS, I18n.t(context, R.string.ig_dialog_distraction_disable_reels), FeatureFlags.disableReels);
+        ToggleRow onlyInDMSwitch = createSwitch(context, R.drawable.ic_movie, A_SUCCESS, I18n.t(context, R.string.ig_dialog_distraction_disable_reels_except_dm), FeatureFlags.disableReelsExceptDM);
+        ToggleRow disableExploreSwitch = createSwitch(context, R.drawable.ic_search, A_SUCCESS, I18n.t(context, R.string.ig_dialog_distraction_disable_explore), FeatureFlags.disableExplore);
+        ToggleRow disableCommentsSwitch = createSwitch(context, R.drawable.ic_chat, A_SUCCESS, I18n.t(context, R.string.ig_dialog_distraction_disable_comments), FeatureFlags.disableComments);
 
         ToggleRow[] switches = new ToggleRow[]{disableStoriesSwitch, disableFeedSwitch, disableReelsSwitch, onlyInDMSwitch, disableExploreSwitch, disableCommentsSwitch};
 
@@ -2499,7 +2547,7 @@ public class DialogUtils {
                 ? I18n.t(context, R.string.ig_focus_lock) + " · " + I18n.t(context, R.string.ig_focus_lock_active,
                         io.github.somilkhan.instaeclipse2.utils.feature.FocusLock.format(lockLeft))
                 : I18n.t(context, R.string.ig_focus_lock);
-        focusRow[0] = createActionRow(context, R.drawable.ic_timer, focusLabel, "#FF9F0A", v -> {
+        focusRow[0] = createActionRow(context, R.drawable.ic_timer, focusLabel, A_MEDIA, v -> {
             if (FeatureFlags.isExtremeMode) {
                 long left = io.github.somilkhan.instaeclipse2.utils.feature.FocusLock.until(FeatureFlags.focusLockUntil) - System.currentTimeMillis();
                 if (left > 0) io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_focus_lock_locked_toast,
@@ -2580,23 +2628,23 @@ public class DialogUtils {
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.menu_nav_tabs)));
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_block, "#30D158", R.string.ig_nav_tab_home, "hideTabHome"),
-                flagSwitch(context, R.drawable.ic_block, "#30D158", R.string.ig_nav_tab_reels, "hideTabReels"),
-                flagSwitch(context, R.drawable.ic_block, "#30D158", R.string.ig_nav_tab_create, "hideTabCreate"),
-                flagSwitch(context, R.drawable.ic_block, "#30D158", R.string.ig_nav_tab_messages, "hideTabMessages"),
-                flagSwitch(context, R.drawable.ic_block, "#30D158", R.string.ig_nav_tab_activity, "hideTabActivity"),
-                flagSwitch(context, R.drawable.ic_block, "#30D158", R.string.ig_nav_tab_profile, "hideTabProfile")));
+                flagSwitch(context, R.drawable.ic_block, A_SUCCESS, R.string.ig_nav_tab_home, "hideTabHome"),
+                flagSwitch(context, R.drawable.ic_block, A_SUCCESS, R.string.ig_nav_tab_reels, "hideTabReels"),
+                flagSwitch(context, R.drawable.ic_block, A_SUCCESS, R.string.ig_nav_tab_create, "hideTabCreate"),
+                flagSwitch(context, R.drawable.ic_block, A_SUCCESS, R.string.ig_nav_tab_messages, "hideTabMessages"),
+                flagSwitch(context, R.drawable.ic_block, A_SUCCESS, R.string.ig_nav_tab_activity, "hideTabActivity"),
+                flagSwitch(context, R.drawable.ic_block, A_SUCCESS, R.string.ig_nav_tab_profile, "hideTabProfile")));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.menu_nav_order)));
         layout.addView(cardOf(context,
-                createActionRow(context, R.drawable.ic_tune, I18n.t(context, R.string.ig_nav_tab_order), "#30D158",
+                createActionRow(context, R.drawable.ic_tune, I18n.t(context, R.string.ig_nav_tab_order), A_SUCCESS,
                         v -> showTabOrderDialog(context)),
-                createActionRow(context, R.drawable.ic_tune, startupTabLabel(context), "#30D158",
+                createActionRow(context, R.drawable.ic_tune, startupTabLabel(context), A_SUCCESS,
                         v -> showStartupTabDialog(context, (TextView) findFirstText(v)))));
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.menu_nav_gestures)));
-        layout.addView(cardOf(context, extraSwitch(context, "#30D158", "disableSwipeToCamera"),
-                flagSwitch(context, R.drawable.ic_block, "#30D158", R.string.ig_back_leaves_home, "backLeavesHome")));
+        layout.addView(cardOf(context, extraSwitch(context, A_SUCCESS, "disableSwipeToCamera"),
+                flagSwitch(context, R.drawable.ic_block, A_SUCCESS, R.string.ig_back_leaves_home, "backLeavesHome")));
 
         registerSectionToggleRows("navigation", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_navigation), layout, () -> {});
@@ -2662,15 +2710,15 @@ public class DialogUtils {
                 TextView name = new TextView(context);
                 name.setText((i + 1) + ".  " + labels.get(order.get(i)));
                 name.setTextColor(dlg.text);
-                name.setTextSize(15);
+                name.setTextSize(BODY_SP);
                 row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 for (final int dir : new int[]{-1, 1}) {
                     TextView b = new TextView(context);
                     b.setText(dir < 0 ? "↑" : "↓");
-                    b.setTextSize(20);
+                    b.setTextSize(GLYPH_LARGE_SP);
                     b.setGravity(Gravity.CENTER);
                     boolean on = dir < 0 ? idx > 0 : idx < order.size() - 1;
-                    b.setTextColor(on ? dlg.accent : (dlg.sub & 0x00FFFFFF) | 0x55000000);
+                    b.setTextColor(on ? dlg.accent : (dlg.sub & 0x00FFFFFF) | C_BLACK_ALPHA_33);
                     if (on) b.setOnClickListener(v -> {
                         java.util.Collections.swap(order, idx, idx + dir);
                         render[0].run();
@@ -2687,7 +2735,7 @@ public class DialogUtils {
         TextView hint = new TextView(context);
         hint.setText(I18n.t(context, R.string.ig_nav_tab_order_hint));
         hint.setTextColor(dlg.sub);
-        hint.setTextSize(13);
+        hint.setTextSize(FOOTNOTE_SP);
         dlg.view(hint);
         dlg.secondary(I18n.t(context, R.string.ig_nav_tab_order_reset), () -> { FeatureFlags.navTabOrder = ""; SettingsManager.saveAllFlags(); });
         dlg.secondary(context.getString(android.R.string.cancel), null);
@@ -2722,32 +2770,32 @@ public class DialogUtils {
 
         layout.addView(sectionHeader(context, I18n.t(context, R.string.ig_dialog_menu_clean_feed)));
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_sparkle, "#64D2FF", R.string.ig_dialog_clean_feed_hide_suggested, "hideSuggestionsInFeed"),
-                flagSwitch(context, R.drawable.ic_sparkle, "#64D2FF", R.string.ig_dialog_clean_feed_hide_threads, "hideThreadsSuggestions"),
-                flagSwitch(context, R.drawable.ic_sparkle, "#64D2FF", R.string.ig_dialog_clean_feed_hide_liked, "hideLikedPosts"),
-                flagSwitch(context, R.drawable.ic_sparkle, "#64D2FF", R.string.ig_dialog_clean_feed_hide_community_notes, "hideCommunityNotes"),
-                flagSwitch(context, R.drawable.ic_sparkle, "#64D2FF", R.string.ig_dialog_clean_feed_hide_plus, "hidePlusUpsells"),
-                flagSwitch(context, R.drawable.ic_sparkle, "#64D2FF", R.string.ig_dialog_clean_feed_following_only, "followingOnlyFeed"),
-                extraSwitch(context, "#64D2FF", "hideStoriesTray"),
-                flagSwitch(context, R.drawable.ic_block, "#64D2FF", R.string.ig_dialog_misc_disable_discover_people, "disableDiscoverPeople")));
+                flagSwitch(context, R.drawable.ic_sparkle, A_FEED, R.string.ig_dialog_clean_feed_hide_suggested, "hideSuggestionsInFeed"),
+                flagSwitch(context, R.drawable.ic_sparkle, A_FEED, R.string.ig_dialog_clean_feed_hide_threads, "hideThreadsSuggestions"),
+                flagSwitch(context, R.drawable.ic_sparkle, A_FEED, R.string.ig_dialog_clean_feed_hide_liked, "hideLikedPosts"),
+                flagSwitch(context, R.drawable.ic_sparkle, A_FEED, R.string.ig_dialog_clean_feed_hide_community_notes, "hideCommunityNotes"),
+                flagSwitch(context, R.drawable.ic_sparkle, A_FEED, R.string.ig_dialog_clean_feed_hide_plus, "hidePlusUpsells"),
+                flagSwitch(context, R.drawable.ic_sparkle, A_FEED, R.string.ig_dialog_clean_feed_following_only, "followingOnlyFeed"),
+                extraSwitch(context, A_FEED, "hideStoriesTray"),
+                flagSwitch(context, R.drawable.ic_block, A_FEED, R.string.ig_dialog_misc_disable_discover_people, "disableDiscoverPeople")));
 
 
         // feat_options reads "Options:" (written for the companion app), so drop the colon for a header.
         layout.addView(sectionHeader(context, I18n.t(context, R.string.feat_options).replaceAll("[:：]\\s*$", "")));
         // Date format: only used (and tappable) while "Show exact dates" is on (#265).
-        View tsFormat = createActionRow(context, R.drawable.ic_timer, timestampFormatLabel(context), "#64D2FF",
+        View tsFormat = createActionRow(context, R.drawable.ic_timer, timestampFormatLabel(context), A_FEED,
                 v -> showTimestampFormatDialog(context, (TextView) findFirstText(v)));
         setRowEnabled(tsFormat, FeatureFlags.exactTimestamps);
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_sparkle, "#64D2FF", R.string.ig_dialog_clean_feed_expand_captions, "expandCaptions"),
-                flagSwitch(context, R.drawable.ic_timer, "#64D2FF", R.string.ig_dialog_misc_exact_timestamps, "exactTimestamps",
+                flagSwitch(context, R.drawable.ic_sparkle, A_FEED, R.string.ig_dialog_clean_feed_expand_captions, "expandCaptions"),
+                flagSwitch(context, R.drawable.ic_timer, A_FEED, R.string.ig_dialog_misc_exact_timestamps, "exactTimestamps",
                         () -> setRowEnabled(tsFormat, FeatureFlags.exactTimestamps)),
                 tsFormat,
-                extraSwitch(context, "#64D2FF", "highResolutionImages"),
-                flagSwitch(context, R.drawable.ic_search, "#64D2FF", R.string.ig_dialog_misc_photo_zoom, "enablePhotoZoom"),
-                flagSwitch(context, R.drawable.ic_movie, "#64D2FF", R.string.ig_dialog_misc_disable_video_autoplay, "disableVideoAutoPlay"),
-                flagSwitch(context, R.drawable.ic_restart, "#64D2FF", R.string.ig_confirm_refresh, "confirmFeedRefresh"),
-                createActionRow(context, R.drawable.ic_ui_corner_radius, feedCornerLabel(context), "#64D2FF",
+                extraSwitch(context, A_FEED, "highResolutionImages"),
+                flagSwitch(context, R.drawable.ic_search, A_FEED, R.string.ig_dialog_misc_photo_zoom, "enablePhotoZoom"),
+                flagSwitch(context, R.drawable.ic_movie, A_FEED, R.string.ig_dialog_misc_disable_video_autoplay, "disableVideoAutoPlay"),
+                flagSwitch(context, R.drawable.ic_restart, A_FEED, R.string.ig_confirm_refresh, "confirmFeedRefresh"),
+                createActionRow(context, R.drawable.ic_ui_corner_radius, feedCornerLabel(context), A_FEED,
                         v -> showFeedCornerDialog(context, (TextView) findFirstText(v)))));
 
         registerSectionToggleRows("feed", layout);
@@ -2787,11 +2835,11 @@ public class DialogUtils {
 
         layout.addView(createDivider(context));
         layout.addView(cardOf(context,
-                extraSwitch(context, "#FF375F", "reelsAutoScroll"),
-                extraSwitch(context, "#FF375F", "reelsLockScroll"),
-                flagSwitch(context, R.drawable.ic_movie, "#FF375F", R.string.ig_dialog_downloader_reel_scrubber, "forceReelScrubber"),
-                flagSwitch(context, R.drawable.ic_movie, "#FF375F", R.string.ig_dialog_reels_hold_left_slow, "holdLeftSlowMotion"),
-                flagSwitch(context, R.drawable.ic_block, "#FF375F", R.string.ig_dialog_misc_disable_repost, "disableRepost")));
+                extraSwitch(context, A_APPEARANCE, "reelsAutoScroll"),
+                extraSwitch(context, A_APPEARANCE, "reelsLockScroll"),
+                flagSwitch(context, R.drawable.ic_movie, A_APPEARANCE, R.string.ig_dialog_downloader_reel_scrubber, "forceReelScrubber"),
+                flagSwitch(context, R.drawable.ic_movie, A_APPEARANCE, R.string.ig_dialog_reels_hold_left_slow, "holdLeftSlowMotion"),
+                flagSwitch(context, R.drawable.ic_block, A_APPEARANCE, R.string.ig_dialog_misc_disable_repost, "disableRepost")));
 
         registerSectionToggleRows("reels", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_reels), layout, () -> {});
@@ -2800,20 +2848,20 @@ public class DialogUtils {
     private static void showStoriesOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_story_ring, "#FF375F", R.string.ig_dialog_misc_disable_story_autoswipe, "disableStoryFlipping"),
-                flagSwitch(context, R.drawable.ic_at, "#FF375F", R.string.ig_dialog_misc_view_story_mentions, "enableStoryMentions"),
-                flagSwitch(context, R.drawable.ic_link, "#FF375F", R.string.ig_dialog_misc_story_links, "storyLinks"),
-                flagSwitch(context, R.drawable.ic_info, "#FF375F", R.string.ig_dialog_misc_story_info, "storyInfo"),
-                flagSwitch(context, R.drawable.ic_search, "#FF375F", R.string.ig_dialog_misc_viewer_search, "storyViewerSearch")));
+                flagSwitch(context, R.drawable.ic_story_ring, A_APPEARANCE, R.string.ig_dialog_misc_disable_story_autoswipe, "disableStoryFlipping"),
+                flagSwitch(context, R.drawable.ic_at, A_APPEARANCE, R.string.ig_dialog_misc_view_story_mentions, "enableStoryMentions"),
+                flagSwitch(context, R.drawable.ic_link, A_APPEARANCE, R.string.ig_dialog_misc_story_links, "storyLinks"),
+                flagSwitch(context, R.drawable.ic_info, A_APPEARANCE, R.string.ig_dialog_misc_story_info, "storyInfo"),
+                flagSwitch(context, R.drawable.ic_search, A_APPEARANCE, R.string.ig_dialog_misc_viewer_search, "storyViewerSearch")));
 
         // Story tray filter and ring size (Piko ports)
         // Story tray size + ring color (Ports)
-        View ringColorRow = createActionRow(context, R.drawable.ic_ui_droplet, storyRingColorLabel(context).toString(), "#FF375F",
+        View ringColorRow = createActionRow(context, R.drawable.ic_ui_droplet, storyRingColorLabel(context).toString(), A_APPEARANCE,
                 v -> showStoryRingColorDialog(context, (TextView) findFirstText(v)));
         View ringSwatchText = findFirstText(ringColorRow);
         if (ringSwatchText instanceof TextView tv) tv.setText(storyRingColorLabel(context));
         layout.addView(cardOf(context,
-                createActionRow(context, R.drawable.ic_ui_layers_tray, storyTraySizeLabel(context), "#FF375F",
+                createActionRow(context, R.drawable.ic_ui_layers_tray, storyTraySizeLabel(context), A_APPEARANCE,
                         v -> showStoryTraySizeDialog(context, (TextView) findFirstText(v))),
                 ringColorRow));
 
@@ -2832,11 +2880,11 @@ public class DialogUtils {
 
         // 1. Set / change the passcode (shared by both locks; stored as a salted SHA-256 hash).
         cardView.addView(createActionRow(context, R.drawable.ic_shield,
-                I18n.t(context, R.string.ig_dialog_misc_lock_dms_set), "#BF5AF2",
+                I18n.t(context, R.string.ig_dialog_misc_lock_dms_set), A_SOCIAL,
                 v -> promptChangeDmPasscode(context)));
 
         // 2. Lock whole app — gate the ENTIRE app (independent of Lock DMs).
-        ToggleRow lockApp = createSwitch(context, R.drawable.ic_shield, "#BF5AF2",
+        ToggleRow lockApp = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
                 I18n.t(context, R.string.ig_dialog_misc_lock_whole_app), FeatureFlags.lockWholeApp);
         lockApp.setOnCheckedChangeListener((b, checked) -> {
             if (suppressLockToggle) return;
@@ -2853,7 +2901,7 @@ public class DialogUtils {
         cardView.addView(lockApp);
 
         // 3. Lock DMs — gate just the DM inbox.
-        ToggleRow lockDms = createSwitch(context, R.drawable.ic_shield, "#BF5AF2",
+        ToggleRow lockDms = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
                 I18n.t(context, R.string.ig_dialog_misc_lock_dms), FeatureFlags.lockDirectMessages);
         lockDms.setOnCheckedChangeListener((b, checked) -> {
             if (suppressLockToggle) return;
@@ -2870,7 +2918,7 @@ public class DialogUtils {
         cardView.addView(lockDms);
 
         // 4. Re-lock every time — re-prompt whenever you leave the locked surface (not just on close).
-        ToggleRow alwaysAsk = createSwitch(context, R.drawable.ic_shield, "#BF5AF2",
+        ToggleRow alwaysAsk = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
                 I18n.t(context, R.string.ig_dialog_misc_lock_dms_always), FeatureFlags.lockDirectAlways);
         alwaysAsk.setOnCheckedChangeListener((b, checked) -> {
             FeatureFlags.lockDirectAlways = checked;
@@ -2879,7 +2927,7 @@ public class DialogUtils {
         cardView.addView(alwaysAsk);
 
         // 5. Use fingerprint — prompt biometrics on unlock when the device has one enrolled.
-        ToggleRow useFp = createSwitch(context, R.drawable.ic_shield, "#BF5AF2",
+        ToggleRow useFp = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
                 I18n.t(context, R.string.ig_dialog_misc_lock_fingerprint), FeatureFlags.lockUseFingerprint);
         useFp.setOnCheckedChangeListener((b, checked) -> {
             FeatureFlags.lockUseFingerprint = checked;
@@ -2888,7 +2936,7 @@ public class DialogUtils {
         cardView.addView(useFp);
 
         // 6. Lockable Saved collections (#219) — 🔒 button in a collection; uses the code above.
-        ToggleRow lockColl = createSwitch(context, R.drawable.ic_shield, "#BF5AF2",
+        ToggleRow lockColl = createSwitch(context, R.drawable.ic_shield, A_SOCIAL,
                 I18n.t(context, R.string.ig_locked_coll_setting_short), FeatureFlags.lockSavedCollections);
         lockColl.setOnCheckedChangeListener((b, checked) -> {
             FeatureFlags.lockSavedCollections = checked;
@@ -3019,7 +3067,7 @@ public class DialogUtils {
             label.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             texts.addView(label);
             sub = new TextView(context);
-            sub.setTextSize(12);
+            sub.setTextSize(CAPTION_SP);
             sub.setTextColor(C_TEXT2);
             texts.addView(sub);
             parent.addView(texts, i);
@@ -3137,14 +3185,14 @@ public class DialogUtils {
     private static void showAppOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
         layout.addView(cardOf(context,
-                extraSwitch(context, "#0A84FF", "unlimitedAccounts"),
-                extraSwitch(context, "#0A84FF", "fixNotificationRegistration"),
-                flagSwitch(context, R.drawable.ic_notification, "#0A84FF", R.string.ig_dialog_misc_show_feature_toasts, "showFeatureToasts"),
-                flagSwitch(context, R.drawable.ic_timer, "#0A84FF", R.string.ie_safe_pacing, "safePacing")));
+                extraSwitch(context, A_PRIMARY, "unlimitedAccounts"),
+                extraSwitch(context, A_PRIMARY, "fixNotificationRegistration"),
+                flagSwitch(context, R.drawable.ic_notification, A_PRIMARY, R.string.ig_dialog_misc_show_feature_toasts, "showFeatureToasts"),
+                flagSwitch(context, R.drawable.ic_timer, A_PRIMARY, R.string.ie_safe_pacing, "safePacing")));
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ie_safe_pacing_hint)));
         layout.addView(createDivider(context));
         layout.addView(withNew(context, createActionRow(context, R.drawable.ic_ui_external,
-                I18n.t(context, R.string.ig_open_links_here), "#0A84FF", v -> openLinkHandlingSettings(context)), true));
+                I18n.t(context, R.string.ig_open_links_here), A_PRIMARY, v -> openLinkHandlingSettings(context)), true));
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ig_open_links_here_hint)));
         registerSectionToggleRows("app", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_app), layout, () -> {});
@@ -3246,7 +3294,7 @@ public class DialogUtils {
             final String id = e.getKey();
             String label = (e.getValue() == null || e.getValue().isEmpty()) ? id : e.getValue();
             cardView.addView(createActionRow(context, R.drawable.ic_eye, label + "  ·  "
-                    + I18n.t(context, R.string.ig_hide_chats_unhide), "#BF5AF2", v -> {
+                    + I18n.t(context, R.string.ig_hide_chats_unhide), A_SOCIAL, v -> {
                 if (!account.equals(io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.accountId(activity))) {
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
                             I18n.t(context, R.string.ie_chat_changed), Toast.LENGTH_SHORT).show();
@@ -3260,7 +3308,7 @@ public class DialogUtils {
                 io.github.somilkhan.instaeclipse2.mods.ghost.HideChatsHook.refreshAccount(account);
                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_hide_chat_unhidden), Toast.LENGTH_SHORT).show();
                 ((View) v).setEnabled(false);
-                ((View) v).setAlpha(0.4f);
+                ((View) v).setAlpha(ALPHA_DISABLED);
             }));
         }
         layout.addView(cardView);
@@ -3274,7 +3322,7 @@ public class DialogUtils {
         android.widget.EditText e = dlg.input(hint);
         e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         e.setGravity(Gravity.CENTER);
-        e.setTextSize(20);
+        e.setTextSize(PIN_INPUT_SP);
         e.setLetterSpacing(0.2f);
         return e;
     }
@@ -3335,7 +3383,7 @@ public class DialogUtils {
 
     private static void setRowEnabled(View row, boolean on) {
         row.setEnabled(on);
-        row.setAlpha(on ? 1f : 0.4f);
+        row.setAlpha(on ? 1f : ALPHA_DISABLED);
     }
 
     /** The format, or "Device default", with a sample of the current time. */
@@ -3498,7 +3546,7 @@ public class DialogUtils {
     private static void showLocationOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
-        ToggleRow spoofSwitch = createSwitch(context, R.drawable.ic_pin, "#FFD60A",
+        ToggleRow spoofSwitch = createSwitch(context, R.drawable.ic_pin, A_LOCATION,
                 I18n.t(context, R.string.ig_dialog_location_spoof_enable), FeatureFlags.spoofLocation);
         spoofSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             FeatureFlags.spoofLocation = isChecked;
@@ -3516,7 +3564,7 @@ public class DialogUtils {
 
         LinearLayout current = card(context);
         current.addView(createInfoSection(context, I18n.t(context, R.string.ig_dialog_location_current_title), place));
-        current.addView(createActionRow(context, R.drawable.ic_search, I18n.t(context, R.string.ig_dialog_location_pick), "#FFD60A", v -> {
+        current.addView(createActionRow(context, R.drawable.ic_search, I18n.t(context, R.string.ig_dialog_location_pick), A_LOCATION, v -> {
             Bundle extras = new Bundle();
             extras.putDouble(LocationPickerActivity.EXTRA_LAT, FeatureFlags.spoofLat);
             extras.putDouble(LocationPickerActivity.EXTRA_LNG, FeatureFlags.spoofLng);
@@ -3568,7 +3616,7 @@ public class DialogUtils {
 
         // ---- Colors ----
         // Enable-custom-theme + open the full color customizer.
-        ToggleRow themeSwitch = createSwitch(context, R.drawable.ic_palette, "#FF2D55",
+        ToggleRow themeSwitch = createSwitch(context, R.drawable.ic_palette, A_THEME,
                 restartLabel(context, I18n.t(context, R.string.theme_enable), "customThemeEnabled"), FeatureFlags.customThemeEnabled);
         themeSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             FeatureFlags.customThemeEnabled = isChecked;
@@ -3580,7 +3628,7 @@ public class DialogUtils {
         LinearLayout colorsCard = card(context);
         colorsCard.addView(themeSwitch);
         colorsCard.addView(createActionRow(context, R.drawable.ic_palette,
-                I18n.t(context, R.string.theme_customize), "#FF2D55", v -> {
+                I18n.t(context, R.string.theme_customize), A_THEME, v -> {
                     if (ModuleActivityLauncher.launch(context,
                             "io.github.somilkhan.instaeclipse2.ui.theme.ThemeCustomizerActivity", null)) {
                         if (currentDialog != null) {
@@ -3594,11 +3642,11 @@ public class DialogUtils {
         if (io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.isNightNow()) {
             colorsCard.addView(createActionRow(context, R.drawable.ic_palette,
                     I18n.t(context, R.string.theme_dark_mode) + ": " + darkModeLabel(context, FeatureFlags.themePresetId),
-                    "#FF2D55", v -> pickDarkModeTheme(context)));
+                    A_THEME, v -> pickDarkModeTheme(context)));
         } else {
             colorsCard.addView(createActionRow(context, R.drawable.ic_palette,
                     I18n.t(context, R.string.theme_light_mode) + ": " + lightModeLabel(context, FeatureFlags.themeLightPresetId),
-                    "#FF2D55", v -> pickLightModeTheme(context)));
+                    A_THEME, v -> pickLightModeTheme(context)));
         }
         layout.addView(sectionHeader(context, I18n.t(context, R.string.theme_section_colors)));
         layout.addView(colorsCard);
@@ -3687,7 +3735,7 @@ public class DialogUtils {
     private static LinearLayout buildFontsCard(Context context) {
         LinearLayout fontCard = card(context);
 
-        ToggleRow fontSwitch = createSwitch(context, R.drawable.ic_palette, "#FF2D55",
+        ToggleRow fontSwitch = createSwitch(context, R.drawable.ic_palette, A_THEME,
                 restartLabel(context, I18n.t(context, R.string.ig_dialog_misc_custom_font), "customFontEnabled"), FeatureFlags.customFontEnabled);
         fontSwitch.setOnCheckedChangeListener((b, checked) -> {
             FeatureFlags.customFontEnabled = checked;
@@ -3695,14 +3743,14 @@ public class DialogUtils {
         });
         fontCard.addView(fontSwitch);
         fontCard.addView(createActionRow(context, R.drawable.ic_palette,
-                I18n.t(context, R.string.ig_custom_font_pick), "#FF2D55", v -> {
+                I18n.t(context, R.string.ig_custom_font_pick), A_THEME, v -> {
                     Activity act = activityOf(context);
                     if (act != null) io.github.somilkhan.instaeclipse2.mods.ui.CustomFontHook.launchPicker(act);
                     else io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_dialog_downloader_cannot_open_picker),
                             Toast.LENGTH_SHORT).show();
                 }));
 
-        ToggleRow emojiSwitch = createSwitch(context, R.drawable.ic_palette, "#FF2D55",
+        ToggleRow emojiSwitch = createSwitch(context, R.drawable.ic_palette, A_THEME,
                 restartLabel(context, I18n.t(context, R.string.ig_dialog_misc_custom_emoji), "customEmojiEnabled"), FeatureFlags.customEmojiEnabled);
         emojiSwitch.setOnCheckedChangeListener((b, checked) -> {
             FeatureFlags.customEmojiEnabled = checked;
@@ -3710,7 +3758,7 @@ public class DialogUtils {
         });
         fontCard.addView(emojiSwitch);
         fontCard.addView(createActionRow(context, R.drawable.ic_palette,
-                I18n.t(context, R.string.ig_custom_emoji_pick), "#FF2D55", v -> {
+                I18n.t(context, R.string.ig_custom_emoji_pick), A_THEME, v -> {
                     Activity act = activityOf(context);
                     if (act != null) io.github.somilkhan.instaeclipse2.mods.ui.CustomFontHook.launchEmojiPicker(act);
                     else io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_dialog_downloader_cannot_open_picker),
@@ -3738,7 +3786,7 @@ public class DialogUtils {
             TextView labelView = new TextView(context);
             labelView.setText(label);
             labelView.setTextColor(Color.WHITE);
-            labelView.setTextSize(16);
+            labelView.setTextSize(ROW_TITLE_SP);
             labelView.setPadding(0, dp(context, 20), dp(context, 16), dp(context, 20));
             LayoutParams lp = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
             labelView.setLayoutParams(lp);
@@ -3746,7 +3794,7 @@ public class DialogUtils {
             checkmark = new TextView(context);
             checkmark.setText("✓");
             checkmark.setTextColor(accent());
-            checkmark.setTextSize(18);
+            checkmark.setTextSize(GLYPH_SP);
             checkmark.setTypeface(null, Typeface.BOLD);
             checkmark.setVisibility(checked ? VISIBLE : INVISIBLE);
 
@@ -3786,22 +3834,22 @@ public class DialogUtils {
     private static void showDownloaderOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
-        ToggleRow original = createSwitch(context, R.drawable.ic_download, "#FF9F0A",
+        ToggleRow original = createSwitch(context, R.drawable.ic_download, A_MEDIA,
                 I18n.t(context, R.string.ie_downloader_use_original), FeatureFlags.downloaderUseOriginal);
         layout.addView(original);
         layout.addView(createInfoSection(context, "", I18n.t(context, R.string.ie_downloader_mode_hint)));
         View quality = createActionRow(context, R.drawable.ic_download,
                 I18n.t(context, R.string.ie_download_quality) + " · "
                         + downloadQualityLabel(context, FeatureFlags.downloaderQualityMaxShortSide),
-                "#FF9F0A", v -> showDownloadQuality(context));
+                A_MEDIA, v -> showDownloadQuality(context));
         layout.addView(quality);
-        ToggleRow compatibility = createSwitch(context, R.drawable.ic_tune, "#FF9F0A",
+        ToggleRow compatibility = createSwitch(context, R.drawable.ic_tune, A_MEDIA,
                 I18n.t(context, R.string.ie_download_compatibility), FeatureFlags.downloaderCompatibility);
         compatibility.setOnCheckedChangeListener((b, checked) -> {
             FeatureFlags.downloaderCompatibility = checked;
             SettingsManager.saveAllFlags();
         });
-        ToggleRow lowerFallback = createSwitch(context, R.drawable.ic_download, "#FF9F0A",
+        ToggleRow lowerFallback = createSwitch(context, R.drawable.ic_download, A_MEDIA,
                 I18n.t(context, R.string.ie_download_fallback), FeatureFlags.downloaderAllowFallback);
         lowerFallback.setOnCheckedChangeListener((b, checked) -> {
             FeatureFlags.downloaderAllowFallback = checked;
@@ -3812,7 +3860,7 @@ public class DialogUtils {
         Runnable updateCustomControls = () -> {
             boolean custom = !FeatureFlags.downloaderUseOriginal;
             quality.setEnabled(custom);
-            quality.setAlpha(custom ? 1f : 0.38f);
+            quality.setAlpha(custom ? 1f : ALPHA_DIMMED);
             compatibility.setEnabled(custom);
             lowerFallback.setEnabled(custom);
         };
@@ -3826,22 +3874,22 @@ public class DialogUtils {
 
 
         addMasterGroup(context, layout,
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_downloader_posts, "enablePostDownload"),
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_downloader_stories, "enableStoryDownload"),
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_downloader_reels, "enableReelDownload"),
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_downloader_profiles, "enableProfileDownload"));
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_posts, "enablePostDownload"),
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_stories, "enableStoryDownload"),
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_reels, "enableReelDownload"),
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_profiles, "enableProfileDownload"));
 
         layout.addView(createDivider(context));
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_downloader_voice, "enableVoiceDownload"),
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_downloader_dm_media, "enableDmMediaDownload"),
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_downloader_offer_audio, "offerAudioDownload"),
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_voice, "enableVoiceDownload"),
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_dm_media, "enableDmMediaDownload"),
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_downloader_offer_audio, "offerAudioDownload"),
                 // Save Instants (#184) — long-press a received Instant to save its media.
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_misc_save_instants, "saveInstants"),
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_misc_save_instants, "saveInstants"),
                 // Cache Stories (24h) — keep viewed stories locally so they survive expiry/deletion.
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_misc_cache_stories, "cacheStories"),
-                flagSwitch(context, R.drawable.ic_ui_sticker_face, "#FF9F0A", R.string.ig_feat_sticker_download, "enableStickerDownload"),
-                createActionRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_story_cache_view), "#FF9F0A", v -> showCachedStories(context))));
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_misc_cache_stories, "cacheStories"),
+                flagSwitch(context, R.drawable.ic_ui_sticker_face, A_MEDIA, R.string.ig_feat_sticker_download, "enableStickerDownload"),
+                createActionRow(context, R.drawable.ic_eye, I18n.t(context, R.string.ig_story_cache_view), A_MEDIA, v -> showCachedStories(context))));
 
         // Where and how files are saved.
         String folderRaw = FeatureFlags.downloaderCustomPath.isEmpty()
@@ -3855,7 +3903,7 @@ public class DialogUtils {
         // The folder is picked with the system folder picker, which only the companion app can run.
         TextView folderHint = new TextView(context);
         folderHint.setText(I18n.t(context, R.string.ig_downloader_folder_hint));
-        folderHint.setTextSize(13);
+        folderHint.setTextSize(FOOTNOTE_SP);
         folderHint.setTextColor(C_TEXT2);
         folderHint.setPadding(dp(context, 40), 0, dp(context, 32), dp(context, 20));
         LinearLayout folderBlock = new LinearLayout(context);
@@ -3864,8 +3912,8 @@ public class DialogUtils {
         folderBlock.addView(folderHint);
         layout.addView(cardOf(context,
                 folderBlock,
-                flagSwitch(context, R.drawable.ic_folder, "#FF9F0A", R.string.ig_dialog_downloader_username_subfolder, "downloaderUsernameFolder"),
-                flagSwitch(context, R.drawable.ic_timer, "#FF9F0A", R.string.ig_dialog_downloader_add_timestamp, "downloaderAddTimestamp")));
+                flagSwitch(context, R.drawable.ic_folder, A_MEDIA, R.string.ig_dialog_downloader_username_subfolder, "downloaderUsernameFolder"),
+                flagSwitch(context, R.drawable.ic_timer, A_MEDIA, R.string.ig_dialog_downloader_add_timestamp, "downloaderAddTimestamp")));
 
         registerSectionToggleRows("downloader", layout);
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_downloader), layout, () -> {});
@@ -3876,15 +3924,15 @@ public class DialogUtils {
         LinearLayout layout = createSwitchLayout(context);
         layout.addView(cardOf(context,
                 // Copy Media Link (#117) — copies the current slide's direct CDN url to the clipboard.
-                flagSwitch(context, R.drawable.ic_link, "#FF9F0A", R.string.ig_dialog_downloader_copy_link, "copyMediaLink"),
-                flagSwitch(context, R.drawable.ic_content_copy, "#FF9F0A", R.string.ig_dialog_downloader_offer_copy_image, "offerCopyImage"),
-                flagSwitch(context, R.drawable.ic_search, "#FF9F0A", R.string.ig_dialog_downloader_offer_media_info, "offerMediaInfo"),
-                flagSwitch(context, R.drawable.ic_movie, "#FF9F0A", R.string.ig_dialog_downloader_offer_speed, "offerPlaybackSpeed")));
+                flagSwitch(context, R.drawable.ic_link, A_MEDIA, R.string.ig_dialog_downloader_copy_link, "copyMediaLink"),
+                flagSwitch(context, R.drawable.ic_content_copy, A_MEDIA, R.string.ig_dialog_downloader_offer_copy_image, "offerCopyImage"),
+                flagSwitch(context, R.drawable.ic_search, A_MEDIA, R.string.ig_dialog_downloader_offer_media_info, "offerMediaInfo"),
+                flagSwitch(context, R.drawable.ic_movie, A_MEDIA, R.string.ig_dialog_downloader_offer_speed, "offerPlaybackSpeed")));
         layout.addView(createDivider(context));
         layout.addView(cardOf(context,
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_max_upload_quality, "maxUploadQuality"),
-                flagSwitch(context, R.drawable.ic_download, "#FF9F0A", R.string.ig_dialog_misc_upload_instants, "uploadInstants"),
-                createActionRow(context, R.drawable.ic_ui_phone_spoof, spoofDeviceLabel(context), "#FF9F0A",
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_max_upload_quality, "maxUploadQuality"),
+                flagSwitch(context, R.drawable.ic_download, A_MEDIA, R.string.ig_dialog_misc_upload_instants, "uploadInstants"),
+                createActionRow(context, R.drawable.ic_ui_phone_spoof, spoofDeviceLabel(context), A_MEDIA,
                         v -> showSpoofDeviceDialog(context, (TextView) findFirstText(v)))));
         registerSectionToggleRows("postmenu", layout);
         showSectionDialog(context, I18n.t(context, R.string.menu_post_menu), layout, () -> {});
@@ -3913,11 +3961,11 @@ public class DialogUtils {
             final String author = u.getKey();
             final java.util.List<io.github.somilkhan.instaeclipse2.utils.media.StoryCache.Entry> list = u.getValue();
             foldersCard.addView(createActionRow(context, R.drawable.ic_folder,
-                    author + "   (" + list.size() + ")", "#FF9F0A", v -> showUserStories(context, author, list)));
+                    author + "   (" + list.size() + ")", A_MEDIA, v -> showUserStories(context, author, list)));
         }
         layout.addView(foldersCard);
         layout.addView(createActionRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_story_cache_clear),
-                "#FF453A", v -> {
+                A_DANGER, v -> {
                     // Confirm before permanently deleting every cached story, then refresh the view.
                     try {
                         IeDialog dlg = new IeDialog(context)
@@ -3945,7 +3993,7 @@ public class DialogUtils {
             String label = (e.video ? "🎬  " : "🖼  ") + fmt.format(new java.util.Date(e.at))
                     + (e.isExpired() ? "   ·  Expired" : "");
             cardView.addView(createActionRow(context, e.video ? R.drawable.ic_movie : R.drawable.ic_eye,
-                    label, "#FF9F0A", v -> openCachedStory(context, e)));
+                    label, A_MEDIA, v -> openCachedStory(context, e)));
         }
         layout.addView(cardView);
         showSectionDialog(context, author, layout, () -> {});
@@ -3997,7 +4045,7 @@ public class DialogUtils {
             java.text.SimpleDateFormat f2 = new java.text.SimpleDateFormat("MMM d, HH:mm", java.util.Locale.getDefault());
             name.setText(who + "   " + f2.format(new java.util.Date(e.at)));
             name.setTextColor(Color.WHITE);
-            name.setTextSize(14);
+            name.setTextSize(LABEL_SP);
             name.setTypeface(null, android.graphics.Typeface.BOLD);
             LinearLayout.LayoutParams nLp = new LinearLayout.LayoutParams(0, -2, 1f);
             name.setLayoutParams(nLp);
@@ -4007,11 +4055,11 @@ public class DialogUtils {
             boolean expired = e.isExpired();
             badge.setText(expired ? "Expired" : "Saved");
             badge.setTextColor(Color.WHITE);
-            badge.setTextSize(11);
+            badge.setTextSize(SMALL_LABEL_SP);
             badge.setTypeface(null, android.graphics.Typeface.BOLD);
             badge.setPadding(Math.round(10 * d), Math.round(4 * d), Math.round(10 * d), Math.round(4 * d));
             android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-            bg.setColor(expired ? Color.parseColor("#FF453A") : accent());
+            bg.setColor(expired ? C_DANGER : accent());
             bg.setCornerRadius(Math.round(10 * d));
             badge.setBackground(bg);
             header.addView(badge);
@@ -4021,11 +4069,11 @@ public class DialogUtils {
             TextView save = new TextView(context);
             save.setText("⤓ Save");
             save.setTextColor(Color.WHITE);
-            save.setTextSize(14);
+            save.setTextSize(LABEL_SP);
             save.setTypeface(null, android.graphics.Typeface.BOLD);
             save.setPadding(Math.round(18 * d), Math.round(10 * d), Math.round(18 * d), Math.round(10 * d));
             android.graphics.drawable.GradientDrawable sbg = new android.graphics.drawable.GradientDrawable();
-            sbg.setColor(Color.parseColor("#CC0A84FF"));
+            sbg.setColor(C_PRIMARY_ALPHA_80);
             sbg.setCornerRadius(Math.round(22 * d));
             save.setBackground(sbg);
             android.widget.FrameLayout.LayoutParams sLp = new android.widget.FrameLayout.LayoutParams(-2, -2);
@@ -4063,7 +4111,7 @@ public class DialogUtils {
     private static void showBackupRestoreOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
 
-        layout.addView(createActionRow(context, R.drawable.ic_save, I18n.t(context, R.string.ig_dialog_backup_settings), "#30D158", v -> {
+        layout.addView(createActionRow(context, R.drawable.ic_save, I18n.t(context, R.string.ig_dialog_backup_settings), A_SUCCESS, v -> {
             try {
                 String json = io.github.somilkhan.instaeclipse2.utils.backup.SettingsBackupManager.toJson();
                 Activity instagramActivity = UIHookManager.getCurrentActivity();
@@ -4081,7 +4129,7 @@ public class DialogUtils {
             }
         }));
 
-        layout.addView(createActionRow(context, R.drawable.ic_folder, I18n.t(context, R.string.ig_dialog_restore_settings), "#0A84FF", v -> {
+        layout.addView(createActionRow(context, R.drawable.ic_folder, I18n.t(context, R.string.ig_dialog_restore_settings), A_PRIMARY, v -> {
             Activity instagramActivity = UIHookManager.getCurrentActivity();
             if (instagramActivity != null && !instagramActivity.isFinishing()) {
                 Intent importIntent = new Intent();
@@ -4108,7 +4156,7 @@ public class DialogUtils {
         // App icon on a soft accent halo (pops in when the page opens).
         android.widget.FrameLayout halo = new android.widget.FrameLayout(context);
         GradientDrawable glow = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{(accent() & 0x00FFFFFF) | 0x55000000, 0x33BF5AF2});
+                new int[]{(accent() & 0x00FFFFFF) | C_BLACK_ALPHA_33, C_SOCIAL_ALPHA_20});
         glow.setShape(GradientDrawable.OVAL);
         halo.setBackground(glow);
         ImageView icon = new ImageView(context);
@@ -4124,7 +4172,7 @@ public class DialogUtils {
         TextView title = new TextView(context);
         title.setText(I18n.t(context, R.string.ig_dialog_title));
         title.setTextColor(C_TEXT);
-        title.setTextSize(24f);
+        title.setTextSize(SECTION_TITLE_SP);
         title.setTypeface(null, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
         title.setPadding(0, dp(context, 12), 0, 0);
@@ -4133,7 +4181,7 @@ public class DialogUtils {
         TextView tagline = new TextView(context);
         tagline.setText(I18n.t(context, R.string.about_tagline));
         tagline.setTextColor(C_TEXT2);
-        tagline.setTextSize(14f);
+        tagline.setTextSize(LABEL_SP);
         tagline.setGravity(Gravity.CENTER);
         tagline.setPadding(0, dp(context, 2), 0, dp(context, 10));
         layout.addView(tagline);
@@ -4143,18 +4191,18 @@ public class DialogUtils {
         layout.addView(chips);
 
         LinearLayout links = card(context);
-        links.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_source), "#8E8E93",
+        links.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_source), A_TOOLS,
                 v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.GITHUB)));
-        links.addView(createActionRow(context, R.drawable.ic_telegram_logo, I18n.t(context, R.string.about_channel), "#29B6F6",
+        links.addView(createActionRow(context, R.drawable.ic_telegram_logo, I18n.t(context, R.string.about_channel), A_TELEGRAM,
                 v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.TELEGRAM)));
-        links.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_contributors), "#BF5AF2",
+        links.addView(createActionRow(context, R.drawable.ic_github_logo, I18n.t(context, R.string.about_contributors), A_SOCIAL,
                 v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.RepoLinks.CONTRIBUTORS_URL)));
         layout.addView(links);
 
         TextView footer = new TextView(context);
         footer.setText(I18n.t(context, R.string.about_footer));
         footer.setTextColor(C_TEXT2);
-        footer.setTextSize(12f);
+        footer.setTextSize(CAPTION_SP);
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(0, dp(context, 14), 0, 0);
         layout.addView(footer);
@@ -4210,12 +4258,12 @@ public class DialogUtils {
         TextView message = new TextView(context);
         message.setText(I18n.t(context, R.string.ig_dialog_restart_message));
         message.setTextColor(Color.WHITE);
-        message.setTextSize(18f);
+        message.setTextSize(MESSAGE_SP);
         message.setGravity(Gravity.CENTER);
         message.setPadding(0, 0, 0, dp(context, 30));
 
         layout.addView(message);
-        layout.addView(createActionRow(context, R.drawable.ic_restart, I18n.t(context, R.string.ig_dialog_restart_now), "#FF453A", v -> restartApp(context)));
+        layout.addView(createActionRow(context, R.drawable.ic_restart, I18n.t(context, R.string.ig_dialog_restart_now), A_DANGER, v -> restartApp(context)));
 
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_restart), layout, () -> {
         });
@@ -4231,12 +4279,12 @@ public class DialogUtils {
         TextView message = new TextView(context);
         message.setText(I18n.t(context, R.string.ig_dialog_clear_cache_message));
         message.setTextColor(Color.WHITE);
-        message.setTextSize(16f);
+        message.setTextSize(ROW_TITLE_SP);
         message.setGravity(Gravity.CENTER);
         message.setPadding(0, 0, 0, dp(context, 30));
 
         layout.addView(message);
-        layout.addView(createActionRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_dialog_clear_cache_now), "#FF9F0A", v -> {
+        layout.addView(createActionRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_dialog_clear_cache_now), A_MEDIA, v -> {
             io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.clearCache();
             restartApp(context);
         }));
@@ -4256,7 +4304,7 @@ public class DialogUtils {
                 I18n.t(context, R.string.ig_dialog_auto_clear_cache),
                 I18n.t(context, R.string.ig_dialog_auto_clear_cache_desc)));
 
-        ToggleRow autoClear = createSwitch(context, R.drawable.ic_timer, "#FF9F0A",
+        ToggleRow autoClear = createSwitch(context, R.drawable.ic_timer, A_MEDIA,
                 I18n.t(context, R.string.ig_dialog_auto_clear_cache), FeatureFlags.autoClearCache);
         autoClear.setOnCheckedChangeListener((b, checked) -> {
             FeatureFlags.autoClearCache = checked;
@@ -4267,7 +4315,7 @@ public class DialogUtils {
         // fire, so the reachable options are low. The bulk of IG storage is *data*, not cache.
         final int[] presets = {50, 100, 200, 500};
         final View sizeRow = createActionRow(context, R.drawable.ic_folder,
-                I18n.t(context, R.string.ig_dialog_auto_clear_cache_size, FeatureFlags.autoClearCacheSizeMb), "#FF9F0A", v -> {});
+                I18n.t(context, R.string.ig_dialog_auto_clear_cache_size, FeatureFlags.autoClearCacheSizeMb), A_MEDIA, v -> {});
         sizeRow.setOnClickListener(v -> {
             int cur = FeatureFlags.autoClearCacheSizeMb, idx = 0;
             for (int i = 0; i < presets.length; i++) if (presets[i] == cur) { idx = i; break; }
@@ -4376,7 +4424,7 @@ public class DialogUtils {
         TextView backBtn = new TextView(context);
         backBtn.setText("‹");
         backBtn.setTextColor(accent());
-        backBtn.setTextSize(30);
+        backBtn.setTextSize(BACK_GLYPH_SP);
         backBtn.setIncludeFontPadding(false);
         backBtn.setGravity(Gravity.CENTER);
         backBtn.setMinWidth(0);
@@ -4429,7 +4477,7 @@ public class DialogUtils {
         titleView.setText(title);
         titleView.setTextColor(C_TEXT);
         // Prototype .ig-sub-top h2: 24sp / 700 / -.025em, inline with the back button.
-        titleView.setTextSize(24);
+        titleView.setTextSize(SECTION_TITLE_SP);
         titleView.setTypeface(null, Typeface.BOLD);
         titleView.setLetterSpacing(-0.025f);
         titleView.setLineSpacing(0, 1.02f);
@@ -4456,7 +4504,7 @@ public class DialogUtils {
             TextView subView = new TextView(context);
             subView.setText(I18n.t(context, subRes));
             subView.setTextColor(C_TEXT2);
-            subView.setTextSize(15);
+            subView.setTextSize(BODY_SP);
             subView.setLineSpacing(0, 1.42f);
             subView.setPadding(dp(context, 2), dp(context, 6), dp(context, 2), dp(context, 4));
             header.addView(subView);
@@ -4588,7 +4636,7 @@ public class DialogUtils {
             labelView = new TextView(context);
             labelView.setText(label);
             labelView.setTextColor(Color.WHITE);
-            labelView.setTextSize(16);
+            labelView.setTextSize(ROW_TITLE_SP);
             labelView.setPadding(0, dp(context, 20), dp(context, 16), dp(context, 20));
             LayoutParams lp = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
             labelView.setLayoutParams(lp);
@@ -4653,7 +4701,7 @@ public class DialogUtils {
             labelView.setPadding(0, dp(getContext(), 16), dp(getContext(), 16), dp(getContext(), 2));
             TextView sub = new TextView(getContext());
             sub.setText(summary);
-            sub.setTextSize(12);
+            sub.setTextSize(CAPTION_SP);
             sub.setTextColor(C_TEXT2);
             sub.setPadding(0, 0, dp(getContext(), 16), dp(getContext(), 16));
             texts.addView(sub);
@@ -4677,7 +4725,7 @@ public class DialogUtils {
         public void setEnabled(boolean enabled) {
             super.setEnabled(enabled);
             toggle.setEnabled(enabled);
-            setAlpha(enabled ? 1f : 0.38f);
+            setAlpha(enabled ? 1f : ALPHA_DIMMED);
         }
 
         void setOnCheckedChangeListener(CompoundButton.OnCheckedChangeListener l) {
@@ -4690,7 +4738,7 @@ public class DialogUtils {
 
         void makeBold() {
             labelView.setTypeface(null, Typeface.BOLD);
-            labelView.setTextSize(17);
+            labelView.setTextSize(ACTION_LABEL_SP);
         }
     }
 
@@ -4824,14 +4872,14 @@ public class DialogUtils {
 
         TextView labelView = new TextView(context);
         labelView.setText(label);
-        labelView.setTextSize(17);
+        labelView.setTextSize(ACTION_LABEL_SP);
         labelView.setTextColor(Color.WHITE);
         labelView.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         TextView valueView = new TextView(context);
         valueView.setText(value);
-        valueView.setTextSize(13);
+        valueView.setTextSize(FOOTNOTE_SP);
         valueView.setTextColor(C_TEXT2);
         valueView.setPadding(dp(context, 16), 0, 0, 0);
         // Long or multi-line values (hook health, unsent-message hints) must stay readable: wrap
@@ -4846,7 +4894,7 @@ public class DialogUtils {
     private static View createActionRow(Context context, String emoji, String label, String accentHex, View.OnClickListener onClick) {
         TextView iconView = new TextView(context);
         iconView.setText(emoji);
-        iconView.setTextSize(18);
+        iconView.setTextSize(GLYPH_SP);
         return createActionRow(context, iconView, label, accentHex, onClick);
     }
 
@@ -4947,7 +4995,7 @@ public class DialogUtils {
         // Color.parseColor's 8-digit form is #AARRGGBB (alpha FIRST) — appending alpha as a
         // suffix would misparse it as an opaque color instead of a translucent tint.
         int accentColor = Color.parseColor(accentHex);
-        iconBg.setColor((accentColor & 0x00FFFFFF) | 0x33000000); // 20% opacity tint
+        iconBg.setColor((accentColor & 0x00FFFFFF) | C_BLACK_ALPHA_20); // 20% opacity tint
         iconBg.setCornerRadius(dp(context, 12));
         iconView.setBackground(iconBg);
         int ip = dp(context, 8);
@@ -4961,7 +5009,7 @@ public class DialogUtils {
 
         TextView labelView = new TextView(context);
         labelView.setText(label);
-        labelView.setTextSize(16);
+        labelView.setTextSize(ROW_TITLE_SP);
         labelView.setTextColor(Color.parseColor(accentHex));
         labelView.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -5094,9 +5142,9 @@ public class DialogUtils {
 
         // Faint accent tint so the master control reads as distinct from the toggle card below it.
         GradientDrawable background = new GradientDrawable();
-        background.setColor((accent() & 0x00FFFFFF) | 0x24000000);
+        background.setColor((accent() & 0x00FFFFFF) | C_BLACK_ALPHA_14);
         background.setCornerRadius(dp(context, 26));
-        background.setStroke(dp(context, 1), (accent() & 0x00FFFFFF) | 0x40000000);
+        background.setStroke(dp(context, 1), (accent() & 0x00FFFFFF) | C_BLACK_ALPHA_25);
         container.setBackground(background);
 
         container.addView(enableAllRow);
