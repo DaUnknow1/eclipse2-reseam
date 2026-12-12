@@ -58,12 +58,14 @@ public class DialogUtils {
     // ==== 0.7 DESIGN TOKENS ====
     // One palette drives every dialog surface so the in-IG UI reads as a single, coherent sheet.
     // Colors are ARGB ints (used directly with setColor/setTextColor — no parseColor round-trip).
-    private static final int C_SHEET    = 0xFF17171B; // bottom-sheet background (deep near-black)
-    private static final int C_CARD     = 0xFF202027; // grouped card fill (one step lighter)
-    private static final int C_PRESSED  = 0xFF2E2E37; // row pressed / highlight
-    private static final int C_HAIRLINE = 0xFF2C2C34; // dividers, borders
-    private static final int C_TEXT     = 0xFFFFFFFF; // primary text
-    private static final int C_TEXT2    = 0xFF9A9AA3; // secondary/muted text
+    // Palette = prototype dark tokens verbatim (--bg/--card/--tile/--muted/--ink): neutral
+    // greys, so cards, tiles and borders separate from the sheet the way the HTML does.
+    private static final int C_SHEET    = 0xFF0E0F0F; // prototype dark --bg
+    private static final int C_CARD     = 0xFF1D1F1F; // prototype dark --card
+    private static final int C_PRESSED  = 0xFF2A2D2D; // prototype dark --tile (icon tiles, pressed)
+    private static final int C_HAIRLINE = 0xFF333536; // borders/dividers (card-border strength)
+    private static final int C_TEXT     = 0xFFF4F4F2; // prototype dark --ink
+    private static final int C_TEXT2    = 0xFF9BA19E; // prototype dark --muted
     private static final int C_DANGER   = 0xFFFF453A; // destructive accent (close, delete)
     // Primary/interactive accent (back, links, toggles): the custom theme's accent when one is on.
     private static int accent() { return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(0xFF0A84FF); }
@@ -113,7 +115,7 @@ public class DialogUtils {
 
         // Prototype .ig-sheet-head: centered moon badge + name + hint, close at the
         // start and Support at the end.
-        RelativeLayout top = new RelativeLayout(context);
+        FrameLayout top = new FrameLayout(context);
         top.setPadding(dp(context, 20), dp(context, 8), dp(context, 20), 0);
         View close = glyph(context, R.drawable.ic_ui_arrow_back, "\u2190", C_TEXT, 24);
         close.setPadding(dp(context, 10), dp(context, 10), dp(context, 10), dp(context, 10));
@@ -122,19 +124,17 @@ public class DialogUtils {
         close.setOnClickListener(v -> {
             if (currentDialog != null) { try { currentDialog.dismiss(); } catch (Exception ignored) {} currentDialog = null; }
         });
-        RelativeLayout.LayoutParams closeLp =
-                new RelativeLayout.LayoutParams(dp(context, 48), dp(context, 48));
-        closeLp.addRule(RelativeLayout.ALIGN_PARENT_START);
-        closeLp.addRule(RelativeLayout.CENTER_VERTICAL);
+        FrameLayout.LayoutParams closeLp =
+                new FrameLayout.LayoutParams(dp(context, 48), dp(context, 48));
+        closeLp.gravity = Gravity.START | Gravity.CENTER_VERTICAL;
         top.addView(close, closeLp);
 
         LinearLayout center = new LinearLayout(context);
         center.setOrientation(LinearLayout.VERTICAL);
         center.setGravity(Gravity.CENTER_HORIZONTAL);
         center.setPadding(dp(context, 56), 0, dp(context, 56), 0);
-        RelativeLayout.LayoutParams centerLp = new RelativeLayout.LayoutParams(
-                RelativeLayout.LayoutParams.MATCH_PARENT, RelativeLayout.LayoutParams.WRAP_CONTENT);
-        centerLp.addRule(RelativeLayout.CENTER_HORIZONTAL);
+        FrameLayout.LayoutParams centerLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         top.addView(center, centerLp);
 
         LinearLayout nameRow = new LinearLayout(context);
@@ -149,9 +149,9 @@ public class DialogUtils {
         LinearLayout.LayoutParams moonLp =
                 new LinearLayout.LayoutParams(dp(context, 30), dp(context, 30));
         moonLp.setMarginStart(dp(context, 9));
-        View moonGlyph = glyph(context, R.drawable.ic_app_mark, "", C_SHEET, 18);
+        View moonGlyph = glyph(context, R.drawable.ic_app_mark, "", C_SHEET, 20);
         FrameLayout.LayoutParams moonGlyphLp =
-                new FrameLayout.LayoutParams(dp(context, 18), dp(context, 18));
+                new FrameLayout.LayoutParams(dp(context, 20), dp(context, 20));
         moonGlyphLp.gravity = Gravity.CENTER;
         moon.addView(moonGlyph, moonGlyphLp);
 
@@ -164,14 +164,22 @@ public class DialogUtils {
         title.setSingleLine(true);
         nameRow.addView(title);
         nameRow.addView(moon, moonLp);
-        center.addView(nameRow);
+        // Per-child gravity: the container gravity alone left the title block left-aligned
+        // (measured on device), so center each header child explicitly.
+        LinearLayout.LayoutParams nameRowLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        nameRowLp.gravity = Gravity.CENTER_HORIZONTAL;
+        center.addView(nameRow, nameRowLp);
 
         TextView hint = new TextView(context);
         hint.setText(I18n.t(context, R.string.ig_dialog_subtitle));
         hint.setTextColor(C_TEXT2);
         hint.setTextSize(14.5f);
         hint.setPadding(0, dp(context, 3), 0, dp(context, 13));
-        center.addView(hint);
+        LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hintLp.gravity = Gravity.CENTER_HORIZONTAL;
+        center.addView(hint, hintLp);
         LinearLayout support = new LinearLayout(context);
         support.setOrientation(LinearLayout.HORIZONTAL);
         support.setGravity(Gravity.CENTER_VERTICAL);
@@ -191,10 +199,9 @@ public class DialogUtils {
         support.setContentDescription(I18n.t(context, R.string.menu_support));
         support.setClickable(true);
         support.setOnClickListener(v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.TELEGRAM));
-        RelativeLayout.LayoutParams supportLp = new RelativeLayout.LayoutParams(
-                RelativeLayout.LayoutParams.WRAP_CONTENT, dp(context, 42));
-        supportLp.addRule(RelativeLayout.ALIGN_PARENT_END);
-        supportLp.addRule(RelativeLayout.CENTER_VERTICAL);
+        FrameLayout.LayoutParams supportLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, dp(context, 42));
+        supportLp.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
         top.addView(support, supportLp);
         outer.addView(top);
 
@@ -212,7 +219,7 @@ public class DialogUtils {
         LinearLayout searchRow = new LinearLayout(context);
         searchRow.setOrientation(LinearLayout.HORIZONTAL);
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
-        searchRow.setPadding(0, 0, dp(context, 12), 0);
+        searchRow.setPadding(0, 0, dp(context, 20), 0);
         final LinearLayout[] mainRef = {mainLayout};
         View search = buildSearchField(context, scrollView, () -> mainRef[0]);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
@@ -340,13 +347,14 @@ public class DialogUtils {
         TextView t = new TextView(context);
         t.setText(stripEdgeEmoji(label));
         t.setTextColor(C_TEXT);
-        // Prototype .ig-bottombar button: 14.5sp / 550. Long translations wrap to two lines
-        // (and the full label stays in the content description) instead of shrinking/clipping.
-        t.setTextSize(14.5f);
+        // Prototype .ig-bottombar button: 14.5sp / 550 on one line. Auto-shrink toward 11sp
+        // to stay on one line on narrower columns / longer translations instead of wrapping
+        // or clipping (the full label also stays in the content description).
         t.setTypeface(Typeface.create(Typeface.DEFAULT, 550, false));
         t.setGravity(Gravity.CENTER);
-        t.setMaxLines(2);
+        t.setMaxLines(1);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setAutoSizeTextTypeUniformWithConfiguration(11, 14, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         t.setPadding(0, dp(context, 5), 0, 0);
         b.addView(t);
         b.setContentDescription(stripEdgeEmoji(label));
@@ -390,10 +398,12 @@ public class DialogUtils {
         field.setHint(I18n.t(context, R.string.ig_menu_search_hint));
         field.setHintTextColor(C_TEXT2);
         field.setTextColor(C_TEXT);
-        field.setTextSize(15);
+        field.setTextSize(16);
         field.setMinHeight(dp(context, 48));
-        field.setPadding(dp(context, 16), dp(context, 10), dp(context, 16), dp(context, 10));
-        field.setBackground(roundedColor(C_CARD, 14));
+        field.setPadding(dp(context, 18), dp(context, 10), dp(context, 18), dp(context, 10));
+        GradientDrawable searchBg = roundedColor(C_CARD, dp(context, 24));
+        searchBg.setStroke(dp(context, 1), C_HAIRLINE);
+        field.setBackground(searchBg);
         field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
         field.setContentDescription(I18n.t(context, R.string.ig_menu_search_hint));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -678,6 +688,7 @@ public class DialogUtils {
         GradientDrawable groupBg = new GradientDrawable();
         groupBg.setColor(C_CARD);
         groupBg.setCornerRadius(featList ? dp(context, 30) : R_CARD);
+        groupBg.setStroke(dp(context, 1), C_HAIRLINE);
         group.setBackground(groupBg);
         // Prototype .group: no inner padding; rows carry their own inset.
         group.setPadding(0, 0, 0, 0);
@@ -935,7 +946,7 @@ public class DialogUtils {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(C_CARD);
         bg.setCornerRadius(dp(context, 20));
-        bg.setStroke(1, C_HAIRLINE);
+        bg.setStroke(dp(context, 1), C_HAIRLINE);
         chip.setBackground(bg);
         chip.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -1404,6 +1415,7 @@ public class DialogUtils {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(C_CARD);
         bg.setCornerRadius(R_CARD);
+        bg.setStroke(1, C_HAIRLINE);
         group.setBackground(bg);
         group.setPadding(6, 6, 6, 6);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -4483,6 +4495,7 @@ public class DialogUtils {
         // Prototype .row-icon: neutral tile (the icon keeps the section accent as identity).
         chipBg.setColor(C_PRESSED);
         chipBg.setCornerRadius(dp(context, 11));
+        chipBg.setStroke(dp(context, 1), C_HAIRLINE);
         iconView.setBackground(chipBg);
         LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(context, 36), dp(context, 36));
         iconLp.rightMargin = dp(context, 13);
@@ -4693,7 +4706,8 @@ public class DialogUtils {
             }
         };
         dialog.setCancelable(true);
-        io.github.somilkhan.instaeclipse2.mods.security.GlassStyle.attach(context, dialog, contentView);
+        // No GlassStyle here: in-IG pages stay opaque like the prototype sheet (the glass
+        // material is for Eclipse's own companion sheets/dialogs, not inside Instagram).
         // The page draws its own C_SHEET background, so the Glass style can still make it translucent.
         Window window = dialog.getWindow();
         if (window != null) {
