@@ -30,7 +30,8 @@ public class FeatureCatalogTest {
     @Test public void entriesAreWellFormed() {
         Context ctx = ApplicationProvider.getApplicationContext();
         Set<String> keys = new HashSet<>();
-        assertTrue(FeatureCatalog.ALL.length >= 1);
+        // The catalog may legitimately be empty (the dead glass group was removed for 1.0.0);
+        // every entry that does exist must still be well formed.
         for (FeatureCatalog.Entry e : FeatureCatalog.ALL) {
             assertTrue("duplicate " + e.key, keys.add(e.key));
             assertTrue("pref key style " + e.key, e.key.matches("[a-z][a-z0-9_]+"));
@@ -56,21 +57,40 @@ public class FeatureCatalogTest {
 
     @Test public void prefsRoundTrip() {
         SharedPreferences prefs = ApplicationProvider.getApplicationContext().getSharedPreferences("cat_test", Context.MODE_PRIVATE);
-        FeatureCatalog.set("myinsta_glass", true);
+        // Every catalog entry survives a save -> reset -> load round trip (vacuous while the
+        // catalog is empty, which is fine: the removed glass key below must stay unknown).
+        java.util.Map<String, Object> expected = new java.util.HashMap<>();
+        for (FeatureCatalog.Entry e : FeatureCatalog.ALL) {
+            Object v;
+            switch (e.type) {
+                case BOOL: v = !(e.def == 1); break;
+                case TEXT: v = "x"; break;
+                default: v = FeatureCatalog.clamp(e, e.def + 1); break;
+            }
+            FeatureCatalog.set(e.key, v);
+            expected.put(e.key, FeatureCatalog.value(e));
+        }
         SharedPreferences.Editor ed = prefs.edit();
         CatalogPrefs.save(ed);
         ed.commit();
         reset();
-        assertFalse(FeatureCatalog.on("myinsta_glass"));
         CatalogPrefs.load(prefs);
-        assertTrue(FeatureCatalog.on("myinsta_glass"));
+        for (FeatureCatalog.Entry e : FeatureCatalog.ALL) assertEquals(e.key, expected.get(e.key), FeatureCatalog.value(e));
+        assertNull(FeatureCatalog.entry("myinsta_glass"));
+        assertFalse(FeatureCatalog.on("myinsta_glass"));
         assertFalse(FeatureCatalog.on("hide_composer_camera"));
     }
 
     @Test public void wrongTypeInPrefsKeepsDefault() {
         SharedPreferences prefs = ApplicationProvider.getApplicationContext().getSharedPreferences("cat_test2", Context.MODE_PRIVATE);
-        prefs.edit().putString("myinsta_glass", "yes").commit();
+        SharedPreferences.Editor ed = prefs.edit();
+        for (FeatureCatalog.Entry e : FeatureCatalog.ALL) ed.putString(e.key, "yes");
+        ed.commit();
+        reset();
         CatalogPrefs.load(prefs);
+        for (FeatureCatalog.Entry e : FeatureCatalog.ALL) {
+            if (e.type == FeatureCatalog.Type.BOOL) assertEquals(e.key, e.def == 1, FeatureCatalog.raw(e.key));
+        }
         assertFalse(FeatureCatalog.on("myinsta_glass"));
     }
 
@@ -78,5 +98,8 @@ public class FeatureCatalogTest {
         assertFalse(FeatureCatalog.on("no_such_key"));
         assertNull(FeatureCatalog.entry(null));
         assertEquals("", FeatureCatalog.text("no_such_key"));
+        // Removed for 1.0.0: the dead glass switch must not come back as a known key.
+        assertNull(FeatureCatalog.entry("myinsta_glass"));
+        assertFalse(FeatureCatalog.on("myinsta_glass"));
     }
 }

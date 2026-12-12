@@ -24,6 +24,9 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -56,6 +59,8 @@ public class DialogUtils {
     private static AlertDialog currentDialog;
 
     // ==== 0.7 DESIGN TOKENS ====
+    // Dark-only is deliberate for 1.0.0: every in-Instagram surface uses this dark palette
+    // regardless of the host app's night mode (a light token set would be a new feature).
     // One palette drives every dialog surface so the in-IG UI reads as a single, coherent sheet.
     // Colors are ARGB ints (used directly with setColor/setTextColor — no parseColor round-trip).
     // Palette = prototype dark tokens verbatim (--bg/--card/--tile/--muted/--ink): neutral
@@ -67,6 +72,7 @@ public class DialogUtils {
     private static final int C_TEXT     = 0xFFF4F4F2; // prototype dark --ink
     private static final int C_TEXT2    = 0xFF9BA19E; // prototype dark --muted
     private static final int C_DANGER   = 0xFFFF453A; // destructive accent (close, delete)
+    private static final int C_GRAB     = 0xFF626664; // grab handle: opaque muted grey on C_SHEET
     // Primary/interactive accent (back, links, toggles): the custom theme's accent when one is on.
     private static int accent() { return io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.accentOr(0xFF0A84FF); }
 
@@ -98,23 +104,15 @@ public class DialogUtils {
         LinearLayout outer = new LinearLayout(context);
         outer.setOrientation(LinearLayout.VERTICAL);
         // Prototype .ig-sheet: 30dp top corners and a grab handle.
-        GradientDrawable sheetBg = new GradientDrawable();
-        sheetBg.setColor(C_SHEET);
-        float sheetR = dp(context, 30);
-        sheetBg.setCornerRadii(new float[]{sheetR, sheetR, sheetR, sheetR, 0, 0, 0, 0});
-        outer.setBackground(sheetBg);
+        outer.setBackground(sheetTopBackground(context));
         outer.setFitsSystemWindows(true);
-
-        View grab = new View(context);
-        grab.setBackground(roundedColor((C_TEXT2 & 0x00FFFFFF) | 0x99000000, dp(context, 3)));
-        LinearLayout.LayoutParams grabLp = new LinearLayout.LayoutParams(dp(context, 42), dp(context, 5));
-        grabLp.gravity = Gravity.CENTER_HORIZONTAL;
-        grabLp.topMargin = dp(context, 10);
-        grab.setLayoutParams(grabLp);
-        outer.addView(grab);
+        outer.addView(grabHandle(context));
 
         // Prototype .ig-sheet-head: centered moon badge + name + hint, close at the
-        // start and Support at the end.
+        // start and Support at the end. Centring target is the combined text+moon block
+        // (DEV-3 measurement: the title text alone sits left of centre by the badge width,
+        // the combined block is centred) — keep nameRow centred as one block, do not
+        // centre the TextView on its own. Both side slots are 48dp targets.
         FrameLayout top = new FrameLayout(context);
         top.setPadding(dp(context, 20), dp(context, 8), dp(context, 20), 0);
         View close = glyph(context, R.drawable.ic_ui_arrow_back, "\u2190", C_TEXT, 24);
@@ -162,6 +160,10 @@ public class DialogUtils {
         title.setLetterSpacing(-0.03f);
         title.setTypeface(null, Typeface.BOLD);
         title.setSingleLine(true);
+        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        // Autosize down (29sp -> 20sp) so long translations / large fonts ellipsize
+        // instead of clipping against the side slots.
+        title.setAutoSizeTextTypeUniformWithConfiguration(20, 29, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         nameRow.addView(title);
         nameRow.addView(moon, moonLp);
         // Per-child gravity: the container gravity alone left the title block left-aligned
@@ -185,14 +187,14 @@ public class DialogUtils {
         support.setGravity(Gravity.CENTER_VERTICAL);
         // Icon-only circular button (prototype .ig-theme position/size); the label stays
         // in the content description because the centered title owns the middle of the row.
-        support.setMinimumHeight(dp(context, 42));
-        support.setMinimumWidth(dp(context, 42));
+        support.setMinimumHeight(dp(context, 48));
+        support.setMinimumWidth(dp(context, 48));
         support.setPadding(0, 0, 0, 0);
         support.setGravity(Gravity.CENTER);
-        GradientDrawable supportBg = roundedColor(C_CARD, dp(context, 21));
+        GradientDrawable supportBg = roundedColor(C_CARD, dp(context, 24));
         supportBg.setStroke(dp(context, 1), C_HAIRLINE);
         support.setBackground(supportBg);
-        support.setForeground(rowRipple(context, dp(context, 21)));
+        support.setForeground(rowRipple(context, dp(context, 24)));
         View supportIcon = glyph(context, R.drawable.ic_ui_telegram, "", accent(), 20);
         supportIcon.setLayoutParams(new LinearLayout.LayoutParams(dp(context, 20), dp(context, 20)));
         support.addView(supportIcon);
@@ -200,7 +202,7 @@ public class DialogUtils {
         support.setClickable(true);
         support.setOnClickListener(v -> openLink(context, io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.TELEGRAM));
         FrameLayout.LayoutParams supportLp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, dp(context, 42));
+                FrameLayout.LayoutParams.WRAP_CONTENT, dp(context, 48));
         supportLp.gravity = Gravity.END | Gravity.CENTER_VERTICAL;
         top.addView(support, supportLp);
         outer.addView(top);
@@ -226,6 +228,14 @@ public class DialogUtils {
         slp.setMargins(dp(context, 20), dp(context, 2), dp(context, 8), dp(context, 6));
         search.setLayoutParams(slp);
         searchRow.addView(search);
+        // Back-rebuild restore: a query kept from a search-opened section comes back with
+        // its results (not via rebuild-and-clear). Fresh opens have an empty saved query.
+        if (menuSearchField != null && !menuSearchQuery.isEmpty()) {
+            menuSearchField.setText(menuSearchQuery);
+            menuSearchField.setSelection(menuSearchField.getText().length());
+            if (pendingSearchRun != null) { SEARCH_HANDLER.removeCallbacks(pendingSearchRun); pendingSearchRun = null; }
+            applyMenuSearch(context, scrollView, () -> mainRef[0]);
+        }
         // List / Grid redraw the list in place: reopening the whole dialog made the screen flash.
         final java.util.function.Consumer<Boolean>[] choose = new java.util.function.Consumer[1];
         final Runnable[] toggles = new Runnable[1];
@@ -240,9 +250,12 @@ public class DialogUtils {
                 context.getSharedPreferences(MENU_UI_PREFS, Context.MODE_PRIVATE).edit().putBoolean(MENU_GRID, g).apply();
             } catch (Throwable ignored) {}
             mainRef[0] = buildMainMenuLayout(context, g);
-            if (search instanceof android.widget.EditText et && et.getText().length() > 0) et.setText("");
+            // The query survives the List/Grid switch: re-apply it over the rebuilt list
+            // instead of clearing the field.
+            String q = menuSearchField != null && menuSearchField.getText() != null
+                    ? menuSearchField.getText().toString() : menuSearchQuery;
             scrollView.removeAllViews();
-            scrollView.addView(mainRef[0]);
+            scrollView.addView(q.trim().isEmpty() ? mainRef[0] : buildSearchResults(context, q));
             scrollView.scrollTo(0, 0);
             toggles[0].run();
         };
@@ -281,6 +294,25 @@ public class DialogUtils {
         AlertDialog previous = currentDialog;
         currentDialog = createFullScreenDialog(context, outer);
         attachMenuDismissCleanup(currentDialog);
+        // First Back with the search field focused closes the IME only (and is consumed
+        // only when the IME actually hid); the next Back closes the menu as usual.
+        final boolean[] imeBackConsumed = {false};
+        currentDialog.setOnKeyListener((d, keyCode, event) -> {
+            if (keyCode != android.view.KeyEvent.KEYCODE_BACK) return false;
+            if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                if (menuSearchField != null && menuSearchField.hasFocus()
+                        && hideImeIfVisible(menuSearchField)) {
+                    imeBackConsumed[0] = true;
+                    return true;
+                }
+                return false;
+            }
+            if (event.getAction() == android.view.KeyEvent.ACTION_UP && imeBackConsumed[0]) {
+                imeBackConsumed[0] = false;
+                return true;
+            }
+            return false;
+        });
         int sheetPx = Math.round(context.getResources().getDisplayMetrics().heightPixels * 0.925f);
         outer.setTranslationY(sheetPx);
         if (!showPage(currentDialog)) {
@@ -288,10 +320,14 @@ public class DialogUtils {
             outer.setTranslationY(0f);
             return;
         }
-        outer.animate().translationY(0f)
-                .setDuration(550)
-                .setInterpolator(new android.view.animation.PathInterpolator(0.32f, 0.72f, 0f, 1f))
-                .start();
+        if (Motion.reduceMotion()) {
+            outer.setTranslationY(0f); // instant swap, no animator at all
+        } else {
+            outer.animate().translationY(0f)
+                    .setDuration(Motion.SHEET_ENTER_MS)
+                    .setInterpolator(Motion.SPRING)
+                    .start();
+        }
         if (previous != null) { try { previous.dismiss(); } catch (Exception ignored) {} }
         mainScroll = new java.lang.ref.WeakReference<>(scrollView);
         final int restore = mainScrollY;
@@ -391,39 +427,120 @@ public class DialogUtils {
         }
     }
 
-    /** Search box above the category list; typing swaps the list for matching settings. */
+    /** Debounce for menu search rebuilds (ms): typing fast must not rebuild the list per keystroke. */
+    private static final long SEARCH_DEBOUNCE_MS = 120;
+
+    /** The live search field / clear button of the showing main menu (null between menus). */
+    private static android.widget.EditText menuSearchField;
+    private static View menuSearchClear;
+    /** Query kept across List/Grid switches and Back-rebuilds; cleared when the menu chain dismisses. */
+    private static String menuSearchQuery = "";
+    private static final Handler SEARCH_HANDLER = new Handler(Looper.getMainLooper());
+    private static Runnable pendingSearchRun;
+
+    /** Label of the search result just tapped; its row is scrolled to + highlighted in the section. */
+    private static String pendingHighlightLabel;
+    private static String pendingHighlightSection;
+
+    /** Cached localized search labels/rows, rebuilt only when the locale changes. */
+    private static java.util.Locale searchCacheLocale;
+    private static java.util.List<String> searchCacheLabels;
+    private static java.util.List<String> searchCacheSecTitles;
+    private static java.util.List<Object[]> searchCacheRows;
+
+    /** Search box above the category list; typing swaps the list for matching settings.
+     *  Leading search icon + trailing clear (x) button, mirroring the companion search field. */
     private static View buildSearchField(Context context, ScrollView scroll, java.util.function.Supplier<? extends View> mainList) {
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.HORIZONTAL);
+        box.setGravity(Gravity.CENTER_VERTICAL);
+        box.setMinimumHeight(dp(context, 48));
+        GradientDrawable searchBg = roundedColor(C_CARD, dp(context, 24));
+        searchBg.setStroke(dp(context, 1), C_HAIRLINE);
+        box.setBackground(searchBg);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(context, 16), dp(context, 4), dp(context, 16), dp(context, 10));
+        box.setLayoutParams(lp);
+
+        View searchIcon = glyph(context, R.drawable.ic_ui_search, "", C_TEXT2, 20);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(context, 20), dp(context, 20));
+        iconLp.leftMargin = dp(context, 14);
+        iconLp.rightMargin = dp(context, 6);
+        searchIcon.setLayoutParams(iconLp);
+        box.addView(searchIcon);
+
         android.widget.EditText field = new android.widget.EditText(context);
         field.setSingleLine(true);
         field.setHint(I18n.t(context, R.string.ig_menu_search_hint));
         field.setHintTextColor(C_TEXT2);
         field.setTextColor(C_TEXT);
         field.setTextSize(16);
-        field.setMinHeight(dp(context, 48));
-        field.setPadding(dp(context, 18), dp(context, 10), dp(context, 18), dp(context, 10));
-        GradientDrawable searchBg = roundedColor(C_CARD, dp(context, 24));
-        searchBg.setStroke(dp(context, 1), C_HAIRLINE);
-        field.setBackground(searchBg);
+        field.setBackground(null);
+        field.setPadding(0, dp(context, 10), 0, dp(context, 10));
         field.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
         field.setContentDescription(I18n.t(context, R.string.ig_menu_search_hint));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(dp(context, 16), dp(context, 4), dp(context, 16), dp(context, 10));
-        field.setLayoutParams(lp);
+        LinearLayout.LayoutParams fieldLp = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        field.setLayoutParams(fieldLp);
+        box.addView(field);
+
+        View clear = glyph(context, R.drawable.ic_ui_close, "", C_TEXT2, 20);
+        LinearLayout.LayoutParams clearLp = new LinearLayout.LayoutParams(dp(context, 44), dp(context, 44));
+        clear.setLayoutParams(clearLp);
+        clear.setClickable(true);
+        clear.setFocusable(true);
+        clear.setContentDescription(I18n.t(context, R.string.clear_search));
+        clear.setVisibility(View.GONE);
+        clear.setOnClickListener(v -> {
+            field.setText("");
+            field.requestFocus();
+        });
+        box.addView(clear);
+
+        menuSearchField = field;
+        menuSearchClear = clear;
+        if (pendingSearchRun != null) { SEARCH_HANDLER.removeCallbacks(pendingSearchRun); pendingSearchRun = null; }
         field.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence c, int a, int b, int d) {}
             @Override public void onTextChanged(CharSequence c, int a, int b, int d) {}
             @Override public void afterTextChanged(android.text.Editable e) {
                 String q = e.toString();
-                scroll.removeAllViews();
-                scroll.addView(q.trim().isEmpty() ? mainList.get() : buildSearchResults(context, q));
-                scroll.scrollTo(0, 0);
+                menuSearchQuery = q;
+                clear.setVisibility(q.isEmpty() ? View.GONE : View.VISIBLE);
+                if (pendingSearchRun != null) SEARCH_HANDLER.removeCallbacks(pendingSearchRun);
+                if (q.trim().isEmpty()) {
+                    pendingSearchRun = null;
+                    applyMenuSearch(context, scroll, mainList);
+                } else {
+                    pendingSearchRun = () -> applyMenuSearch(context, scroll, mainList);
+                    SEARCH_HANDLER.postDelayed(pendingSearchRun, SEARCH_DEBOUNCE_MS);
+                }
             }
         });
-        return field;
+        return box;
     }
 
-    private static LinearLayout buildSearchResults(Context context, String query) {
+    /** Rebuilds the scroll content for the current query: main list when empty, results otherwise. */
+    private static void applyMenuSearch(Context context, ScrollView scroll, java.util.function.Supplier<? extends View> mainList) {
+        String q = menuSearchField != null && menuSearchField.getText() != null
+                ? menuSearchField.getText().toString() : menuSearchQuery;
+        menuSearchQuery = q;
+        if (menuSearchClear != null) menuSearchClear.setVisibility(q.isEmpty() ? View.GONE : View.VISIBLE);
+        scroll.removeAllViews();
+        scroll.addView(q.trim().isEmpty() ? mainList.get() : buildSearchResults(context, q));
+        scroll.scrollTo(0, 0);
+    }
+
+    /** Localized labels/section titles/rows for search, cached per locale (built once, not per keystroke). */
+    private static void ensureSearchCache(Context context) {
+        java.util.Locale locale;
+        try {
+            locale = context.getResources().getConfiguration().getLocales().get(0);
+        } catch (Throwable t) {
+            locale = java.util.Locale.getDefault();
+        }
+        if (searchCacheLabels != null && locale.equals(searchCacheLocale)) return;
         java.util.Map<String, Object[]> sections = new java.util.HashMap<>();
         for (Object[] sec : MenuSearchIndex.SECTIONS) sections.put((String) sec[0], sec);
         java.util.List<String> labels = new java.util.ArrayList<>(), secTitles = new java.util.ArrayList<>();
@@ -456,6 +573,78 @@ public class DialogUtils {
             secTitles.add("");
             rows.add(new Object[]{null, sec[0], sec[1]});
         }
+        searchCacheLocale = locale;
+        searchCacheLabels = labels;
+        searchCacheSecTitles = secTitles;
+        searchCacheRows = rows;
+    }
+
+    /** Hides the IME from {@code v}'s window; true only when the IME was actually showing there. */
+    private static boolean hideImeIfVisible(View v) {
+        if (v == null) return false;
+        try {
+            InputMethodManager imm = (InputMethodManager) v.getContext()
+                    .getSystemService(Context.INPUT_METHOD_SERVICE);
+            return imm != null && v.getWindowToken() != null
+                    && imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Scrolls the tapped search result's row into view in a freshly opened section and
+     *  washes it with the accent briefly. Consumes the pending target either way. */
+    private static void scrollAndHighlightPending(Context context, ScrollView scroll, View contentRoot) {
+        String label = pendingHighlightLabel;
+        pendingHighlightLabel = null;
+        pendingHighlightSection = null;
+        if (label == null || scroll == null || contentRoot == null) return;
+        final View target = findRowByLabel(contentRoot, label);
+        if (target == null) return;
+        scroll.post(() -> {
+            try {
+                int[] loc = new int[2], sloc = new int[2];
+                target.getLocationOnScreen(loc);
+                scroll.getLocationOnScreen(sloc);
+                scroll.scrollTo(0, Math.max(0, scroll.getScrollY() + (loc[1] - sloc[1]) - dp(context, 12)));
+                android.graphics.drawable.Drawable prev = target.getForeground();
+                target.setForeground(new ColorDrawable((accent() & 0x00FFFFFF) | 0x33000000));
+                target.postDelayed(() -> { try { target.setForeground(prev); } catch (Throwable ignored) {} }, 1500);
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    /** Deepest clickable ancestor (bounded walk up) of the TextView carrying {@code label}. */
+    private static View findRowByLabel(View root, String label) {
+        java.util.ArrayDeque<View> stack = new java.util.ArrayDeque<>();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            View v = stack.pop();
+            if (v instanceof TextView) {
+                CharSequence t = ((TextView) v).getText();
+                if (t != null && stripEdgeEmoji(t.toString()).equals(label)) {
+                    View cur = v;
+                    for (int depth = 0; depth < 6 && cur != null && cur != root; depth++) {
+                        if (cur.hasOnClickListeners() || cur instanceof ToggleRow) return cur;
+                        if (cur.getParent() instanceof View) cur = (View) cur.getParent();
+                        else break;
+                    }
+                    return v;
+                }
+            }
+            if (v instanceof ViewGroup) {
+                ViewGroup g = (ViewGroup) v;
+                for (int i = g.getChildCount() - 1; i >= 0; i--) stack.push(g.getChildAt(i));
+            }
+        }
+        return null;
+    }
+
+    private static LinearLayout buildSearchResults(Context context, String query) {
+        ensureSearchCache(context);
+        java.util.List<String> labels = searchCacheLabels;
+        java.util.List<String> secTitles = searchCacheSecTitles;
+        java.util.List<Object[]> rows = searchCacheRows;
         LinearLayout list = new LinearLayout(context);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(dp(context, 20), 0, dp(context, 20), 0);
@@ -465,9 +654,19 @@ public class DialogUtils {
             Object[] r = rows.get(i);
             String flag = (String) r[0];
             String section = (String) r[1];
+            String label = labels.get(i);
             String sub = flag == null ? null : secTitles.get(i) + "  ·  "
                     + (searchValue(flag) ? I18n.t(context, R.string.feat_count_on, 1) : I18n.t(context, R.string.feat_count_off));
-            card.addView(createPlainMenuRow(context, (Integer) r[2], labels.get(i), A_PRIVACY, () -> openSection(context, section), sub, sectionMenuKey(section)));
+            // Section-opened rows keep their menu key (currentMenu -> sticker/subtitle, DEV-3(c)
+            // regression guard); a setting row also arms scroll+highlight for its target row.
+            card.addView(createPlainMenuRow(context, (Integer) r[2], label, A_PRIVACY, () -> {
+                hideImeIfVisible(menuSearchField);
+                if (flag != null) {
+                    pendingHighlightLabel = label;
+                    pendingHighlightSection = section;
+                }
+                openSection(context, section);
+            }, sub, sectionMenuKey(section)));
         }
         if (hits.isEmpty()) {
             TextView none = new TextView(context);
@@ -4106,6 +4305,12 @@ public class DialogUtils {
             currentSectionTitle = null;
             currentMenu = null;
             mainScrollY = 0;
+            menuSearchQuery = "";
+            menuSearchField = null;
+            menuSearchClear = null;
+            pendingHighlightLabel = null;
+            pendingHighlightSection = null;
+            if (pendingSearchRun != null) { SEARCH_HANDLER.removeCallbacks(pendingSearchRun); pendingSearchRun = null; }
             clearSectionStack();
         });
     }
@@ -4133,11 +4338,13 @@ public class DialogUtils {
         LinearLayout container = new LinearLayout(context);
         container.setOrientation(LinearLayout.VERTICAL);
         container.setPadding(0, 0, 0, 0);
-        container.setBackgroundColor(C_SHEET);
+        // Same sheet top treatment as the main menu: top-corner gradient + grab handle.
+        container.setBackground(sheetTopBackground(context));
         container.setFitsSystemWindows(true);
+        container.addView(grabHandle(context));
 
-        // Prototype .ig-sub-top: 40dp circular back at the start, inline 24sp title,
-        // category sticker (84x60dp) at the end; the description sits under the row.
+        // Prototype .ig-sub-top: 48dp back hit area at the start (glyph stays small),
+        // inline 24sp title, category sticker (84x60dp) at the end; description below.
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(LinearLayout.VERTICAL);
         header.setPadding(dp(context, 20), dp(context, 10), dp(context, 20), dp(context, 6));
@@ -4154,10 +4361,10 @@ public class DialogUtils {
         backBtn.setGravity(Gravity.CENTER);
         backBtn.setMinWidth(0);
         backBtn.setMinimumWidth(0);
-        LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40));
+        LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(dp(context, 48), dp(context, 48));
         backLp.leftMargin = -dp(context, 8); // prototype .ig-back margin-left:-8px
         backBtn.setLayoutParams(backLp);
-        backBtn.setBackground(rowRipple(context, dp(context, 20)));
+        backBtn.setBackground(rowRipple(context, dp(context, 24)));
         backBtn.setClickable(true);
         backBtn.setFocusable(true);
         backBtn.setContentDescription(I18n.t(context, R.string.back));
@@ -4257,12 +4464,34 @@ public class DialogUtils {
         // Tapping outside closes the whole chain, including hidden parents.
         currentDialog.setOnCancelListener(d -> { clearSectionStack(); mainScrollY = 0; });
         // System Back on a section goes back to the main menu (same as the ‹ arrow); only the
-        // main menu closes on Back.
+        // main menu closes on Back. If an IME is up for a focused field in this section, the
+        // first Back closes the IME only (consumed only when it actually hid).
+        final boolean[] sectionImeConsumed = {false};
         currentDialog.setOnKeyListener((d, keyCode, event) -> {
             if (keyCode != android.view.KeyEvent.KEYCODE_BACK) return false;
-            if (event.getAction() == android.view.KeyEvent.ACTION_UP && !event.isCanceled()) backBtn.performClick();
+            if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                View focused = null;
+                try {
+                    Window dw = ((AlertDialog) d).getWindow();
+                    if (dw != null) focused = dw.getDecorView().findFocus();
+                } catch (Throwable ignored) {}
+                if (focused != null && hideImeIfVisible(focused)) {
+                    sectionImeConsumed[0] = true;
+                    return true;
+                }
+                return true; // sections consume Back (navigate on UP below), never fall through
+            }
+            if (event.getAction() == android.view.KeyEvent.ACTION_UP) {
+                if (sectionImeConsumed[0]) {
+                    sectionImeConsumed[0] = false;
+                    return true;
+                }
+                if (!event.isCanceled()) backBtn.performClick();
+                return true;
+            }
             return true;
         });
+        container.setTranslationY(Math.round(context.getResources().getDisplayMetrics().heightPixels * 0.925f));
         if (!showPage(currentDialog)) {
             // New section is dead (showPage dismissed it and cleared currentDialog): drop its
             // state as one triple, pop the entry just pushed for toHide, then restore the
@@ -4291,6 +4520,16 @@ public class DialogUtils {
         // Swap after the new page is up, so opening a section never flashes the app behind it.
         if (toHide != null) toHide.hide();
         if (toDismiss != null) { try { toDismiss.dismiss(); } catch (Exception ignored) {} }
+        if (Motion.reduceMotion()) {
+            container.setTranslationY(0f); // instant swap, no animator at all
+        } else {
+            container.animate().translationY(0f)
+                    .setDuration(Motion.SECTION_ENTER_MS)
+                    .setInterpolator(Motion.SPRING)
+                    .start();
+        }
+        // Search-opened settings: bring their row into view (after the enter settles).
+        if (pendingHighlightLabel != null) scrollAndHighlightPending(context, scrollView, contentLayout);
     }
 
 
@@ -4437,7 +4676,7 @@ public class DialogUtils {
                 return;
             }
             animator = ValueAnimator.ofFloat(knobT, target);
-            animator.setDuration(420);
+            animator.setDuration(Motion.KNOB_MS);
             animator.setInterpolator(Motion.SPRING);
             animator.addUpdateListener(a -> { knobT = (float) a.getAnimatedValue(); invalidate(); });
             animator.start();
@@ -4706,6 +4945,26 @@ public class DialogUtils {
         }
     }
 
+    /** Sheet background shared by the main menu and section pages: C_SHEET, rounded top corners only. */
+    private static GradientDrawable sheetTopBackground(Context context) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(C_SHEET);
+        float r = dp(context, 30);
+        bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        return bg;
+    }
+
+    /** The muted grab handle at the top of every sheet (main menu and sections alike). */
+    private static View grabHandle(Context context) {
+        View grab = new View(context);
+        grab.setBackground(roundedColor(C_GRAB, dp(context, 3)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(context, 42), dp(context, 5));
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        lp.topMargin = dp(context, 10);
+        grab.setLayoutParams(lp);
+        return grab;
+    }
+
     private static AlertDialog createFullScreenDialog(Context context, View contentView) {
         AlertDialog dialog = new AlertDialog(context, android.R.style.Theme_DeviceDefault_NoActionBar) {
             @Override
@@ -4721,17 +4980,36 @@ public class DialogUtils {
                     w.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
                     // Prototype .ig-sheet: rises from the bottom, 92.5% tall, 30dp top corners.
                     w.setGravity(android.view.Gravity.BOTTOM);
-                    int sheetH = Math.round(context.getResources().getDisplayMetrics().heightPixels * 0.925f);
+                    final int fullH = context.getResources().getDisplayMetrics().heightPixels;
+                    final int sheetH = Math.round(fullH * 0.925f);
                     w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, sheetH);
                     w.addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
                     w.setDimAmount(0.45f);
+                    // Keep the sheet capped above the IME: recompute its height from the
+                    // window insets so the search field stays reachable with the keyboard up.
+                    View decor = w.getDecorView();
+                    if (decor != null) {
+                        decor.setOnApplyWindowInsetsListener((v, insets) -> {
+                            int imeBottom = 0;
+                            try {
+                                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                                    imeBottom = insets.getInsets(android.view.WindowInsets.Type.ime()).bottom;
+                                } else {
+                                    imeBottom = insets.getSystemWindowInsets().bottom;
+                                }
+                            } catch (Throwable ignored) {}
+                            int h = imeBottom > 0 ? Math.min(sheetH, Math.max(fullH - imeBottom, Math.round(fullH * 0.4f))) : sheetH;
+                            try { w.setLayout(android.view.ViewGroup.LayoutParams.MATCH_PARENT, h); } catch (Throwable ignored) {}
+                            return insets;
+                        });
+                    }
                 }
             }
         };
         dialog.setCancelable(true);
-        // No GlassStyle here: in-IG pages stay opaque like the prototype sheet (the glass
-        // material is for Eclipse's own companion sheets/dialogs, not inside Instagram).
-        // The page draws its own C_SHEET background, so the Glass style can still make it translucent.
+        // In-IG pages stay opaque like the prototype sheet. A translucent glass material
+        // once applied here for the companion app's own sheets; it was removed for 1.0.0
+        // (dead inside Instagram), and pages draw their own C_SHEET background.
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));

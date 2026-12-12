@@ -32,6 +32,15 @@ public final class Motion {
     public static final PathInterpolator BACK_OUT =
             new PathInterpolator(0.34f, 1.56f, 0.64f, 1f);
 
+    /** In-Instagram main sheet enter duration (ms). Res migration is a later batch; named here for now. */
+    public static final long SHEET_ENTER_MS = 325;
+
+    /** In-Instagram section sheet enter duration (ms), must stay short (<=250). */
+    public static final long SECTION_ENTER_MS = 220;
+
+    /** Pill-switch knob travel duration (ms). */
+    public static final long KNOB_MS = 420;
+
     /** Scales a duration by the Appearance animation-speed setting (50–150%). */
     public static long scaledDuration(long ms) {
         return Math.max(1L, Math.round(ms / Appearance.motionSpeed()));
