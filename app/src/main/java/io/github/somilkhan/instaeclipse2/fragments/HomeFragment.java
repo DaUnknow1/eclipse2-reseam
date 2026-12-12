@@ -214,6 +214,9 @@ public class HomeFragment extends Fragment {
     private static final int[] V6_TOGGLE_CIRCLES = {
             R.id.glass_v6_toggle_circle_0, R.id.glass_v6_toggle_circle_1,
             R.id.glass_v6_toggle_circle_2, R.id.glass_v6_toggle_circle_3};
+    private static final int[] V6_TOGGLE_LABELS = {
+            R.id.glass_v6_toggle_label_0, R.id.glass_v6_toggle_label_1,
+            R.id.glass_v6_toggle_label_2, R.id.glass_v6_toggle_label_3};
     private String installedInstagramVersion;
     private LinearLayout shortcutsContainer;
     private TextView shortcutsEmpty;
@@ -935,10 +938,22 @@ public class HomeFragment extends Fragment {
             final int index = i;
             v6ToggleCircles[i] = v6Root.findViewById(V6_TOGGLE_CIRCLES[i]);
             View column = v6Root.findViewById(V6_TOGGLE_COLUMNS[i]);
-            if (column != null) column.setOnClickListener(v -> {
-                if (localCache == null) return;
-                putV6BoolPref(V6_TOGGLE_KEYS[index], !isFeatureEnabled(V6_TOGGLE_KEYS[index]));
-            });
+            if (column != null) {
+                TextView label = v6Root.findViewById(V6_TOGGLE_LABELS[i]);
+                if (label != null) column.setContentDescription(label.getText());
+                bindToggleState(column, isFeatureEnabled(V6_TOGGLE_KEYS[index]));
+                column.setOnClickListener(v -> {
+                    if (localCache == null) return;
+                    putV6BoolPref(V6_TOGGLE_KEYS[index], !isFeatureEnabled(V6_TOGGLE_KEYS[index]));
+                });
+            }
+        }
+
+        // The dashboard's TextViews act as buttons: give TalkBack the right role.
+        for (int id : new int[]{R.id.glass_v6_edit, R.id.glass_v6_open, R.id.glass_v6_checked_on,
+                R.id.glass_v6_detected_apps, R.id.glass_v6_check_now, R.id.glass_v6_backup,
+                R.id.glass_v6_restart, R.id.glass_v6_get_apk}) {
+            markAsButton(v6Root.findViewById(id));
         }
 
         // Open -> launch the active Instagram install (same as Launch).
@@ -1097,6 +1112,8 @@ public class HomeFragment extends Fragment {
         ImageView circle = v6ToggleCircles[index];
         if (circle == null) return;
         boolean on = isFeatureEnabled(V6_TOGGLE_KEYS[index]);
+        View column = v6Root != null ? v6Root.findViewById(V6_TOGGLE_COLUMNS[index]) : null;
+        if (column != null) bindToggleState(column, on);
         Context paletteCtx = GlassDashboardTheme.paletteContext(requireContext());
         int circleColor = on
                 ? GlassDashboardTheme.colorOnPalette(paletteCtx, R.attr.ieOnSurface)
@@ -1110,6 +1127,25 @@ public class HomeFragment extends Fragment {
         circle.setBackground(bg);
         circle.setImageResource(V6_TOGGLE_ICONS[index]);
         circle.setImageTintList(ColorStateList.valueOf(iconColor));
+    }
+
+    /** On/off state for TalkBack on the four dashboard toggles. */
+    private void bindToggleState(View column, boolean on) {
+        androidx.core.view.ViewCompat.setStateDescription(column,
+                getString(on ? R.string.feat_status_on : R.string.feat_status_off));
+    }
+
+    /** Exposes a clickable TextView as a Button to accessibility services. */
+    private static void markAsButton(View v) {
+        if (v == null) return;
+        v.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host,
+                    android.view.accessibility.AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName("android.widget.Button");
+            }
+        });
     }
 
     /** Writes a v6 toggle straight to the cache and pushes it to Instagram —

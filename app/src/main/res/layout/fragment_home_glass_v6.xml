@@ -320,6 +320,7 @@
                     android:id="@+id/glass_v6_toggle_circle_0"
                     android:layout_width="@dimen/glass_v6_toggle_circle_size"
                     android:layout_height="@dimen/glass_v6_toggle_circle_size"
+                    android:importantForAccessibility="no"
                     android:padding="@dimen/glass_v6_toggle_icon_padding"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_eye_off" />
@@ -348,6 +349,7 @@
                     android:id="@+id/glass_v6_toggle_circle_1"
                     android:layout_width="@dimen/glass_v6_toggle_circle_size"
                     android:layout_height="@dimen/glass_v6_toggle_circle_size"
+                    android:importantForAccessibility="no"
                     android:padding="@dimen/glass_v6_toggle_icon_padding"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_chat" />
@@ -376,6 +378,7 @@
                     android:id="@+id/glass_v6_toggle_circle_2"
                     android:layout_width="@dimen/glass_v6_toggle_circle_size"
                     android:layout_height="@dimen/glass_v6_toggle_circle_size"
+                    android:importantForAccessibility="no"
                     android:padding="@dimen/glass_v6_toggle_icon_padding"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_story_ring" />
@@ -404,6 +407,7 @@
                     android:id="@+id/glass_v6_toggle_circle_3"
                     android:layout_width="@dimen/glass_v6_toggle_circle_size"
                     android:layout_height="@dimen/glass_v6_toggle_circle_size"
+                    android:importantForAccessibility="no"
                     android:padding="@dimen/glass_v6_toggle_icon_padding"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_shield" />
