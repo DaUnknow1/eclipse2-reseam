@@ -360,9 +360,6 @@ public class FeatureManager {
             if (c.getValue() != 0) FeatureStatusTracker.setEnabled(c.getKey(), c.getValue());
             else FeatureStatusTracker.setDisabled(c.getKey());
         }
-        // A feature switched on since startup may need its on-demand hook now.
-        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.refresh();
-
     }
 
     /** Register a feature in the load toast when enabled, or drop it when off. */
