@@ -1980,7 +1980,11 @@ public class HomeFragment extends Fragment {
     }
 
     private int primary() {
-        return MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary, 0xFF5856D6);
+        // Fallback only fires when colorPrimary is undefined; the companion
+        // theme always defines it (?attr/iePrimary), so this token is the
+        // brand primary rather than the stray indigo literal it replaces.
+        return MaterialColors.getColor(requireContext(), androidx.appcompat.R.attr.colorPrimary,
+                ContextCompat.getColor(requireContext(), R.color.ie_primary));
     }
 
     private int colorAttr(int attr) {

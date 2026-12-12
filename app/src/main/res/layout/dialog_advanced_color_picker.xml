@@ -88,8 +88,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:contentDescription="R"
-            android:progressTint="#FF453A"
-            android:thumbTint="#FF453A" />
+            android:progressTint="@color/ie_accent_red"
+            android:thumbTint="@color/ie_accent_red" />
     </LinearLayout>
 
     <LinearLayout
@@ -113,8 +113,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:contentDescription="G"
-            android:progressTint="#30D158"
-            android:thumbTint="#30D158" />
+            android:progressTint="@color/ie_accent_green"
+            android:thumbTint="@color/ie_accent_green" />
     </LinearLayout>
 
     <LinearLayout
@@ -138,8 +138,8 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:contentDescription="B"
-            android:progressTint="#0A84FF"
-            android:thumbTint="#0A84FF" />
+            android:progressTint="@color/ie_accent_blue"
+            android:thumbTint="@color/ie_accent_blue" />
     </LinearLayout>
 
     <TextView

@@ -633,6 +633,12 @@
         <item name="ieWarn">@color/ie_eclipse_light_warn</item>
         <item name="ieSwitchOn">@color/ie_eclipse_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_eclipse_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -682,6 +688,12 @@
         <item name="ieWarn">@color/ie_midnight_light_warn</item>
         <item name="ieSwitchOn">@color/ie_midnight_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_midnight_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -731,6 +743,12 @@
         <item name="ieWarn">@color/ie_forest_light_warn</item>
         <item name="ieSwitchOn">@color/ie_forest_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_forest_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -780,6 +798,12 @@
         <item name="ieWarn">@color/ie_ocean_light_warn</item>
         <item name="ieSwitchOn">@color/ie_ocean_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_ocean_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -829,6 +853,12 @@
         <item name="ieWarn">@color/ie_porcelain_light_warn</item>
         <item name="ieSwitchOn">@color/ie_porcelain_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_porcelain_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -878,6 +908,12 @@
         <item name="ieWarn">@color/ie_amber_light_warn</item>
         <item name="ieSwitchOn">@color/ie_amber_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_amber_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -927,6 +963,12 @@
         <item name="ieWarn">@color/ie_slate_light_warn</item>
         <item name="ieSwitchOn">@color/ie_slate_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_slate_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -976,6 +1018,12 @@
         <item name="ieWarn">@color/ie_pastel_light_warn</item>
         <item name="ieSwitchOn">@color/ie_pastel_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_pastel_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -1025,6 +1073,12 @@
         <item name="ieWarn">@color/ie_verdant_light_warn</item>
         <item name="ieSwitchOn">@color/ie_verdant_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_verdant_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -1074,6 +1128,12 @@
         <item name="ieWarn">@color/ie_violet_light_warn</item>
         <item name="ieSwitchOn">@color/ie_violet_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_violet_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -1123,6 +1183,12 @@
         <item name="ieWarn">@color/ie_azure_light_warn</item>
         <item name="ieSwitchOn">@color/ie_azure_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_azure_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -1172,6 +1238,12 @@
         <item name="ieWarn">@color/ie_emerald_light_warn</item>
         <item name="ieSwitchOn">@color/ie_emerald_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_emerald_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -1221,6 +1293,12 @@
         <item name="ieWarn">@color/ie_crimson_light_warn</item>
         <item name="ieSwitchOn">@color/ie_crimson_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_crimson_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -1270,6 +1348,12 @@
         <item name="ieWarn">@color/ie_rose_light_warn</item>
         <item name="ieSwitchOn">@color/ie_rose_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_rose_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -1319,6 +1403,12 @@
         <item name="ieWarn">@color/ie_mauve_light_warn</item>
         <item name="ieSwitchOn">@color/ie_mauve_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_mauve_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
@@ -1368,6 +1458,12 @@
         <item name="ieWarn">@color/ie_teal_light_warn</item>
         <item name="ieSwitchOn">@color/ie_teal_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_teal_light_primary</item>
+        <item name="ieOnTertiary">@color/ie_on_tertiary</item>
+        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>
+        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>
+        <item name="ieGlassSpecular">@color/ie_glass_specular</item>
+        <item name="ieGlassSheen">@color/ie_glass_sheen</item>
+        <item name="ieGlassEffects">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>

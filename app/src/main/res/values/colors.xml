@@ -83,4 +83,24 @@
     <!-- Near-opaque dialog surface: readable over any content, hairline rim via the shape. -->
     <color name="ie_dialog_glass">#D9141416</color>
     <color name="ie_amoled_black">#000000</color>
+
+    <!-- Category accents (B8 8.0): exact values of the iOS-style palette
+         FeaturesFragment (A_* constants) and the HomeFragment shortcut
+         palette already use; the 8.2 Java pass migrates call sites to these.
+         ie_accent_green is THE green: #30D158 in every dark-context use
+         (Distraction-free / Hide-UI / Nav-tab rows, HomeFragment palette,
+         IG-side DialogUtils). The #32D74B variant seen only in
+         FeaturesFragment's Reels/Stories rows was the same accent in an
+         inconsistent spelling and is deduped to #30D158 there (B8 minimum).
+         Picker RGB channels reuse red/green/blue below
+         (dialog_advanced_color_picker.xml). -->
+    <color name="ie_accent_appearance">#FF375F</color>
+    <color name="ie_accent_privacy">#5E5CE6</color>
+    <color name="ie_accent_media">#FF9F0A</color>
+    <color name="ie_accent_social">#BF5AF2</color>
+    <color name="ie_accent_tools">#8E8E93</color>
+    <color name="ie_accent_green">#30D158</color>
+    <color name="ie_accent_red">#FF453A</color>
+    <color name="ie_accent_blue">#0A84FF</color>
+    <color name="ie_accent_cyan">#64D2FF</color>
 </resources>

@@ -10,7 +10,14 @@ import android.view.animation.PathInterpolator;
 
 import androidx.annotation.RequiresApi;
 
-/** Motion / haptics / accessibility helpers shared by the glass components. */
+/** Motion / haptics / accessibility helpers shared by the glass components.
+ *
+ *  <p>B8 8.0 note: res/values/integers.xml and res/interpolator/ie_motion_*.xml
+ *  mirror the durations/curves below, but these static fields stay the API:
+ *  every field is context-free and IG-side DialogUtils consumes them directly
+ *  inside Instagram, where companion resources are not reliably loadable
+ *  (plan 8.3). Reading resources here would need a Context-bearing init path
+ *  that does not exist yet; until it does, keep the res mirrors in sync. */
 public final class Motion {
     private Motion() { }
 

@@ -2,4 +2,37 @@
 <resources>
     <!-- Minimum accessible touch target (48dp per Material / WCAG 2.5.5). -->
     <dimen name="touch_target_min">48dp</dimen>
+
+    <!-- Spacing scale (B8 8.0, inert until the 8.1 layout migration): every
+         value is a current layout literal (occurrence counts from
+         tools/audit/recount_literals.py baseline review, layouts only). -->
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+    <dimen name="space_20">20dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+    <dimen name="space_32">32dp</dimen>
+
+    <!-- Screen gutter: most-attested side padding in layouts (16dp; source
+         site fragment_help.xml:16-18). fragment_home.xml:22-24 still uses
+         20dp today; 8.1 resolves that disagreement per screen instead of
+         silently unifying it here (zero-visual-change rule). -->
+    <dimen name="space_gutter">16dp</dimen>
+
+    <!-- Card radius scale from the six C-12 cardCornerRadius literals (the
+         only cardCornerRadius literals in res/layout, each used once, all
+         six values distinct - no duplicates to map):
+           18dp fragment_home.xml:100
+           20dp item_theme_preset.xml:8
+           22dp contributor_card.xml:9
+           24dp activity_location_picker.xml:114
+           28dp activity_location_picker.xml:47
+           30dp activity_location_picker.xml:152 -->
+    <dimen name="radius_18">18dp</dimen>
+    <dimen name="radius_20">20dp</dimen>
+    <dimen name="radius_22">22dp</dimen>
+    <dimen name="radius_24">24dp</dimen>
+    <dimen name="radius_28">28dp</dimen>
+    <dimen name="radius_30">30dp</dimen>
 </resources>

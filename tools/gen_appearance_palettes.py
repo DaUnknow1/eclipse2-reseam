@@ -258,6 +258,17 @@ def main():
             themes.append(f'        <item name="{ATTR_FOR_SLOT[slot]}">@color/ie_{name}_light_{slot}</item>')
         themes.append(f'        <item name="ieSwitchOn">@color/ie_{name}_light_primary</item>')
         themes.append(f'        <item name="ieOnAccentTile">@color/ie_{name}_light_primary</item>')
+        # C-22 (B8 minimum): pin the six attrs light overlays did not override
+        # to exactly what the base theme resolves today (themes.xml ie* ->
+        # colors.xml base tokens; these are their current light values via
+        # fallback). Zero-visual-change; light-adapted values for these
+        # slots are a separate owner decision, not invented here.
+        themes.append('        <item name="ieOnTertiary">@color/ie_on_tertiary</item>')
+        themes.append('        <item name="ieTertiaryContainer">@color/ie_tertiary_container</item>')
+        themes.append('        <item name="ieOnTertiaryContainer">@color/ie_on_tertiary_container</item>')
+        themes.append('        <item name="ieGlassSpecular">@color/ie_glass_specular</item>')
+        themes.append('        <item name="ieGlassSheen">@color/ie_glass_sheen</item>')
+        themes.append('        <item name="ieGlassEffects">true</item>')
         themes.append('        <item name="android:windowLightStatusBar">true</item>')
         themes.append('        <item name="android:windowLightNavigationBar">true</item>')
         themes.append("    </style>")
