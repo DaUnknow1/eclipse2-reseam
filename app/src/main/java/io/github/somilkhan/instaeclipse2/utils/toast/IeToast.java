@@ -65,6 +65,14 @@ public final class IeToast {
         float d = app.getResources().getDisplayMetrics().density;
         boolean dark = (app.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
+        if ("io.github.somilkhan.instaeclipse2".equals(app.getPackageName())) {
+            // The companion lets the user override System/Light/Dark; follow that theme.
+            dark = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isNight(app);
+        }
+        if ("io.github.somilkhan.instaeclipse2".equals(app.getPackageName())) {
+            // The companion can be Light/Dark independently of the system.
+            dark = io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isNight(app);
+        }
         int bg = dark ? 0xF21C1C1E : 0xF7FFFFFF;
         int fg = dark ? 0xFFF5F5F5 : 0xFF111111;
         int stroke = dark ? 0x1FFFFFFF : 0x1A000000;
@@ -118,8 +126,10 @@ public final class IeToast {
         toast.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, (int) (96 * d));
         card.setAlpha(0f);
         card.setTranslationY(14 * d);
-        card.animate().alpha(1f).translationY(0f).setDuration(220).start();
         toast.show();
+        // Animate only once the toast window is attached, otherwise the
+        // animation runs on a detached view and the card can stick at alpha 0.
+        card.animate().alpha(1f).translationY(0f).setDuration(220).start();
     }
 
     /** Module drawable: from our own APK inside Instagram, from resources in the companion app. */

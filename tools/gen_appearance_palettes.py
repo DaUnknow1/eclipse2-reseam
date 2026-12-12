@@ -102,6 +102,7 @@ def light_slots(p):
     variant_surf = mix(bg, on, 0.06)
     secondary = ensure_contrast(mix(primary_l, on, 0.25), bg)
     line = mix(bg, on, 0.13)
+    error_l = mix(STATUS_BASE["error"], B, 0.40)
     return {
         "primary": primary_l,
         "on_primary": best_on(primary_l),
@@ -140,7 +141,8 @@ def light_slots(p):
         "nav_item": variant,
         "ok": mix(STATUS_BASE["ok"], B, 0.45),
         "warn": mix(STATUS_BASE["warn"], B, 0.45),
-        "error": mix(STATUS_BASE["error"], B, 0.40),
+        "error": error_l,
+        "on_error": best_on(error_l),
         "log_ok": mix(STATUS_BASE["log_ok"], B, 0.45),
         "log_warn": mix(STATUS_BASE["log_warn"], B, 0.45),
     }
@@ -213,7 +215,7 @@ ATTR_FOR_SLOT = {
     "fill_tertiary": "ieFillTertiary", "fill_capsule": "ieFillCapsule",
     "switch_track_off": "ieSwitchTrackOff", "nav_item": "ieNavItem",
     # Light overlays only: darkened status colors for light backgrounds.
-    "ok": "ieOk", "warn": "ieWarn", "error": "ieError",
+    "ok": "ieOk", "warn": "ieWarn", "error": "ieError", "on_error": "ieOnError",
     "log_ok": "ieLogOk", "log_warn": "ieLogWarn",
 }
 

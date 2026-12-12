@@ -95,7 +95,7 @@
                         android:layout_width="@dimen/touch_target_min"
                         android:layout_height="@dimen/touch_target_min"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@null"
+                        android:contentDescription="@string/clear_search"
                         android:padding="12dp"
                         android:src="@drawable/ic_close"
                         android:visibility="gone"

@@ -96,7 +96,7 @@ public class AdvancedColorPickerView extends View {
         Shader whiteGrad = new LinearGradient(svRect.left, svRect.top, svRect.right, svRect.top, Color.WHITE, hueColor, Shader.TileMode.CLAMP);
         Shader blackGrad = new LinearGradient(svRect.left, svRect.top, svRect.left, svRect.bottom, 0, Color.BLACK, Shader.TileMode.CLAMP);
         svPaint.setShader(new ComposeShader(whiteGrad, blackGrad, PorterDuff.Mode.MULTIPLY));
-        int[] hueColors = {Color.RED, Color.MAGENTA, Color.GREEN, Color.CYAN, Color.BLUE, Color.YELLOW, Color.RED};
+        int[] hueColors = {Color.RED, Color.YELLOW, Color.GREEN, Color.CYAN, Color.BLUE, Color.MAGENTA, Color.RED};
         huePaint.setShader(new LinearGradient(hueRect.left, 0.0f, hueRect.right, 0.0f, hueColors, null, Shader.TileMode.CLAMP));
     }
 

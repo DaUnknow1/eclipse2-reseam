@@ -841,7 +841,8 @@ public class FeaturesFragment extends Fragment {
                 } else {
                     itemHolder.tvSubtitle.setVisibility(View.GONE);
                 }
-                itemHolder.ivChevron.setVisibility(item.isNav ? View.VISIBLE : View.GONE);
+                itemHolder.ivChevron.setVisibility(
+                        item.isNav && itemHolder.rowContent != null ? View.VISIBLE : View.GONE);
                 if (!material3 && itemHolder.tvCount == null && itemHolder.rowContent != null) {
                     // Prototype row padding: .row 15px 16px, .feat-list .row 21px 18px;
                     // chevron 18px / 21px. Set on every bind: holders recycle

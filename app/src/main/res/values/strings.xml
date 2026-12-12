@@ -61,6 +61,7 @@
     <!-- Don't translate! -->
     <string name="instagram_logo" translatable="false">Instagram Logo</string>
     <string name="instagram_info">Instagram status details</string>
+    <string name="clear_search">Clear search</string>
 
     <!-- help -->
     <string name="help_amp_troubleshooting">Help &amp; Troubleshooting</string>

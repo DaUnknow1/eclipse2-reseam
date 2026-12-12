@@ -606,6 +606,7 @@
         <item name="ieMeshBase">@color/ie_eclipse_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_eclipse_light_nav_item</item>
         <item name="ieOk">@color/ie_eclipse_light_ok</item>
+        <item name="ieOnError">@color/ie_eclipse_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_eclipse_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_eclipse_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_eclipse_light_on_secondary</item>
@@ -652,6 +653,7 @@
         <item name="ieMeshBase">@color/ie_midnight_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_midnight_light_nav_item</item>
         <item name="ieOk">@color/ie_midnight_light_ok</item>
+        <item name="ieOnError">@color/ie_midnight_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_midnight_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_midnight_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_midnight_light_on_secondary</item>
@@ -698,6 +700,7 @@
         <item name="ieMeshBase">@color/ie_forest_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_forest_light_nav_item</item>
         <item name="ieOk">@color/ie_forest_light_ok</item>
+        <item name="ieOnError">@color/ie_forest_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_forest_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_forest_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_forest_light_on_secondary</item>
@@ -744,6 +747,7 @@
         <item name="ieMeshBase">@color/ie_ocean_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_ocean_light_nav_item</item>
         <item name="ieOk">@color/ie_ocean_light_ok</item>
+        <item name="ieOnError">@color/ie_ocean_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_ocean_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_ocean_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_ocean_light_on_secondary</item>
@@ -790,6 +794,7 @@
         <item name="ieMeshBase">@color/ie_porcelain_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_porcelain_light_nav_item</item>
         <item name="ieOk">@color/ie_porcelain_light_ok</item>
+        <item name="ieOnError">@color/ie_porcelain_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_porcelain_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_porcelain_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_porcelain_light_on_secondary</item>
@@ -836,6 +841,7 @@
         <item name="ieMeshBase">@color/ie_amber_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_amber_light_nav_item</item>
         <item name="ieOk">@color/ie_amber_light_ok</item>
+        <item name="ieOnError">@color/ie_amber_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_amber_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_amber_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_amber_light_on_secondary</item>
@@ -882,6 +888,7 @@
         <item name="ieMeshBase">@color/ie_slate_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_slate_light_nav_item</item>
         <item name="ieOk">@color/ie_slate_light_ok</item>
+        <item name="ieOnError">@color/ie_slate_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_slate_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_slate_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_slate_light_on_secondary</item>
@@ -928,6 +935,7 @@
         <item name="ieMeshBase">@color/ie_pastel_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_pastel_light_nav_item</item>
         <item name="ieOk">@color/ie_pastel_light_ok</item>
+        <item name="ieOnError">@color/ie_pastel_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_pastel_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_pastel_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_pastel_light_on_secondary</item>
@@ -974,6 +982,7 @@
         <item name="ieMeshBase">@color/ie_verdant_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_verdant_light_nav_item</item>
         <item name="ieOk">@color/ie_verdant_light_ok</item>
+        <item name="ieOnError">@color/ie_verdant_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_verdant_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_verdant_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_verdant_light_on_secondary</item>
@@ -1020,6 +1029,7 @@
         <item name="ieMeshBase">@color/ie_violet_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_violet_light_nav_item</item>
         <item name="ieOk">@color/ie_violet_light_ok</item>
+        <item name="ieOnError">@color/ie_violet_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_violet_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_violet_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_violet_light_on_secondary</item>
@@ -1066,6 +1076,7 @@
         <item name="ieMeshBase">@color/ie_azure_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_azure_light_nav_item</item>
         <item name="ieOk">@color/ie_azure_light_ok</item>
+        <item name="ieOnError">@color/ie_azure_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_azure_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_azure_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_azure_light_on_secondary</item>
@@ -1112,6 +1123,7 @@
         <item name="ieMeshBase">@color/ie_emerald_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_emerald_light_nav_item</item>
         <item name="ieOk">@color/ie_emerald_light_ok</item>
+        <item name="ieOnError">@color/ie_emerald_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_emerald_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_emerald_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_emerald_light_on_secondary</item>
@@ -1158,6 +1170,7 @@
         <item name="ieMeshBase">@color/ie_crimson_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_crimson_light_nav_item</item>
         <item name="ieOk">@color/ie_crimson_light_ok</item>
+        <item name="ieOnError">@color/ie_crimson_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_crimson_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_crimson_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_crimson_light_on_secondary</item>
@@ -1204,6 +1217,7 @@
         <item name="ieMeshBase">@color/ie_rose_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_rose_light_nav_item</item>
         <item name="ieOk">@color/ie_rose_light_ok</item>
+        <item name="ieOnError">@color/ie_rose_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_rose_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_rose_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_rose_light_on_secondary</item>
@@ -1250,6 +1264,7 @@
         <item name="ieMeshBase">@color/ie_mauve_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_mauve_light_nav_item</item>
         <item name="ieOk">@color/ie_mauve_light_ok</item>
+        <item name="ieOnError">@color/ie_mauve_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_mauve_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_mauve_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_mauve_light_on_secondary</item>
@@ -1296,6 +1311,7 @@
         <item name="ieMeshBase">@color/ie_teal_light_mesh_base</item>
         <item name="ieNavItem">@color/ie_teal_light_nav_item</item>
         <item name="ieOk">@color/ie_teal_light_ok</item>
+        <item name="ieOnError">@color/ie_teal_light_on_error</item>
         <item name="ieOnPrimary">@color/ie_teal_light_on_primary</item>
         <item name="ieOnPrimaryContainer">@color/ie_teal_light_on_primary_container</item>
         <item name="ieOnSecondary">@color/ie_teal_light_on_secondary</item>

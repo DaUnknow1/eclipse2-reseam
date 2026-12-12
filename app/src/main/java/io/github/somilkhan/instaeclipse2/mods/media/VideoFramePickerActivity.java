@@ -113,6 +113,8 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
         Button cancel = new Button(this); cancel.setText(android.R.string.cancel);
         cancel.setOnClickListener(view -> finish()); root.addView(cancel);
         setContentView(root);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applySystemBars(this);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applySystemBars(this);
     }
 
     private void prepare() {

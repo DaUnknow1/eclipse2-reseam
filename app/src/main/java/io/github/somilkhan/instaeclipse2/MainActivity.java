@@ -1032,15 +1032,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void onContentView(View view) {
         currentRoot = view;
-        // v6 Glass: the dashboard top is always dark (palette gradient), so
-        // status- and navigation-bar icons must be light on Home in Glass
-        // mode, whatever the system night mode is. Other tabs keep the
-        // night-derived setting from onCreate.
-        boolean darkTop = !materialStyle && currentTab == R.id.nav_home;
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                .setAppearanceLightStatusBars(!darkTop && !Appearance.isNight(this));
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                .setAppearanceLightNavigationBars(!darkTop && !Appearance.isNight(this));
+        // Bars follow the effective theme; the Glass dashboard gradient is
+        // ieBackground at the top, which is light in light mode.
+        Appearance.applySystemBars(this);
         // New screen: show the pill, reset the compact title.
         if (!materialStyle) nav.setMinimized(false);
         topBar.setAlpha(0f);

@@ -560,6 +560,7 @@
     <color name="ie_eclipse_light_mesh_base">#FFF7F6</color>
     <color name="ie_eclipse_light_nav_item">#7D6F6F</color>
     <color name="ie_eclipse_light_ok">#2A6B4C</color>
+    <color name="ie_eclipse_light_on_error">#FFFFFF</color>
     <color name="ie_eclipse_light_on_primary">#FFFFFF</color>
     <color name="ie_eclipse_light_on_primary_container">#803022</color>
     <color name="ie_eclipse_light_on_secondary">#FFFFFF</color>
@@ -601,6 +602,7 @@
     <color name="ie_midnight_light_mesh_base">#F9F8FF</color>
     <color name="ie_midnight_light_nav_item">#72717E</color>
     <color name="ie_midnight_light_ok">#2A6B4C</color>
+    <color name="ie_midnight_light_on_error">#FFFFFF</color>
     <color name="ie_midnight_light_on_primary">#FFFFFF</color>
     <color name="ie_midnight_light_on_primary_container">#463E80</color>
     <color name="ie_midnight_light_on_secondary">#FFFFFF</color>
@@ -642,6 +644,7 @@
     <color name="ie_forest_light_mesh_base">#F6FDFA</color>
     <color name="ie_forest_light_nav_item">#6A7573</color>
     <color name="ie_forest_light_ok">#2A6B4C</color>
+    <color name="ie_forest_light_on_error">#FFFFFF</color>
     <color name="ie_forest_light_on_primary">#FFFFFF</color>
     <color name="ie_forest_light_on_primary_container">#296C4D</color>
     <color name="ie_forest_light_on_secondary">#FFFFFF</color>
@@ -683,6 +686,7 @@
     <color name="ie_ocean_light_mesh_base">#F6FCFE</color>
     <color name="ie_ocean_light_nav_item">#6B767A</color>
     <color name="ie_ocean_light_ok">#2A6B4C</color>
+    <color name="ie_ocean_light_on_error">#FFFFFF</color>
     <color name="ie_ocean_light_on_primary">#FFFFFF</color>
     <color name="ie_ocean_light_on_primary_container">#226474</color>
     <color name="ie_ocean_light_on_secondary">#FFFFFF</color>
@@ -724,6 +728,7 @@
     <color name="ie_porcelain_light_mesh_base">#FEFCF9</color>
     <color name="ie_porcelain_light_nav_item">#777471</color>
     <color name="ie_porcelain_light_ok">#2A6B4C</color>
+    <color name="ie_porcelain_light_on_error">#FFFFFF</color>
     <color name="ie_porcelain_light_on_primary">#FFFFFF</color>
     <color name="ie_porcelain_light_on_primary_container">#746246</color>
     <color name="ie_porcelain_light_on_secondary">#FFFFFF</color>
@@ -765,6 +770,7 @@
     <color name="ie_amber_light_mesh_base">#FFFBF5</color>
     <color name="ie_amber_light_nav_item">#79736A</color>
     <color name="ie_amber_light_ok">#2A6B4C</color>
+    <color name="ie_amber_light_on_error">#FFFFFF</color>
     <color name="ie_amber_light_on_primary">#FFFFFF</color>
     <color name="ie_amber_light_on_primary_container">#7B5C1E</color>
     <color name="ie_amber_light_on_secondary">#FFFFFF</color>
@@ -806,6 +812,7 @@
     <color name="ie_slate_light_mesh_base">#F9FBFE</color>
     <color name="ie_slate_light_nav_item">#70747A</color>
     <color name="ie_slate_light_ok">#2A6B4C</color>
+    <color name="ie_slate_light_on_error">#FFFFFF</color>
     <color name="ie_slate_light_on_primary">#FFFFFF</color>
     <color name="ie_slate_light_on_primary_container">#415A74</color>
     <color name="ie_slate_light_on_secondary">#FFFFFF</color>
@@ -847,6 +854,7 @@
     <color name="ie_pastel_light_mesh_base">#FCFBFE</color>
     <color name="ie_pastel_light_nav_item">#76737B</color>
     <color name="ie_pastel_light_ok">#2A6B4C</color>
+    <color name="ie_pastel_light_on_error">#FFFFFF</color>
     <color name="ie_pastel_light_on_primary">#FFFFFF</color>
     <color name="ie_pastel_light_on_primary_container">#62547A</color>
     <color name="ie_pastel_light_on_secondary">#FFFFFF</color>
@@ -888,6 +896,7 @@
     <color name="ie_verdant_light_mesh_base">#F8FDF9</color>
     <color name="ie_verdant_light_nav_item">#6D7572</color>
     <color name="ie_verdant_light_ok">#2A6B4C</color>
+    <color name="ie_verdant_light_on_error">#FFFFFF</color>
     <color name="ie_verdant_light_on_primary">#FFFFFF</color>
     <color name="ie_verdant_light_on_primary_container">#366948</color>
     <color name="ie_verdant_light_on_secondary">#FFFFFF</color>
@@ -929,6 +938,7 @@
     <color name="ie_violet_light_mesh_base">#FAF9FC</color>
     <color name="ie_violet_light_nav_item">#737279</color>
     <color name="ie_violet_light_ok">#2A6B4C</color>
+    <color name="ie_violet_light_on_error">#FFFFFF</color>
     <color name="ie_violet_light_on_primary">#FFFFFF</color>
     <color name="ie_violet_light_on_primary_container">#4E4662</color>
     <color name="ie_violet_light_on_secondary">#FFFFFF</color>
@@ -970,6 +980,7 @@
     <color name="ie_azure_light_mesh_base">#F7FAFC</color>
     <color name="ie_azure_light_nav_item">#6E7379</color>
     <color name="ie_azure_light_ok">#2A6B4C</color>
+    <color name="ie_azure_light_on_error">#FFFFFF</color>
     <color name="ie_azure_light_on_primary">#FFFFFF</color>
     <color name="ie_azure_light_on_primary_container">#2C4C62</color>
     <color name="ie_azure_light_on_secondary">#FFFFFF</color>
@@ -1011,6 +1022,7 @@
     <color name="ie_emerald_light_mesh_base">#F7FAF8</color>
     <color name="ie_emerald_light_nav_item">#6E7371</color>
     <color name="ie_emerald_light_ok">#2A6B4C</color>
+    <color name="ie_emerald_light_on_error">#FFFFFF</color>
     <color name="ie_emerald_light_on_primary">#FFFFFF</color>
     <color name="ie_emerald_light_on_primary_container">#2C5036</color>
     <color name="ie_emerald_light_on_secondary">#FFFFFF</color>
@@ -1052,6 +1064,7 @@
     <color name="ie_crimson_light_mesh_base">#FDF8F8</color>
     <color name="ie_crimson_light_nav_item">#797173</color>
     <color name="ie_crimson_light_ok">#2A6B4C</color>
+    <color name="ie_crimson_light_on_error">#FFFFFF</color>
     <color name="ie_crimson_light_on_primary">#FFFFFF</color>
     <color name="ie_crimson_light_on_primary_container">#693535</color>
     <color name="ie_crimson_light_on_secondary">#FFFFFF</color>
@@ -1093,6 +1106,7 @@
     <color name="ie_rose_light_mesh_base">#FCF9FA</color>
     <color name="ie_rose_light_nav_item">#767175</color>
     <color name="ie_rose_light_ok">#2A6B4C</color>
+    <color name="ie_rose_light_on_error">#FFFFFF</color>
     <color name="ie_rose_light_on_primary">#FFFFFF</color>
     <color name="ie_rose_light_on_primary_container">#5E424C</color>
     <color name="ie_rose_light_on_secondary">#FFFFFF</color>
@@ -1134,6 +1148,7 @@
     <color name="ie_mauve_light_mesh_base">#FBF9FA</color>
     <color name="ie_mauve_light_nav_item">#747275</color>
     <color name="ie_mauve_light_ok">#2A6B4C</color>
+    <color name="ie_mauve_light_on_error">#FFFFFF</color>
     <color name="ie_mauve_light_on_primary">#FFFFFF</color>
     <color name="ie_mauve_light_on_primary_container">#55484C</color>
     <color name="ie_mauve_light_on_secondary">#FFFFFF</color>
@@ -1175,6 +1190,7 @@
     <color name="ie_teal_light_mesh_base">#F7FAFA</color>
     <color name="ie_teal_light_nav_item">#6E7375</color>
     <color name="ie_teal_light_ok">#2A6B4C</color>
+    <color name="ie_teal_light_on_error">#FFFFFF</color>
     <color name="ie_teal_light_on_primary">#FFFFFF</color>
     <color name="ie_teal_light_on_primary_container">#2C4E52</color>
     <color name="ie_teal_light_on_secondary">#FFFFFF</color>
