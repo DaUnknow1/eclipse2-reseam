@@ -124,7 +124,8 @@
                             android:layout_width="36dp"
                             android:layout_height="36dp"
                             android:layout_gravity="center"
-                            android:contentDescription="@string/instagram_logo"
+                            android:contentDescription="@null"
+                            android:importantForAccessibility="no"
                             android:src="@drawable/ic_ui_instagram" />
                     </FrameLayout>
 

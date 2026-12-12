@@ -120,7 +120,8 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:background="@drawable/bg_glass_circle"
-                    android:contentDescription="@string/theme_collapse_section"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:padding="6dp"
                     android:src="@drawable/ic_ui_expand_less"
                     app:tint="?attr/colorPrimary" />
@@ -171,7 +172,8 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:background="@drawable/bg_glass_circle"
-                    android:contentDescription="@string/theme_collapse_section"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:padding="6dp"
                     android:src="@drawable/ic_ui_expand_less"
                     app:tint="?attr/colorPrimary" />

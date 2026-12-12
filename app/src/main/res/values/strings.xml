@@ -239,6 +239,8 @@
     <string name="theme_section_fonts">Fonts &amp; Emoji</string>
     <string name="theme_collapse_section">Collapse section</string>
     <string name="theme_expand_section">Expand section</string>
+    <string name="theme_section_expanded">Expanded</string>
+    <string name="theme_section_collapsed">Collapsed</string>
     <string name="theme_reset_custom">Reset to Default</string>
     <string name="theme_saved">Theme saved</string>
     <string name="theme_pick_color">Pick a color</string>

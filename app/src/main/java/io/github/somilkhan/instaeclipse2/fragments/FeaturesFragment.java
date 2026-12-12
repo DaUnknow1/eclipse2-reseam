@@ -957,6 +957,31 @@ public class FeaturesFragment extends Fragment {
                 itemHolder.swToggle.setOnCheckedChangeListener(null);
                 itemHolder.itemView.setOnClickListener(null);
 
+                // One TalkBack stop per setting: switch rows keep only the
+                // named switch (card + title/subtitle/icon/chevron hidden);
+                // nav/clickable rows keep the card as the sole node (the
+                // switch is GONE there). Reset on every bind: holders recycle
+                // between row kinds. The info button stays its own node.
+                boolean switchRow = item.type != FeatureItem.TYPE_CLICKABLE;
+                itemHolder.itemView.setImportantForAccessibility(switchRow
+                        ? View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        : View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+                itemHolder.itemView.setFocusable(!switchRow);
+                int childImportant = switchRow
+                        ? View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO;
+                itemHolder.tvTitle.setImportantForAccessibility(childImportant);
+                itemHolder.tvSubtitle.setImportantForAccessibility(childImportant);
+                if (itemHolder.tvNewPill != null) {
+                    itemHolder.tvNewPill.setImportantForAccessibility(childImportant);
+                }
+                if (itemHolder.ivIcon != null) {
+                    itemHolder.ivIcon.setImportantForAccessibility(childImportant);
+                }
+                if (itemHolder.ivChevron != null) {
+                    itemHolder.ivChevron.setImportantForAccessibility(childImportant);
+                }
+
                 if (item.type == FeatureItem.TYPE_CLICKABLE) {
                     itemHolder.swToggle.setVisibility(View.GONE);
                     itemHolder.itemView.setOnClickListener(v -> {
@@ -972,7 +997,10 @@ public class FeaturesFragment extends Fragment {
                     itemHolder.itemView.setOnClickListener(v -> itemHolder.swToggle.toggle());
 
                     if (item.onLocalToggle != null) {
-                        itemHolder.swToggle.setChecked(item.localChecked != null && item.localChecked.getAsBoolean());
+                        boolean localChecked = item.localChecked != null && item.localChecked.getAsBoolean();
+                        itemHolder.swToggle.setChecked(localChecked);
+                        itemHolder.swToggle.setContentDescription(getString(R.string.feat_switch_accessibility,
+                                item.title, getString(localChecked ? R.string.feat_status_on : R.string.feat_status_off)));
                         itemHolder.swToggle.setOnCheckedChangeListener((btn, checked) -> item.onLocalToggle.accept(checked));
                         return;
                     }

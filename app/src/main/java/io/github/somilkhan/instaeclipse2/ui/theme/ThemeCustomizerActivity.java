@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -16,6 +17,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -198,22 +200,31 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
     }
 
     private void setupCollapsibleSection(View header, View content, ImageView icon, boolean expanded) {
-        setSectionExpanded(content, icon, expanded);
+        setSectionExpanded(header, content, icon, expanded);
         header.setOnClickListener(v -> {
             if (content == presetsContent) {
                 presetsExpanded = !presetsExpanded;
-                setSectionExpanded(content, icon, presetsExpanded);
+                setSectionExpanded(header, content, icon, presetsExpanded);
             } else {
                 customExpanded = !customExpanded;
-                setSectionExpanded(content, icon, customExpanded);
+                setSectionExpanded(header, content, icon, customExpanded);
             }
         });
     }
 
-    private void setSectionExpanded(View content, ImageView icon, boolean expanded) {
+    private void setSectionExpanded(View header, View content, ImageView icon, boolean expanded) {
         content.setVisibility(expanded ? View.VISIBLE : View.GONE);
         icon.setImageResource(expanded ? R.drawable.ic_ui_expand_less : R.drawable.ic_ui_expand_more);
-        icon.setContentDescription(getString(expanded ? R.string.theme_collapse_section : R.string.theme_expand_section));
+        // The chevron is decorative (hidden from accessibility in the layout);
+        // the header itself carries the expanded/collapsed state.
+        header.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                AccessibilityNodeInfoCompat.wrap(info).setStateDescription(
+                        getString(expanded ? R.string.theme_section_expanded : R.string.theme_section_collapsed));
+            }
+        });
     }
 
     /**

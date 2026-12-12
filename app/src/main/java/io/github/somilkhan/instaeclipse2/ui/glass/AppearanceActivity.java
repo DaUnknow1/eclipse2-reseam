@@ -9,6 +9,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
@@ -178,11 +179,14 @@ public class AppearanceActivity extends AppCompatActivity {
         addRow(styleCard, radioRow(ctx, R.drawable.ic_ui_palette,
                 getString(R.string.appearance_style_material),
                 getString(R.string.appearance_style_material_sub), material,
-                () -> applyAppearance(() -> Appearance.setStyle(ctx, Appearance.Style.MATERIAL3))));
+                () -> applyAppearance(() -> Appearance.setStyle(ctx, Appearance.Style.MATERIAL3)),
+                0));
         addRow(styleCard, radioRow(ctx, R.drawable.ic_ui_sparkle,
                 getString(R.string.appearance_style_glass),
                 getString(R.string.appearance_style_glass_sub), !material,
-                () -> applyAppearance(() -> Appearance.setStyle(ctx, Appearance.Style.GLASS))));
+                () -> applyAppearance(() -> Appearance.setStyle(ctx, Appearance.Style.GLASS)),
+                1));
+        markRadioGroup(styleCard, 2);
 
         // Live preview ----------------------------------------------------------
         View preview = material ? previewMaterial(ctx) : previewGlass(ctx);
@@ -340,8 +344,19 @@ public class AppearanceActivity extends AppCompatActivity {
         return badge;
     }
 
+    /** Parent side of a radio group: announces "1 of N" for its items. */
+    private static void markRadioGroup(View group, int count) {
+        group.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setCollectionInfo(new AccessibilityNodeInfo.CollectionInfo(count, 1, false));
+            }
+        });
+    }
+
     private View radioRow(Context ctx, @DrawableRes int iconRes, String title, String sub,
-                          boolean selected, Runnable onClick) {
+                          boolean selected, Runnable onClick, int groupIndex) {
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -396,8 +411,18 @@ public class AppearanceActivity extends AppCompatActivity {
         checkWrap.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(checkWrap, new LinearLayout.LayoutParams(dp(24), dp(24)));
 
-        row.setContentDescription(title + (selected
-                ? ", " + getString(R.string.appearance_selected) : ""));
+        row.setContentDescription(title);
+        row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(android.widget.RadioButton.class.getName());
+                info.setCheckable(true);
+                info.setChecked(selected);
+                info.setCollectionItemInfo(new AccessibilityNodeInfo.CollectionItemInfo(
+                        groupIndex, 0, 1, 1, false));
+            }
+        });
         row.setOnClickListener(v -> {
             if (!selected) onClick.run();
         });
@@ -435,6 +460,9 @@ public class AppearanceActivity extends AppCompatActivity {
         LinearLayout.LayoutParams textsLp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         textsLp.setMarginStart(dp(16));
+        // Single TalkBack node per row: the named switch below. The badge is
+        // already hidden (iconBadge); hide the texts and the clickable row too.
+        texts.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(texts, textsLp);
 
         IosSwitch toggle = new IosSwitch(ctx);
@@ -445,8 +473,9 @@ public class AppearanceActivity extends AppCompatActivity {
         toggle.setContentDescription(title);
         toggle.setOnCheckedChangeListener((button, isChecked) -> onChange.onChange(isChecked));
         row.addView(toggle);
-        // The whole row is a target, like the radio rows; the switch stays the
-        // accessibility node so TalkBack keeps its on/off state.
+        row.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        // The whole row stays a touch target, like the radio rows; it is
+        // hidden from accessibility so TalkBack stops once, on the switch.
         if (enabled) {
             row.setClickable(true);
             if (row.getBackground() == null) {
@@ -728,8 +757,10 @@ public class AppearanceActivity extends AppCompatActivity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(0, dp(12), 0, dp(12));
         boolean dynamicOn = Appearance.dynamicColor(ctx);
+        markRadioGroup(row, Appearance.Palette.values().length);
 
-        for (Appearance.Palette palette : Appearance.Palette.values()) {
+        for (int paletteIndex = 0; paletteIndex < Appearance.Palette.values().length; paletteIndex++) {
+            Appearance.Palette palette = Appearance.Palette.values()[paletteIndex];
             boolean isSelected = palette == selected && !dynamicOn;
             FrameLayout item = new FrameLayout(ctx);
             int size = dp(64);
@@ -752,6 +783,7 @@ public class AppearanceActivity extends AppCompatActivity {
             });
 
             LinearLayout mosaic = new LinearLayout(ctx);
+            mosaic.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             mosaic.setOrientation(LinearLayout.VERTICAL);
             String[] slots = {"primary_container", "secondary_container",
                     "surface_container", "surface_variant"};
@@ -793,12 +825,25 @@ public class AppearanceActivity extends AppCompatActivity {
                 check.setImageResource(R.drawable.ic_ui_check);
                 check.setImageTintList(ColorStateList.valueOf(onPrimary));
                 checkWrap.addView(check, new FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER));
+                checkWrap.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 item.addView(checkWrap, new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
             }
 
             if (isSelected) item.setTag("appearance_selected_swatch");
-            item.setContentDescription(getString(palette.label) + (isSelected
-                    ? ", " + getString(R.string.appearance_selected) : ""));
+            item.setContentDescription(getString(palette.label));
+            final boolean swatchSelected = isSelected;
+            final int swatchIndex = paletteIndex;
+            item.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(android.widget.RadioButton.class.getName());
+                    info.setCheckable(true);
+                    info.setChecked(swatchSelected);
+                    info.setCollectionItemInfo(new AccessibilityNodeInfo.CollectionItemInfo(
+                            swatchIndex, 0, 1, 1, false));
+                }
+            });
             item.setOnClickListener(v -> {
                 if (!isSelected) {
                     // Picking a static palette means dynamic color is off; otherwise

@@ -13,10 +13,16 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+
+import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 
 /**
  * The module's in-Instagram dialog look (same as Search comments): rounded card that follows
@@ -72,11 +78,7 @@ public class IeDialog {
         titleView.setTextSize(19);
         titleView.setTypeface(Typeface.DEFAULT_BOLD);
         header.addView(titleView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView close = new TextView(ctx);
-        close.setText("✕");
-        close.setTextSize(18);
-        close.setTextColor(sub);
-        close.setPadding(dp(10), dp(4), dp(4), dp(4));
+        View close = closeControl();
         close.setOnClickListener(v -> { dismiss(); if (onClose != null) onClose.run(); });
         header.addView(close);
         card.addView(header);
@@ -98,6 +100,44 @@ public class IeDialog {
     }
 
     public int dp(float v) { return (int) (v * d); }
+
+    /** Close control: a >=48dp touch target with a spoken label. The vector
+     *  loads from the module APK (this dialog also runs inside Instagram,
+     *  where companion resource IDs do not resolve); the ✕ glyph is only a
+     *  fallback when the module drawable is unavailable. */
+    private View closeControl() {
+        String label = I18n.t(ctx, R.string.ig_dialog_close);
+        if (label == null || label.isEmpty()) label = "Close";
+        android.graphics.drawable.Drawable icon = null;
+        try {
+            icon = I18n.moduleResources(ctx).getDrawable(R.drawable.ic_ui_close, null);
+        } catch (Throwable ignored) {
+        }
+        int target = dp(48);
+        if (icon != null) {
+            ImageView iv = new ImageView(ctx);
+            iv.setLayoutParams(new LinearLayout.LayoutParams(target, target));
+            iv.setImageDrawable(icon);
+            iv.setImageTintList(ColorStateList.valueOf(sub));
+            iv.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            iv.setPadding(dp(12), dp(12), dp(12), dp(12));
+            iv.setContentDescription(label);
+            iv.setClickable(true);
+            iv.setFocusable(true);
+            return iv;
+        }
+        TextView tv = new TextView(ctx);
+        tv.setText("✕");
+        tv.setTextSize(18);
+        tv.setTextColor(sub);
+        tv.setGravity(Gravity.CENTER);
+        tv.setMinimumWidth(target);
+        tv.setMinimumHeight(target);
+        tv.setContentDescription(label);
+        tv.setClickable(true);
+        tv.setFocusable(true);
+        return tv;
+    }
 
     public GradientDrawable round(int color, float radiusDp) {
         GradientDrawable g = new GradientDrawable();
@@ -165,8 +205,19 @@ public class IeDialog {
                 tick.setTextColor(accent);
                 tick.setTextSize(16);
                 tick.setTypeface(Typeface.DEFAULT_BOLD);
+                tick.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 row.addView(tick);
             }
+            final boolean rowChecked = on;
+            row.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setClassName(android.widget.RadioButton.class.getName());
+                    info.setCheckable(true);
+                    info.setChecked(rowChecked);
+                }
+            });
             row.setOnClickListener(v -> { dismiss(); onPick.accept(idx); });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.topMargin = content.getChildCount() > 0 ? dp(8) : 0;
@@ -251,6 +302,13 @@ public class IeDialog {
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(18), dp(10), dp(18), dp(10));
         b.setMinHeight(dp(48)); // A10: 48dp touch target
+        b.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                info.setClassName(Button.class.getName());
+            }
+        });
         b.setTextColor(filled ? Color.WHITE : sub);
         if (filled) b.setBackground(round(accent, 20));
         b.setOnClickListener(v -> {
@@ -280,7 +338,13 @@ public class IeDialog {
         dialog.setContentView(card);
         dialog.setOnCancelListener(x -> { if (onClose != null) onClose.run(); });
         dialog.setOnDismissListener(x -> { if (onDismiss != null) onDismiss.run(); });
-        dialog.show();
+        try {
+            dialog.show();
+        } catch (Throwable t) {
+            try { dialog.dismiss(); } catch (Throwable ignored) { }
+            android.util.Log.e("Eclipse2", "dialog failed to show", t);
+            return dialog;
+        }
         Window w = dialog.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
