@@ -85,9 +85,6 @@ public class DialogUtils {
     private static final String A_SOCIAL     = "#BF5AF2"; // purple
     private static final String A_TOOLS      = "#8E8E93"; // neutral gray
 
-    /** Card corner radius (px) — the rounded "grouped list" idiom. */
-    private static final int R_CARD = 26;
-
     /** Remembers List vs Grid for the main menu (a UI choice only, not a feature flag). Also read by the companion's FeaturesFragment. */
     public static final String MENU_UI_PREFS = "eclipse2_menu_ui", MENU_GRID = "grid";
 
@@ -424,8 +421,10 @@ public class DialogUtils {
             IeDialog dlg = new IeDialog(context).title(title).message(message);
             dlg.primary(I18n.t(context, R.string.ig_dialog_ok), null);
             dlg.show();
-        } catch (Exception e) {
-            // handle UI crash fallback
+        } catch (Throwable t) {
+            ModuleLog.line("Eclipse 2: info dialog failed to show", t);
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
+                    I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -676,7 +675,7 @@ public class DialogUtils {
             none.setTextColor(C_TEXT2);
             none.setTextSize(14);
             none.setGravity(Gravity.CENTER);
-            none.setPadding(16, dp(context, 24), 16, dp(context, 24));
+            none.setPadding(dp(context, 16), dp(context, 24), dp(context, 16), dp(context, 24));
             list.addView(none);
         } else {
             list.addView(card);
@@ -689,7 +688,6 @@ public class DialogUtils {
         switch (section) {
             case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_MESSAGES: return "showMessagesOptions";
             case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_PROFILES: return "showProfilesOptions";
-            case io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.S_GESTURES: return "showGesturesOptions";
             default: return null;
         }
     }
@@ -742,7 +740,6 @@ public class DialogUtils {
             case "showDistractionOptions": showDistractionOptions(context); break;
             case "showDownloaderOptions": showDownloaderOptions(context); break;
             case "showFeedOptions": showFeedOptions(context); break;
-            case "showGesturesOptions": showGesturesOptions(context); break;
             case "showGhostOptions": showGhostOptions(context); break;
             case "showHideChatsOptions": showHideChatsOptions(context); break;
             case "showLikesCommentsOptions": showLikesCommentsOptions(context); break;
@@ -885,7 +882,7 @@ public class DialogUtils {
         group.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable groupBg = new GradientDrawable();
         groupBg.setColor(C_CARD);
-        groupBg.setCornerRadius(featList ? dp(context, 30) : R_CARD);
+        groupBg.setCornerRadius(featList ? dp(context, 30) : dp(context, 26));
         groupBg.setStroke(dp(context, 1), C_HAIRLINE);
         group.setBackground(groupBg);
         // Prototype .group: no inner padding; rows carry their own inset.
@@ -1396,7 +1393,7 @@ public class DialogUtils {
         row.setClickable(true);
         row.setFocusable(true);
         row.setMinimumHeight(dp(context, 56));
-        row.setBackground(rowRipple(context, 16));
+        row.setBackground(rowRipple(context, dp(context, 16)));
         title.setTextSize(19);
         title.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
         title.setLetterSpacing(-0.015f);
@@ -1456,7 +1453,7 @@ public class DialogUtils {
         row.setClickable(true);
         row.setFocusable(true);
         row.setMinimumHeight(dp(context, 48)); // touch target (A10 / Phase 4)
-        row.setBackground(rowRipple(context, 16));
+        row.setBackground(rowRipple(context, dp(context, 16)));
 
         TextView labelView = new TextView(context);
         labelView.setText(label);
@@ -1623,7 +1620,7 @@ public class DialogUtils {
     /** Thin inset hairline for separating rows *inside* a grouped card (e.g. radio lists). */
     private static View createHairline(Context context) {
         View line = new View(context);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 1));
         params.setMargins(dp(context, 14), 0, dp(context, 14), 0);
         line.setLayoutParams(params);
         line.setBackgroundColor(C_HAIRLINE);
@@ -1652,13 +1649,13 @@ public class DialogUtils {
         group.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(C_CARD);
-        bg.setCornerRadius(R_CARD);
-        bg.setStroke(1, C_HAIRLINE);
+        bg.setCornerRadius(dp(ctx, 26));
+        bg.setStroke(dp(ctx, 1), C_HAIRLINE);
         group.setBackground(bg);
-        group.setPadding(6, 6, 6, 6);
+        group.setPadding(dp(ctx, 6), dp(ctx, 6), dp(ctx, 6), dp(ctx, 6));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = 16;
+        lp.topMargin = dp(ctx, 16);
         group.setLayoutParams(lp);
         return group;
     }
@@ -1907,7 +1904,7 @@ public class DialogUtils {
                 row.setPadding(pad, dp(context, 11), pad, dp(context, 12));
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setColor(C_CARD);
-                bg.setCornerRadius(R_CARD);
+                bg.setCornerRadius(dp(context, 26));
                 bg.setStroke(Math.max(1, dp(context, 1)), 0x33FFFFFF);
                 row.setBackground(bg);
 
@@ -2208,7 +2205,11 @@ public class DialogUtils {
             dlg.secondary(context.getString(android.R.string.cancel), null);
             dlg.primary(context.getString(android.R.string.ok), () -> saveStoryRingColor(context, picked[0], label));
             dlg.show();
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            ModuleLog.line("Eclipse 2: story ring colour picker failed to open", t);
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
+                    I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
+        }
     }
 
     private static void saveStoryRingColor(Context context, String value, TextView label) {
@@ -2251,7 +2252,11 @@ public class DialogUtils {
             dlg.secondary(context.getString(android.R.string.cancel), null);
             dlg.primary(I18n.t(context, R.string.ig_profile_spoofer_save), () -> saveProfileSpoof(editor[0].values()));
             dlg.show();
-        } catch (Throwable ignored) {}
+        } catch (Throwable t) {
+            ModuleLog.line("Eclipse 2: profile spoofer editor failed to open", t);
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context,
+                    I18n.t(context, R.string.ig_dialog_unable_open_ui), Toast.LENGTH_LONG).show();
+        }
     }
 
     private static void saveProfileSpoof(ProfileSpoofEditor.Values v) {
@@ -3043,8 +3048,7 @@ public class DialogUtils {
 
     private static void editCatalogValue(Context context, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Entry e,
                                          View row, Runnable afterChange) {
-        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(context);
-        b.setTitle(I18n.t(context, e.label));
+        IeDialog dlg = new IeDialog(context).title(I18n.t(context, e.label));
         Runnable done = () -> {
             SettingsManager.saveAllFlags();
             setCatalogSubtitle(context, row, e, e.summary == 0 ? null : I18n.t(context, e.summary));
@@ -3054,12 +3058,10 @@ public class DialogUtils {
             String[] items = new String[e.choices.length];
             for (int i = 0; i < items.length; i++) items[i] = I18n.t(context, e.choices[i]);
             Object cur = io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.value(e);
-            b.setSingleChoiceItems(items, cur instanceof Integer ? (Integer) cur : e.def, (d, which) -> {
+            dlg.choices(items, cur instanceof Integer ? (Integer) cur : e.def, which -> {
                 io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.set(e.key, which);
                 done.run();
-                d.dismiss();
             });
-            b.setNegativeButton(android.R.string.cancel, null);
         } else {
             android.widget.EditText input = new android.widget.EditText(context);
             Object cur = io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.value(e);
@@ -3076,8 +3078,9 @@ public class DialogUtils {
             android.widget.FrameLayout wrap = new android.widget.FrameLayout(context);
             wrap.setPadding(pad, dp(context, 8), pad, 0);
             wrap.addView(input);
-            b.setView(wrap);
-            b.setPositiveButton(android.R.string.ok, (d, w) -> {
+            dlg.view(wrap);
+            dlg.secondary(context.getString(android.R.string.cancel), null);
+            dlg.primary(context.getString(android.R.string.ok), () -> {
                 String t = input.getText().toString();
                 if (e.type == io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.Type.NUMBER) {
                     int n;
@@ -3089,9 +3092,8 @@ public class DialogUtils {
                 }
                 done.run();
             });
-            b.setNegativeButton(android.R.string.cancel, null);
         }
-        b.show();
+        dlg.show();
     }
 
     /** Appends the "New" pill to a menu row's label when {@code isNew}. */
@@ -3126,33 +3128,12 @@ public class DialogUtils {
         return n;
     }
 
-    /** Gestures: pull to refresh, tab swipes, Home re-tap and Back, zoom, previews. */
-    /** One catalog section as its own screen, with optional action rows (open a viewer, ...) on top. */
-    public static void showCatalogSection(Context context, String section, String accentHex, View... top) {
-        LinearLayout layout = createSwitchLayout(context);
-        if (top != null && top.length > 0) layout.addView(cardOf(context, top));
-        addCatalogCard(context, layout, section, accentHex);
-        showSectionDialog(context, I18n.t(context, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.sectionTitle(section)), layout, () -> {});
-    }
-
-    /** Main-menu row for a catalog section: "N on" count and the "New" pill. */
-    private static View catalogMenuRow(Context context, int iconRes, String section, String accentHex, Runnable open) {
-        return withNew(context, createMenuRow(context, iconRes,
-                I18n.t(context, io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog.sectionTitle(section)), accentHex, open,
-                onCount(context, catalogOn(section)), section), sectionHasNew(section));
-    }
-
-    /** Action row (icon, label, tap) for use on top of {@link #showCatalogSection}. */
+    /** Action row (icon, label, tap). */
     public static View actionRow(Context context, int iconRes, String label, String accentHex, Runnable onTap) {
         return createActionRow(context, iconRes, label, accentHex, v -> onTap.run());
     }
 
-    private static void showGesturesOptions(Context context) {
-        LinearLayout layout = createSwitchLayout(context);
-        showSectionDialog(context, I18n.t(context, R.string.cat_section_gestures), layout, () -> {});
-    }
-
-    /** App & Account: account limit, notification fix, InstaEclipse's own toasts. */
+    /** App & Account: account limit, notification fix, Eclipse 2's own toasts. */
     private static void showAppOptions(Context context) {
         LinearLayout layout = createSwitchLayout(context);
         layout.addView(cardOf(context,
@@ -3465,28 +3446,6 @@ public class DialogUtils {
 
 
 
-    private static String externalPackageLabel(Context context) {
-        String p = FeatureFlags.externalDownloaderPackage == null ? "" : FeatureFlags.externalDownloaderPackage;
-        return I18n.t(context, R.string.ig_feat_external_downloader_pkg) + "  ·  " + (p.isEmpty() ? I18n.t(context, R.string.ig_feat_any) : p);
-    }
-
-    private static void showExternalPackageDialog(Context context, TextView label) {
-        try {
-            IeDialog dlg = new IeDialog(context)
-                    .title(I18n.t(context, R.string.ig_feat_external_downloader_pkg))
-                    .message(I18n.t(context, R.string.ig_feat_external_downloader_pkg_hint));
-            final android.widget.EditText input = dlg.input("com.example.downloader");
-            input.setText(FeatureFlags.externalDownloaderPackage);
-            dlg.secondary(context.getString(android.R.string.cancel), null);
-            dlg.primary(context.getString(android.R.string.ok), () -> {
-                FeatureFlags.externalDownloaderPackage = input.getText().toString().trim();
-                SettingsManager.saveAllFlags();
-                if (label != null) label.setText(externalPackageLabel(context));
-            });
-            dlg.show();
-        } catch (Throwable ignored) {}
-    }
-
     /** Custom share domain: replaces instagram.com in links Instagram copies or shares. */
     private static void showShareDomainDialog(Context context, TextView label) {
         try {
@@ -3766,7 +3725,7 @@ public class DialogUtils {
         RadioRow(Context context, String label, boolean checked) {
             super(context);
             setOrientation(HORIZONTAL);
-            setPadding(8, 4, 8, 4);
+            setPadding(dp(context, 8), dp(context, 4), dp(context, 8), dp(context, 4));
             setGravity(Gravity.CENTER_VERTICAL);
             setClickable(true);
             setFocusable(true);
@@ -3780,7 +3739,7 @@ public class DialogUtils {
             labelView.setText(label);
             labelView.setTextColor(Color.WHITE);
             labelView.setTextSize(16);
-            labelView.setPadding(0, 20, 16, 20);
+            labelView.setPadding(0, dp(context, 20), dp(context, 16), dp(context, 20));
             LayoutParams lp = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
             labelView.setLayoutParams(lp);
 
@@ -3813,15 +3772,15 @@ public class DialogUtils {
             labels[i] = downloadQualityLabel(context, ceilings[i]);
             if (ceilings[i] == FeatureFlags.downloaderQualityMaxShortSide) selected = i;
         }
-        new android.app.AlertDialog.Builder(context)
-                .setTitle(I18n.t(context, R.string.ie_download_quality))
-                .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+        new IeDialog(context)
+                .title(I18n.t(context, R.string.ie_download_quality))
+                .choices(labels, selected, which -> {
                     // An explicit ceiling only has meaning in custom mode.
                     FeatureFlags.downloaderUseOriginal = false;
                     FeatureFlags.downloaderQualityMaxShortSide = ceilings[which];
                     SettingsManager.saveAllFlags();
-                    dialog.dismiss();
-                }).setNegativeButton(android.R.string.cancel, null).show();
+                })
+                .show();
     }
 
     private static void showDownloaderOptions(Context context) {
@@ -3898,7 +3857,7 @@ public class DialogUtils {
         folderHint.setText(I18n.t(context, R.string.ig_downloader_folder_hint));
         folderHint.setTextSize(13);
         folderHint.setTextColor(C_TEXT2);
-        folderHint.setPadding(40, 0, 32, 20);
+        folderHint.setPadding(dp(context, 40), 0, dp(context, 32), dp(context, 20));
         LinearLayout folderBlock = new LinearLayout(context);
         folderBlock.setOrientation(LinearLayout.VERTICAL);
         folderBlock.addView(createInfoSection(context, I18n.t(context, R.string.ig_dialog_downloader_folder), folderDisplay));
@@ -4245,7 +4204,7 @@ public class DialogUtils {
     private static void showRestartSection(Context context) {
         LinearLayout layout = new LinearLayout(context);
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(60, 40, 60, 40);
+        layout.setPadding(dp(context, 60), dp(context, 40), dp(context, 60), dp(context, 40));
         layout.setGravity(Gravity.CENTER_HORIZONTAL);
 
         TextView message = new TextView(context);
@@ -4253,7 +4212,7 @@ public class DialogUtils {
         message.setTextColor(Color.WHITE);
         message.setTextSize(18f);
         message.setGravity(Gravity.CENTER);
-        message.setPadding(0, 0, 0, 30);
+        message.setPadding(0, 0, 0, dp(context, 30));
 
         layout.addView(message);
         layout.addView(createActionRow(context, R.drawable.ic_restart, I18n.t(context, R.string.ig_dialog_restart_now), "#FF453A", v -> restartApp(context)));
@@ -4266,7 +4225,7 @@ public class DialogUtils {
     private static void showClearCacheSection(Context context) {
         LinearLayout layout = new LinearLayout(context);
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(60, 40, 60, 40);
+        layout.setPadding(dp(context, 60), dp(context, 40), dp(context, 60), dp(context, 40));
         layout.setGravity(Gravity.CENTER_HORIZONTAL);
 
         TextView message = new TextView(context);
@@ -4274,7 +4233,7 @@ public class DialogUtils {
         message.setTextColor(Color.WHITE);
         message.setTextSize(16f);
         message.setGravity(Gravity.CENTER);
-        message.setPadding(0, 0, 0, 30);
+        message.setPadding(0, 0, 0, dp(context, 30));
 
         layout.addView(message);
         layout.addView(createActionRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_dialog_clear_cache_now), "#FF9F0A", v -> {
@@ -4511,7 +4470,7 @@ public class DialogUtils {
         contentWrapper.addView(contentLayout);
         // Bottom padding for nav bar
         View bottomPad = new View(context);
-        bottomPad.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 48));
+        bottomPad.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 48)));
         contentWrapper.addView(bottomPad);
 
         ScrollView scrollView = new ScrollView(context);
@@ -4609,7 +4568,7 @@ public class DialogUtils {
         ToggleRow(Context context, int iconRes, String accentHex, String label, boolean checked) {
             super(context);
             setOrientation(HORIZONTAL);
-            setPadding(8, 4, 8, 4);
+            setPadding(dp(context, 8), dp(context, 4), dp(context, 8), dp(context, 4));
             setMinimumHeight((int) (48 * context.getResources().getDisplayMetrics().density)); // touch target
             setGravity(Gravity.CENTER_VERTICAL);
             setClickable(true);
@@ -4630,7 +4589,7 @@ public class DialogUtils {
             labelView.setText(label);
             labelView.setTextColor(Color.WHITE);
             labelView.setTextSize(16);
-            labelView.setPadding(0, 20, 16, 20);
+            labelView.setPadding(0, dp(context, 20), dp(context, 16), dp(context, 20));
             LayoutParams lp = new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f);
             labelView.setLayoutParams(lp);
 
@@ -4691,12 +4650,12 @@ public class DialogUtils {
         /** A muted second line under the label (catalog rows). */
         void setSummary(CharSequence summary) {
             if (summary == null || summary.length() == 0) return;
-            labelView.setPadding(0, 16, 16, 2);
+            labelView.setPadding(0, dp(getContext(), 16), dp(getContext(), 16), dp(getContext(), 2));
             TextView sub = new TextView(getContext());
             sub.setText(summary);
             sub.setTextSize(12);
             sub.setTextColor(C_TEXT2);
-            sub.setPadding(0, 0, 16, 16);
+            sub.setPadding(0, 0, dp(getContext(), 16), dp(getContext(), 16));
             texts.addView(sub);
             summaryView = sub;
             updateRowAccessibility();
@@ -4853,14 +4812,14 @@ public class DialogUtils {
     private static LinearLayout createSwitchLayout(Context context) {
         LinearLayout layout = new LinearLayout(context);
         layout.setOrientation(LinearLayout.VERTICAL);
-        layout.setPadding(16, 8, 16, 8);
+        layout.setPadding(dp(context, 16), dp(context, 8), dp(context, 16), dp(context, 8));
         return layout;
     }
 
     private static View createInfoSection(Context context, String label, String value) {
         LinearLayout row = new LinearLayout(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(40, 24, 32, 24);
+        row.setPadding(dp(context, 40), dp(context, 24), dp(context, 32), dp(context, 24));
         row.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView labelView = new TextView(context);
@@ -4874,7 +4833,7 @@ public class DialogUtils {
         valueView.setText(value);
         valueView.setTextSize(13);
         valueView.setTextColor(C_TEXT2);
-        valueView.setPadding(16, 0, 0, 0);
+        valueView.setPadding(dp(context, 16), 0, 0, 0);
         // Long or multi-line values (hook health, unsent-message hints) must stay readable: wrap
         // instead of clipping to one line with a start ellipsis that hides the beginning.
         valueView.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -4982,14 +4941,14 @@ public class DialogUtils {
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setClickable(true);
         row.setFocusable(true);
-        row.setBackground(rowRipple(context, 16));
+        row.setBackground(rowRipple(context, dp(context, 16)));
 
         GradientDrawable iconBg = new GradientDrawable();
         // Color.parseColor's 8-digit form is #AARRGGBB (alpha FIRST) — appending alpha as a
         // suffix would misparse it as an opaque color instead of a translucent tint.
         int accentColor = Color.parseColor(accentHex);
         iconBg.setColor((accentColor & 0x00FFFFFF) | 0x33000000); // 20% opacity tint
-        iconBg.setCornerRadius(12);
+        iconBg.setCornerRadius(dp(context, 12));
         iconView.setBackground(iconBg);
         int ip = dp(context, 8);
         iconView.setPadding(ip, ip, ip, ip);
@@ -5127,13 +5086,13 @@ public class DialogUtils {
 
         LinearLayout container = new LinearLayout(context);
         container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(6, 2, 6, 2);
+        container.setPadding(dp(context, 6), dp(context, 2), dp(context, 6), dp(context, 2));
 
         // Faint accent tint so the master control reads as distinct from the toggle card below it.
         GradientDrawable background = new GradientDrawable();
         background.setColor((accent() & 0x00FFFFFF) | 0x24000000);
-        background.setCornerRadius(R_CARD);
-        background.setStroke(1, (accent() & 0x00FFFFFF) | 0x40000000);
+        background.setCornerRadius(dp(context, 26));
+        background.setStroke(dp(context, 1), (accent() & 0x00FFFFFF) | 0x40000000);
         container.setBackground(background);
 
         container.addView(enableAllRow);
