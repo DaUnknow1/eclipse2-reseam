@@ -75,4 +75,8 @@
     <string name="glass_v6_backup_choice">Back up settings</string>
     <string name="glass_v6_restore_choice">Restore settings</string>
     <string name="home_restart_confirm">Restart Instagram now? Anything unsaved in the app (drafts, uploads in progress) can be lost.</string>
+    <string name="glass_v6_toggle_seen">Hide seen</string>
+    <string name="glass_v6_toggle_typing">Hide typing</string>
+    <string name="glass_v6_toggle_stories">Hide stories</string>
+    <string name="glass_v6_toggle_ads">Block ads</string>
 </resources>

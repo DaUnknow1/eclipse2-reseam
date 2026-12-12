@@ -15,9 +15,9 @@
         android:id="@+id/tile_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="150dp"
+        android:minHeight="96dp"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="12dp">
 
         <ImageView
             android:id="@+id/iv_icon"
@@ -75,7 +75,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:ellipsize="end"
-            android:maxLines="3"
+            android:maxLines="2"
             android:textAppearance="?attr/textAppearanceBodySmall"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="gone" />

@@ -330,8 +330,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/glass_v6_space_8"
-                    android:text="@string/ig_dialog_ghost_hide_dm_seen"
+                    android:text="@string/glass_v6_toggle_seen"
                     android:textColor="?attr/ieOnSurface"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textSize="@dimen/glass_v6_toggle_label_text_size" />
             </LinearLayout>
 
@@ -359,8 +361,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/glass_v6_space_8"
-                    android:text="@string/ig_dialog_ghost_hide_typing"
+                    android:text="@string/glass_v6_toggle_typing"
                     android:textColor="?attr/ieOnSurface"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textSize="@dimen/glass_v6_toggle_label_text_size" />
             </LinearLayout>
 
@@ -388,8 +392,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/glass_v6_space_8"
-                    android:text="@string/ig_dialog_ghost_hide_story_views"
+                    android:text="@string/glass_v6_toggle_stories"
                     android:textColor="?attr/ieOnSurface"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textSize="@dimen/glass_v6_toggle_label_text_size" />
             </LinearLayout>
 
@@ -417,8 +423,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/glass_v6_space_8"
-                    android:text="@string/ig_dialog_ad_block_ads"
+                    android:text="@string/glass_v6_toggle_ads"
                     android:textColor="?attr/ieOnSurface"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:textSize="@dimen/glass_v6_toggle_label_text_size" />
             </LinearLayout>
         </LinearLayout>
@@ -427,14 +435,14 @@
     <!-- Backup & restore / Restart Instagram -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/glass_v6_action_pill_height"
         android:layout_marginBottom="@dimen/glass_v6_section_gap"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/glass_v6_backup"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/glass_v6_pill_dark"
             android:clickable="true"
@@ -452,7 +460,7 @@
         <TextView
             android:id="@+id/glass_v6_restart"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/glass_v6_pill_dark"
             android:clickable="true"
@@ -470,7 +478,7 @@
         <TextView
             android:id="@+id/glass_v6_get_apk"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@drawable/glass_v6_pill_dark"
             android:clickable="true"

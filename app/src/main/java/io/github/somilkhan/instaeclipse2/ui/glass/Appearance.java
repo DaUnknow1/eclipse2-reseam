@@ -313,7 +313,10 @@ public final class Appearance {
      */
     public static void applyTheme(@NonNull Activity activity) {
         Context ctx = activity;
-        boolean dyn = dynamicColor(ctx);
+        // The wallpaper scheme belongs to the Material-3 style. Glass has its own
+        // palette system; letting both apply left half-remapped tokens (white text
+        // on light cards) after Material -> wallpaper -> Glass.
+        boolean dyn = dynamicColor(ctx) && style(ctx) == Style.MATERIAL3;
         boolean night = isNight(ctx);
         if (!dyn) {
             int overlay = night ? palette(ctx).overlay : palette(ctx).lightOverlay;
@@ -332,7 +335,7 @@ public final class Appearance {
     public static void apply(@NonNull Activity activity) {
         Context ctx = activity;
         motionSpeed = animationSpeed(ctx) / 100f;
-        boolean dyn = dynamicColor(ctx);
+        boolean dyn = dynamicColor(ctx) && style(ctx) == Style.MATERIAL3;
         if (dyn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Official dynamic-color path for standard Material attrs in layouts.
             // Applied FIRST so later overlays that set surfaces explicitly (AMOLED
@@ -602,7 +605,7 @@ public final class Appearance {
     public static int color(@NonNull Context ctx, @androidx.annotation.AttrRes int attr) {
         // Dynamic color without the system-scheme resource override:
         // generated seed palette (same math as the static palettes).
-        if (dynamicColor(ctx)) {
+        if (dynamicColor(ctx) && style(ctx) == Style.MATERIAL3) {
             boolean night = isNight(ctx);
             // Pre-31 there is no DynamicColors theme overlay, so a standard color*
             // attr would resolve to the static base palette while ie* attrs get the

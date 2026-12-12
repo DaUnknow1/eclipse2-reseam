@@ -191,11 +191,10 @@ public class IosSwitch extends MaterialSwitch {
 
     @Override
     protected void onDetachedFromWindow() {
-        if (ready) {
-            // Rows recycle: never leave a spring animating a detached view.
-            posSpring.cancel();
-            pressSpring.cancel();
-        }
+        // Rows recycle: never leave a spring animating a detached view. The
+        // springs exist only in the Glass path, so null-check them.
+        if (posSpring != null) posSpring.cancel();
+        if (pressSpring != null) pressSpring.cancel();
         super.onDetachedFromWindow();
     }
 

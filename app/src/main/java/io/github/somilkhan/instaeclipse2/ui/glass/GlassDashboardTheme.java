@@ -109,6 +109,13 @@ public final class GlassDashboardTheme {
         int top = resolve(themed, R.attr.ieBackground);
         int mid = resolve(themed, R.attr.iePrimaryContainer);
         int bottom = resolve(themed, R.attr.iePrimary);
+        if (!Appearance.isNight(context)) {
+            // In light mode the full-strength primary wash reads as a green leak
+            // behind the white cards: keep the gradient, but pull it toward the
+            // background so it stays a tint instead of a colour block.
+            mid = ColorUtils.blendARGB(top, mid, 0.45f);
+            bottom = ColorUtils.blendARGB(top, bottom, 0.22f);
+        }
         return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
                 new int[]{top, mid, bottom});
     }

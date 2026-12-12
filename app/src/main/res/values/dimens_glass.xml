@@ -27,7 +27,7 @@
     <dimen name="glass_row_icon_padding">7dp</dimen>
     <dimen name="glass_tile_icon_size">42dp</dimen>
     <dimen name="glass_sticker_width">152dp</dimen>
-    <dimen name="glass_sticker_height">106dp</dimen>
+    <dimen name="glass_sticker_height">48dp</dimen>
     <dimen name="glass_tile_scene_margin_top">12dp</dimen>
     <dimen name="glass_list_icon_size">52dp</dimen>
 
@@ -114,14 +114,14 @@
     <!-- Prototype .row: title 16px/550, sub 13.5px, padding 15px 16px. -->
     <dimen name="glass_row_title_text_size">16sp</dimen>
     <dimen name="glass_row_sub_text_size">13.5sp</dimen>
-    <dimen name="glass_row_padding_vertical">15dp</dimen>
+    <dimen name="glass_row_padding_vertical">12dp</dimen>
     <dimen name="glass_row_padding_horizontal">16dp</dimen>
     <!-- Prototype .feat-list .row: title 19px/600, sub 15px, padding 21px 18px,
          52px icon (glass_list_icon_size), divider left 86px right 18px. -->
     <dimen name="glass_feat_list_title_text_size">19sp</dimen>
     <dimen name="glass_feat_list_sub_text_size">15sp</dimen>
-    <dimen name="glass_feat_list_row_padding_vertical">21dp</dimen>
-    <dimen name="glass_feat_list_row_padding_horizontal">18dp</dimen>
+    <dimen name="glass_feat_list_row_padding_vertical">14dp</dimen>
+    <dimen name="glass_feat_list_row_padding_horizontal">16dp</dimen>
     <dimen name="glass_feat_list_icon_padding">16dp</dimen>
     <dimen name="glass_feat_list_icon_corner_radius">16dp</dimen>
     <!-- Prototype .feat-card: title 20px/600, desc 15px (min 64px tall),
@@ -193,7 +193,7 @@
     <dimen name="glass_v6_updates_version_text_size">16sp</dimen>
     <dimen name="glass_v6_toggle_circle_size">64dp</dimen>
     <dimen name="glass_v6_toggle_icon_padding">18dp</dimen>
-    <dimen name="glass_v6_toggle_label_text_size">15sp</dimen>
+    <dimen name="glass_v6_toggle_label_text_size">13sp</dimen>
     <dimen name="glass_v6_progress_height">8dp</dimen>
     <dimen name="glass_v6_progress_radius">4dp</dimen>
     <!-- v7: Glass header logo tile, same size as Material's home_header_tile. -->
