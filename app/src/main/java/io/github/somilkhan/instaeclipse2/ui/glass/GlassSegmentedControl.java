@@ -81,8 +81,8 @@ public class GlassSegmentedControl extends LinearLayout {
                 0, ViewGroup.LayoutParams.MATCH_PARENT);
         thumbLp.topMargin = inset;
         thumbLp.bottomMargin = inset;
-        thumbLp.leftMargin = inset;
-        thumbLp.rightMargin = inset;
+        thumbLp.setMarginStart(inset);
+        thumbLp.setMarginEnd(inset);
         track.addView(thumb, thumbLp);
 
         buttonRow = new LinearLayout(context);

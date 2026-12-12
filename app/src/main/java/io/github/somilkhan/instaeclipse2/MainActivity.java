@@ -1095,6 +1095,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private final java.util.List<View> materialEntranceViews = new java.util.ArrayList<>();
+    /** Views disabled while their entrance runs (alpha-0 views must not take taps). */
+    private final java.util.List<View> materialEntranceDisabledViews = new java.util.ArrayList<>();
     /** Bumped by finishMaterialEntrance so a queued post cannot replay after a stop. */
     private int materialEntranceGeneration;
 
@@ -1133,6 +1135,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void animateEntrance(View v, float dy, long delayMs) {
         materialEntranceViews.add(v);
+        setEntranceSubtreeEnabled(v, false);
         v.setAlpha(0f);
         v.setTranslationY(dy);
         v.animate().alpha(1f).translationY(0f)
@@ -1141,10 +1144,34 @@ public class MainActivity extends AppCompatActivity {
                 .setStartDelay(delayMs)
                 .withEndAction(() -> {
                     materialEntranceViews.remove(v);
+                    restoreEntranceSubtree(v);
                     v.setAlpha(1f);
                     v.setTranslationY(0f);
                 })
                 .start();
+    }
+
+    /** Disables v and its subtree, remembering only views that were enabled. */
+    private void setEntranceSubtreeEnabled(View root, boolean enabled) {
+        java.util.ArrayDeque<View> stack = new java.util.ArrayDeque<>();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            View v = stack.pop();
+            if (enabled) {
+                if (materialEntranceDisabledViews.remove(v)) v.setEnabled(true);
+            } else if (v.isEnabled()) {
+                v.setEnabled(false);
+                materialEntranceDisabledViews.add(v);
+            }
+            if (v instanceof ViewGroup) {
+                ViewGroup group = (ViewGroup) v;
+                for (int i = 0; i < group.getChildCount(); i++) stack.push(group.getChildAt(i));
+            }
+        }
+    }
+
+    private void restoreEntranceSubtree(View root) {
+        setEntranceSubtreeEnabled(root, true);
     }
 
     private void finishMaterialEntrance() {
@@ -1154,11 +1181,14 @@ public class MainActivity extends AppCompatActivity {
         // mid-iteration.
         java.util.List<View> views = new java.util.ArrayList<>(materialEntranceViews);
         materialEntranceViews.clear();
+        java.util.List<View> disabled = new java.util.ArrayList<>(materialEntranceDisabledViews);
+        materialEntranceDisabledViews.clear();
         for (View v : views) {
             v.animate().cancel();
             v.setAlpha(1f);
             v.setTranslationY(0f);
         }
+        for (View v : disabled) v.setEnabled(true);
     }
 
     private static int scrollY(View s) {

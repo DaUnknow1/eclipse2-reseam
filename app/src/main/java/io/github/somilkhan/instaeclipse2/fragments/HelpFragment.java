@@ -64,12 +64,24 @@ public class HelpFragment extends Fragment {
             R.string.faq_7, R.string.faq_8, R.string.faq_9
     };
 
+    private static final String STATE_FAQ_EXPANDED = "faq_expanded";
+    /** Which FAQ answers are open; saved across rotation like FeaturesFragment's staged toggles. */
+    private boolean[] expandedFaq = new boolean[FAQ_STRINGS.length];
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_help, container, false);
 
+        if (savedInstanceState != null) {
+            boolean[] restored = savedInstanceState.getBooleanArray(STATE_FAQ_EXPANDED);
+            if (restored != null) {
+                expandedFaq = new boolean[FAQ_STRINGS.length];
+                System.arraycopy(restored, 0, expandedFaq, 0,
+                        Math.min(restored.length, expandedFaq.length));
+            }
+        }
         buildFaq(view.findViewById(R.id.faq_container));
 
         view.findViewById(R.id.appearance_row).setOnClickListener(v ->
@@ -127,6 +139,12 @@ public class HelpFragment extends Fragment {
         version.setText(getString(R.string.help_version, readVersionName(requireContext())));
 
         return view;
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBooleanArray(STATE_FAQ_EXPANDED, expandedFaq);
     }
 
     @Override
@@ -230,11 +248,11 @@ public class HelpFragment extends Fragment {
         for (int i = 0; i < FAQ_STRINGS.length; i++) {
             if (i > 0) container.addView(hairline(ctx));
             CharSequence[] qa = splitFaq(getText(FAQ_STRINGS[i]));
-            container.addView(faqRow(container, qa[0], qa[1]));
+            container.addView(faqRow(container, qa[0], qa[1], i));
         }
     }
 
-    private View faqRow(LinearLayout parentCard, CharSequence question, CharSequence answer) {
+    private View faqRow(LinearLayout parentCard, CharSequence question, CharSequence answer, int index) {
         Context ctx = parentCard.getContext();
         boolean glassFaq = !Appearance.isMaterial3(ctx);
         // Prototype .faq-q: 17px 18px padding; .faq-a p: 0 18px 18px.
@@ -248,7 +266,7 @@ public class HelpFragment extends Fragment {
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setMinimumHeight(dp(52));
-        header.setPadding(gutter, pad, glassFaq ? dp(18) : dp(12), pad);
+        header.setPaddingRelative(gutter, pad, glassFaq ? dp(18) : dp(12), pad);
         header.setBackgroundResource(resolveResId(ctx, android.R.attr.selectableItemBackground));
         header.setClickable(true);
         header.setFocusable(true);
@@ -287,7 +305,7 @@ public class HelpFragment extends Fragment {
         }
         a.setTextColor(MaterialColors.getColor(parentCard, com.google.android.material.R.attr.colorOnSurfaceVariant));
         a.setText(answer);
-        a.setPadding(gutter, 0, gutter, pad);
+        a.setPaddingRelative(gutter, 0, gutter, pad);
         a.setVisibility(View.GONE);
 
         row.addView(header, new LinearLayout.LayoutParams(
@@ -296,12 +314,23 @@ public class HelpFragment extends Fragment {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         boolean hasAnswer = answer.length() > 0;
-        if (!hasAnswer) chevron.setVisibility(View.INVISIBLE);
-        header.setContentDescription(question + ". " + getString(R.string.help_faq_expand));
+        if (!hasAnswer) {
+            // Nothing to expand: the row must not act or announce like a control.
+            chevron.setVisibility(View.INVISIBLE);
+            header.setContentDescription(question);
+        } else {
+            header.setContentDescription(question + ". " + getString(
+                    expandedFaq[index] ? R.string.help_faq_collapse : R.string.help_faq_expand));
+            if (expandedFaq[index]) {
+                a.setVisibility(View.VISIBLE);
+                chevron.setRotation(glassFaq ? 90f : 180f);
+            }
+        }
 
         header.setOnClickListener(v -> {
             if (!hasAnswer) return;
             boolean expand = a.getVisibility() != View.VISIBLE;
+            expandedFaq[index] = expand;
             boolean animated = Appearance.screenAnimations(requireContext()) && !Motion.reduceMotion();
             if (animated) {
                 // Animate the whole card so rows below slide smoothly.
@@ -331,6 +360,12 @@ public class HelpFragment extends Fragment {
             header.setContentDescription(question + ". " + getString(
                     expand ? R.string.help_faq_collapse : R.string.help_faq_expand));
         });
+        if (!hasAnswer) {
+            // After setOnClickListener (which forces clickable on): a row with
+            // no answer is plain text, not a control.
+            header.setClickable(false);
+            header.setFocusable(false);
+        }
         return row;
     }
 

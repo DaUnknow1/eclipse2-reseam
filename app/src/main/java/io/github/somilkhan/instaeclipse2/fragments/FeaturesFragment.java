@@ -106,6 +106,17 @@ public class FeaturesFragment extends Fragment {
     private ActivityResultLauncher<Intent> appearanceLauncher;
 
     private String currentMenu = "main";
+
+    /** Search rebuilds are debounced so fast typing does not rebuild per keystroke. */
+    private final android.os.Handler searchHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private String pendingSearchQuery = "";
+    private final Runnable searchTask = () -> {
+        if (!isAdded() || etSearch == null || etSearch.getText() == null) return;
+        // A navigation in the debounce window clears the field silently; don't
+        // let the stale task pull the user back to the search results.
+        if (!pendingSearchQuery.equals(etSearch.getText().toString())) return;
+        runSearch(pendingSearchQuery);
+    };
     /** Adapter view type of a Grid-view tile (main menu, grid on). */
     private static final int VIEW_TILE = 4;
 
@@ -333,6 +344,7 @@ public class FeaturesFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        String restoredMenu = null;
         if (savedInstanceState != null) {
             // Pending toggles survive rotation instead of being silently dropped.
             java.util.ArrayList<String> keys = savedInstanceState.getStringArrayList("staged_keys");
@@ -340,6 +352,7 @@ public class FeaturesFragment extends Fragment {
             if (keys != null && values != null && keys.size() == values.length) {
                 for (int i = 0; i < keys.size(); i++) stagedChanges.put(keys.get(i), values[i]);
             }
+            restoredMenu = savedInstanceState.getString("current_menu");
         }
         fragmentView = inflater.inflate(R.layout.fragment_features, container, false);
         localCache = io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(requireContext());
@@ -403,7 +416,9 @@ public class FeaturesFragment extends Fragment {
             @Override
             public void afterTextChanged(Editable s) {
                 if (suppressSearchWatcher) return;
-                runSearch(s.toString());
+                pendingSearchQuery = s.toString();
+                searchHandler.removeCallbacks(searchTask);
+                searchHandler.postDelayed(searchTask, 120);
             }
         });
         etSearch.setOnEditorActionListener((v, actionId, event) -> {
@@ -457,7 +472,7 @@ public class FeaturesFragment extends Fragment {
         fabSave.setOnClickListener(v -> showStagedChangesReview());
         updateStagedUi();
 
-        loadMainMenu();
+        restoreInitialMenu(restoredMenu);
 
         return fragmentView;
     }
@@ -1997,6 +2012,39 @@ public class FeaturesFragment extends Fragment {
 
     private void syncChromeToTop() {
         if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity ma) ma.syncChromeTo(0);
+    }
+
+    /** Rotation/relaunch: reopen the sub-menu that was open (see onSaveInstanceState). */
+    private void restoreInitialMenu(@Nullable String menu) {
+        if (menu == null || "main".equals(menu)) {
+            loadMainMenu();
+            return;
+        }
+        switch (menu) {
+            case "dev": loadDevMenu(); break;
+            case "ghost": loadGhostMenu(); break;
+            case "messages": loadMessagesMenu(); break;
+            case "qt": loadQuickTogglesMenu(); break;
+            case "ads": loadAdsMenu(); break;
+            case "feed": loadFeedMenu(); break;
+            case "distract": loadDistractionMenu(); break;
+            case "navigation": loadNavigationMenu(); break;
+            case "interactions": loadInteractionsMenu(); break;
+            case "profiles": loadProfilesMenu(); break;
+            case "app": loadAppMenu(); break;
+            case "lock": loadLockMenu(); break;
+            case "hidechats": loadHideChatsMenu(); break;
+            case "location": loadLocationMenu(); break;
+            case "theme": loadThemeMenu(); break;
+            case "appstyle": loadAppStyleMenu(); break;
+            case "reels": loadReelsMenu(); break;
+            case "stories": loadStoriesMenu(); break;
+            case "quality": loadQualityMenu(); break;
+            case "downloader": loadDownloaderMenu(); break;
+            case "postmenu": loadPostMenuMenu(); break;
+            case "root": loadRootMenu(); break;
+            default: loadMainMenu(); break;
+        }
     }
 
     private void loadMainMenu() {
@@ -4561,6 +4609,7 @@ public class FeaturesFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        searchHandler.removeCallbacksAndMessages(null);
         stopHeaderBlobRotation();
         if (viewTogglePulse != null) {
             viewTogglePulse.cancel();
@@ -4572,6 +4621,7 @@ public class FeaturesFragment extends Fragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
+        outState.putString("current_menu", currentMenu);
         if (!stagedChanges.isEmpty()) {
             java.util.ArrayList<String> keys = new java.util.ArrayList<>(stagedChanges.keySet());
             boolean[] values = new boolean[keys.size()];

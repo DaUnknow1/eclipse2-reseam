@@ -71,6 +71,8 @@ public class HomeFragment extends Fragment {
 
     private static final String PREFS_NAME = "instaeclipse_cache";
     private static final String PREF_PINNED = "homePinnedShortcuts";
+    /** Package the user explicitly picked in the detected-apps dialog; wins over the official-first default. */
+    private static final String PREF_CHOSEN_PACKAGE = "homeChosenInstagramPackage";
     private static final String DEFAULT_PINNED = "isGhostSeen,isGhostTyping,isGhostStory,isAdBlockEnabled";
     private static final int MAX_PINNED = 8;
 
@@ -451,13 +453,16 @@ public class HomeFragment extends Fragment {
         // "Checking Instagram" forever (the old view-identity guard could
         // silently drop the bind after a view recreation).
         final Context appContext = requireContext().getApplicationContext();
+        // Read the persisted choice up front: the query runs off-thread.
+        final String chosenPackage = localCache != null
+                ? localCache.getString(PREF_CHOSEN_PACKAGE, null) : null;
         final java.util.concurrent.atomic.AtomicBoolean bound =
                 new java.util.concurrent.atomic.AtomicBoolean(false);
         final Runnable fallback = () -> {
             if (bound.get() || !isAdded() || getView() == null) return;
             PackageManager pm = appContext.getPackageManager();
             List<String> installed = queryInstalledPackages(pm);
-            String active = pickActivePackage(installed);
+            String active = pickActivePackage(installed, chosenPackage);
             bound.set(true);
             bindInstagramStatus(pm, installed, active, queryVersionName(pm, active));
             if (isResumed()) pingModule();
@@ -470,7 +475,7 @@ public class HomeFragment extends Fragment {
             String versionName = null;
             try {
                 installed = queryInstalledPackages(pm);
-                active = pickActivePackage(installed);
+                active = pickActivePackage(installed, chosenPackage);
                 versionName = queryVersionName(pm, active);
             } catch (Throwable ignored) {
                 // Bind whatever was collected (possibly nothing) below.
@@ -500,10 +505,18 @@ public class HomeFragment extends Fragment {
         return installed;
     }
 
-    private static String pickActivePackage(List<String> installed) {
+    private static String pickActivePackage(List<String> installed, @Nullable String chosen) {
         if (installed.isEmpty()) return null;
+        // A previously picked package (still installed) beats the official-first default.
+        if (chosen != null && installed.contains(chosen)) return chosen;
         return installed.contains(CommonUtils.IG_PACKAGE_NAME)
                 ? CommonUtils.IG_PACKAGE_NAME : installed.get(0);
+    }
+
+    /** Remembers an explicit pick so relaunch/rotation keeps it instead of reverting. */
+    private void persistChosenPackage(String pkg) {
+        if (localCache == null || pkg == null) return;
+        localCache.edit().putString(PREF_CHOSEN_PACKAGE, pkg).commit();
     }
 
     private static String queryVersionName(PackageManager pm, String active) {
@@ -536,7 +549,8 @@ public class HomeFragment extends Fragment {
             return;
         }
 
-        // Prefer the official package; fall back to first found mod (chosen off-thread).
+        // The user's persisted pick wins; otherwise prefer the official package,
+        // falling back to the first found mod (chosen off-thread).
         activePackage = active;
 
         // Hero identity is just the app name; the install/module state lives in the status row below.
@@ -2244,6 +2258,7 @@ public class HomeFragment extends Fragment {
                     int chosenIndex = selectedIndex[0];
                     if (chosenIndex < 0 || chosenIndex >= detected.size()) return;
                     String chosen = detected.get(chosenIndex);
+                    persistChosenPackage(chosen);
                     if (!chosen.equals(activePackage)) {
                         bindPackageActions(chosen, queryVersionName(pm, chosen));
                         updateStatusPill();
@@ -2273,6 +2288,7 @@ public class HomeFragment extends Fragment {
                     int chosenIndex = selectedIndex[0];
                     if (chosenIndex < 0 || chosenIndex >= installedPackages.size()) return;
                     String chosen = installedPackages.get(chosenIndex);
+                    persistChosenPackage(chosen);
                     if (!chosen.equals(activePackage)) {
                         String chosenVersion = null;
                         try { chosenVersion = pm.getPackageInfo(chosen, 0).versionName; }

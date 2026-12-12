@@ -41,7 +41,7 @@
             android:layout_weight="1"
             android:background="@null"
             android:fontFamily="monospace"
-            android:hint="#RRGGBB"
+            android:hint="#AARRGGBB"
             android:importantForAutofill="no"
             android:inputType="textCapCharacters|textNoSuggestions"
             android:paddingTop="10dp"

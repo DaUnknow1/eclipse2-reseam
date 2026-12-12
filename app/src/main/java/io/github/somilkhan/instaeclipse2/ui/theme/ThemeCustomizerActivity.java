@@ -274,8 +274,8 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
     }
 
     private static String formatColorHex(int color) {
-        if (Color.alpha(color) == 255) return String.format("#%06X", 0xFFFFFF & color);
-        return String.format("#%08X", color);
+        if (Color.alpha(color) == 255) return String.format(java.util.Locale.ROOT, "#%06X", 0xFFFFFF & color);
+        return String.format(java.util.Locale.ROOT, "#%08X", color);
     }
 
     /** Persists to the companion app's local cache and syncs to Instagram, matching every

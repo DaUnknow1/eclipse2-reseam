@@ -220,7 +220,7 @@ public class AdvancedColorPickerDialog extends DialogFragment {
         if (blueBar != null) blueBar.setProgress(Color.blue(color));
         if (hexInput != null && !updating) {
             updating = true;
-            hexInput.setText(String.format("#%08X", color));
+            hexInput.setText(String.format(java.util.Locale.ROOT, "#%08X", color));
             hexInput.setSelection(hexInput.getText().length());
             updating = false;
             updateHexValidity(hexInput.getText());

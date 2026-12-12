@@ -815,7 +815,8 @@ public class AppearanceActivity extends AppCompatActivity {
                                     android.graphics.Color.BLACK, primary)
                             ? android.graphics.Color.WHITE : android.graphics.Color.BLACK;
                 }
-                clipBg.setStroke(Math.max(1, dp(2)), primary);
+                // The ring rides on an overlay added last: the item background's
+                // own stroke sits under the opaque mosaic and never shows.
                 FrameLayout checkWrap = new FrameLayout(ctx);
                 GradientDrawable circle = new GradientDrawable();
                 circle.setShape(GradientDrawable.OVAL);
@@ -827,6 +828,19 @@ public class AppearanceActivity extends AppCompatActivity {
                 checkWrap.addView(check, new FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER));
                 checkWrap.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
                 item.addView(checkWrap, new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
+                // Selection ring as the last child, above the mosaic.
+                View ring = new View(ctx);
+                GradientDrawable ringBg = new GradientDrawable();
+                ringBg.setShape(GradientDrawable.RECTANGLE);
+                ringBg.setCornerRadius(dp(20));
+                ringBg.setColor(android.graphics.Color.TRANSPARENT);
+                ringBg.setStroke(Math.max(1, dp(2)), primary);
+                ring.setBackground(ringBg);
+                ring.setClickable(false);
+                ring.setFocusable(false);
+                ring.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                item.addView(ring, new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             }
 
             if (isSelected) item.setTag("appearance_selected_swatch");
@@ -1025,7 +1039,7 @@ public class AppearanceActivity extends AppCompatActivity {
                         Appearance.color(ctx, com.google.android.material.R.attr.colorPrimaryContainer), 128));
         FrameLayout.LayoutParams blobTrLp = new FrameLayout.LayoutParams(height, height, Gravity.TOP | Gravity.END);
         blobTrLp.topMargin = -height / 4;
-        blobTrLp.rightMargin = -height / 4;
+        blobTrLp.setMarginEnd(-height / 4);
         blobTr.setLayoutParams(blobTrLp);
         outer.addView(blobTr);
 
@@ -1035,7 +1049,7 @@ public class AppearanceActivity extends AppCompatActivity {
         int blobSize = height * 3 / 4;
         FrameLayout.LayoutParams blobBlLp = new FrameLayout.LayoutParams(blobSize, blobSize, Gravity.BOTTOM | Gravity.START);
         blobBlLp.bottomMargin = -height * 15 / 100;
-        blobBlLp.leftMargin = -height * 15 / 100;
+        blobBlLp.setMarginStart(-height * 15 / 100);
         blobBl.setLayoutParams(blobBlLp);
         outer.addView(blobBl);
 
@@ -1122,7 +1136,7 @@ public class AppearanceActivity extends AppCompatActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM | Gravity.END);
         badgeLp.bottomMargin = dp(12);
-        badgeLp.rightMargin = dp(12);
+        badgeLp.setMarginEnd(dp(12));
         badge.setLayoutParams(badgeLp);
         outer.addView(badge);
         outer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
