@@ -21,8 +21,7 @@
         android:orientation="vertical"
         android:paddingStart="20dp"
         android:paddingTop="8dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="@dimen/glass_nav_bottom_clearance">
+        android:paddingEnd="20dp">
 
         <!-- ============ HEADER ROW: logo + title + version pill ============ -->
         <LinearLayout

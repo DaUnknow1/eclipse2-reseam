@@ -207,9 +207,11 @@ public class DialogUtils {
         title.setLetterSpacing(-0.03f);
         title.setTypeface(null, Typeface.BOLD);
         title.setSingleLine(true);
-        title.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        // Autosize down (29sp -> 20sp) so long translations / large fonts ellipsize
-        // instead of clipping against the side slots.
+        // No ellipsize: with TruncateAt.END set, auto-size never shrinks the
+        // text and the name truncates at 29sp instead (df9477b3 regression).
+        title.setEllipsize(null);
+        // Autosize down (29sp -> 20sp) so long translations / large fonts
+        // shrink to fit instead of clipping against the side slots.
         title.setAutoSizeTextTypeUniformWithConfiguration(20, 29, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         nameRow.addView(title);
         nameRow.addView(moon, moonLp);

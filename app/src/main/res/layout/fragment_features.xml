@@ -179,7 +179,6 @@
         android:clipToPadding="false"
         android:paddingHorizontal="20dp"
         android:paddingTop="4dp"
-        android:paddingBottom="@dimen/glass_nav_bottom_clearance"
         android:scrollbarStyle="outsideOverlay"
         android:tag="ie_scroll_list" />
 

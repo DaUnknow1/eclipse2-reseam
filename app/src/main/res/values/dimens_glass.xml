@@ -58,11 +58,6 @@
     <dimen name="glass_nav_badge_top_offset">2dp</dimen>
     <dimen name="glass_nav_theme_icon_size">22dp</dimen>
     <dimen name="glass_nav_label_text_size">12sp</dimen>
-    <!-- Bottom content clearance for Home/Features scroll containers so the
-         last content clears the floating nav pill: the pill's measured height
-         (66dp bar + 2x12dp vertical glass margin, GlassNavPill.heightFor)
-         plus its rest bottom margin (12dp in activity_main.xml) = 102dp. -->
-    <dimen name="glass_nav_bottom_clearance">102dp</dimen>
     <!-- Features grid tile title: two 20sp lines (glass_feat_title_text_size)
          reserved so wrapped titles keep the tile geometry. -->
     <dimen name="glass_feat_title_min_height">48dp</dimen>
