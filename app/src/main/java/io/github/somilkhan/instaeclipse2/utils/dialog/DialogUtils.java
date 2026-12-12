@@ -273,6 +273,7 @@ public class DialogUtils {
         // Show the new page first, then drop the old one: no blank frame between pages.
         AlertDialog previous = currentDialog;
         currentDialog = createFullScreenDialog(context, outer);
+        attachMenuDismissCleanup(currentDialog);
         int sheetPx = Math.round(context.getResources().getDisplayMetrics().heightPixels * 0.925f);
         outer.setTranslationY(sheetPx);
         if (!showPage(currentDialog)) {
@@ -1016,6 +1017,10 @@ public class DialogUtils {
         row.addView(texts);
         if (count != null) {
             count.setPadding(dp(context, 8), 0, dp(context, 2), 0);
+            // The count is unbounded text ("9 on · Tab order changed", doubled at 2x font scale):
+            // cap it so it can never squeeze the weighted title column down to zero width.
+            count.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            count.setMaxWidth(dp(context, 96));
             row.addView(count);
         }
         View chevron = glyph(context, R.drawable.ic_chevron_right, "\u203A", C_TEXT2, 20);
@@ -1468,7 +1473,7 @@ public class DialogUtils {
                     dlg.primary(I18n.t(context, R.string.ig_dialog_unsent_clear_yes), () -> {
                         io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.clearThread(threadId != null ? threadId : "");
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_dialog_unsent_cleared), Toast.LENGTH_SHORT).show();
-                        showThreadUnsent(context, threadId);
+                        showThreadUnsent(context, threadId, who);
                     });
                     dlg.show();
                 } catch (Throwable ignored) {}
@@ -2011,7 +2016,7 @@ public class DialogUtils {
         enableAllSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             for (ToggleRow s : switches) {
                 s.setChecked(isChecked);
-                s.setEnabled(true);
+                s.setEnabled(!FeatureFlags.isExtremeMode);
             }
             if (!isChecked) {
                 onlyInDMSwitch.setChecked(false);
@@ -2025,7 +2030,7 @@ public class DialogUtils {
         // Instagram restart needed to switch the option.
         disableReelsSwitch.setOnCheckedChangeListener((buttonView, isChecked) -> {
             FeatureFlags.disableReels = isChecked;
-            onlyInDMSwitch.setEnabled(isChecked);
+            onlyInDMSwitch.setEnabled(!FeatureFlags.isExtremeMode && isChecked);
             if (!isChecked) {
                 onlyInDMSwitch.setChecked(false);
                 onlyInDMSwitch.setEnabled(false);
@@ -2062,7 +2067,7 @@ public class DialogUtils {
         }
 
         // Init "Except in DMs" state
-        onlyInDMSwitch.setEnabled(disableReelsSwitch.isChecked());
+        onlyInDMSwitch.setEnabled(!FeatureFlags.isExtremeMode && disableReelsSwitch.isChecked());
 
         // Focus Lock (Piko port): Extreme Mode with an end time.
         final View[] focusRow = new View[1];
@@ -2266,12 +2271,10 @@ public class DialogUtils {
     }
 
     private static void disableAllSwitches(ToggleRow[] switches, ToggleRow master, ToggleRow onlyInDMSwitch) {
+        // Extreme Mode / Focus Lock: every row is locked, checked or not, so a feature cannot be
+        // turned on (or off) from the very screen that claims to be locked.
         for (ToggleRow s : switches) {
-            if (s == onlyInDMSwitch) {
-                s.setEnabled(s.isChecked());
-            } else {
-                s.setEnabled(!s.isChecked());
-            }
+            s.setEnabled(false);
         }
         master.setEnabled(false);
     }
@@ -2283,7 +2286,7 @@ public class DialogUtils {
             for (ToggleRow s : switches) {
                 s.setChecked(isChecked);
             }
-            onlyInDMSwitch.setEnabled(disableReelsSwitch.isChecked());
+            onlyInDMSwitch.setEnabled(!FeatureFlags.isExtremeMode && disableReelsSwitch.isChecked());
         });
     }
 
@@ -3959,6 +3962,20 @@ public class DialogUtils {
         currentSectionTitle = null;
     }
 
+    /** Clears the static menu state once the last page of the chain is dismissed, so a dismissed
+     *  dialog (and the Instagram Activity it holds) is not kept alive by these fields. A page that
+     *  is merely swapped for another is dismissed after currentDialog already points at the new
+     *  one, so it does not match here and the section stack stays intact. */
+    private static void attachMenuDismissCleanup(AlertDialog dialog) {
+        dialog.setOnDismissListener(d -> {
+            if (currentDialog != d) return;
+            currentDialog = null;
+            currentSectionTitle = null;
+            mainScrollY = 0;
+            clearSectionStack();
+        });
+    }
+
     private static void showSectionDialog(Context context, String title, LinearLayout contentLayout, Runnable onSave) {
         AlertDialog toDismiss = null, toHide = null;
         if (currentDialog != null) {
@@ -4072,6 +4089,7 @@ public class DialogUtils {
         container.addView(scrollView);
 
         currentDialog = createFullScreenDialog(context, container);
+        attachMenuDismissCleanup(currentDialog);
         currentSectionTitle = title;
         // Tapping outside closes the whole chain, including hidden parents.
         currentDialog.setOnCancelListener(d -> { clearSectionStack(); mainScrollY = 0; });
@@ -4329,10 +4347,9 @@ public class DialogUtils {
         valueView.setText(value);
         valueView.setTextSize(13);
         valueView.setTextColor(C_TEXT2);
-        valueView.setMaxLines(1);
-        valueView.setEllipsize(android.text.TextUtils.TruncateAt.START);
         valueView.setPadding(16, 0, 0, 0);
-        // weight=1 / width=0: value fills remaining space and truncates at start if too long
+        // Long or multi-line values (hook health, unsent-message hints) must stay readable: wrap
+        // instead of clipping to one line with a start ellipsis that hides the beginning.
         valueView.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
         row.addView(labelView);
