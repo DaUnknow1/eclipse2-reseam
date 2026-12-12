@@ -554,6 +554,7 @@
     <color name="ie_eclipse_light_glass_fill_raised">#F2EAE9</color>
     <color name="ie_eclipse_light_glass_indicator">#EEE5E4</color>
     <color name="ie_eclipse_light_glass_outline">#E4DAD9</color>
+    <color name="ie_eclipse_light_glass_rim">#17000000</color>
     <color name="ie_eclipse_light_icon_tile">#F2EAE9</color>
     <color name="ie_eclipse_light_log_ok">#2A6B4C</color>
     <color name="ie_eclipse_light_log_warn">#7E5C29</color>
@@ -582,6 +583,7 @@
     <color name="ie_eclipse_light_surface_lowest">#FFF7F6</color>
     <color name="ie_eclipse_light_surface_variant">#F2EAE9</color>
     <color name="ie_eclipse_light_switch_track_off">#DBD1D1</color>
+    <color name="ie_eclipse_light_tertiary">#7B7070</color>
     <color name="ie_eclipse_light_warn">#7E5C29</color>
     <!-- midnight light -->
     <color name="ie_midnight_light_background">#F9F8FF</color>
@@ -596,6 +598,7 @@
     <color name="ie_midnight_light_glass_fill_raised">#ECEBF3</color>
     <color name="ie_midnight_light_glass_indicator">#E8E6EE</color>
     <color name="ie_midnight_light_glass_outline">#DDDCE4</color>
+    <color name="ie_midnight_light_glass_rim">#17000000</color>
     <color name="ie_midnight_light_icon_tile">#ECEBF3</color>
     <color name="ie_midnight_light_log_ok">#2A6B4C</color>
     <color name="ie_midnight_light_log_warn">#7E5C29</color>
@@ -624,6 +627,7 @@
     <color name="ie_midnight_light_surface_lowest">#F9F8FF</color>
     <color name="ie_midnight_light_surface_variant">#ECEBF3</color>
     <color name="ie_midnight_light_switch_track_off">#D4D3DC</color>
+    <color name="ie_midnight_light_tertiary">#73717D</color>
     <color name="ie_midnight_light_warn">#7E5C29</color>
     <!-- forest light -->
     <color name="ie_forest_light_background">#F6FDFA</color>
@@ -638,6 +642,7 @@
     <color name="ie_forest_light_glass_fill_raised">#E9F0ED</color>
     <color name="ie_forest_light_glass_indicator">#E4ECE9</color>
     <color name="ie_forest_light_glass_outline">#D9E1DE</color>
+    <color name="ie_forest_light_glass_rim">#17000000</color>
     <color name="ie_forest_light_icon_tile">#E9F0ED</color>
     <color name="ie_forest_light_log_ok">#2A6B4C</color>
     <color name="ie_forest_light_log_warn">#7E5C29</color>
@@ -666,6 +671,7 @@
     <color name="ie_forest_light_surface_lowest">#F6FDFA</color>
     <color name="ie_forest_light_surface_variant">#E9F0ED</color>
     <color name="ie_forest_light_switch_track_off">#D0D9D6</color>
+    <color name="ie_forest_light_tertiary">#6D7674</color>
     <color name="ie_forest_light_warn">#7E5C29</color>
     <!-- ocean light -->
     <color name="ie_ocean_light_background">#F6FCFE</color>
@@ -680,6 +686,7 @@
     <color name="ie_ocean_light_glass_fill_raised">#E9EFF1</color>
     <color name="ie_ocean_light_glass_indicator">#E4EBED</color>
     <color name="ie_ocean_light_glass_outline">#D9E0E3</color>
+    <color name="ie_ocean_light_glass_rim">#17000000</color>
     <color name="ie_ocean_light_icon_tile">#E9EFF1</color>
     <color name="ie_ocean_light_log_ok">#2A6B4C</color>
     <color name="ie_ocean_light_log_warn">#7E5C29</color>
@@ -708,6 +715,7 @@
     <color name="ie_ocean_light_surface_lowest">#F6FCFE</color>
     <color name="ie_ocean_light_surface_variant">#E9EFF1</color>
     <color name="ie_ocean_light_switch_track_off">#D0D8DA</color>
+    <color name="ie_ocean_light_tertiary">#6D757A</color>
     <color name="ie_ocean_light_warn">#7E5C29</color>
     <!-- porcelain light -->
     <color name="ie_porcelain_light_background">#FEFCF9</color>
@@ -722,6 +730,7 @@
     <color name="ie_porcelain_light_glass_fill_raised">#F1EFEC</color>
     <color name="ie_porcelain_light_glass_indicator">#EDEBE8</color>
     <color name="ie_porcelain_light_glass_outline">#E2E0DD</color>
+    <color name="ie_porcelain_light_glass_rim">#17000000</color>
     <color name="ie_porcelain_light_icon_tile">#F1EFEC</color>
     <color name="ie_porcelain_light_log_ok">#2A6B4C</color>
     <color name="ie_porcelain_light_log_warn">#7E5C29</color>
@@ -750,6 +759,7 @@
     <color name="ie_porcelain_light_surface_lowest">#FEFCF9</color>
     <color name="ie_porcelain_light_surface_variant">#F1EFEC</color>
     <color name="ie_porcelain_light_switch_track_off">#DAD8D4</color>
+    <color name="ie_porcelain_light_tertiary">#767472</color>
     <color name="ie_porcelain_light_warn">#7E5C29</color>
     <!-- amber light -->
     <color name="ie_amber_light_background">#FFFBF5</color>
@@ -764,6 +774,7 @@
     <color name="ie_amber_light_glass_fill_raised">#F2EEE8</color>
     <color name="ie_amber_light_glass_indicator">#EEEAE3</color>
     <color name="ie_amber_light_glass_outline">#E4DFD8</color>
+    <color name="ie_amber_light_glass_rim">#17000000</color>
     <color name="ie_amber_light_icon_tile">#F2EEE8</color>
     <color name="ie_amber_light_log_ok">#2A6B4C</color>
     <color name="ie_amber_light_log_warn">#7E5C29</color>
@@ -792,6 +803,7 @@
     <color name="ie_amber_light_surface_lowest">#FFFBF5</color>
     <color name="ie_amber_light_surface_variant">#F2EEE8</color>
     <color name="ie_amber_light_switch_track_off">#DBD6D0</color>
+    <color name="ie_amber_light_tertiary">#78736C</color>
     <color name="ie_amber_light_warn">#7E5C29</color>
     <!-- slate light -->
     <color name="ie_slate_light_background">#F9FBFE</color>
@@ -806,6 +818,7 @@
     <color name="ie_slate_light_glass_fill_raised">#ECEEF1</color>
     <color name="ie_slate_light_glass_indicator">#E7EAED</color>
     <color name="ie_slate_light_glass_outline">#DDDFE3</color>
+    <color name="ie_slate_light_glass_rim">#17000000</color>
     <color name="ie_slate_light_icon_tile">#ECEEF1</color>
     <color name="ie_slate_light_log_ok">#2A6B4C</color>
     <color name="ie_slate_light_log_warn">#7E5C29</color>
@@ -834,6 +847,7 @@
     <color name="ie_slate_light_surface_lowest">#F9FBFE</color>
     <color name="ie_slate_light_surface_variant">#ECEEF1</color>
     <color name="ie_slate_light_switch_track_off">#D4D6DA</color>
+    <color name="ie_slate_light_tertiary">#707378</color>
     <color name="ie_slate_light_warn">#7E5C29</color>
     <!-- pastel light -->
     <color name="ie_pastel_light_background">#FCFBFE</color>
@@ -848,6 +862,7 @@
     <color name="ie_pastel_light_glass_fill_raised">#EFEEF2</color>
     <color name="ie_pastel_light_glass_indicator">#EBEAED</color>
     <color name="ie_pastel_light_glass_outline">#E0DFE3</color>
+    <color name="ie_pastel_light_glass_rim">#17000000</color>
     <color name="ie_pastel_light_icon_tile">#EFEEF2</color>
     <color name="ie_pastel_light_log_ok">#2A6B4C</color>
     <color name="ie_pastel_light_log_warn">#7E5C29</color>
@@ -876,6 +891,7 @@
     <color name="ie_pastel_light_surface_lowest">#FCFBFE</color>
     <color name="ie_pastel_light_surface_variant">#EFEEF2</color>
     <color name="ie_pastel_light_switch_track_off">#D8D6DB</color>
+    <color name="ie_pastel_light_tertiary">#75737A</color>
     <color name="ie_pastel_light_warn">#7E5C29</color>
     <!-- verdant light -->
     <color name="ie_verdant_light_background">#F8FDF9</color>
@@ -890,6 +906,7 @@
     <color name="ie_verdant_light_glass_fill_raised">#EBF0EC</color>
     <color name="ie_verdant_light_glass_indicator">#E6ECE8</color>
     <color name="ie_verdant_light_glass_outline">#DBE1DD</color>
+    <color name="ie_verdant_light_glass_rim">#17000000</color>
     <color name="ie_verdant_light_icon_tile">#EBF0EC</color>
     <color name="ie_verdant_light_log_ok">#2A6B4C</color>
     <color name="ie_verdant_light_log_warn">#7E5C29</color>
@@ -918,6 +935,7 @@
     <color name="ie_verdant_light_surface_lowest">#F8FDF9</color>
     <color name="ie_verdant_light_surface_variant">#EBF0EC</color>
     <color name="ie_verdant_light_switch_track_off">#D2D9D5</color>
+    <color name="ie_verdant_light_tertiary">#707673</color>
     <color name="ie_verdant_light_warn">#7E5C29</color>
     <!-- violet light -->
     <color name="ie_violet_light_background">#FAF9FC</color>
@@ -932,6 +950,7 @@
     <color name="ie_violet_light_glass_fill_raised">#EDECEF</color>
     <color name="ie_violet_light_glass_indicator">#E9E8EB</color>
     <color name="ie_violet_light_glass_outline">#DEDDE1</color>
+    <color name="ie_violet_light_glass_rim">#17000000</color>
     <color name="ie_violet_light_icon_tile">#EDECEF</color>
     <color name="ie_violet_light_log_ok">#2A6B4C</color>
     <color name="ie_violet_light_log_warn">#7E5C29</color>
@@ -960,6 +979,7 @@
     <color name="ie_violet_light_surface_lowest">#FAF9FC</color>
     <color name="ie_violet_light_surface_variant">#EDECEF</color>
     <color name="ie_violet_light_switch_track_off">#D5D4D8</color>
+    <color name="ie_violet_light_tertiary">#737176</color>
     <color name="ie_violet_light_warn">#7E5C29</color>
     <!-- azure light -->
     <color name="ie_azure_light_background">#F7FAFC</color>
@@ -974,6 +994,7 @@
     <color name="ie_azure_light_glass_fill_raised">#EAEDEF</color>
     <color name="ie_azure_light_glass_indicator">#E5E9EB</color>
     <color name="ie_azure_light_glass_outline">#DADEE1</color>
+    <color name="ie_azure_light_glass_rim">#17000000</color>
     <color name="ie_azure_light_icon_tile">#EAEDEF</color>
     <color name="ie_azure_light_log_ok">#2A6B4C</color>
     <color name="ie_azure_light_log_warn">#7E5C29</color>
@@ -1002,6 +1023,7 @@
     <color name="ie_azure_light_surface_lowest">#F7FAFC</color>
     <color name="ie_azure_light_surface_variant">#EAEDEF</color>
     <color name="ie_azure_light_switch_track_off">#D1D5D8</color>
+    <color name="ie_azure_light_tertiary">#6E7276</color>
     <color name="ie_azure_light_warn">#7E5C29</color>
     <!-- emerald light -->
     <color name="ie_emerald_light_background">#F7FAF8</color>
@@ -1016,6 +1038,7 @@
     <color name="ie_emerald_light_glass_fill_raised">#EAEDEB</color>
     <color name="ie_emerald_light_glass_indicator">#E5E9E7</color>
     <color name="ie_emerald_light_glass_outline">#DADEDC</color>
+    <color name="ie_emerald_light_glass_rim">#17000000</color>
     <color name="ie_emerald_light_icon_tile">#EAEDEB</color>
     <color name="ie_emerald_light_log_ok">#2A6B4C</color>
     <color name="ie_emerald_light_log_warn">#7E5C29</color>
@@ -1044,6 +1067,7 @@
     <color name="ie_emerald_light_surface_lowest">#F7FAF8</color>
     <color name="ie_emerald_light_surface_variant">#EAEDEB</color>
     <color name="ie_emerald_light_switch_track_off">#D1D5D3</color>
+    <color name="ie_emerald_light_tertiary">#707472</color>
     <color name="ie_emerald_light_warn">#7E5C29</color>
     <!-- crimson light -->
     <color name="ie_crimson_light_background">#FDF8F8</color>
@@ -1058,6 +1082,7 @@
     <color name="ie_crimson_light_glass_fill_raised">#F0EBEB</color>
     <color name="ie_crimson_light_glass_indicator">#ECE6E7</color>
     <color name="ie_crimson_light_glass_outline">#E1DBDC</color>
+    <color name="ie_crimson_light_glass_rim">#17000000</color>
     <color name="ie_crimson_light_icon_tile">#F0EBEB</color>
     <color name="ie_crimson_light_log_ok">#2A6B4C</color>
     <color name="ie_crimson_light_log_warn">#7E5C29</color>
@@ -1086,6 +1111,7 @@
     <color name="ie_crimson_light_surface_lowest">#FDF8F8</color>
     <color name="ie_crimson_light_surface_variant">#F0EBEB</color>
     <color name="ie_crimson_light_switch_track_off">#D9D2D3</color>
+    <color name="ie_crimson_light_tertiary">#787172</color>
     <color name="ie_crimson_light_warn">#7E5C29</color>
     <!-- rose light -->
     <color name="ie_rose_light_background">#FCF9FA</color>
@@ -1100,6 +1126,7 @@
     <color name="ie_rose_light_glass_fill_raised">#EFECED</color>
     <color name="ie_rose_light_glass_indicator">#EBE7E9</color>
     <color name="ie_rose_light_glass_outline">#E0DDDE</color>
+    <color name="ie_rose_light_glass_rim">#17000000</color>
     <color name="ie_rose_light_icon_tile">#EFECED</color>
     <color name="ie_rose_light_log_ok">#2A6B4C</color>
     <color name="ie_rose_light_log_warn">#7E5C29</color>
@@ -1128,6 +1155,7 @@
     <color name="ie_rose_light_surface_lowest">#FCF9FA</color>
     <color name="ie_rose_light_surface_variant">#EFECED</color>
     <color name="ie_rose_light_switch_track_off">#D7D4D6</color>
+    <color name="ie_rose_light_tertiary">#757174</color>
     <color name="ie_rose_light_warn">#7E5C29</color>
     <!-- mauve light -->
     <color name="ie_mauve_light_background">#FBF9FA</color>
@@ -1142,6 +1170,7 @@
     <color name="ie_mauve_light_glass_fill_raised">#EEECED</color>
     <color name="ie_mauve_light_glass_indicator">#EAE8E9</color>
     <color name="ie_mauve_light_glass_outline">#DFDDDE</color>
+    <color name="ie_mauve_light_glass_rim">#17000000</color>
     <color name="ie_mauve_light_icon_tile">#EEECED</color>
     <color name="ie_mauve_light_log_ok">#2A6B4C</color>
     <color name="ie_mauve_light_log_warn">#7E5C29</color>
@@ -1170,6 +1199,7 @@
     <color name="ie_mauve_light_surface_lowest">#FBF9FA</color>
     <color name="ie_mauve_light_surface_variant">#EEECED</color>
     <color name="ie_mauve_light_switch_track_off">#D6D4D6</color>
+    <color name="ie_mauve_light_tertiary">#737174</color>
     <color name="ie_mauve_light_warn">#7E5C29</color>
     <!-- teal light -->
     <color name="ie_teal_light_background">#F7FAFA</color>
@@ -1184,6 +1214,7 @@
     <color name="ie_teal_light_glass_fill_raised">#EAEDED</color>
     <color name="ie_teal_light_glass_indicator">#E5E9E9</color>
     <color name="ie_teal_light_glass_outline">#DADEDE</color>
+    <color name="ie_teal_light_glass_rim">#17000000</color>
     <color name="ie_teal_light_icon_tile">#EAEDED</color>
     <color name="ie_teal_light_log_ok">#2A6B4C</color>
     <color name="ie_teal_light_log_warn">#7E5C29</color>
@@ -1212,5 +1243,6 @@
     <color name="ie_teal_light_surface_lowest">#F7FAFA</color>
     <color name="ie_teal_light_surface_variant">#EAEDED</color>
     <color name="ie_teal_light_switch_track_off">#D1D5D6</color>
+    <color name="ie_teal_light_tertiary">#6E7375</color>
     <color name="ie_teal_light_warn">#7E5C29</color>
 </resources>

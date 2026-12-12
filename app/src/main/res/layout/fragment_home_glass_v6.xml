@@ -330,7 +330,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/glass_v6_space_8"
-                    android:text="@string/glass_v6_dm_seen"
+                    android:text="@string/ig_dialog_ghost_hide_dm_seen"
                     android:textColor="?attr/ieOnSurface"
                     android:textSize="@dimen/glass_v6_toggle_label_text_size" />
             </LinearLayout>
@@ -359,7 +359,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/glass_v6_space_8"
-                    android:text="@string/typing"
+                    android:text="@string/ig_dialog_ghost_hide_typing"
                     android:textColor="?attr/ieOnSurface"
                     android:textSize="@dimen/glass_v6_toggle_label_text_size" />
             </LinearLayout>
@@ -388,7 +388,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/glass_v6_space_8"
-                    android:text="@string/glass_v6_stories"
+                    android:text="@string/ig_dialog_ghost_hide_story_views"
                     android:textColor="?attr/ieOnSurface"
                     android:textSize="@dimen/glass_v6_toggle_label_text_size" />
             </LinearLayout>
@@ -417,7 +417,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/glass_v6_space_8"
-                    android:text="@string/glass_v6_ads"
+                    android:text="@string/ig_dialog_ad_block_ads"
                     android:textColor="?attr/ieOnSurface"
                     android:textSize="@dimen/glass_v6_toggle_label_text_size" />
             </LinearLayout>

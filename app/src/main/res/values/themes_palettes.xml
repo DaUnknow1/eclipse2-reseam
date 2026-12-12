@@ -600,6 +600,7 @@
         <item name="ieGlassFillRaised">@color/ie_eclipse_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_eclipse_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_eclipse_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_eclipse_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_eclipse_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_eclipse_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_eclipse_light_log_warn</item>
@@ -628,6 +629,7 @@
         <item name="ieSurfaceLowest">@color/ie_eclipse_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_eclipse_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_eclipse_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_eclipse_light_tertiary</item>
         <item name="ieWarn">@color/ie_eclipse_light_warn</item>
         <item name="ieSwitchOn">@color/ie_eclipse_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_eclipse_light_primary</item>
@@ -647,6 +649,7 @@
         <item name="ieGlassFillRaised">@color/ie_midnight_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_midnight_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_midnight_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_midnight_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_midnight_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_midnight_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_midnight_light_log_warn</item>
@@ -675,6 +678,7 @@
         <item name="ieSurfaceLowest">@color/ie_midnight_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_midnight_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_midnight_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_midnight_light_tertiary</item>
         <item name="ieWarn">@color/ie_midnight_light_warn</item>
         <item name="ieSwitchOn">@color/ie_midnight_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_midnight_light_primary</item>
@@ -694,6 +698,7 @@
         <item name="ieGlassFillRaised">@color/ie_forest_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_forest_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_forest_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_forest_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_forest_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_forest_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_forest_light_log_warn</item>
@@ -722,6 +727,7 @@
         <item name="ieSurfaceLowest">@color/ie_forest_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_forest_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_forest_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_forest_light_tertiary</item>
         <item name="ieWarn">@color/ie_forest_light_warn</item>
         <item name="ieSwitchOn">@color/ie_forest_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_forest_light_primary</item>
@@ -741,6 +747,7 @@
         <item name="ieGlassFillRaised">@color/ie_ocean_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_ocean_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_ocean_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_ocean_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_ocean_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_ocean_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_ocean_light_log_warn</item>
@@ -769,6 +776,7 @@
         <item name="ieSurfaceLowest">@color/ie_ocean_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_ocean_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_ocean_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_ocean_light_tertiary</item>
         <item name="ieWarn">@color/ie_ocean_light_warn</item>
         <item name="ieSwitchOn">@color/ie_ocean_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_ocean_light_primary</item>
@@ -788,6 +796,7 @@
         <item name="ieGlassFillRaised">@color/ie_porcelain_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_porcelain_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_porcelain_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_porcelain_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_porcelain_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_porcelain_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_porcelain_light_log_warn</item>
@@ -816,6 +825,7 @@
         <item name="ieSurfaceLowest">@color/ie_porcelain_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_porcelain_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_porcelain_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_porcelain_light_tertiary</item>
         <item name="ieWarn">@color/ie_porcelain_light_warn</item>
         <item name="ieSwitchOn">@color/ie_porcelain_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_porcelain_light_primary</item>
@@ -835,6 +845,7 @@
         <item name="ieGlassFillRaised">@color/ie_amber_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_amber_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_amber_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_amber_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_amber_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_amber_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_amber_light_log_warn</item>
@@ -863,6 +874,7 @@
         <item name="ieSurfaceLowest">@color/ie_amber_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_amber_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_amber_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_amber_light_tertiary</item>
         <item name="ieWarn">@color/ie_amber_light_warn</item>
         <item name="ieSwitchOn">@color/ie_amber_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_amber_light_primary</item>
@@ -882,6 +894,7 @@
         <item name="ieGlassFillRaised">@color/ie_slate_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_slate_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_slate_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_slate_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_slate_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_slate_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_slate_light_log_warn</item>
@@ -910,6 +923,7 @@
         <item name="ieSurfaceLowest">@color/ie_slate_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_slate_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_slate_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_slate_light_tertiary</item>
         <item name="ieWarn">@color/ie_slate_light_warn</item>
         <item name="ieSwitchOn">@color/ie_slate_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_slate_light_primary</item>
@@ -929,6 +943,7 @@
         <item name="ieGlassFillRaised">@color/ie_pastel_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_pastel_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_pastel_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_pastel_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_pastel_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_pastel_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_pastel_light_log_warn</item>
@@ -957,6 +972,7 @@
         <item name="ieSurfaceLowest">@color/ie_pastel_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_pastel_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_pastel_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_pastel_light_tertiary</item>
         <item name="ieWarn">@color/ie_pastel_light_warn</item>
         <item name="ieSwitchOn">@color/ie_pastel_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_pastel_light_primary</item>
@@ -976,6 +992,7 @@
         <item name="ieGlassFillRaised">@color/ie_verdant_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_verdant_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_verdant_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_verdant_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_verdant_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_verdant_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_verdant_light_log_warn</item>
@@ -1004,6 +1021,7 @@
         <item name="ieSurfaceLowest">@color/ie_verdant_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_verdant_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_verdant_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_verdant_light_tertiary</item>
         <item name="ieWarn">@color/ie_verdant_light_warn</item>
         <item name="ieSwitchOn">@color/ie_verdant_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_verdant_light_primary</item>
@@ -1023,6 +1041,7 @@
         <item name="ieGlassFillRaised">@color/ie_violet_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_violet_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_violet_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_violet_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_violet_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_violet_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_violet_light_log_warn</item>
@@ -1051,6 +1070,7 @@
         <item name="ieSurfaceLowest">@color/ie_violet_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_violet_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_violet_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_violet_light_tertiary</item>
         <item name="ieWarn">@color/ie_violet_light_warn</item>
         <item name="ieSwitchOn">@color/ie_violet_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_violet_light_primary</item>
@@ -1070,6 +1090,7 @@
         <item name="ieGlassFillRaised">@color/ie_azure_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_azure_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_azure_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_azure_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_azure_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_azure_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_azure_light_log_warn</item>
@@ -1098,6 +1119,7 @@
         <item name="ieSurfaceLowest">@color/ie_azure_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_azure_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_azure_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_azure_light_tertiary</item>
         <item name="ieWarn">@color/ie_azure_light_warn</item>
         <item name="ieSwitchOn">@color/ie_azure_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_azure_light_primary</item>
@@ -1117,6 +1139,7 @@
         <item name="ieGlassFillRaised">@color/ie_emerald_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_emerald_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_emerald_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_emerald_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_emerald_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_emerald_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_emerald_light_log_warn</item>
@@ -1145,6 +1168,7 @@
         <item name="ieSurfaceLowest">@color/ie_emerald_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_emerald_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_emerald_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_emerald_light_tertiary</item>
         <item name="ieWarn">@color/ie_emerald_light_warn</item>
         <item name="ieSwitchOn">@color/ie_emerald_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_emerald_light_primary</item>
@@ -1164,6 +1188,7 @@
         <item name="ieGlassFillRaised">@color/ie_crimson_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_crimson_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_crimson_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_crimson_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_crimson_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_crimson_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_crimson_light_log_warn</item>
@@ -1192,6 +1217,7 @@
         <item name="ieSurfaceLowest">@color/ie_crimson_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_crimson_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_crimson_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_crimson_light_tertiary</item>
         <item name="ieWarn">@color/ie_crimson_light_warn</item>
         <item name="ieSwitchOn">@color/ie_crimson_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_crimson_light_primary</item>
@@ -1211,6 +1237,7 @@
         <item name="ieGlassFillRaised">@color/ie_rose_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_rose_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_rose_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_rose_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_rose_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_rose_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_rose_light_log_warn</item>
@@ -1239,6 +1266,7 @@
         <item name="ieSurfaceLowest">@color/ie_rose_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_rose_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_rose_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_rose_light_tertiary</item>
         <item name="ieWarn">@color/ie_rose_light_warn</item>
         <item name="ieSwitchOn">@color/ie_rose_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_rose_light_primary</item>
@@ -1258,6 +1286,7 @@
         <item name="ieGlassFillRaised">@color/ie_mauve_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_mauve_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_mauve_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_mauve_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_mauve_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_mauve_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_mauve_light_log_warn</item>
@@ -1286,6 +1315,7 @@
         <item name="ieSurfaceLowest">@color/ie_mauve_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_mauve_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_mauve_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_mauve_light_tertiary</item>
         <item name="ieWarn">@color/ie_mauve_light_warn</item>
         <item name="ieSwitchOn">@color/ie_mauve_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_mauve_light_primary</item>
@@ -1305,6 +1335,7 @@
         <item name="ieGlassFillRaised">@color/ie_teal_light_glass_fill_raised</item>
         <item name="ieGlassIndicator">@color/ie_teal_light_glass_indicator</item>
         <item name="ieGlassOutline">@color/ie_teal_light_glass_outline</item>
+        <item name="ieGlassRim">@color/ie_teal_light_glass_rim</item>
         <item name="ieIconTile">@color/ie_teal_light_icon_tile</item>
         <item name="ieLogOk">@color/ie_teal_light_log_ok</item>
         <item name="ieLogWarn">@color/ie_teal_light_log_warn</item>
@@ -1333,6 +1364,7 @@
         <item name="ieSurfaceLowest">@color/ie_teal_light_surface_lowest</item>
         <item name="ieSurfaceVariant">@color/ie_teal_light_surface_variant</item>
         <item name="ieSwitchTrackOff">@color/ie_teal_light_switch_track_off</item>
+        <item name="ieTertiary">@color/ie_teal_light_tertiary</item>
         <item name="ieWarn">@color/ie_teal_light_warn</item>
         <item name="ieSwitchOn">@color/ie_teal_light_primary</item>
         <item name="ieOnAccentTile">@color/ie_teal_light_primary</item>
