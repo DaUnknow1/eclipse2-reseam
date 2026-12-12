@@ -206,6 +206,16 @@ public class UIHookManager {
             ModuleLog.line("(InstaEclipse): ❌ main onResume hook failed: " + t);
         }
 
+        try {
+            LifecycleHookUtil.hookAfter(classLoader, INSTAGRAM_MAIN_ACTIVITY, "onDestroy",
+                    (activity, param) -> {
+                        // Static field: never keep a destroyed activity alive.
+                        if (currentActivity == activity) currentActivity = null;
+                    });
+        } catch (Throwable t) {
+            ModuleLog.line("(InstaEclipse): ❌ main onDestroy hook failed: " + t);
+        }
+
         // Hook getBottomSheetNavigator - Instagram Main
         BottomSheetHookUtil.hookBottomSheetNavigator(Module.dexKitBridge);
 

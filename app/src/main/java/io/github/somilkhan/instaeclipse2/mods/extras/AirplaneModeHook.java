@@ -73,7 +73,18 @@ public class AirplaneModeHook {
             XposedBridge.hookAllMethods(handler, "onRealtimeEvent", new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if (FeatureFlags.airplaneMode) param.setResult(null);
+                    if (!FeatureFlags.airplaneMode) return;
+                    // setResult(null) on a primitive-returning overload would throw
+                    // (unboxing NPE) or corrupt the value: return a neutral default.
+                    Class<?> rt = param.method instanceof java.lang.reflect.Method m
+                            ? m.getReturnType() : void.class;
+                    if (rt == void.class) return;
+                    if (rt == boolean.class) param.setResult(false);
+                    else if (rt == int.class) param.setResult(0);
+                    else if (rt == long.class) param.setResult(0L);
+                    else if (rt == float.class) param.setResult(0f);
+                    else if (rt == double.class) param.setResult(0d);
+                    else param.setResult(null);
                 }
             });
         } catch (Throwable t) {
