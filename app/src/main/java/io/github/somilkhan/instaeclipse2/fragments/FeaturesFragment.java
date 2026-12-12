@@ -1345,7 +1345,7 @@ public class FeaturesFragment extends Fragment {
     // MENU BUILDING HELPERS
     // =========================================================
 
-    private static final long MENU_ANIM_MS = 260;
+    private static final long MENU_ANIM_MS = 420;
 
     private void showMenu(String title, List<Object> definitions) {
         showMenu(title, definitions, true, -1, 0);
@@ -1408,7 +1408,7 @@ public class FeaturesFragment extends Fragment {
             // content sliding up from below read as uncomfortable/weird.
             TransitionManager.beginDelayedTransition(fragmentView.findViewById(R.id.top_bar),
                     new AutoTransition().setDuration(Motion.scaledDuration(MENU_ANIM_MS))
-                            .setInterpolator(Motion.EMPHASIZED));
+                            .setInterpolator(Motion.SPRING_SOFT));
         }
 
         tvHeaderTitle.setText(title);
@@ -1421,6 +1421,7 @@ public class FeaturesFragment extends Fragment {
         if (!animate) {
             recyclerFeatures.animate().cancel();
             recyclerFeatures.setAlpha(1f);
+            recyclerFeatures.setTranslationY(0f);
             recyclerFeatures.setTranslationX(0f);
             adapter.setItems(displayList);
             applyScrollRestore(restoreFirst, restoreTop);
@@ -1428,13 +1429,13 @@ public class FeaturesFragment extends Fragment {
             return;
         }
 
-        // Push/pop direction: sub-menus slide in from the end, Back slides in from
-        // the start, both with the cross-fade (the header transition above matches).
+        // Prototype screenIn: fade + 10px rise, 420ms spring-soft. Push comes
+        // from below, Back from above so the direction still reads.
         boolean back = "main".equals(currentMenu);
-        float offset = (back ? -1f : 1f) * 18f * getResources().getDisplayMetrics().density;
+        float offset = (back ? -1f : 1f) * 10f * getResources().getDisplayMetrics().density;
         recyclerFeatures.animate().cancel();
         recyclerFeatures.setAlpha(0f);
-        recyclerFeatures.setTranslationX(offset);
+        recyclerFeatures.setTranslationY(offset);
         adapter.setItems(displayList);
         applyScrollRestore(restoreFirst, restoreTop);
         if (restoreFirst >= 0) {
@@ -1447,9 +1448,9 @@ public class FeaturesFragment extends Fragment {
         }
         recyclerFeatures.animate()
                 .alpha(1f)
-                .translationX(0f)
+                .translationY(0f)
                 .setDuration(Motion.scaledDuration(MENU_ANIM_MS))
-                .setInterpolator(Motion.EMPHASIZED)
+                .setInterpolator(Motion.SPRING_SOFT)
                 .start();
     }
 
