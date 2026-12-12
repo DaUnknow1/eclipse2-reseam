@@ -41,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ellipsize="end"
-                android:maxLines="2"
+                android:maxLines="1"
                 android:textAppearance="?attr/textAppearanceBodyLarge"
                 android:textColor="?attr/colorOnSurface" />
 
@@ -62,7 +62,7 @@
         <ImageView
             android:id="@+id/iv_scene"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/glass_sticker_height"
+            android:layout_height="@dimen/glass_tile_scene_view_height"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="@dimen/glass_tile_scene_margin_top"
             android:contentDescription="@null"

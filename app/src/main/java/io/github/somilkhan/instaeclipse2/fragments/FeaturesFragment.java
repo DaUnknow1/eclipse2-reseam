@@ -1411,13 +1411,20 @@ public class FeaturesFragment extends Fragment {
         if (!animate) {
             recyclerFeatures.animate().cancel();
             recyclerFeatures.setAlpha(1f);
+            recyclerFeatures.setTranslationX(0f);
             adapter.setItems(displayList);
             applyScrollRestore(restoreFirst, restoreTop);
             syncChromeToTop();
             return;
         }
 
+        // Push/pop direction: sub-menus slide in from the end, Back slides in from
+        // the start, both with the cross-fade (the header transition above matches).
+        boolean back = "main".equals(currentMenu);
+        float offset = (back ? -1f : 1f) * 18f * getResources().getDisplayMetrics().density;
+        recyclerFeatures.animate().cancel();
         recyclerFeatures.setAlpha(0f);
+        recyclerFeatures.setTranslationX(offset);
         adapter.setItems(displayList);
         applyScrollRestore(restoreFirst, restoreTop);
         if (restoreFirst >= 0) {
@@ -1430,6 +1437,7 @@ public class FeaturesFragment extends Fragment {
         }
         recyclerFeatures.animate()
                 .alpha(1f)
+                .translationX(0f)
                 .setDuration(Motion.scaledDuration(MENU_ANIM_MS))
                 .setInterpolator(Motion.EMPHASIZED)
                 .start();
