@@ -871,7 +871,6 @@ Stay on this screen until it finishes.</string>
     <string name="menu_desc_foldable">Layouts for foldables and tablets</string>
     <string name="menu_desc_app">Accounts, notifications and pacing</string>
     <string name="menu_desc_dev">Instagram developer and test options</string>
-    <string name="menu_desc_hook_health">Which features attached on this Instagram</string>
     <string name="menu_desc_restart">Restart Instagram to apply changes</string>
     <string name="menu_desc_clear_cache">Free space used by Instagram\'s cache</string>
     <string name="menu_desc_auto_clear_cache">Clear the cache when it grows too big</string>

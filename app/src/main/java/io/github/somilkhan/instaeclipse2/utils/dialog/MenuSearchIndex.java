@@ -20,7 +20,6 @@ final class MenuSearchIndex {
         {"showFeedOptions", R.drawable.ic_sparkle, R.string.menu_feed},
         {"showGhostOptions", R.drawable.ic_eye, R.string.ig_dialog_menu_ghost_settings},
         {"showHideChatsOptions", R.drawable.ic_eye_off, R.string.ig_hide_chats_title},
-        {"showHookHealth", R.drawable.ic_ui_shield, R.string.hook_health_title},
         {"showLikesCommentsOptions", R.drawable.ic_heart, R.string.menu_likes_comments},
         {"showLocationOptions", R.drawable.ic_pin, R.string.ig_dialog_menu_location},
         {"showLockOptions", R.drawable.ic_shield, R.string.ig_dialog_misc_lock_section},

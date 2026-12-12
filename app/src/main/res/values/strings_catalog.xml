@@ -78,18 +78,6 @@
     <string name="ig_dialog_dev_open_ig">Open Instagram developer options</string>
     <string name="ig_dialog_dev_open_ig_needs_dev">Turn on Developer mode above, then restart Instagram. After that this opens Instagram\'s own developer settings. The first time, Instagram may need a moment to download that screen.</string>
 
-    <string name="hook_health_title">Hook health</string>
-    <string name="hook_health_state">Status</string>
-    <string name="hook_health_ok">All features loading normally</string>
-    <string name="hook_health_some_paused">Some features are paused after crashes</string>
-    <string name="hook_health_n_paused">%1$d paused after crashes</string>
-    <string name="hook_health_safe_mode">Safe mode: Instagram crashed 3 times right after starting, so only Eclipse\'s menu loads</string>
-    <string name="hook_health_exit_safe_mode">Leave safe mode and restart Instagram</string>
-    <string name="hook_health_paused">Paused features</string>
-    <string name="hook_health_none">None</string>
-    <string name="hook_health_retry">Try paused features again and restart Instagram</string>
-    <string name="hook_health_slowest">Slowest to load (total %1$d ms)</string>
-    <string name="hook_health_hint">A feature that crashes Instagram twice is paused so the app stays usable. A new Instagram or Eclipse version clears this list.</string>
     <string name="cat_hide_feed_follow_button">Hide Follow buttons in the feed</string>
     <string name="cat_hide_feed_follow_button_s">Removes the Follow and Subscribe buttons from post headers.</string>
     <string name="cat_hide_feed_like_button">Hide the Like button in the feed</string>

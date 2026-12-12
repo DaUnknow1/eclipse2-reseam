@@ -18,7 +18,7 @@ public final class MenuDescriptions {
             "discover", "story_organizer", "instants",
             "downloader", "postmenu", "quality", "history", "media_center", "analyzer",
             "theme", "distract", "foldable",
-            "app", "dev", "hook_health", "restart", "clear_cache", "auto_clear_cache"};
+            "app", "dev", "restart", "clear_cache", "auto_clear_cache"};
 
     /** The description string resource for {@code key}, or 0 when it has none. */
     public static int of(String key) {
@@ -56,7 +56,6 @@ public final class MenuDescriptions {
             case "foldable": return R.string.menu_desc_foldable;
             case "app": return R.string.menu_desc_app;
             case "dev": return R.string.menu_desc_dev;
-            case "hook_health": return R.string.menu_desc_hook_health;
             case "restart": return R.string.menu_desc_restart;
             case "clear_cache": return R.string.menu_desc_clear_cache;
             case "auto_clear_cache": return R.string.menu_desc_auto_clear_cache;
