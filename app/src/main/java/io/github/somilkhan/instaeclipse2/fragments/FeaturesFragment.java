@@ -1511,11 +1511,14 @@ public class FeaturesFragment extends Fragment {
         float w = content.getWidth();
         // Both layers move: the panel travels a full width, the screen behind it
         // a third of the way (iOS-style parallax), so open and back are mirror images.
+        // Owner's direction: everything moves leftwards. Open pushes the main menu
+        // out to the left while the sub-menu follows in from the right; Back keeps
+        // moving the same way (sub-menu exits left, main returns from the right).
         android.animation.ObjectAnimator panelAnim = back
-                ? android.animation.ObjectAnimator.ofFloat(overlay, View.TRANSLATION_X, 0f, w)
+                ? android.animation.ObjectAnimator.ofFloat(overlay, View.TRANSLATION_X, 0f, -w)
                 : android.animation.ObjectAnimator.ofFloat(content, View.TRANSLATION_X, w, 0f);
         android.animation.ObjectAnimator underAnim = back
-                ? android.animation.ObjectAnimator.ofFloat(content, View.TRANSLATION_X, -w * 0.3f, 0f)
+                ? android.animation.ObjectAnimator.ofFloat(content, View.TRANSLATION_X, w * 0.3f, 0f)
                 : android.animation.ObjectAnimator.ofFloat(overlay, View.TRANSLATION_X, 0f, -w * 0.3f);
         android.animation.AnimatorSet set = new android.animation.AnimatorSet();
         set.playTogether(panelAnim, underAnim);
@@ -1525,7 +1528,7 @@ public class FeaturesFragment extends Fragment {
             @Override public void onAnimationEnd(android.animation.Animator a) { cleanupPanel(overlay); }
             @Override public void onAnimationCancel(android.animation.Animator a) { cleanupPanel(overlay); }
         });
-        if (back) content.setTranslationX(-w * 0.3f);
+        if (back) content.setTranslationX(w * 0.3f);
         // The fragment itself has no background (it normally shows the activity's).
         // While it slides it must be opaque, or the old screen ghosts through it.
         panelOriginalBackground = content.getBackground();
@@ -1587,7 +1590,7 @@ public class FeaturesFragment extends Fragment {
         if (tvHeaderTitle.getContext().getTheme().resolveAttribute(attr, tv, true) && tv.resourceId != 0) {
             tvHeaderTitle.setTextAppearance(tv.resourceId);
         }
-        if (!main) tvHeaderTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 34f);
+        if (!main) tvHeaderTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 32f);
         tvHeaderTitle.setMaxLines(main ? 1 : 2);
         tvHeaderTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
     }

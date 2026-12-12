@@ -186,13 +186,16 @@ public final class TabReveal {
                 page.setScaleX(s);
                 page.setScaleY(s);
                 ring.set(r[0], t);
+                // Fade the light ring out before the wave leaves the screen: at the
+                // very end it is a full-screen glass frame that lingers for a tick.
+                ring.setAlpha(t > 0.85f ? Math.max(0f, (1f - t) / 0.15f) : 1f);
                 // Fuerza de la ola: plena casi todo el recorrido y se calma al final.
                 float force = 1f - t * t * t;
                 try {
                 if (effectsEnabled[0] && rimEffect != null) {
                     rim.setFloatUniform("radius", r[0]);
                     rim.setFloatUniform("amount", 26f * dp * force);
-                    page.setRenderEffect(rimEffect);
+                    page.setRenderEffect(t >= 0.97f ? null : rimEffect);
                 }
                 for (View o : old) {
                     float k = 1f - 0.08f * t;
@@ -219,7 +222,7 @@ public final class TabReveal {
                             }
                             e = chained;
                         }
-                        o.setRenderEffect(e);
+                        o.setRenderEffect(t >= 0.97f ? null : e);
                     }
                 }
                 } catch (RuntimeException | LinkageError unsupportedEffect) {
