@@ -1035,7 +1035,16 @@ public class GlassNavPill extends View {
             } else {
                 textPaint.setColor(color);
                 String label = tabs.get(i).label;
+                float baseSize = textPaint.getTextSize();
+                float maxW = segment - 8f * density;
+                float textW = textPaint.measureText(label);
+                // Never let a long label (translation, font scale) spill into the
+                // neighbouring tab: shrink just this label down to a 9dp floor.
+                if (textW > maxW && textW > 0f) {
+                    textPaint.setTextSize(Math.max(9f * density, baseSize * maxW / textW));
+                }
                 canvas.drawText(label, 0, label.length(), centerX, baseline, textPaint);
+                textPaint.setTextSize(baseSize);
             }
             drawBadge(canvas, tabs.get(i), centerX, scaledTop, scaledSize);
         }

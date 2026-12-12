@@ -445,6 +445,18 @@ public class AppearanceActivity extends AppCompatActivity {
         toggle.setContentDescription(title);
         toggle.setOnCheckedChangeListener((button, isChecked) -> onChange.onChange(isChecked));
         row.addView(toggle);
+        // The whole row is a target, like the radio rows; the switch stays the
+        // accessibility node so TalkBack keeps its on/off state.
+        if (enabled) {
+            row.setClickable(true);
+            if (row.getBackground() == null) {
+                android.util.TypedValue ripple = new android.util.TypedValue();
+                if (ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true)) {
+                    row.setBackgroundResource(ripple.resourceId);
+                }
+            }
+            row.setOnClickListener(v -> toggle.setChecked(!toggle.isChecked()));
+        }
         return row;
     }
 

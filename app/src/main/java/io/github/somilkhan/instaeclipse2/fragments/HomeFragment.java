@@ -877,6 +877,8 @@ public class HomeFragment extends Fragment {
         LayoutInflater darkInflater = LayoutInflater.from(requireContext()).cloneInContext(paletteCtx);
         v6Root = darkInflater.inflate(R.layout.fragment_home_glass_v6, content, false);
         content.addView(v6Root);
+        View v6Title = v6Root.findViewById(R.id.glass_v6_title);
+        if (v6Title != null) v6Title.setTag("ie_large_title");
 
         v6IgLabel = v6Root.findViewById(R.id.glass_v6_ig_label);
         v6VersionMajor = v6Root.findViewById(R.id.glass_v6_version_major);
