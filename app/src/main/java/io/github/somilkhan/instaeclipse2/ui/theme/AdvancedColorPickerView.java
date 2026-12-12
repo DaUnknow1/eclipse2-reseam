@@ -121,26 +121,45 @@ public class AdvancedColorPickerView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
-        if (event.getAction() != MotionEvent.ACTION_DOWN && event.getAction() != MotionEvent.ACTION_MOVE) {
-            return super.onTouchEvent(event);
-        }
         float x = event.getX();
         float y = event.getY();
-        if (hueRect.contains(x, y)) {
-            hue = clamp01((x - hueRect.left) / hueRect.width()) * 360.0f;
-            updateShaders();
-            notifyChanged();
-            invalidate();
-            return true;
-        }
-        if (svRect.contains(x, y)) {
-            saturation = clamp01((x - svRect.left) / svRect.width());
-            value = 1.0f - clamp01((y - svRect.top) / svRect.height());
-            notifyChanged();
-            invalidate();
-            return true;
+        boolean inside = hueRect.contains(x, y) || svRect.contains(x, y);
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                // Keep the enclosing dialog/scroll from stealing vertical drags.
+                if (inside && getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+                // fall through: a down also sets the colour under the finger
+            case MotionEvent.ACTION_MOVE:
+                if (hueRect.contains(x, y)) {
+                    hue = clamp01((x - hueRect.left) / hueRect.width()) * 360.0f;
+                    updateShaders();
+                    notifyChanged();
+                    invalidate();
+                    return true;
+                }
+                if (svRect.contains(x, y)) {
+                    saturation = clamp01((x - svRect.left) / svRect.width());
+                    value = 1.0f - clamp01((y - svRect.top) / svRect.height());
+                    notifyChanged();
+                    invalidate();
+                    return true;
+                }
+                break;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+                if (inside) {
+                    performClick();
+                    return true;
+                }
+                break;
         }
         return super.onTouchEvent(event);
+    }
+
+    @Override
+    public boolean performClick() {
+        return super.performClick();
     }
 
     private void notifyChanged() {
