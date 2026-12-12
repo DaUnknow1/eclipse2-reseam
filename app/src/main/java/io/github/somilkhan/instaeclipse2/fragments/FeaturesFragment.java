@@ -77,6 +77,8 @@ public class FeaturesFragment extends Fragment {
     private FeatureAdapter adapter;
     private TextView tvHeaderTitle;
     private TextView tvHeaderSubtitle;
+    /** Description of the category row that opened the current sub-menu. */
+    private String detailDesc;
     private android.widget.ImageView ivHeaderScene;
     private ImageButton btnBack;
     private ExtendedFloatingActionButton fabSave;
@@ -951,6 +953,11 @@ public class FeaturesFragment extends Fragment {
                 if (item.type == FeatureItem.TYPE_CLICKABLE) {
                     itemHolder.swToggle.setVisibility(View.GONE);
                     itemHolder.itemView.setOnClickListener(v -> {
+                        // The detail header repeats the description of the row we came from.
+                        // Row subtitles end with "· Off"/"· N on": drop that suffix.
+                        String sub = item.subtitle;
+                        int sep = sub != null ? sub.lastIndexOf(" \u00b7 ") : -1;
+                        detailDesc = sep > 0 ? sub.substring(0, sep) : sub;
                         if (item.onClick != null) item.onClick.run();
                     });
                 } else {
@@ -1606,6 +1613,7 @@ public class FeaturesFragment extends Fragment {
     private void bindHeaderDetail(boolean isMain, java.util.List<FeatureItem> items) {
         if (tvHeaderSubtitle != null) {
             if (isMain) {
+                detailDesc = null;
                 tvHeaderSubtitle.setVisibility(View.GONE);
             } else {
                 int total = 0, on = 0;
@@ -1614,7 +1622,13 @@ public class FeaturesFragment extends Fragment {
                     total++;
                     if (getCurrentState(item.prefKey)) on++;
                 }
-                tvHeaderSubtitle.setText(getString(R.string.features_header_summary, total, on));
+                if (detailDesc != null && !detailDesc.isEmpty()) {
+                    tvHeaderSubtitle.setText(on > 0
+                            ? getString(R.string.features_header_summary_desc, detailDesc, on)
+                            : getString(R.string.features_header_summary_desc_off, detailDesc));
+                } else {
+                    tvHeaderSubtitle.setText(getString(R.string.features_header_summary, total, on));
+                }
                 tvHeaderSubtitle.setVisibility(View.VISIBLE);
             }
         }
