@@ -520,7 +520,6 @@ public class DialogUtils {
             case "showThemeOptions": return "theme";
             case "showDistractionOptions": return "distract";
             case "showAppOptions": return "app";
-            case "showHookHealth": return "hook_health";
             case "showRestartSection": return "restart";
             case "showClearCacheSection": return "clear_cache";
             case "showAutoClearCacheSection": return "auto_clear_cache";
@@ -545,7 +544,6 @@ public class DialogUtils {
             case "showGesturesOptions": showGesturesOptions(context); break;
             case "showGhostOptions": showGhostOptions(context); break;
             case "showHideChatsOptions": showHideChatsOptions(context); break;
-            case "showHookHealth": showHookHealth(context); break;
             case "showLikesCommentsOptions": showLikesCommentsOptions(context); break;
             case "showLocationOptions": showLocationOptions(context); break;
             case "showLockOptions": showLockOptions(context); break;
@@ -620,7 +618,6 @@ public class DialogUtils {
         mainLayout.addView(sectionHeader(context, I18n.t(context, R.string.cat_group_eclipse)));
         LinearLayout eclipse = createGroupCard(context, true);
         eclipse.addView(createMenuRow(context, R.drawable.ic_settings_gear, I18n.t(context, R.string.menu_app), A_TOOLS, () -> showAppOptions(context), onCount(context, "unlimitedAccounts", "fixNotificationRegistration", "showFeatureToasts", "safePacing"), "app"));
-        eclipse.addView(withNew(context, createMenuRow(context, R.drawable.ic_ui_shield, I18n.t(context, R.string.hook_health_title), A_TOOLS, () -> showHookHealth(context), hookHealthSummary(context), "hook_health"), true));
         eclipse.addView(createMenuRow(context, R.drawable.ic_restart, I18n.t(context, R.string.ig_dialog_menu_restart), A_TOOLS, () -> showRestartSection(context), null, "restart"));
         eclipse.addView(createMenuRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_dialog_clear_cache), A_TOOLS, () -> showClearCacheSection(context), null, "clear_cache"));
         eclipse.addView(createMenuRow(context, R.drawable.ic_timer, I18n.t(context, R.string.ig_dialog_section_auto_clear_cache), A_TOOLS, () -> showAutoClearCacheSection(context), null, "auto_clear_cache"));
@@ -2876,46 +2873,6 @@ public class DialogUtils {
         return n;
     }
 
-    /** Hook health: safe mode, quarantined hooks and the slowest installs of this start. */
-    private static void showHookHealth(Context context) {
-        LinearLayout layout = createSwitchLayout(context);
-        boolean safe = io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.isSafeMode();
-        java.util.Map<String, String> q = io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.quarantined();
-        layout.addView(createInfoSection(context, I18n.t(context, R.string.hook_health_state),
-                I18n.t(context, safe ? R.string.hook_health_safe_mode : q.isEmpty() ? R.string.hook_health_ok : R.string.hook_health_some_paused)));
-        if (safe) {
-            layout.addView(cardOf(context, createActionRow(context, R.drawable.ic_restart, I18n.t(context, R.string.hook_health_exit_safe_mode), A_TOOLS, v -> {
-                io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.exitSafeMode();
-                showRestartSection(context);
-            })));
-        }
-        StringBuilder paused = new StringBuilder();
-        for (java.util.Map.Entry<String, String> e : q.entrySet()) {
-            if (paused.length() > 0) paused.append('\n');
-            paused.append(e.getKey()).append(" — ").append(e.getValue());
-        }
-        layout.addView(createInfoSection(context, I18n.t(context, R.string.hook_health_paused),
-                paused.length() == 0 ? I18n.t(context, R.string.hook_health_none) : paused.toString()));
-        if (!q.isEmpty()) {
-            layout.addView(cardOf(context, createActionRow(context, R.drawable.ic_restart, I18n.t(context, R.string.hook_health_retry), A_TOOLS, v -> {
-                io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.resetQuarantine();
-                showRestartSection(context);
-            })));
-        }
-        java.util.List<String> slow = io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.slowest(8);
-        layout.addView(createInfoSection(context, I18n.t(context, R.string.hook_health_slowest,
-                        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.totalInstallMs()),
-                slow.isEmpty() ? I18n.t(context, R.string.hook_health_none) : android.text.TextUtils.join("\n", slow)));
-        layout.addView(createInfoSection(context, "", I18n.t(context, R.string.hook_health_hint)));
-        showSectionDialog(context, I18n.t(context, R.string.hook_health_title), layout, () -> {});
-    }
-
-    private static String hookHealthSummary(Context context) {
-        if (io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.isSafeMode()) return I18n.t(context, R.string.hook_health_safe_mode);
-        int n = io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.quarantined().size();
-        return n == 0 ? I18n.t(context, R.string.hook_health_ok) : I18n.t(context, R.string.hook_health_n_paused, n);
-    }
-
     /** Gestures: pull to refresh, tab swipes, Home re-tap and Back, zoom, previews. */
     /** One catalog section as its own screen, with optional action rows (open a viewer, ...) on top. */
     public static void showCatalogSection(Context context, String section, String accentHex, View... top) {
@@ -4155,10 +4112,14 @@ public class DialogUtils {
 
     private static void showSectionDialog(Context context, String title, LinearLayout contentLayout, Runnable onSave) {
         AlertDialog toDismiss = null, toHide = null;
+        String prevSectionTitle = currentSectionTitle;
+        String prevMenu = currentMenu;
+        boolean pushed = false;
         if (currentDialog != null) {
             if (currentSectionTitle != null && !currentSectionTitle.equals(title) && currentDialog.isShowing()) {
                 toHide = currentDialog; // opened from another section: keep it to come back to
                 sectionStack.push(new Object[]{currentDialog, currentSectionTitle, currentMenu});
+                pushed = true;
             } else {
                 if (currentSectionTitle == null) {
                     ScrollView sv = mainScroll.get();
@@ -4206,11 +4167,30 @@ public class DialogUtils {
             Object[] parent = sectionStack.poll();
             if (parent != null) {
                 AlertDialog leaving = currentDialog;
+                String leavingSectionTitle = currentSectionTitle;
+                String leavingMenu = currentMenu;
                 currentDialog = (AlertDialog) parent[0];
                 currentSectionTitle = (String) parent[1];
                 currentMenu = parent.length > 2 ? (String) parent[2] : null;
-                currentDialog.show();
-                if (leaving != null) { try { leaving.dismiss(); } catch (Exception ignored) {} }
+                if (!showPage(currentDialog)) {
+                    // Parent page is dead (showPage dismissed it and cleared currentDialog):
+                    // drop its state as one triple, then restore the page we were leaving,
+                    // which is still showing because it is dismissed only after a successful pop.
+                    // The dead parent entry stays popped; it is never re-pushed.
+                    currentDialog = null;
+                    currentSectionTitle = null;
+                    currentMenu = null;
+                    if (leaving != null) {
+                        currentDialog = leaving;
+                        currentSectionTitle = leavingSectionTitle;
+                        currentMenu = leavingMenu;
+                        if (!leaving.isShowing() && !showPage(leaving)) {
+                            currentDialog = null;
+                            currentSectionTitle = null;
+                            currentMenu = null;
+                        }
+                    }
+                } else if (leaving != null) { try { leaving.dismiss(); } catch (Exception ignored) {} }
             } else {
                 currentSectionTitle = null;
                 showEclipseOptionsDialog(context);
@@ -4284,7 +4264,28 @@ public class DialogUtils {
             return true;
         });
         if (!showPage(currentDialog)) {
+            // New section is dead (showPage dismissed it and cleared currentDialog): drop its
+            // state as one triple, pop the entry just pushed for toHide, then restore the
+            // previous page, which is still showing because hide()/dismiss() run only after
+            // a successful show below.
+            currentDialog = null;
             currentSectionTitle = null;
+            currentMenu = null;
+            if (pushed) {
+                Object[] top = sectionStack.peek();
+                if (top != null && top[0] == toHide) sectionStack.poll();
+            }
+            AlertDialog restore = toHide != null ? toHide : toDismiss;
+            if (restore != null) {
+                currentDialog = restore;
+                currentSectionTitle = prevSectionTitle;
+                currentMenu = prevMenu;
+                if (!restore.isShowing() && !showPage(restore)) {
+                    currentDialog = null;
+                    currentSectionTitle = null;
+                    currentMenu = null;
+                }
+            }
             return;
         }
         // Swap after the new page is up, so opening a section never flashes the app behind it.
@@ -4672,6 +4673,13 @@ public class DialogUtils {
     /** Full-page window (main menu and section pages): fills the screen, content below the status bar. */
     /** Shows a menu page; a failure must never leave the static menu state on a dead dialog. */
     private static boolean showPage(AlertDialog dialog) {
+        if (dialog == null) return false;
+        if (isHostGone(dialog)) {
+            try { dialog.dismiss(); } catch (Throwable ignored) { }
+            android.util.Log.e("Eclipse2", "menu page not shown: host activity finishing/destroyed");
+            if (currentDialog == dialog) currentDialog = null;
+            return false;
+        }
         try {
             dialog.show();
             return true;
@@ -4679,6 +4687,21 @@ public class DialogUtils {
             try { dialog.dismiss(); } catch (Throwable ignored) { }
             android.util.Log.e("Eclipse2", "menu page failed to show", t);
             if (currentDialog == dialog) currentDialog = null;
+            return false;
+        }
+    }
+
+    /** True when the Activity hosting {@code dialog} is finishing/destroyed, so show() would throw. */
+    private static boolean isHostGone(AlertDialog dialog) {
+        try {
+            Activity host = dialog.getOwnerActivity();
+            Context ctx = host == null ? dialog.getContext() : null;
+            while (host == null && ctx instanceof android.content.ContextWrapper) {
+                if (ctx instanceof Activity) { host = (Activity) ctx; break; }
+                ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
+            }
+            return host != null && (host.isFinishing() || host.isDestroyed());
+        } catch (Throwable t) {
             return false;
         }
     }
