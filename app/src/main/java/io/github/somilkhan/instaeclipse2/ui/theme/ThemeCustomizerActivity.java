@@ -85,6 +85,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_theme_customizer);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applySystemBars(this);
 
         MaterialToolbar toolbar = findViewById(R.id.theme_toolbar);
         findViewById(R.id.theme_back).setOnClickListener(v -> finish());

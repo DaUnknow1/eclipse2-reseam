@@ -108,6 +108,7 @@ public class LocationPickerActivity extends AppCompatActivity {
 
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_location_picker);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applySystemBars(this);
         applyEdgeToEdgeInsets();
 
         map = findViewById(R.id.map);

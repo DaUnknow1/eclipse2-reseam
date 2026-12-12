@@ -52,6 +52,7 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
         io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_update_manager);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applySystemBars(this);
         installed = findViewById(R.id.update_installed);
         latest = findViewById(R.id.update_latest);
         status = findViewById(R.id.update_status);

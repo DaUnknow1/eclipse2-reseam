@@ -138,6 +138,17 @@ public final class Appearance {
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
+    /** Light or dark system-bar icons to match the effective theme. Every activity calls this. */
+    public static void applySystemBars(@NonNull Activity activity) {
+        boolean night = isNight(activity);
+        androidx.core.view.WindowCompat.getInsetsController(activity.getWindow(),
+                        activity.getWindow().getDecorView())
+                .setAppearanceLightStatusBars(!night);
+        androidx.core.view.WindowCompat.getInsetsController(activity.getWindow(),
+                        activity.getWindow().getDecorView())
+                .setAppearanceLightNavigationBars(!night);
+    }
+
     /**
      * Intentionally a no-op (kept as the call-site hook for activities).
      * Light/Dark is driven purely by theme overlays selected via

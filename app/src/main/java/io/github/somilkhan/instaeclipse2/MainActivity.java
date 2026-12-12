@@ -264,9 +264,7 @@ public class MainActivity extends AppCompatActivity {
                     ? Appearance.ThemeMode.LIGHT : Appearance.ThemeMode.DARK);
             recreate();
         });
-        boolean night = Appearance.isNight(this);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(!night);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightNavigationBars(!night);
+        Appearance.applySystemBars(this);
         Appearance.applyStatusBarVisibility(this);
         edge = io.github.somilkhan.instaeclipse2.ui.glass.ScrollEdgeEffect.install(
                 findViewById(R.id.content_stage), fragmentContainer);

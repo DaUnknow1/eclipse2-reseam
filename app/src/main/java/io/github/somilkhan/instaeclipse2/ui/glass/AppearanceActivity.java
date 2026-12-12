@@ -79,12 +79,8 @@ public class AppearanceActivity extends AppCompatActivity {
         restoredScrollY = 0;
         setTheme(R.style.Theme_InstaEclipse);
         Appearance.apply(this);
-        boolean night = Appearance.isNight(this);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                .setAppearanceLightStatusBars(!night);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-                .setAppearanceLightNavigationBars(!night);
         setContentView(R.layout.activity_appearance);
+        Appearance.applySystemBars(this);
 
         findViewById(R.id.appearance_back).setOnClickListener(v -> finish());
         View root = findViewById(R.id.appearance_root);
