@@ -1611,34 +1611,68 @@ public class FeaturesFragment extends Fragment {
      * main menu keeps just the display title.
      */
     private void bindHeaderDetail(boolean isMain, java.util.List<FeatureItem> items) {
-        if (tvHeaderSubtitle != null) {
-            if (isMain) {
-                detailDesc = null;
-                tvHeaderSubtitle.setVisibility(View.GONE);
-            } else {
-                int total = 0, on = 0;
-                for (FeatureItem item : items) {
-                    if (item.prefKey == null || item.type != FeatureItem.TYPE_SWITCH) continue;
-                    total++;
-                    if (getCurrentState(item.prefKey)) on++;
-                }
-                if (detailDesc != null && !detailDesc.isEmpty()) {
-                    tvHeaderSubtitle.setText(on > 0
-                            ? getString(R.string.features_header_summary_desc, detailDesc, on)
-                            : getString(R.string.features_header_summary_desc_off, detailDesc));
-                } else {
-                    tvHeaderSubtitle.setText(getString(R.string.features_header_summary, total, on));
-                }
-                tvHeaderSubtitle.setVisibility(View.VISIBLE);
-            }
-        }
+        bindHeaderSummary(isMain, items);
         bindHeaderScene(isMain);
-        if (!isMain && ivHeaderScene != null) {
+        if (!isMain && tvHeaderSubtitle != null) {
             // Loaders call showMenu() and only then set currentMenu, so the first
             // bind sees the previous menu: re-bind once the loader has finished.
-            ivHeaderScene.post(() -> {
-                if (isAdded() && ivHeaderScene != null) bindHeaderScene(false);
+            tvHeaderSubtitle.post(() -> {
+                if (isAdded()) bindHeaderSummary(false, items);
             });
+        }
+    }
+
+    private void bindHeaderSummary(boolean isMain, java.util.List<FeatureItem> items) {
+        if (tvHeaderSubtitle == null) return;
+        if (isMain) {
+            detailDesc = null;
+            tvHeaderSubtitle.setVisibility(View.GONE);
+            return;
+        }
+        int total = 0, on = 0;
+        for (FeatureItem item : items) {
+            if (item.prefKey == null || item.type != FeatureItem.TYPE_SWITCH) continue;
+            total++;
+            if (getCurrentState(item.prefKey)) on++;
+        }
+        String desc = menuDescription(currentMenu);
+        if (desc == null && detailDesc != null && !detailDesc.matches("(?i)(off|\\d+ on)")) {
+            desc = detailDesc;
+        }
+        if (desc != null) {
+            tvHeaderSubtitle.setText(on > 0
+                    ? getString(R.string.features_header_summary_desc, desc, on)
+                    : getString(R.string.features_header_summary_desc_off, desc));
+        } else {
+            tvHeaderSubtitle.setText(getString(R.string.features_header_summary, total, on));
+        }
+        tvHeaderSubtitle.setVisibility(View.VISIBLE);
+    }
+
+    /** Translated one-line description for a sub-menu, or null. */
+    private String menuDescription(String key) {
+        if (key == null) return null;
+        switch (key) {
+            case "ghost": return getString(R.string.menu_desc_ghost);
+            case "hidechats": return getString(R.string.menu_desc_hidechats);
+            case "lock": return getString(R.string.menu_desc_lock);
+            case "ads": return getString(R.string.menu_desc_ads);
+            case "location": return getString(R.string.menu_desc_location);
+            case "messages": return getString(R.string.menu_desc_messages);
+            case "feed": return getString(R.string.menu_desc_feed);
+            case "navigation": return getString(R.string.menu_desc_navigation);
+            case "reels": return getString(R.string.menu_desc_reels);
+            case "stories": return getString(R.string.menu_desc_stories);
+            case "profiles": return getString(R.string.menu_desc_profiles);
+            case "interactions": return getString(R.string.menu_desc_interactions);
+            case "downloader": return getString(R.string.menu_desc_downloader);
+            case "postmenu": return getString(R.string.menu_desc_postmenu);
+            case "quality": return getString(R.string.menu_desc_quality);
+            case "theme": return getString(R.string.menu_desc_theme);
+            case "distract": return getString(R.string.menu_desc_distract);
+            case "app": return getString(R.string.menu_desc_app);
+            case "dev": return getString(R.string.menu_desc_dev);
+            default: return null;
         }
     }
 
