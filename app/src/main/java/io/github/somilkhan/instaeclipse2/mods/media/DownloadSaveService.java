@@ -95,8 +95,13 @@ public class DownloadSaveService extends Service {
     public void onCreate() {
         super.onCreate();
         Logging.init(this, "instaeclipse_companion.log");
-        if (!FrameSessionCache.cleanupOrphans(getCacheDir()))
-            ModuleLog.line("(IE|Frame) Startup cache cleanup incomplete");
+        // Directory walk + deletes off the main thread; cleanupOrphans is synchronized and skips
+        // ACTIVE sessions, so running it behind queued jobs cannot delete a live frame session.
+        final File cacheDir = getCacheDir();
+        jobs.submit(() -> {
+            if (!FrameSessionCache.cleanupOrphans(cacheDir))
+                ModuleLog.line("(IE|Frame) Startup cache cleanup incomplete");
+        });
         nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         ensureChannel();
     }

@@ -149,8 +149,27 @@ public final class ProfileAnalyzer {
             if (cur != null && cur.id.equals(info.owner)) return; // already analyzing this profile
             String name = info.username != null ? info.username : titleOf(v);
             if (name == null && info.self != null) {
-                WatchlistStore.Entry e = WatchlistStore.find(WatchlistStore.loadIndex(v.getContext().getApplicationContext(), info.self), info.owner);
-                if (e != null) name = e.username;
+                // loadIndex reads + parses a file; keep it off the click (main) thread and begin
+                // once the username fallback resolves. The pill is disabled meanwhile so a second
+                // tap cannot start a duplicate lookup.
+                Context app = v.getContext().getApplicationContext();
+                String self = info.self, owner = info.owner;
+                Context ctx = v.getContext();
+                v.setEnabled(false);
+                new Thread(() -> {
+                    String resolved = null;
+                    try {
+                        WatchlistStore.Entry e = WatchlistStore.find(WatchlistStore.loadIndex(app, self), owner);
+                        if (e != null) resolved = e.username;
+                    } catch (Throwable ignored) {}
+                    final String found = resolved;
+                    H.post(() -> {
+                        v.setEnabled(true);
+                        Session now = session;
+                        if (now == null || !owner.equals(now.id)) begin(ctx, owner, found, false);
+                    });
+                }).start();
+                return;
             }
             begin(v.getContext(), info.owner, name, false);
         });

@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.regex.Pattern;
 
 import io.github.somilkhan.instaeclipse2.xposedcompat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
@@ -37,6 +38,8 @@ public final class StoryTrayHook {
 
     private static final String SPINNER = "com.instagram.ui.widget.gradientspinner.GradientSpinner";
     private static final String TAG = "(IE|StoryTray) ";
+    /** Precompiled colour shape for {@link #parseColors}; {@code String.matches} recompiles per call. */
+    private static final Pattern COLOR_VALUE = Pattern.compile("#?[0-9A-Fa-f]{6}");
     /** Tag on the tray list: its height before scaling. */
     private static final int ORIGINAL_HEIGHT_TAG = 0x7e1e0283;
 
@@ -91,7 +94,7 @@ public final class StoryTrayHook {
         int[] out = new int[parts.length];
         for (int i = 0; i < parts.length; i++) {
             String p = parts[i].trim();
-            if (!p.matches("#?[0-9A-Fa-f]{6}")) return null;
+            if (!COLOR_VALUE.matcher(p).matches()) return null;
             out[i] = 0xFF000000 | Integer.parseInt(p.startsWith("#") ? p.substring(1) : p, 16);
         }
         return out;
@@ -116,9 +119,12 @@ public final class StoryTrayHook {
         return 0xFF000000 | (r << 16) | (g << 8) | bl;
     }
 
+    /** Per-thread HSV scratch for {@link #isCloseFriends}; the hook may run off the main thread. */
+    private static final ThreadLocal<float[]> HSV_SCRATCH = ThreadLocal.withInitial(() -> new float[3]);
+
     /** Close Friends' ring: every color a clear green. */
     private static boolean isCloseFriends(int[] colors) {
-        float[] hsv = new float[3];
+        float[] hsv = HSV_SCRATCH.get();
         for (int c : colors) {
             Color.colorToHSV(c, hsv);
             if (hsv[0] < 80 || hsv[0] > 170 || hsv[1] < 0.3f) return false;

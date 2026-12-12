@@ -57,19 +57,61 @@ public final class IgThemeEngine {
         return FeatureFlags.themeLightPresetId != -1 || isNightNow();
     }
 
+    // Cached night state for {@link #isNightNow()}: {@code themeEnabled()} is consulted on every
+    // colour resolution, and reading a Configuration copies it. The cache is keyed by the source
+    // context instance and dropped on any configuration change (see registerNightCallback), so a
+    // day/night flip — activity recreation or an in-place uiMode change — is still picked up.
+    private static volatile Context nightSource;
+    private static volatile boolean nightValue;
+    private static volatile boolean nightCached;
+    private static volatile android.app.Application nightCallbackApp;
+
     /** Dark mode as Instagram sees it: the foreground activity's configuration (IG's own in-app
      *  dark-mode setting overrides the system one per activity), else the app's, else the system's. */
     public static boolean isNightNow() {
         try {
-            android.content.Context c = io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
+            Context c = io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
             if (c == null) c = io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
-            android.content.res.Configuration cfg = c != null
-                    ? c.getResources().getConfiguration()
-                    : Resources.getSystem().getConfiguration();
-            return (cfg.uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
-                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            if (c != null && nightCached && nightSource == c) return nightValue;
+            boolean night = computeNight(c);
+            if (c != null) {
+                registerNightCallback(c);
+                nightSource = c;
+                nightValue = night;
+                nightCached = true;
+            }
+            return night;
         } catch (Throwable t) {
             return true;
+        }
+    }
+
+    private static boolean computeNight(Context c) {
+        android.content.res.Configuration cfg = c != null
+                ? c.getResources().getConfiguration()
+                : Resources.getSystem().getConfiguration();
+        return (cfg.uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    /** Registers (once per Application) a callback that drops the cached night state whenever the
+     *  configuration changes under a live activity, which a new activity instance alone would miss. */
+    private static void registerNightCallback(Context c) {
+        Context appCtx = c.getApplicationContext();
+        if (!(appCtx instanceof android.app.Application app) || nightCallbackApp == app) return;
+        synchronized (IgThemeEngine.class) {
+            if (nightCallbackApp == app) return;
+            app.registerComponentCallbacks(new android.content.ComponentCallbacks2() {
+                @Override public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+                    synchronized (IgThemeEngine.class) {
+                        nightCached = false;
+                        nightSource = null;
+                    }
+                }
+                @Override public void onLowMemory() {}
+                @Override public void onTrimMemory(int level) {}
+            });
+            nightCallbackApp = app;
         }
     }
 
@@ -106,6 +148,8 @@ public final class IgThemeEngine {
     public static void invalidate() {
         activePalette = null;
         paletteNight = -1;
+        nightCached = false;
+        nightSource = null;
         initialized = false;
         attrToSlot = null;
         colorResToSlot = null;
