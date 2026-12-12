@@ -280,6 +280,14 @@ public class IGNetworkInterceptor {
                         };
                 XposedHelpers.findAndHookMethod("com.instagram.api.tigon.TigonServiceLayer", classLoader, "startRequest",
                         random_param_1, random_param_2, random_param_3, dropHook);
+                // The drop hook attached successfully (a lookup failure throws above): report the
+                // features it serves, gated by the same flags the hook body checks. The body's
+                // markHookedOnce calls stay as the once-per-process guard for later requests.
+                if (FeatureFlags.isGhostLive) FeatureStatusTracker.setHooked("GhostLive");
+                if (FeatureFlags.hideDmSuggestions) FeatureStatusTracker.setHooked("HideDmSuggestions");
+                if (FeatureFlags.spoofLastSeen) FeatureStatusTracker.setHooked("SpoofLastSeen");
+                if (FeatureFlags.disableDiscoverPeople) FeatureStatusTracker.setHooked("DisableDiscoverPeople");
+                if (FeatureFlags.showFollowerToast || FeatureFlags.profileFollowsYouLabel) FeatureStatusTracker.setHooked("FollowerToast");
                 hookChainEntry(classLoader, random_param_1, random_param_2, random_param_3, dropHook);
             } else {
                 ModuleLog.line("(InstaEclipse | Interceptor): Could not resolve required classes or fields.");
