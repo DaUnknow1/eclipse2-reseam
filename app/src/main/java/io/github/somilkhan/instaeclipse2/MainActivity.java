@@ -349,12 +349,17 @@ public class MainActivity extends AppCompatActivity {
      * Both modules hook the same Instagram methods when both are enabled in LSPosed: features
      * run twice, cold start pays for two DexKit scans, and the old hooks' failures fill the log.
      */
+    /** In-memory once flag: this warning shows at most once per process (cold start). */
+    private static boolean legacyModuleWarningShown;
+
     private void warnIfLegacyModuleInstalled() {
+        if (legacyModuleWarningShown) return;
         try {
             getPackageManager().getPackageInfo(LEGACY_PACKAGE, 0);
         } catch (Throwable notInstalled) {
             return;
         }
+        legacyModuleWarningShown = true;
         io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(this)
                 .setTitle(R.string.legacy_module_title)
                 .setMessage(R.string.legacy_module_message)

@@ -20,7 +20,14 @@ public final class XposedBridge {
     public static void attach(XposedInterface api) { framework = api; }
     public static XposedInterface framework() {
         XposedInterface api = framework;
-        if (api == null) throw new IllegalStateException("libxposed API is not attached");
+        if (api == null) {
+            // Legacy entry marked unsupported (B3 3.2): fail loudly and immediately.
+            // This message deliberately lacks "not attached" so hookMethod's attach retry
+            // below rethrows instead of burning the shared 8s deadline.
+            if (io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.isLegacyUnsupported())
+                throw new IllegalStateException("legacy Xposed framework is unsupported in 1.0.0: libxposed API 102 is required");
+            throw new IllegalStateException("libxposed API is not attached");
+        }
         return api;
     }
     public static void log(String text) { android.util.Log.i("InstaEclipse", text); }
@@ -44,6 +51,7 @@ public final class XposedBridge {
                 attachDeadlineNanos = 0;
                 break;
             } catch (IllegalStateException e) {
+                if (io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.isLegacyUnsupported()) throw e;
                 String msg = e.getMessage() != null ? e.getMessage() : "";
                 if (!msg.contains("not attached")) throw e;
                 long now = System.nanoTime();

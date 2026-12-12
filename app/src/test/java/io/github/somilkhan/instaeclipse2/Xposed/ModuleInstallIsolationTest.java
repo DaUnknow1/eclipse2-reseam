@@ -151,6 +151,23 @@ public class ModuleInstallIsolationTest {
                 logs.size() == hooks.length);
     }
 
+    /** B3 3.2: the legacy-unsupported gate sits in handleLoadPackage before CrashReporter,
+     *  the backend-name line and every feature install, logging once and returning. */
+    @Test
+    public void legacyUnsupportedGatePrecedesInstallsWithOneLogAndReturn() throws Exception {
+        List<String> lines = moduleLines();
+        int gate = indexOfLine(lines, "isLegacyUnsupported()");
+        int crash = indexOfLine(lines, "CrashReporter.install(lpparam.packageName)");
+        int backendLine = indexOfLine(lines, "Xposed backend: ");
+        assertTrue("legacy-unsupported gate not found", gate > 0);
+        assertTrue("gate must precede CrashReporter.install", gate < crash);
+        assertTrue("gate must precede the Xposed backend log line", gate < backendLine);
+        assertTrue("gate block must log one ModuleLog.line",
+                lines.get(gate + 1).trim().contains("ModuleLog.line"));
+        assertTrue("gate block must return right after the log line",
+                lines.get(gate + 2).trim().equals("return;"));
+    }
+
     @Test
     public void performLongClickInstallIsGuardedInUiHookManager() throws Exception {
         File f = new File("src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/UIHookManager.java");

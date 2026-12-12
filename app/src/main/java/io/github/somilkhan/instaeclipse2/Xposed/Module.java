@@ -122,6 +122,13 @@ public class Module {
             if (lpparam.processName != null && !lpparam.processName.equals(lpparam.packageName)) {
                 return;
             }
+            // Legacy framework = loud unsupported, skip-all (B3 3.2; spike verdict FAIL in
+            // docs/audit/b3-backend-spike.md). ModuleLog.line also writes android.util.Log, so
+            // this single call is the one error line; return before any install attempt.
+            if (io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.isLegacyUnsupported()) {
+                ModuleLog.line("(InstaEclipse): legacy Xposed framework is unsupported in 1.0.0 - libxposed API 102 is required; no hooks installed");
+                return;
+            }
             // Earliest point: catches crashes during our own hook setup too. (Eclipse2 crash pipeline)
             io.github.somilkhan.instaeclipse2.utils.crash.CrashReporter.install(lpparam.packageName);
             ModuleLog.line("(InstaEclipse): Xposed backend: " + io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.backend().name());
