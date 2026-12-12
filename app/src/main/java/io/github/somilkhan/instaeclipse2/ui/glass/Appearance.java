@@ -20,6 +20,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
 
 import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.utils.ui.Contrast;
 
 /**
  * Companion-only appearance settings (Help tab studio). Stored in a private
@@ -483,9 +484,10 @@ public final class Appearance {
 
     private static volatile Map<Integer, Integer> wallpaperGeneratedLightCache;
 
-    private static float luminance255(int color) {
-        return (0.299f * Color.red(color) + 0.587f * Color.green(color)
-                + 0.114f * Color.blue(color)) / 255f;
+    /** Black or white label, whichever contrasts more with the fill. */
+    private static int bestOn(int fill) {
+        return Contrast.ratio(0xFFFFFFFF, fill) >= Contrast.ratio(0xFF000000, fill)
+                ? 0xFFFFFFFF : 0xFF000000;
     }
 
     /** Light twin of the generated palette; mirrors light_slots() in the generator. */
@@ -496,24 +498,18 @@ public final class Appearance {
         int anchor = wallpaperGenerated(ctx).get(R.attr.iePrimary);
         int bg = mix(W, anchor, 0.05f);
         int on = mix(0xFF101014, anchor, 0.12f);
-        int variant = mix(on, bg, 0.42f);
-        int primaryL = mix(anchor, B, 0.38f);
-        // A pale wallpaper seed can leave the light primary washed out on the near-white
-        // background (primary doubles as text/link color). Darken until it reads as text;
-        // the onPrimary luminance pick below still yields white on the result.
-        for (int i = 0; i < 12 && luminance255(primaryL) > 0.32f; i++) {
-            primaryL = mix(primaryL, B, 0.18f);
-        }
+        int variant = Contrast.ensure(mix(on, bg, 0.42f), bg, 4.5);
+        int primaryL = Contrast.ensure(mix(anchor, B, 0.38f), bg, 4.5);
         int variantSurf = mix(bg, on, 0.06f);
-        int secondary = mix(primaryL, on, 0.25f);
+        int secondary = Contrast.ensure(mix(primaryL, on, 0.25f), bg, 4.5);
         int line = mix(bg, on, 0.13f);
         Map<Integer, Integer> map = new HashMap<>();
         map.put(R.attr.iePrimary, primaryL);
-        map.put(R.attr.ieOnPrimary, luminance255(primaryL) < 0.45f ? W : B);
+        map.put(R.attr.ieOnPrimary, bestOn(primaryL));
         map.put(R.attr.iePrimaryContainer, mix(anchor, W, 0.75f));
         map.put(R.attr.ieOnPrimaryContainer, mix(anchor, B, 0.50f));
         map.put(R.attr.ieSecondary, secondary);
-        map.put(R.attr.ieOnSecondary, luminance255(secondary) < 0.45f ? W : B);
+        map.put(R.attr.ieOnSecondary, bestOn(secondary));
         map.put(R.attr.ieSecondaryContainer, mix(secondary, W, 0.78f));
         map.put(R.attr.ieOnSecondaryContainer, mix(secondary, B, 0.40f));
         map.put(R.attr.ieBackground, bg);

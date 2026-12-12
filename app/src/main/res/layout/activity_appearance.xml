@@ -18,12 +18,13 @@
 
         <ImageButton
             android:id="@+id/appearance_back"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
             android:layout_gravity="start|center_vertical"
             android:layout_marginStart="16dp"
             android:background="@drawable/bg_circle_surface"
             android:contentDescription="@string/back"
+            android:padding="12dp"
             android:src="@drawable/ic_ui_arrow_back"
             app:tint="?attr/colorOnSurface" />
 

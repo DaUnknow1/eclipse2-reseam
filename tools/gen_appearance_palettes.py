@@ -58,9 +58,35 @@ PALETTES += [_seed_anchor(n, s) for n, s in [
 ]]
 
 
-def luminance(hex_color):
+def rel_luminance(hex_color):
+    """WCAG relative luminance."""
+    def channel(v):
+        c = v / 255.0
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
     r, g, b = rgb(hex_color)
-    return (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+
+
+def contrast(a, b):
+    la, lb = rel_luminance(a), rel_luminance(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def ensure_contrast(fg, bg, target=4.5):
+    """Moves fg toward black (light bg) or white (dark bg) just enough to reach
+    the WCAG target, keeping its hue. Returns fg when it already passes."""
+    toward = "#000000" if rel_luminance(bg) > 0.5 else "#FFFFFF"
+    for i in range(0, 101):
+        cand = mix(fg, toward, i / 100.0)
+        if contrast(cand, bg) >= target:
+            return cand
+    return mix(fg, toward, 1.0)
+
+
+def best_on(fill):
+    """Black or white label, whichever has more contrast on the fill."""
+    return "#000000" if contrast("#000000", fill) >= contrast("#FFFFFF", fill) else "#FFFFFF"
 
 
 def light_slots(p):
@@ -71,18 +97,18 @@ def light_slots(p):
     W, B = "#FFFFFF", "#000000"
     bg = mix(W, primary, 0.05)
     on = mix("#101014", primary, 0.12)
-    variant = mix(on, bg, 0.42)
-    primary_l = mix(primary, B, 0.38)
+    variant = ensure_contrast(mix(on, bg, 0.42), bg)
+    primary_l = ensure_contrast(mix(primary, B, 0.38), bg)
     variant_surf = mix(bg, on, 0.06)
-    secondary = mix(primary_l, on, 0.25)
+    secondary = ensure_contrast(mix(primary_l, on, 0.25), bg)
     line = mix(bg, on, 0.13)
     return {
         "primary": primary_l,
-        "on_primary": W if luminance(primary_l) < 0.45 else B,
+        "on_primary": best_on(primary_l),
         "primary_container": mix(primary, W, 0.75),
         "on_primary_container": mix(primary, B, 0.50),
         "secondary": secondary,
-        "on_secondary": W if luminance(secondary) < 0.45 else B,
+        "on_secondary": best_on(secondary),
         "secondary_container": mix(secondary, W, 0.78),
         "on_secondary_container": mix(secondary, B, 0.40),
         "background": bg,

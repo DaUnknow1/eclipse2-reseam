@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Minimum accessible touch target (48dp per Material / WCAG 2.5.5). -->
+    <dimen name="touch_target_min">48dp</dimen>
+</resources>

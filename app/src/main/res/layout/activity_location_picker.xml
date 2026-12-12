@@ -92,10 +92,11 @@
 
                     <ImageButton
                         android:id="@+id/search_clear"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="@dimen/touch_target_min"
+                        android:layout_height="@dimen/touch_target_min"
                         android:background="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="@null"
+                        android:padding="12dp"
                         android:src="@drawable/ic_close"
                         android:visibility="gone"
                         app:tint="?attr/colorOnSurfaceVariant" />
