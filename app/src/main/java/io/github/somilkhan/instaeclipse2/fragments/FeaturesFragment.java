@@ -1403,6 +1403,7 @@ public class FeaturesFragment extends Fragment {
         }
 
         tvHeaderTitle.setText(title);
+        applyHeaderTitleStyle(isMain);
         updateHeaderCategoryPill(!isMain);
         btnBack.setVisibility(isMain ? View.GONE : View.VISIBLE);
         ((View) tilSearch.getParent()).setVisibility(isMain ? View.VISIBLE : View.GONE);
@@ -1443,8 +1444,23 @@ public class FeaturesFragment extends Fragment {
                 .start();
     }
 
-    private void applyScrollRestore(int restoreFirst, int restoreTop) {
-        if (restoreFirst >= 0 && recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm) {
+    /**
+     * Main menu keeps the big display title; sub-menus use a one-line title so the
+     * header never jumps to two lines when opening or going back.
+     */
+    private void applyHeaderTitleStyle(boolean main) {
+        int attr = main
+                ? com.google.android.material.R.attr.textAppearanceHeadlineLarge
+                : com.google.android.material.R.attr.textAppearanceTitleLarge;
+        android.util.TypedValue tv = new android.util.TypedValue();
+        if (tvHeaderTitle.getContext().getTheme().resolveAttribute(attr, tv, true) && tv.resourceId != 0) {
+            tvHeaderTitle.setTextAppearance(tv.resourceId);
+        }
+        tvHeaderTitle.setMaxLines(1);
+        tvHeaderTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
+    }
+
+    private void applyScrollRestore(int restoreFirst, int restoreTop) {        if (restoreFirst >= 0 && recyclerFeatures.getLayoutManager() instanceof androidx.recyclerview.widget.LinearLayoutManager lm) {
             lm.scrollToPositionWithOffset(Math.min(restoreFirst, Math.max(0, adapter.getItemCount() - 1)), restoreTop);
         } else {
             recyclerFeatures.scrollToPosition(0);
