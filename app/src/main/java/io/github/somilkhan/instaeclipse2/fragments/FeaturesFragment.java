@@ -344,6 +344,14 @@ public class FeaturesFragment extends Fragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        if (savedInstanceState != null) {
+            // Pending toggles survive rotation instead of being silently dropped.
+            java.util.ArrayList<String> keys = savedInstanceState.getStringArrayList("staged_keys");
+            boolean[] values = savedInstanceState.getBooleanArray("staged_values");
+            if (keys != null && values != null && keys.size() == values.length) {
+                for (int i = 0; i < keys.size(); i++) stagedChanges.put(keys.get(i), values[i]);
+            }
+        }
         fragmentView = inflater.inflate(R.layout.fragment_features, container, false);
         localCache = io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.companionCache(requireContext());
 
@@ -4226,6 +4234,18 @@ public class FeaturesFragment extends Fragment {
     public void onDestroyView() {
         stopHeaderBlobRotation();
         super.onDestroyView();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (!stagedChanges.isEmpty()) {
+            java.util.ArrayList<String> keys = new java.util.ArrayList<>(stagedChanges.keySet());
+            boolean[] values = new boolean[keys.size()];
+            for (int i = 0; i < keys.size(); i++) values[i] = stagedChanges.get(keys.get(i));
+            outState.putStringArrayList("staged_keys", keys);
+            outState.putBooleanArray("staged_values", values);
+        }
     }
 
     @Override

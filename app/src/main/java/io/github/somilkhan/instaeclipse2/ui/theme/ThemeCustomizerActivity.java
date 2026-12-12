@@ -58,6 +58,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
     };
     private static final String STATE_PRESETS_EXPANDED = "presets_expanded";
     private static final String STATE_CUSTOM_EXPANDED = "custom_expanded";
+    private static final String STATE_PENDING_SLOT = "pending_slot";
 
     private MaterialSwitch enableSwitch;
     private View presetsContent;
@@ -108,6 +109,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         if (savedInstanceState != null) {
             presetsExpanded = savedInstanceState.getBoolean(STATE_PRESETS_EXPANDED, true);
             customExpanded = savedInstanceState.getBoolean(STATE_CUSTOM_EXPANDED, true);
+            pendingSlotKey = savedInstanceState.getString(STATE_PENDING_SLOT);
         }
         setupCollapsibleSection(findViewById(R.id.theme_presets_header), presetsContent, presetsExpandIcon, presetsExpanded);
         setupCollapsibleSection(findViewById(R.id.theme_custom_header), customContent, customExpandIcon, customExpanded);
@@ -186,6 +188,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         super.onSaveInstanceState(outState);
         outState.putBoolean(STATE_PRESETS_EXPANDED, presetsExpanded);
         outState.putBoolean(STATE_CUSTOM_EXPANDED, customExpanded);
+        outState.putString(STATE_PENDING_SLOT, pendingSlotKey);
     }
 
     private void setupCollapsibleSection(View header, View content, ImageView icon, boolean expanded) {
