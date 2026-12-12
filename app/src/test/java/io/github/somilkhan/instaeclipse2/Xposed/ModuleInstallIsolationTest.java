@@ -164,8 +164,18 @@ public class ModuleInstallIsolationTest {
         assertTrue("gate must precede the Xposed backend log line", gate < backendLine);
         assertTrue("gate block must log one ModuleLog.line",
                 lines.get(gate + 1).trim().contains("ModuleLog.line"));
-        assertTrue("gate block must return right after the log line",
-                lines.get(gate + 2).trim().equals("return;"));
+        // C-18: after the one log line the gate registers the silent
+        // framework-signal responder (no feature installs), then returns —
+        // all before CrashReporter/installs below.
+        int signal = indexOfLine(lines, "registerLegacyFrameworkSignal();");
+        int gateReturn = -1;
+        for (int i = gate + 1; i < lines.size(); i++) {
+            if (lines.get(i).trim().equals("return;")) { gateReturn = i; break; }
+        }
+        assertTrue("gate block must register the legacy framework signal after the log line",
+                signal > gate + 1);
+        assertTrue("gate block must return after the log line and signal registration, before CrashReporter",
+                gateReturn > signal && gateReturn < crash);
     }
 
     @Test

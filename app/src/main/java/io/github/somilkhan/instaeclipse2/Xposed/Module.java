@@ -127,6 +127,14 @@ public class Module {
             // this single call is the one error line; return before any install attempt.
             if (io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.isLegacyUnsupported()) {
                 ModuleLog.line("(InstaEclipse): legacy Xposed framework is unsupported in 1.0.0 - libxposed API 102 is required; no hooks installed");
+                // C-18 best effort: register ONLY the prefs-ping responder (no feature
+                // hooks) so the companion can tell legacy-unsupported apart from
+                // "Instagram not running". Needs an Application context, which does
+                // not exist yet at load-package time, so it comes from a single
+                // Application.attach hook on the dual (xposedcompat) backend — the
+                // same backend LegacyEntry selected. Any failure leaves the
+                // skip-all behaviour above untouched.
+                registerLegacyFrameworkSignal();
                 return;
             }
             // Earliest point: catches crashes during our own hook setup too. (Eclipse2 crash pipeline)
@@ -994,6 +1002,56 @@ public class Module {
         return out.toString();
     }
 
+    private static volatile boolean legacySignalHooked;
+
+    /**
+     * Legacy-framework signal (C-18): registers the prefs-ping responder only —
+     * no feature hooks, no sync receiver. The responder answers
+     * ACTION_REQUEST_PREFS on the same nonce-echoed Binder reply channel as the
+     * modern path, carrying framework=legacy-unsupported and no preferences.
+     * Best effort: every failure is swallowed so the B3 skip-all gate holds.
+     */
+    private void registerLegacyFrameworkSignal() {
+        if (legacySignalHooked) return;
+        legacySignalHooked = true;
+        try {
+            // attach() is protected: getMethod would miss it (the modern path finds
+            // it the same way, via findAndHookMethod's declared-method walk).
+            java.lang.reflect.Method attach = android.app.Application.class.getDeclaredMethod("attach", Context.class);
+            // Dual backend only: the compat bridge is unattached on a legacy
+            // framework (B3 spike), xposedcompat is the backend LegacyEntry set.
+            io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.hookMethod(attach, new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    try {
+                        Context context = (Context) param.args[0];
+                        BroadcastReceiver receiver = new BroadcastReceiver() {
+                            @Override
+                            public void onReceive(Context ctx, Intent intent) {
+                                try {
+                                    if (intent == null
+                                            || !"io.github.somilkhan.instaeclipse2.ACTION_REQUEST_PREFS".equals(intent.getAction())) return;
+                                    Intent reply = new Intent("io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS");
+                                    reply.setPackage(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.MY_PACKAGE_NAME);
+                                    reply.putExtra(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.EXTRA_FRAMEWORK,
+                                            io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.FRAMEWORK_LEGACY_UNSUPPORTED);
+                                    io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.echoNonce(intent, reply);
+                                    io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.reply(intent, reply.getExtras());
+                                } catch (Throwable ignored) {
+                                }
+                            }
+                        };
+                        IntentFilter filter = new IntentFilter();
+                        filter.addAction("io.github.somilkhan.instaeclipse2.ACTION_REQUEST_PREFS");
+                        io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.registerCompanionOnlyReceiver(context, receiver, filter);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
     /**
      * Injects a dynamic receiver into Instagram to listen for settings changes
      * sent from the InstaEclipse companion app (FeaturesFragment staging system).
@@ -1112,6 +1170,10 @@ public class Module {
                         }
                     }
                     reply.putExtras(bundle);
+                    // Framework signal (C-18): this process reached the sync receiver only
+                    // through the modern path. Bookkeeping extra, dropped by PrefsMerge.
+                    reply.putExtra(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.EXTRA_FRAMEWORK,
+                            io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.FRAMEWORK_MODERN);
                     io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.echoNonce(intent, reply);
                             io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.reply(intent, reply.getExtras());
 

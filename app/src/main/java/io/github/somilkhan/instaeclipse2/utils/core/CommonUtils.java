@@ -21,6 +21,11 @@ public class CommonUtils {
     public static final String ACTION_REQUEST_DIAGNOSTICS = "io.github.somilkhan.instaeclipse2.ACTION_REQUEST_DIAGNOSTICS";
     public static final String ACTION_DIAGNOSTICS_REPLY = "io.github.somilkhan.instaeclipse2.ACTION_DIAGNOSTICS_REPLY";
     public static final String EXTRA_DIAGNOSTICS_REPORT = "diagnostics_report";
+    // Framework signal on the ACTION_SEND_PREFS reply (nonce-echoed like ie_nonce;
+    // a bookkeeping extra, never a setting — see PrefsMerge.EXCLUDED).
+    public static final String EXTRA_FRAMEWORK = "ie_framework";
+    public static final String FRAMEWORK_MODERN = "modern";
+    public static final String FRAMEWORK_LEGACY_UNSUPPORTED = "legacy-unsupported";
 
     /** All Instagram packages this module hooks into. */
     public static final List<String> SUPPORTED_PACKAGES = Arrays.asList(

@@ -244,16 +244,48 @@ public class HomeFragment extends Fragment {
     private String pingNonce;
     private io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending pingReply;
 
+    /** True when the prefs reply carried framework=legacy-unsupported (C-18). */
+    private boolean frameworkUnsupported;
+    /** In-memory once-per-cold-start guard for the framework warning dialog. */
+    private static boolean frameworkWarningShown;
+
     private final BroadcastReceiver pingReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             if ("io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS".equals(intent.getAction())
                     && io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.nonceMatches(pingNonce, intent)) {
-                moduleConfirmed = true;
+                String framework = intent.getStringExtra(
+                        io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.EXTRA_FRAMEWORK);
+                if (io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.FRAMEWORK_LEGACY_UNSUPPORTED.equals(framework)) {
+                    // Module answered but installed nothing: never show "active".
+                    frameworkUnsupported = true;
+                    moduleConfirmed = false;
+                    showFrameworkWarningOnce();
+                } else {
+                    if (io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.FRAMEWORK_MODERN.equals(framework)) {
+                        frameworkUnsupported = false;
+                    }
+                    moduleConfirmed = true;
+                }
                 if (isAdded() && getView() != null) updateStatusPill();
             }
         }
     };
+
+    /** C-18: one framework-unsupported warning per cold start (in-memory only). */
+    private void showFrameworkWarningOnce() {
+        if (frameworkWarningShown || !isAdded()) return;
+        frameworkWarningShown = true;
+        try {
+            io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(requireContext())
+                    .setTitle(R.string.home_framework_unsupported_title)
+                    .setMessage(R.string.home_framework_unsupported_message)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+        } catch (Throwable ignored) {
+            // Activity finishing/destroyed: the status label still carries the state.
+        }
+    }
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -752,6 +784,9 @@ public class HomeFragment extends Fragment {
         if (!installed) {
             color = colorAttr(R.attr.ieError);
             label = getString(R.string.home_status_not_installed_short);
+        } else if (frameworkUnsupported) {
+            color = colorAttr(R.attr.ieWarn);
+            label = getString(R.string.home_status_framework_unsupported_short);
         } else if (moduleConfirmed) {
             color = colorAttr(R.attr.ieOk);
             label = getString(R.string.home_status_module_active_short);
@@ -810,7 +845,9 @@ public class HomeFragment extends Fragment {
     }
 
     /** Shared hero count (same defaults as the old inline loop): enabled FEATURE_KEYS
-     * + ExtrasFeatures flags + top-level BOOL catalog entries. */
+     * + ExtrasFeatures flags + top-level BOOL catalog entries. This counts switches
+     * that are on in settings — not hooks installed inside Instagram (see
+     * docs/audit/b4-count-definition.md). */
     private int countEnabledFeatures() {
         int count = 0;
         for (String key : FEATURE_KEYS) {
@@ -1100,6 +1137,7 @@ public class HomeFragment extends Fragment {
         }
         if (v6ModuleStatus != null) {
             String state = !installed ? getString(R.string.home_status_not_installed_short)
+                    : frameworkUnsupported ? getString(R.string.home_status_framework_unsupported_short)
                     : moduleConfirmed ? getString(R.string.home_status_module_active_short)
                     : getString(R.string.home_status_module_unconfirmed_short);
             int enabled = countEnabledFeatures();
