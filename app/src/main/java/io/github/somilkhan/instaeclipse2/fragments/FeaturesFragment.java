@@ -358,6 +358,12 @@ public class FeaturesFragment extends Fragment {
         ivHeaderScene = fragmentView.findViewById(R.id.iv_header_scene);
         ivHeaderBlob = fragmentView.findViewById(R.id.iv_header_blob);
         btnBack = fragmentView.findViewById(R.id.btn_back);
+        if (!Appearance.isMaterial3(requireContext())) {
+            // Prototype .back: 44dp glass circle, ink glyph.
+            btnBack.setBackgroundResource(R.drawable.bg_glass_circle);
+            btnBack.setImageTintList(android.content.res.ColorStateList.valueOf(
+                    Appearance.color(requireContext(), R.attr.ieOnSurface)));
+        }
         fabSave = fragmentView.findViewById(R.id.fab_save);
 
         tilSearch = fragmentView.findViewById(R.id.til_search);
@@ -1458,6 +1464,7 @@ public class FeaturesFragment extends Fragment {
 
     private View panelOverlay;
     private android.graphics.Bitmap panelBitmap;
+    private android.graphics.drawable.Drawable panelOriginalBackground;
 
     /** Snapshots the current screen so the new one can slide in over it (or it out). */
     private boolean beginPanelSlide(boolean back) {
@@ -1519,6 +1526,11 @@ public class FeaturesFragment extends Fragment {
             @Override public void onAnimationCancel(android.animation.Animator a) { cleanupPanel(overlay); }
         });
         if (back) content.setTranslationX(-w * 0.3f);
+        // The fragment itself has no background (it normally shows the activity's).
+        // While it slides it must be opaque, or the old screen ghosts through it.
+        panelOriginalBackground = content.getBackground();
+        content.setBackgroundColor(io.github.somilkhan.instaeclipse2.ui.glass.Appearance
+                .color(requireContext(), R.attr.ieBackground));
         // Hardware layers keep the two big layers on the compositor while they move...
         content.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         overlay.setLayerType(View.LAYER_TYPE_HARDWARE, null);
@@ -1554,6 +1566,8 @@ public class FeaturesFragment extends Fragment {
             fragmentView.animate().cancel();
             fragmentView.setLayerType(View.LAYER_TYPE_NONE, null);
             fragmentView.setTranslationX(0f);
+            fragmentView.setBackground(panelOriginalBackground);
+            panelOriginalBackground = null;
         }
         if (panelBitmap != null) {
             panelBitmap.recycle();
@@ -1573,6 +1587,7 @@ public class FeaturesFragment extends Fragment {
         if (tvHeaderTitle.getContext().getTheme().resolveAttribute(attr, tv, true) && tv.resourceId != 0) {
             tvHeaderTitle.setTextAppearance(tv.resourceId);
         }
+        if (!main) tvHeaderTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 34f);
         tvHeaderTitle.setMaxLines(main ? 1 : 2);
         tvHeaderTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
     }
