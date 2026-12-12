@@ -233,3 +233,49 @@ No other source edits. No push/merge/tag.
    `apksigner` gate pending a signed build.
 5. **Device rows (10.7) pending B10b** — nothing in this report claims device
    behaviour; CHANGELOG device-status lines are unchanged in substance.
+
+## APK gates resolution
+
+Both api102 gates (`check-api102-apk.py`, `scan-apk.py`) now allowlist exactly
+the B3 legacy-entry surface; everything else legacy still fails. Gate CLIs and
+the CI workflow are unchanged (only the scripts' internal legacy logic
+changed). No app code or build files touched.
+
+**Enumeration evidence** (debug + release APKs from the 10.3 builds; HEAD
+`69565f20` touched docs/tests/comments only, so the 04:14 APKs match HEAD
+code — no rebuild needed):
+
+- `assets/xposed_init` in both APKs is exactly
+  `io.github.somilkhan.instaeclipse2.Xposed.LegacyEntry\n` (one line).
+- 9 `de.robv.android.xposed` type descriptors exist in the DEXes
+  (`IXposedHookLoadPackage`, `IXposedHookZygoteInit`,
+  `IXposedHookZygoteInit$StartupParam`, `callbacks.XC_LoadPackage$LoadPackageParam`,
+  `XC_MethodHook`, `XC_MethodHook$MethodHookParam`, `XC_MethodHook$Unhook`,
+  `XSharedPreferences`, `XposedBridge`); **no** de.robv class is *defined* in
+  either APK.
+- Exactly 4 classes reference them (identical in debug and release,
+  cross-checked with an independent DEX parser):
+  `Xposed/LegacyEntry`, `xposedcompat/LegacyBackend`,
+  `LegacyBackend$1` (anonymous `XC_MethodHook` subclass) and
+  `LegacyBackend$2` (anonymous `Unhook` wrapper holding a de.robv `Unhook`).
+  `ModernEntry` and every other class are clean.
+
+**Allowlist design:** `xposed_init` passes only when its content is exactly
+the one allowlisted entry line (extra lines/entries fail). DEX legacy
+references are attributed per referencing class — hierarchy, field/method
+signatures, code operands (type/field/method/proto/string/call-site/method-
+handle), annotations, static values and catch types — and pass only for the
+4 allowlisted classes. Legacy type ids attributed to no class, unparseable
+DEX content and unattributed legacy byte patterns fail closed.
+
+**Verification** (temp 35.3–35.5 °C, charging gate <40 °C; light Python only):
+
+| Run | Result |
+|---|---|
+| `check-api102-apk.py` + `scan-apk.py` on debug APK | PASS, exit 0 (both) |
+| `check-api102-apk.py` + `scan-apk.py` on release APK | PASS, exit 0 (both) |
+| Synthetic fake APK (extra bogus `xposed_init` entry) | FAIL exit 1 (both gates name the non-allowlisted content) |
+| Real debug APK copy, extra bogus `xposed_init` line | FAIL exit 1 (both gates, 1 problem each) |
+| Real release APK copy, `ModernBackend` superclass patched to a de.robv type | FAIL exit 1 (both gates name `ModernBackend` as outside the allowlist) |
+
+Open item 1 above is resolved by this change.
