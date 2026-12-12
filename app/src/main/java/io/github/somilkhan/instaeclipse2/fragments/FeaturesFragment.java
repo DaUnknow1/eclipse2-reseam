@@ -1405,7 +1405,7 @@ public class FeaturesFragment extends Fragment {
         boolean back = "main".equals(currentMenu);
         boolean panelSlide = animate && Appearance.screenAnimations(requireContext())
                 && fragmentView != null && fragmentView.getWidth() > 0;
-        if (panelSlide) panelSlide = beginPanelSlide();
+        if (panelSlide) panelSlide = beginPanelSlide(back);
         if (animate && !panelSlide) {
             // Header (title/back/search bounds) animates on the shared clock.
             TransitionManager.beginDelayedTransition(fragmentView.findViewById(R.id.top_bar),
@@ -1455,7 +1455,7 @@ public class FeaturesFragment extends Fragment {
     private android.graphics.Bitmap panelBitmap;
 
     /** Snapshots the current screen so the new one can slide in over it (or it out). */
-    private boolean beginPanelSlide() {
+    private boolean beginPanelSlide(boolean back) {
         View content = fragmentView;
         if (!(content.getParent() instanceof ViewGroup parent)) return false;
         finishPanelSlide();
@@ -1471,12 +1471,21 @@ public class FeaturesFragment extends Fragment {
         snapshot.setImageBitmap(panelBitmap);
         snapshot.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
         android.widget.FrameLayout host = new android.widget.FrameLayout(content.getContext());
+        // The fragment itself is translucent glass: an unbacked snapshot would
+        // ghost the new content through it, worst in the light theme. Paint the
+        // app background first so the panel is opaque like the prototype's.
+        host.setBackgroundColor(Appearance.color(requireContext(), R.attr.ieBackground));
         host.setClickable(true); // swallow input while the panel moves
         parent.addView(host, new android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         host.addView(snapshot, new android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         panelOverlay = host;
+        if (!back) {
+            // Off-screen BEFORE the content is swapped, otherwise the new screen
+            // draws one frame and then jumps right to start the slide (the reverse glitch).
+            content.setTranslationX(content.getWidth());
+        }
         return true;
     }
 
@@ -1485,19 +1494,21 @@ public class FeaturesFragment extends Fragment {
         final View overlay = panelOverlay;
         panelOverlay = null;
         if (content == null || overlay == null) return;
-        long duration = Motion.scaledDuration(520);
+        long duration = Motion.scaledDuration(420);
+        android.animation.ObjectAnimator anim;
         if (back) {
             // Old sub-menu slides out to the end, revealing the main menu underneath.
-            overlay.animate().translationX(content.getWidth())
-                    .setDuration(duration).setInterpolator(Motion.SPRING_SOFT)
-                    .withEndAction(() -> cleanupPanel(overlay)).start();
+            anim = android.animation.ObjectAnimator.ofFloat(overlay, View.TRANSLATION_X,
+                    0f, content.getWidth());
         } else {
             // New sub-menu slides in from the end over the main menu.
-            content.setTranslationX(content.getWidth());
-            content.animate().translationX(0f)
-                    .setDuration(duration).setInterpolator(Motion.SPRING_SOFT)
-                    .withEndAction(() -> cleanupPanel(overlay)).start();
+            anim = android.animation.ObjectAnimator.ofFloat(content, View.TRANSLATION_X,
+                    content.getWidth(), 0f);
         }
+        anim.setDuration(duration);
+        anim.setInterpolator(Motion.SPRING_SOFT);
+        anim.start();
+        overlay.postDelayed(() -> cleanupPanel(overlay), duration + 16);
     }
 
     /** Drops a running panel animation (rapid navigation) without leaving a stray overlay. */
