@@ -3,6 +3,10 @@
 ## Project
 Eclipse 2 is an Xposed module for Instagram on Android 9+, built on libxposed API 102. It adds privacy switches, media downloads, feed cleanup, and theming via an in-Instagram menu, plus a companion app for status, logs, settings backup, and theme editing.
 
+## Skills
+- Skills are installed globally in `~/.config/opencode/skills`. For UI, design, motion or accessibility work, load the matching skill with the `skill` tool before starting (e.g. `better-ui`, `improve-ui`, `review-animations`, `ui-states`, `audit-ai-design-slop`) instead of waiting for the user to name one.
+- The `description` in a skill's frontmatter is what makes it trigger: keep it specific and action-oriented when adding new skills.
+
 ## Current Mission: Coldberg → Eclipse 2 Merge
 Base code: **Coldberg** (InstaEclipse 1.4, package `com.ps.instaeclipse`, dual Xposed backend legacy API 82 + modern 102).
 Target identity: **Eclipse 2** (package `io.github.somilkhan.instaeclipse2`, modern 102 only).
