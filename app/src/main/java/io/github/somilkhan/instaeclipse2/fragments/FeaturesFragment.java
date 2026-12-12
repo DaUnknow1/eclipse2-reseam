@@ -204,7 +204,9 @@ public class FeaturesFragment extends Fragment {
                     }
                     io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
                 }
-                editor.apply();
+                // Commit before broadcasting: if the process dies right after, the cache must
+                // already match what Instagram was told.
+                editor.commit();
                 refreshVisibleMenu();
                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_settings_restored), Toast.LENGTH_SHORT).show();
             } catch (Exception e) {
@@ -3787,7 +3789,7 @@ public class FeaturesFragment extends Fragment {
     private void importDevConfig() {
         Intent importIntent = new Intent();
         importIntent.setComponent(new ComponentName(requireContext(), "io.github.somilkhan.instaeclipse2.mods.devops.config.JsonImportActivity"));
-        importIntent.putExtra("target_package", "com.instagram.android");
+        importIntent.putExtra("target_package", io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext()));
         startActivity(importIntent);
     }
 
@@ -3820,7 +3822,7 @@ public class FeaturesFragment extends Fragment {
         if (configReply != null) configReply.cancel();
         Intent request = new Intent("io.github.somilkhan.instaeclipse2.ACTION_EXPORT_CONFIG");
         request.putExtra(io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.EXTRA_NONCE, nonce);
-        request.setPackage("com.instagram.android");
+        request.setPackage(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext()));
         configReply = io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.requestReply(requireContext(), request, "io.github.somilkhan.instaeclipse2.ACTION_SEND_CONFIG", configReceiver);
     }
 
@@ -3837,7 +3839,7 @@ public class FeaturesFragment extends Fragment {
                             return;
                         }
                         Intent broadcast = new Intent("io.github.somilkhan.instaeclipse2.ACTION_IMPORT_CONFIG");
-                        broadcast.setPackage("com.instagram.android");
+                        broadcast.setPackage(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.activeInstagramPackage(requireContext()));
                         broadcast.putExtra("json_content", json);
                         io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), broadcast);
                         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(requireContext(), getString(R.string.ig_toast_default_config_restored), Toast.LENGTH_SHORT).show();
@@ -4169,7 +4171,8 @@ public class FeaturesFragment extends Fragment {
             intent.putExtra("value", value);
             io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.broadcastToInstagram(requireContext(), intent);
         }
-        editor.apply();
+        // Commit before broadcasting (see restore above): the cache must match what IG was told.
+        editor.commit();
         stagedChanges.clear();
         updateStagedUi();
         refreshVisibleMenu();

@@ -45,6 +45,22 @@ public class CommonUtils {
     );
 
     /**
+     * The Instagram package the user actually has installed: the official app when
+     * present, otherwise the first installed supported clone. Used to address IPC
+     * requests instead of always assuming {@link #IG_PACKAGE_NAME}.
+     */
+    public static String activeInstagramPackage(Context context) {
+        PackageManager pm = context.getPackageManager();
+        for (String pkg : SUPPORTED_PACKAGES) {
+            try {
+                pm.getPackageInfo(pkg, 0);
+                return pkg;
+            } catch (Throwable ignored) { }
+        }
+        return IG_PACKAGE_NAME;
+    }
+
+    /**
      * Returns a human-readable variant label for a package name.
      * "com.instagram.android" → "Official"
      * "com.instaflow.android" → "Instaflow"

@@ -44,7 +44,7 @@ public final class IpcSecurity {
     public static io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.Pending requestReply(
             Context context, Intent request, String replyAction, BroadcastReceiver receiver) {
         Intent addressed = new Intent(request);
-        if (addressed.getPackage() == null) addressed.setPackage(CommonUtils.IG_PACKAGE_NAME);
+        if (addressed.getPackage() == null) addressed.setPackage(CommonUtils.activeInstagramPackage(context));
         return io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.request(context, addressed,
                 data -> receiver.onReceive(context, new Intent(replyAction).putExtras(data)));
     }

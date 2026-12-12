@@ -2166,10 +2166,12 @@ public class HomeFragment extends Fragment {
         final int[] selectedIndex = {currentIndex};
 
         GlassDialogs.builder(requireContext())
-                .setTitle("Detected versions")
+                .setTitle(R.string.glass_v7_detected_title)
                 .setSingleChoiceItems(labels, currentIndex, (dialog, which) -> selectedIndex[0] = which)
-                .setPositiveButton("Use this", (dialog, which) -> {
-                    String chosen = installedPackages.get(selectedIndex[0]);
+                .setPositiveButton(R.string.glass_v7_detected_use, (dialog, which) -> {
+                    int chosenIndex = selectedIndex[0];
+                    if (chosenIndex < 0 || chosenIndex >= installedPackages.size()) return;
+                    String chosen = installedPackages.get(chosenIndex);
                     if (!chosen.equals(activePackage)) {
                         String chosenVersion = null;
                         try { chosenVersion = pm.getPackageInfo(chosen, 0).versionName; }
