@@ -25,14 +25,17 @@ was verified on a device.
 
 ### Testing status
 
-- **Automated (this machine, ARM):** 740 authored unit tests, 733 runnable; 620 passed, 111 blocked by the ARM Robolectric environment (`UnsatisfiedLinkError: libc.so.6` — these need an x86_64/CI run, not counted as passes), 2 skipped, 0 ordinary failures. Debug and release builds pass; hook-checks against Instagram 457.0.0.55.73: 82 of 89 steps fully OK. Device re-verification rows are still pending — nothing below is claimed from device evidence in this release.
+- **Automated (this machine, ARM):** 740 authored unit tests, 733 runnable; 620 passed, 111 blocked by the ARM Robolectric environment (`UnsatisfiedLinkError: libc.so.6` — these need an x86_64/CI run, not counted as passes), 2 skipped, 0 ordinary failures. Debug and release builds pass; hook-checks against Instagram 457.0.0.55.73: 82 of 89 steps fully OK. Device re-verification is complete for the rows below (final pass + mini-retest, builds `50c81a11`/`7fde48f2`); anything listed as NOT TESTED is not claimed. Full evidence: `docs/DELIVERY-REPORT-1.0.0.md`.
 
 ### Known device status
 
-- **Story ring colour — FAIL (device-confirmed):** story tray rings stay Instagram's pink/white despite the custom ring colour setting being set. The current hooks do not reach the node that draws the rings.
-- **Home feed load — triage pending (device-confirmed symptom):** in one device session, home feed posts never rendered (skeleton placeholders through scroll and pull-to-refresh, while the story tray and profile loaded). Whether this is the module or the account/server side is not yet isolated; a flag-by-flag triage is scheduled. Do not treat feed features as device-verified until that triage closes.
-- **Profile "download all posts" — ANR (device-confirmed):** collecting posts for a profile could freeze Instagram ("isn't responding"). This is a known issue, not fixed by this release identity change; a fix is planned separately.
-- **Still to verify on device:** Instagram hook behavior, injected menu actions, diagnostics and the updater's download, verification and installation flow.
+- **Home feed — FIXED, device-verified (mini-retest PASS):** a cold launch with "Hide suggestions" on (the shipped state) now renders posts immediately, where earlier builds showed skeleton placeholders only. Trade-off, observed on device: wrapper-form suggested posts (2 of 3 seen) are shown as normal posts — general hiding is inert by design on this build.
+- **Menu header — FIXED:** the in-Instagram menu title renders the full "Eclipse 2" with no ellipsis (an interim truncated-title regression is fixed).
+- **Profile "download all posts" — FIXED:** collecting no longer freezes Instagram; the flow completes and writes a new file (verified by the new file's timestamp).
+- **Jump to first message — FAIL (device-confirmed):** the chat menu entry works, but the message list is not found and the fallback swipe does not reach the first message.
+- **Story ring colour — FAIL but labelled:** home-tray rings stay Instagram's pink/white despite the setting; the menu now says "legacy surfaces only; home tray follows Instagram". The drawing class was located on 457; connecting its colour source is still owed.
+- **Companion bottom pill — partial:** at rest the pill still clips the second line of the Home buttons; scrolled to the end everything is visible. A spacing decision is pending with the owner.
+- **Still NOT TESTED on device:** hide-liked-posts and hide-Threads units (none appeared in the feed), the post-count editor and its save-on-close, the updater's offline state, real-keyboard Back behaviour, menu motion capture, old-framework cold start, and the full x86_64/CI run for the 111 ARM-blocked tests.
 
 ## 0.10.0 (versionCode 25) — for Instagram 457.0.0.55.73
 
