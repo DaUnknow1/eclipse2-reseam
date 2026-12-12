@@ -41,6 +41,7 @@ import io.github.somilkhan.instaeclipse2.mods.devops.config.ConfigManager;
 import io.github.somilkhan.instaeclipse2.mods.ghost.ui.GhostEmojiManager;
 import io.github.somilkhan.instaeclipse2.mods.location.LocationPickerActivity;
 import io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassScenes;
 import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 import io.github.somilkhan.instaeclipse2.utils.core.ModuleActivityLauncher;
 import io.github.somilkhan.instaeclipse2.utils.core.SettingsManager;
@@ -89,6 +90,7 @@ public class DialogUtils {
     public static void showEclipseOptionsDialog(Context context) {
         SettingsManager.init(context);
         clearSectionStack();
+        currentMenu = null;
         boolean grid = menuGrid(context);
 
         LinearLayout outer = new LinearLayout(context);
@@ -244,17 +246,21 @@ public class DialogUtils {
         outer.addView(scrollView);
 
         // Pinned bottom bar: Backup, About, Advanced options.
+        // Prototype .ig-bottombar: 28dp card, 12/8 padding, 1fr 1fr 1.3fr columns.
         LinearLayout bar = new LinearLayout(context);
         bar.setOrientation(LinearLayout.HORIZONTAL);
-        GradientDrawable barBg = roundedColor(C_CARD, dp(context, 22));
+        GradientDrawable barBg = roundedColor(C_CARD, dp(context, 28));
         barBg.setStroke(dp(context, 1), C_HAIRLINE);
         bar.setBackground(barBg);
+        bar.setPadding(dp(context, 8), dp(context, 12), dp(context, 8), dp(context, 12));
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         blp.setMargins(dp(context, 8), dp(context, 6), dp(context, 8), dp(context, 8));
         bar.setLayoutParams(blp);
         bar.addView(barButton(context, R.drawable.ic_save, I18n.t(context, R.string.ig_dialog_menu_backup_restore), A_TOOLS, () -> showBackupRestoreOptions(context)));
         bar.addView(barButton(context, R.drawable.ic_info, I18n.t(context, R.string.ig_dialog_menu_about), A_TOOLS, () -> showAboutDialog(context)));
-        bar.addView(barButton(context, R.drawable.ic_terminal, I18n.t(context, R.string.menu_advanced_options), A_TOOLS, () -> showDevOptions(context)));
+        View advancedButton = barButton(context, R.drawable.ic_terminal, I18n.t(context, R.string.menu_advanced_options), A_TOOLS, () -> showDevOptions(context));
+        advancedButton.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.3f));
+        bar.addView(advancedButton);
         outer.addView(bar);
 
         SettingsManager.saveAllFlags();
@@ -963,6 +969,16 @@ public class DialogUtils {
             tile.addView(chip);
             title.setTypeface(null, Typeface.BOLD);
             tile.addView(title);
+            // Prototype .feat-card: title, sticker artwork, description.
+            ImageView artwork = sticker(context, descKey);
+            if (artwork != null) {
+                LinearLayout.LayoutParams artworkLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 60));
+                artworkLp.topMargin = dp(context, 8);
+                artworkLp.bottomMargin = dp(context, 2);
+                artwork.setLayoutParams(artworkLp);
+                tile.addView(artwork);
+            }
             if (descView != null) {
                 descView.setMaxLines(3);
                 descView.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -973,7 +989,7 @@ public class DialogUtils {
                 count.setPadding(0, dp(context, 8), 0, 0);
                 tile.addView(count);
             }
-            tile.setOnClickListener(v -> onClick.run());
+            tile.setOnClickListener(v -> { currentMenu = descKey; onClick.run(); });
             return tile;
         }
 
@@ -1007,7 +1023,7 @@ public class DialogUtils {
         chevLp.leftMargin = dp(context, 2);
         chevron.setLayoutParams(chevLp);
         row.addView(chevron);
-        row.setOnClickListener(v -> onClick.run());
+        row.setOnClickListener(v -> { currentMenu = descKey; onClick.run(); });
         return row;
     }
 
@@ -1055,7 +1071,7 @@ public class DialogUtils {
         row.addView(buildIconChip(context, iconRes, accentHex));
         row.addView(labelBlock);
         row.addView(chevron);
-        row.setOnClickListener(v -> onClick.run());
+        row.setOnClickListener(v -> { currentMenu = null; onClick.run(); });
         return row;
     }
 
@@ -3931,6 +3947,9 @@ public class DialogUtils {
      *  parent is hidden, not dismissed, so Back can bring it back as it was. {dialog, title} */
     private static final java.util.ArrayDeque<Object[]> sectionStack = new java.util.ArrayDeque<>();
     private static String currentSectionTitle; // null while the main menu (or nothing) is showing
+    // Category key of the section being shown, set by the main-menu row that opened it.
+    // Drives the section header sticker and subtitle without threading a key through 40 callers.
+    private static String currentMenu;
 
     private static void clearSectionStack() {
         for (Object[] e : sectionStack) {
@@ -3962,26 +3981,28 @@ public class DialogUtils {
         container.setBackgroundColor(C_SHEET);
         container.setFitsSystemWindows(true);
 
-        // Pinned header row: back arrow + title (full page, like the main menu)
+        // Prototype .ig-sub-top + .detail: 40dp circular back, category sticker at the
+        // top-right, then the display title and its one-line subtitle.
         LinearLayout header = new LinearLayout(context);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setPadding(20, dp(context, 10), 24, 14);
-        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.setPadding(dp(context, 24), dp(context, 10), dp(context, 24), dp(context, 6));
+
+        LinearLayout topRow = new LinearLayout(context);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView backBtn = new TextView(context);
         backBtn.setText("‹");
         backBtn.setTextColor(accent());
-        backBtn.setTextSize(34);
+        backBtn.setTextSize(30);
         backBtn.setIncludeFontPadding(false);
         backBtn.setGravity(Gravity.CENTER);
         backBtn.setMinWidth(0);
         backBtn.setMinimumWidth(0);
-        int bp = dp(context, 6);
-        backBtn.setPadding(bp, bp, dp(context, 16), bp);
-        StateListDrawable backBtnBg = new StateListDrawable();
-        backBtnBg.addState(new int[]{android.R.attr.state_pressed}, roundedColor(C_PRESSED, dp(context, 10)));
-        backBtnBg.addState(new int[]{}, new ColorDrawable(Color.TRANSPARENT));
-        backBtn.setBackground(backBtnBg);
+        LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(dp(context, 40), dp(context, 40));
+        backLp.leftMargin = -dp(context, 8); // prototype .ig-back margin-left:-8px
+        backBtn.setLayoutParams(backLp);
+        backBtn.setBackground(rowRipple(context, dp(context, 20)));
         backBtn.setClickable(true);
         backBtn.setFocusable(true);
         backBtn.setOnClickListener(v -> {
@@ -3999,18 +4020,41 @@ public class DialogUtils {
                 showEclipseOptionsDialog(context);
             }
         });
+        topRow.addView(backBtn);
+
+        ImageView stickerView = sticker(context, currentMenu);
+        if (stickerView != null) {
+            View spacer = new View(context);
+            spacer.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+            topRow.addView(spacer);
+            LinearLayout.LayoutParams stickerLp =
+                    new LinearLayout.LayoutParams(dp(context, 84), dp(context, 60));
+            stickerLp.leftMargin = dp(context, 6);
+            stickerView.setLayoutParams(stickerLp);
+            topRow.addView(stickerView);
+        }
+        header.addView(topRow);
 
         TextView titleView = new TextView(context);
         titleView.setText(title);
         titleView.setTextColor(C_TEXT);
-        titleView.setTextSize(21);
+        // Same display style as the main sheet header (prototype .detail h1).
+        titleView.setTextSize(29);
         titleView.setTypeface(null, Typeface.BOLD);
-        titleView.setLetterSpacing(0.01f);
-
-        header.addView(backBtn);
+        titleView.setLetterSpacing(-0.03f);
+        titleView.setLineSpacing(0, 1.02f);
         header.addView(titleView);
+
+        int subRes = MenuDescriptions.of(currentMenu);
+        if (subRes != 0) {
+            TextView subView = new TextView(context);
+            subView.setText(I18n.t(context, subRes));
+            subView.setTextColor(C_TEXT2);
+            subView.setTextSize(15);
+            subView.setPadding(dp(context, 2), dp(context, 6), dp(context, 2), dp(context, 4));
+            header.addView(subView);
+        }
         container.addView(header);
-        container.addView(createDivider(context));
 
         // Content with horizontal padding
         LinearLayout contentWrapper = new LinearLayout(context);
@@ -4359,6 +4403,31 @@ public class DialogUtils {
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    /**
+     * Category sticker artwork (Glass scene) for the section header and grid tiles.
+     * The scenes color themselves through theme attrs, which Instagram's theme does not
+     * define, so they are inflated against the module's own theme. Returns null when the
+     * key has no scene or the drawable cannot be loaded.
+     */
+    private static ImageView sticker(Context context, String categoryKey) {
+        int res = GlassScenes.forCategory(categoryKey);
+        if (res == 0) return null;
+        Drawable artwork = null;
+        try {
+            android.content.res.Resources resources = I18n.moduleResources(context);
+            android.content.res.Resources.Theme theme = resources.newTheme();
+            theme.applyStyle(R.style.Theme_InstaEclipse, true);
+            artwork = resources.getDrawable(res, theme);
+        } catch (Throwable t) {
+            artwork = null;
+        }
+        if (artwork == null) return null;
+        ImageView view = new ImageView(context);
+        view.setImageDrawable(artwork);
+        view.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        return view;
     }
 
     private static View createActionRow(Context context, View iconView, String label, String accentHex, View.OnClickListener onClick) {
