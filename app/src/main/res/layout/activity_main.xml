@@ -125,7 +125,7 @@
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_app_mark"
-                    app:tint="@color/white" />
+                    app:tint="?attr/ieOnPrimary" />
             </FrameLayout>
 
             <LinearLayout

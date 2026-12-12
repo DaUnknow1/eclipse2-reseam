@@ -62,6 +62,7 @@
     <dimen name="glass_nav_badge_right_offset">11dp</dimen>
     <dimen name="glass_nav_badge_top_offset">2dp</dimen>
     <dimen name="glass_nav_theme_icon_size">22dp</dimen>
+    <dimen name="glass_nav_label_text_size">12sp</dimen>
 
     <!-- v4 KPI panel, COMPACT (confirmed two-tiles picture, then "decrease
          the size of the box"): tight padding and slightly smaller type so

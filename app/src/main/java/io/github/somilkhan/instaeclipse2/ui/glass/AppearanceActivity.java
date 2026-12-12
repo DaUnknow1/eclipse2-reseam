@@ -1050,7 +1050,7 @@ public class AppearanceActivity extends AppCompatActivity {
                 ? getString(R.string.appearance_theme_dark)
                 : getString(R.string.appearance_theme_light));
         badge.setTextColor(Color.WHITE);
-        badge.setTextSize(11f);
+        badge.setTextSize(12f);
         badge.getPaint().setFakeBoldText(true);
         badge.setPadding(dp(10), dp(4), dp(10), dp(4));
         GradientDrawable badgeBg = new GradientDrawable();
@@ -1150,7 +1150,7 @@ public class AppearanceActivity extends AppCompatActivity {
             icon.setImageTintList(ColorStateList.valueOf(tint));
             item.addView(icon, new LinearLayout.LayoutParams(dp(20), dp(20)));
             TextView label = new TextView(ctx);
-            label.setTextSize(10f);
+            label.setTextSize(12f);
             label.setTextColor(tint);
             label.setText(getString(labels[i]));
             LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(

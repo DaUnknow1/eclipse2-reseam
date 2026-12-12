@@ -283,7 +283,7 @@ public class GlassNavPill extends View {
         edgePaint.setAlpha(Math.round(255 * EDGE_ALPHA));
         pillPaint.setColor(0x29FFFFFF);
         textPaint.setTextAlign(Paint.Align.CENTER);
-        textPaint.setTextSize(12f * density);
+        textPaint.setTextSize(getResources().getDimension(R.dimen.glass_nav_label_text_size));
         textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         glowPaint.setShader(new RadialGradient(0, 0, GLOW_RADIUS_DP * density,
                 Color.WHITE, Color.TRANSPARENT, Shader.TileMode.CLAMP));

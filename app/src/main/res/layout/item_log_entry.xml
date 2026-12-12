@@ -41,7 +41,7 @@
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
             android:maxLines="1"
-            android:textSize="10sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView

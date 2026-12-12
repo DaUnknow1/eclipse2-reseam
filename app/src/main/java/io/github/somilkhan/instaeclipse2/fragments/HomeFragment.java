@@ -1570,7 +1570,8 @@ public class HomeFragment extends Fragment {
             });
         }
         launchBlobAnimator = android.animation.ObjectAnimator.ofFloat(blob, View.ROTATION, 0f, 360f);
-        launchBlobAnimator.setDuration(14000);
+        launchBlobAnimator.setDuration(
+                io.github.somilkhan.instaeclipse2.ui.glass.Motion.scaledDuration(14000));
         launchBlobAnimator.setRepeatCount(android.animation.ValueAnimator.INFINITE);
         launchBlobAnimator.setRepeatMode(android.animation.ValueAnimator.RESTART);
         launchBlobAnimator.setInterpolator(new android.view.animation.LinearInterpolator());
