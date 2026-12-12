@@ -68,6 +68,7 @@ public class AppearanceActivity extends AppCompatActivity {
     }
 
     private boolean inflatedOnce;
+    private boolean previewLayoutPending;
     private int restoredScrollY;
 
     /** (Re)builds the page under the current Appearance choices, in place. */
@@ -102,7 +103,8 @@ public class AppearanceActivity extends AppCompatActivity {
         boolean animatePreview = inflatedOnce && Appearance.screenAnimations(this)
                 && !Motion.reduceMotion();
         inflatedOnce = true;
-        if (savedScrollY > 0 || animatePreview) {
+        if ((savedScrollY > 0 || animatePreview) && !previewLayoutPending) {
+            previewLayoutPending = true;
             View newScroll = findViewById(R.id.appearance_scroll);
             View preview = root.findViewWithTag("appearance_preview");
             View toAnimate = animatePreview ? preview : null;
@@ -111,6 +113,7 @@ public class AppearanceActivity extends AppCompatActivity {
                         @Override
                         public void onGlobalLayout() {
                             newScroll.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                            previewLayoutPending = false;
                             if (savedScrollY > 0) newScroll.scrollTo(0, savedScrollY);
                             if (toAnimate != null) {
                                 toAnimate.setAlpha(0f);

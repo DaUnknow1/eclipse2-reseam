@@ -402,6 +402,8 @@ public class MainActivity extends AppCompatActivity {
         FragmentManager fm = getSupportFragmentManager();
         if (fm.isStateSaved()) return;
         tabReveal.finish();
+        // A tab switch takes over the screen: stop the staggered entrance.
+        finishMaterialEntrance();
         // Any deferred cold-start entrance belongs to the launch tab; a tab
         // switch before it fires must not let it play on a hidden page.
         cancelPendingEntrance();
