@@ -1402,10 +1402,12 @@ public class FeaturesFragment extends Fragment {
         }
 
         if (animate && io.github.somilkhan.instaeclipse2.ui.glass.Motion.reduceMotion()) animate = false;
-        if (animate) {
-            // Header (title/back/search bounds) animates on the shared clock; the list
-            // only cross-fades on the same duration/easing below. No list translation:
-            // content sliding up from below read as uncomfortable/weird.
+        boolean back = "main".equals(currentMenu);
+        boolean panelSlide = animate && Appearance.screenAnimations(requireContext())
+                && fragmentView != null && fragmentView.getWidth() > 0;
+        if (panelSlide) panelSlide = beginPanelSlide();
+        if (animate && !panelSlide) {
+            // Header (title/back/search bounds) animates on the shared clock.
             TransitionManager.beginDelayedTransition(fragmentView.findViewById(R.id.top_bar),
                     new AutoTransition().setDuration(Motion.scaledDuration(MENU_ANIM_MS))
                             .setInterpolator(Motion.SPRING_SOFT));
@@ -1423,19 +1425,17 @@ public class FeaturesFragment extends Fragment {
             recyclerFeatures.setAlpha(1f);
             recyclerFeatures.setTranslationY(0f);
             recyclerFeatures.setTranslationX(0f);
+            if (fragmentView != null) fragmentView.setTranslationX(0f);
             adapter.setItems(displayList);
             applyScrollRestore(restoreFirst, restoreTop);
             syncChromeToTop();
             return;
         }
 
-        // Prototype screenIn: fade + 10px rise, 420ms spring-soft. Push comes
-        // from below, Back from above so the direction still reads.
-        boolean back = "main".equals(currentMenu);
-        float offset = (back ? -1f : 1f) * 10f * getResources().getDisplayMetrics().density;
         recyclerFeatures.animate().cancel();
-        recyclerFeatures.setAlpha(0f);
-        recyclerFeatures.setTranslationY(offset);
+        recyclerFeatures.setAlpha(1f);
+        recyclerFeatures.setTranslationY(0f);
+        recyclerFeatures.setTranslationX(0f);
         adapter.setItems(displayList);
         applyScrollRestore(restoreFirst, restoreTop);
         if (restoreFirst >= 0) {
@@ -1446,12 +1446,83 @@ public class FeaturesFragment extends Fragment {
         } else {
             syncChromeToTop();
         }
-        recyclerFeatures.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .setDuration(Motion.scaledDuration(MENU_ANIM_MS))
-                .setInterpolator(Motion.SPRING_SOFT)
-                .start();
+        if (panelSlide) runPanelSlide(back);
+    }
+
+    // ---- prototype detail push/pop: the whole screen slides over the old one ----
+
+    private View panelOverlay;
+    private android.graphics.Bitmap panelBitmap;
+
+    /** Snapshots the current screen so the new one can slide in over it (or it out). */
+    private boolean beginPanelSlide() {
+        View content = fragmentView;
+        if (!(content.getParent() instanceof ViewGroup parent)) return false;
+        finishPanelSlide();
+        try {
+            panelBitmap = android.graphics.Bitmap.createBitmap(content.getWidth(),
+                    content.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+            content.draw(new android.graphics.Canvas(panelBitmap));
+        } catch (Throwable t) {
+            panelBitmap = null;
+            return false;
+        }
+        android.widget.ImageView snapshot = new android.widget.ImageView(content.getContext());
+        snapshot.setImageBitmap(panelBitmap);
+        snapshot.setScaleType(android.widget.ImageView.ScaleType.FIT_XY);
+        android.widget.FrameLayout host = new android.widget.FrameLayout(content.getContext());
+        host.setClickable(true); // swallow input while the panel moves
+        parent.addView(host, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        host.addView(snapshot, new android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        panelOverlay = host;
+        return true;
+    }
+
+    private void runPanelSlide(boolean back) {
+        View content = fragmentView;
+        final View overlay = panelOverlay;
+        panelOverlay = null;
+        if (content == null || overlay == null) return;
+        long duration = Motion.scaledDuration(520);
+        if (back) {
+            // Old sub-menu slides out to the end, revealing the main menu underneath.
+            overlay.animate().translationX(content.getWidth())
+                    .setDuration(duration).setInterpolator(Motion.SPRING_SOFT)
+                    .withEndAction(() -> cleanupPanel(overlay)).start();
+        } else {
+            // New sub-menu slides in from the end over the main menu.
+            content.setTranslationX(content.getWidth());
+            content.animate().translationX(0f)
+                    .setDuration(duration).setInterpolator(Motion.SPRING_SOFT)
+                    .withEndAction(() -> cleanupPanel(overlay)).start();
+        }
+    }
+
+    /** Drops a running panel animation (rapid navigation) without leaving a stray overlay. */
+    private void finishPanelSlide() {
+        if (panelOverlay != null) {
+            panelOverlay.animate().cancel();
+            cleanupPanel(panelOverlay);
+            panelOverlay = null;
+        }
+        if (fragmentView != null) {
+            fragmentView.animate().cancel();
+            fragmentView.setTranslationX(0f);
+        }
+    }
+
+    private void cleanupPanel(View overlay) {
+        if (overlay.getParent() instanceof ViewGroup p) p.removeView(overlay);
+        if (fragmentView != null) {
+            fragmentView.animate().cancel();
+            fragmentView.setTranslationX(0f);
+        }
+        if (panelBitmap != null) {
+            panelBitmap.recycle();
+            panelBitmap = null;
+        }
     }
 
     /**
