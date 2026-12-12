@@ -189,19 +189,35 @@ public final class PostCountSpoof {
             "row_feed_button_repost", "row_feed_button_share"};
     private static final int[] BUTTON_IDS = new int[BUTTONS.length];
     private static final ThreadLocal<Boolean> SETTING = new ThreadLocal<>();
+    /** Views with a row-lookup already queued (weak; keeps one post per view). */
+    private static final java.util.Set<android.view.View> PENDING = java.util.Collections.synchronizedSet(
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
 
     private static void hookCountViews() {
         try {
             XC_MethodHook rebind = new XC_MethodHook() {
                 @Override protected void afterHookedMethod(MethodHookParam param) {
                     if (!FeatureFlags.postCountSpoof || SETTING.get() == Boolean.TRUE) return;
-                    ensureLoaded();
-                    if (COUNTS.isEmpty()) return;
                     android.view.View v = (android.view.View) param.thisObject;
                     if (BUTTON_IDS[0] == 0) resolveIds(v);
+                    if (BUTTON_IDS[0] <= 0) return;
+                    // setText/setContentDescription are among the hottest methods in the app:
+                    // drop everything that cannot be a buttons-row label before doing any work.
+                    boolean candidate;
+                    if (v.getId() == BUTTON_IDS[0]) {
+                        candidate = true;
+                    } else if (v instanceof android.widget.TextView
+                            && v.getParent() instanceof android.view.ViewGroup p) {
+                        candidate = p.getChildCount() <= 16 && p.findViewById(BUTTON_IDS[0]) != null;
+                    } else {
+                        candidate = false;
+                    }
+                    if (!candidate || !PENDING.add(v)) return;
+                    ensureLoaded();
+                    if (COUNTS.isEmpty()) { PENDING.remove(v); return; }
                     // Bound before it is attached: look for its row once it is laid out.
-                    if (v.getId() != BUTTON_IDS[0] && !(v instanceof android.widget.TextView)) return;
                     v.post(() -> {
+                        PENDING.remove(v);
                         android.view.ViewGroup row = rowOf(v);
                         if (row != null) applyRow(row);
                     });

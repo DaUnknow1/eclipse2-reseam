@@ -31,7 +31,8 @@ public final class IgColorRemapEngine {
     // Light theme in light mode: resource id -> corrected color for name-mapped resources whose slot
     // would flip ink/paper (see keepLightPolarity). Null when not in that mode.
     private static volatile SparseIntArray resPolarityFix;
-    private static volatile int moduleUiDepth;
+    private static final java.util.concurrent.atomic.AtomicInteger moduleUiDepth =
+            new java.util.concurrent.atomic.AtomicInteger();
 
     private static volatile int fuzzyBg, fuzzySurface, fuzzyPrimary, fuzzySecondary, fuzzyButton, fuzzyLink, fuzzyDestructive;
     private static volatile boolean fuzzyDarkTheme;
@@ -39,11 +40,11 @@ public final class IgColorRemapEngine {
     private IgColorRemapEngine() {}
 
     public static boolean isBypassing() {
-        return BYPASS_DEPTH.get() > 0 || moduleUiDepth > 0;
+        return BYPASS_DEPTH.get() > 0 || moduleUiDepth.get() > 0;
     }
 
     public static int getModuleUiDepth() {
-        return moduleUiDepth;
+        return moduleUiDepth.get();
     }
 
     public static boolean shouldSkipRemap(Object hookTarget) {
@@ -71,11 +72,11 @@ public final class IgColorRemapEngine {
     }
 
     public static void enterModuleUi() {
-        moduleUiDepth++;
+        moduleUiDepth.incrementAndGet();
     }
 
     public static void leaveModuleUi() {
-        if (moduleUiDepth > 0) moduleUiDepth--;
+        moduleUiDepth.updateAndGet(d -> d > 0 ? d - 1 : 0);
     }
 
     public static void withBypass(Runnable action) {
@@ -162,11 +163,17 @@ public final class IgColorRemapEngine {
         }
         SparseIntArray fuzzy = fuzzyCache;
         if (fuzzy != null) {
-            int cached = fuzzy.get(color, CACHE_MISS);
-            if (cached != CACHE_MISS) return cached;
+            synchronized (fuzzy) {
+                int cached = fuzzy.get(color, CACHE_MISS);
+                if (cached != CACHE_MISS) return cached;
+            }
         }
         int result = remapFuzzy(color);
-        if (fuzzy != null && fuzzy.size() < FUZZY_CACHE_LIMIT) fuzzy.put(color, result);
+        if (fuzzy != null) {
+            synchronized (fuzzy) {
+                if (fuzzy.size() < FUZZY_CACHE_LIMIT) fuzzy.put(color, result);
+            }
+        }
         return result;
     }
 

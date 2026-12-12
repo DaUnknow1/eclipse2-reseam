@@ -99,31 +99,38 @@ public final class ProfileDownloadAll {
         final long[] lastChange = {System.currentTimeMillis()};
         Runnable tick = new Runnable() {
             @Override public void run() {
-                if (a.isFinishing() || a.isDestroyed() || !grid.isAttachedToWindow()) { busy = false; dlg.dismiss(); return; }
-                List<Object> fresh = new ArrayList<>();
-                gather(adapterOf(grid), known, fresh);
-                // The adapter can also reach media from elsewhere in the app; keep this profile's own.
-                int before = found.size();
-                for (Object media : fresh) {
-                    try {
-                        SelectedMediaDownloads.Captured c = SelectedMediaDownloads.capture(a, media, "post");
-                        if (username.equalsIgnoreCase(c.media.owner)) found.add(c);
-                    } catch (Throwable ignored) { }
+                try {
+                    if (a.isFinishing() || a.isDestroyed() || !grid.isAttachedToWindow()) { busy = false; dlg.dismiss(); return; }
+                    List<Object> fresh = new ArrayList<>();
+                    gather(adapterOf(grid), known, fresh);
+                    // The adapter can also reach media from elsewhere in the app; keep this profile's own.
+                    int before = found.size();
+                    for (Object media : fresh) {
+                        try {
+                            SelectedMediaDownloads.Captured c = SelectedMediaDownloads.capture(a, media, "post");
+                            if (username.equalsIgnoreCase(c.media.owner)) found.add(c);
+                        } catch (Throwable ignored) { }
+                    }
+                    if (found.size() != before) lastChange[0] = System.currentTimeMillis();
+                    dlg.message(I18n.t(a, R.string.ig_profile_dl_collecting, found.size()));
+                    boolean end = System.currentTimeMillis() - lastChange[0] > IDLE_MS
+                            || (limit > 0 && found.size() >= limit + PINNED_SLACK);
+                    if (stopped[0] || end) {
+                        dlg.dismiss();
+                        newestFirst(found);
+                        if (limit > 0 && found.size() > limit) found.subList(limit, found.size()).clear();
+                        ModuleLog.line(TAG + username + ": " + found.size() + " posts" + (stopped[0] ? " (stopped)" : ""));
+                        confirm(a, found);
+                        return;
+                    }
+                    swipeUp(a, grid);
+                    MAIN.postDelayed(this, TICK_MS);
+                } catch (Throwable t) {
+                    // Never crash the main looper, and never leave the collector stuck on.
+                    busy = false;
+                    try { dlg.dismiss(); } catch (Throwable ignored) { }
+                    ModuleLog.line(TAG + "tick failed: " + t);
                 }
-                if (found.size() != before) lastChange[0] = System.currentTimeMillis();
-                dlg.message(I18n.t(a, R.string.ig_profile_dl_collecting, found.size()));
-                boolean end = System.currentTimeMillis() - lastChange[0] > IDLE_MS
-                        || (limit > 0 && found.size() >= limit + PINNED_SLACK);
-                if (stopped[0] || end) {
-                    dlg.dismiss();
-                    newestFirst(found);
-                    if (limit > 0 && found.size() > limit) found.subList(limit, found.size()).clear();
-                    ModuleLog.line(TAG + username + ": " + found.size() + " posts" + (stopped[0] ? " (stopped)" : ""));
-                    confirm(a, found);
-                    return;
-                }
-                swipeUp(a, grid);
-                MAIN.postDelayed(this, TICK_MS);
             }
         };
         MAIN.post(tick);

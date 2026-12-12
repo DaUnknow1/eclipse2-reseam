@@ -511,6 +511,11 @@ public class RemoveMetaAIHook {
     private static final java.util.Set<View> watchedSheetDecors =
             java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
+    /** Debounce: a layout pass can fire many times per second while the feed animates. */
+    private static volatile boolean sheetSweepPending;
+    /** Cached getIdentifier results (-2 = not resolved yet). */
+    private static volatile int composerId = -2, sheetId = -2;
+
     /** Arm a one-time global-layout listener that collapses the Content Deep Dive section whenever
      *  a reel/post action sheet is shown. Called from UIHookManager.setupHooks on every resume. */
     public static void watchActionSheet(Activity a) {
@@ -519,7 +524,12 @@ public class RemoveMetaAIHook {
             final View decor = a.getWindow() != null ? a.getWindow().getDecorView() : null;
             if (decor == null || !watchedSheetDecors.add(decor)) return;
             decor.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-                if (FeatureFlags.removeMetaAI) sweepActionSheet(decor);
+                if (!FeatureFlags.removeMetaAI || sheetSweepPending) return;
+                sheetSweepPending = true;
+                decor.postDelayed(() -> {
+                    sheetSweepPending = false;
+                    if (decor.isAttachedToWindow()) sweepActionSheet(decor);
+                }, 250);
             });
         } catch (Throwable ignored) {}
     }
@@ -527,16 +537,19 @@ public class RemoveMetaAIHook {
     @SuppressLint("DiscouragedApi")
     private static void sweepActionSheet(View root) {
         try {
-            Resources res = root.getResources();
-            String pkg = root.getContext().getPackageName();
-            int composerId = res.getIdentifier("row_thread_composer_container", "id", pkg);
-            int sheetId = res.getIdentifier("action_sheet_container", "id", pkg);
+            if (composerId == -2) {
+                Resources res = root.getResources();
+                String pkg = root.getContext().getPackageName();
+                composerId = res.getIdentifier("row_thread_composer_container", "id", pkg);
+                sheetId = res.getIdentifier("action_sheet_container", "id", pkg);
+            }
             if (composerId == 0) return;
+            // No action sheet on screen: skip the whole decor walk (this runs per layout).
+            View sheet = sheetId != 0 ? root.findViewById(sheetId) : null;
+            if (sheetId != 0 && sheet == null) return;
             java.util.List<View> composers = new java.util.ArrayList<>();
-            findViewsById(root, composerId, composers);
+            findViewsById(sheet != null ? sheet : root, composerId, composers);
             for (View composer : composers) {
-                // Only inside an action sheet — never the DM thread composer.
-                if (sheetId != 0 && findAncestorById(composer, sheetId) == null) continue;
                 View recycler = findAncestorOfClass(composer, "RecyclerView");
                 if (!(recycler instanceof ViewGroup rv)) { collapse(composer); continue; }
                 // Find the recycler item (direct child of the RecyclerView) that holds the composer.
@@ -563,12 +576,6 @@ public class RemoveMetaAIHook {
         if (v.getId() == id) out.add(v);
         if (v instanceof ViewGroup vg)
             for (int i = 0; i < vg.getChildCount(); i++) findViewsById(vg.getChildAt(i), id, out);
-    }
-
-    private static View findAncestorById(View v, int id) {
-        for (android.view.ViewParent p = v.getParent(); p instanceof View pv; p = pv.getParent())
-            if (pv.getId() == id) return pv;
-        return null;
     }
 
     private static View findAncestorOfClass(View v, String simpleNameContains) {

@@ -446,8 +446,31 @@ public final class ProfileSpoofHook {
         if (!(iv.getDrawable() instanceof io.github.somilkhan.instaeclipse2.utils.profile.SpoofAvatar.CircleDrawable))
             TAB_REAL.put(iv, iv.getDrawable()); // Instagram set its own picture: remember it
         if (TAB_WATCHED.add(iv))
-            iv.getViewTreeObserver().addOnGlobalLayoutListener(() -> syncTabAvatar(iv));
+            iv.getViewTreeObserver().addOnGlobalLayoutListener(new TabWatcher(iv));
         iv.post(() -> syncTabAvatar(iv));
+    }
+
+    /**
+     * Per-layout sync of the tab avatar, debounced: the window lays out continuously (video,
+     * scrolling) and each sync walks the root looking for the account-switcher chevron.
+     */
+    private static final class TabWatcher implements android.view.ViewTreeObserver.OnGlobalLayoutListener {
+        private final java.lang.ref.WeakReference<android.widget.ImageView> ref;
+        private boolean pending;
+
+        TabWatcher(android.widget.ImageView iv) { ref = new java.lang.ref.WeakReference<>(iv); }
+
+        @Override public void onGlobalLayout() {
+            android.widget.ImageView iv = ref.get();
+            if (iv == null) return;
+            if (!iv.isAttachedToWindow()) {
+                iv.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                return;
+            }
+            if (pending) return;
+            pending = true;
+            iv.postDelayed(() -> { pending = false; syncTabAvatar(iv); }, 200);
+        }
     }
 
     private static void syncTabAvatar(android.widget.ImageView iv) {

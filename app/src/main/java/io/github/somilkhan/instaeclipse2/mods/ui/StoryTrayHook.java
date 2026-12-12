@@ -155,7 +155,11 @@ public final class StoryTrayHook {
                 if (!pending.add(decor)) return;
                 MAIN.postDelayed(() -> {
                     pending.remove(decor);
-                    apply(decor);
+                    try {
+                        apply(decor);
+                    } catch (Throwable t) {
+                        ModuleLog.line(TAG + "⚠️ " + t);
+                    }
                 }, 150);
             });
         } catch (Throwable t) {

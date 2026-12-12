@@ -115,6 +115,10 @@ public class ProfileFollowsYouHook {
      *  profile screen registers is still applied. */
     private static final java.util.Map<String, Boolean> RESULTS = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Fragments with a pending 1.5 s retry (weak: never keeps a fragment alive). */
+    private static final java.util.Set<Object> RETRYING =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     public static void onFollowResult(String userId, boolean followedBy) {
         if (!FeatureFlags.profileFollowsYouLabel || userId == null) return;
         RESULTS.put(userId, followedBy);
@@ -139,9 +143,17 @@ public class ProfileFollowsYouHook {
             Boolean followsMe = known != null ? known : followedBy(frag);
             if (followsMe == null) followsMe = cachedResult(frag);
             if (followsMe == null) {
-                // result may still be on its way: look again shortly
+                // Result may still be on its way. One pending retry per fragment: every
+                // profile resume used to add another 1.5 s chain holding the fragment.
+                if (!root.isAttachedToWindow() || !RETRYING.add(frag)) return;
                 final Object f = frag;
-                root.postDelayed(() -> { Boolean c = cachedResult(f); if (c != null) apply(f, c); }, 1500);
+                final View r = root;
+                r.postDelayed(() -> {
+                    RETRYING.remove(f);
+                    if (!r.isAttachedToWindow()) return;
+                    Boolean c = cachedResult(f);
+                    if (c != null) apply(f, c);
+                }, 1500);
                 return;
             }
             final boolean fm = followsMe;

@@ -195,20 +195,31 @@ public class DisableVideoAutoPlayHook {
         XposedBridge.hookAllMethods(View.class, "callOnClick", clickHook);
     }
 
+    /** Views with a hide sweep already queued (weak; one sweep per tap). */
+    private static final java.util.Set<View> HIDE_PENDING =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     private static void schedulePlayOverlayHide(final View clickedView) {
+        if (!HIDE_PENDING.add(clickedView)) return;
         Runnable hide = () -> hideNearbyPlayOverlays(clickedView);
         clickedView.post(hide);
         clickedView.postDelayed(hide, 80L);
         clickedView.postDelayed(hide, 250L);
-        clickedView.postDelayed(hide, 700L);
+        clickedView.postDelayed(() -> {
+            HIDE_PENDING.remove(clickedView);
+            hideNearbyPlayOverlays(clickedView);
+        }, 700L);
     }
 
     private static void hideNearbyPlayOverlays(View clickedView) {
         View anchor = closestPlayOverlayView(clickedView);
         if (anchor == null) anchor = clickedView;
 
+        // One budget for the whole sweep: the overlay can appear several times during the
+        // tap animation, but each sweep stays bounded.
+        int[] budget = {600};
         hidePlayOverlayIfSafe(anchor);
-        hidePlayOverlayDescendants(anchor, 0);
+        hidePlayOverlayDescendants(anchor, 0, budget);
 
         View current = anchor;
         for (int depth = 0; depth < 5 && current != null; depth++) {
@@ -219,7 +230,7 @@ public class DisableVideoAutoPlayHook {
             if (isPlayOverlayContainer(parentView)) {
                 hidePlayOverlayIfSafe(parentView);
             }
-            hidePlayOverlayDescendants(parentView, 0);
+            hidePlayOverlayDescendants(parentView, 0, budget);
             current = parentView;
         }
     }
@@ -235,15 +246,16 @@ public class DisableVideoAutoPlayHook {
         return null;
     }
 
-    private static void hidePlayOverlayDescendants(View view, int depth) {
-        if (!(view instanceof ViewGroup) || depth > 4) return;
+    private static void hidePlayOverlayDescendants(View view, int depth, int[] budget) {
+        if (budget[0] <= 0 || !(view instanceof ViewGroup) || depth > 4) return;
 
         ViewGroup group = (ViewGroup) view;
         int childCount = Math.min(group.getChildCount(), 80);
-        for (int i = 0; i < childCount; i++) {
+        for (int i = 0; i < childCount && budget[0] > 0; i++) {
+            budget[0]--;
             View child = group.getChildAt(i);
             hidePlayOverlayIfSafe(child);
-            hidePlayOverlayDescendants(child, depth + 1);
+            hidePlayOverlayDescendants(child, depth + 1, budget);
         }
     }
 
