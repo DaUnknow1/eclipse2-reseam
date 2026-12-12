@@ -1591,6 +1591,10 @@ public class FeaturesFragment extends Fragment {
             tvHeaderTitle.setTextAppearance(tv.resourceId);
         }
         if (!main) tvHeaderTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 32f);
+        // Prototype h1: 700 weight, -.035em tracking, line-height 1.02.
+        tvHeaderTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvHeaderTitle.setLetterSpacing(-0.035f);
+        tvHeaderTitle.setLineSpacing(0f, 1.02f);
         tvHeaderTitle.setMaxLines(main ? 1 : 2);
         tvHeaderTitle.setEllipsize(android.text.TextUtils.TruncateAt.END);
     }

@@ -201,7 +201,9 @@ public final class TabReveal {
                     float k = 1f - 0.08f * t;
                     o.setScaleX(k);
                     o.setScaleY(k);
-                    o.setAlpha(1f - 0.55f * t);
+                    // The incoming page is glass (translucent): any leftover alpha
+                    // of the old page shows through it. Reach 0 exactly with the wave.
+                    o.setAlpha(Math.max(0f, 1f - t));
                     if (effectsEnabled[0] && Build.VERSION.SDK_INT >= 31 && o.isHardwareAccelerated()) {
                         float b = 10f * dp * t;
                         int bucket = Math.min(10, Math.max(0, Math.round(b / dp)));
