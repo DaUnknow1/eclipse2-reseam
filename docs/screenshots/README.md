@@ -11,6 +11,9 @@ build whose commit is unconfirmed.
 | `33-quicktoggle-subpage.png` | In-Instagram menu deep sub-page (Customize Quick Toggle) | `ec9a48a9` | 2026-12-13 |
 | `40-companion-home-fresh2.png` | Companion app Home (fresh install, `1.0.0` / code 27) | `ec9a48a9` | 2026-12-13 |
 | `41-companion-features-fresh.png` | Companion app Features (grid) | `ec9a48a9` | 2026-12-13 |
+| `53-menu-main-b10b.png` | In-Instagram Eclipse menu, main page in Grid view (borders + full tile titles) | `50c81a11` | 2026-12-13 |
+| `55-search-ghost-kbd.png` | In-Instagram menu search results for "ghost" (clear button, focused field) | `50c81a11` | 2026-12-13 |
+| `78-appearance-b10b.png` | Companion app Appearance screen (Glass UI + Midnight selected) | `50c81a11` | 2026-12-13 |
 
 Source session: the CONTINUATION device session appended to
 `docs/audit/master-device-verify.md` (§CONTINUATION, 2026-12-13,
@@ -25,14 +28,13 @@ evidence; these are copies.
 
 ## Deliberately not promoted
 
-- **In-Instagram grid view, search, and companion Appearance:** the
-  CONTINUATION session did not re-capture grid/search/Appearance, and the
-  earlier interim captures of those surfaces (audit files `03`, `05`/`06`,
-  `13`) come from a build whose commit could not be confirmed equal to a
-  known HEAD (see the interim caveat in `master-device-verify.md` §1.5).
-  Per the "never ship a screenshot whose build commit is unconfirmed" rule
-  they stay audit evidence only, until a cooled, logged capture on a named
-  build replaces them.
+- **In-Instagram grid view, search, and companion Appearance:** promoted
+  from the FINAL PASS (B10b) session on named build `50c81a11`
+  (2026-12-13) as `53`/`55`/`78` above (cooled, temperature-logged, virtual
+  screen stopped afterwards; see `master-device-verify.md` §FINAL PASS
+  (B10b)). The earlier interim captures of those surfaces (audit files
+  `03`, `05`/`06`, `13`) come from a build whose commit could not be
+  confirmed equal to a known HEAD and stay audit evidence only.
 - **`0.8.4/` subfolder:** pre-existing historical captures from the 0.8.4
   era. Kept for history; not part of the 1.0.0 reference set above.
 
