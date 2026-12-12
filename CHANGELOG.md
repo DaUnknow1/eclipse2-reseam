@@ -23,6 +23,10 @@ was verified on a device.
 - Requires an LSPosed build that supports **libxposed API 102**.
 - Full feature parity with other modules is not claimed. See the parity document for scope and remaining work.
 
+### Testing status
+
+- **Automated (this machine, ARM):** 740 authored unit tests, 733 runnable; 620 passed, 111 blocked by the ARM Robolectric environment (`UnsatisfiedLinkError: libc.so.6` — these need an x86_64/CI run, not counted as passes), 2 skipped, 0 ordinary failures. Debug and release builds pass; hook-checks against Instagram 457.0.0.55.73: 82 of 89 steps fully OK. Device re-verification rows are still pending — nothing below is claimed from device evidence in this release.
+
 ### Known device status
 
 - **Story ring colour — FAIL (device-confirmed):** story tray rings stay Instagram's pink/white despite the custom ring colour setting being set. The current hooks do not reach the node that draws the rings.

@@ -66,6 +66,10 @@ android {
         }
         release {
             if (releaseSigningReady) signingConfig signingConfigs.release
+            // 1.0.0 ships unminified (B10 decision): minifyEnabled stays false, so
+            // proguard-rules.pro is INERT and must not be trusted as shrink/obfuscation
+            // protection. Enabling it later needs narrow keeps plus a full rerun of
+            // the test/build/hook-verify gates on the minified artefact.
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

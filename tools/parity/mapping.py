@@ -170,7 +170,7 @@ MAP = {
  "find_reel_origin": D("ResumeReels", SMALL), "find_reel_origin_wait": D("ResumeReels", SMALL),
  "disable_video_autoplay": ("existing", "DisableVideoAutoPlay", "keep", ""),
  "disable_stories_flipping": ("existing", "DisableStoryFlipping", "keep", ""),
- "loop_story": ("existing", "LoopStories", "keep", ""),
+ "loop_story": ("missing", "-", "defer", "stub flag removed for 1.0.0 (no hook behind it); re-add only with a hook-verify PASS plus device replay proof"),
  "stories_sound_autoplay": D("-", SMALL),
  "story_mentions_indicator": ("partial", "StoryMentions", "keep", "menu list exists; @ count badge deferred"),
  "view_story_mentions": ("existing", "StoryMentions", "keep", ""),

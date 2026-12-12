@@ -1,3 +1,7 @@
+# INERT while minifyEnabled is false in app/build.gradle (1.0.0 ships unminified,
+# B10 decision). These rules do nothing today — do not rely on them for shrinking
+# or obfuscation. They only take effect if minify is ever enabled, which requires
+# narrow keeps plus a full gate rerun on the minified artefact.
 # Keep everything — no obfuscation, no shrinking
 -dontobfuscate
 -dontoptimize
