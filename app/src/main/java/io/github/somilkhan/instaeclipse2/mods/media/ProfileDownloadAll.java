@@ -14,11 +14,14 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.core.SafeReflect;
 import io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
+import io.github.somilkhan.instaeclipse2.utils.log.LogRedact;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
@@ -33,6 +36,8 @@ public final class ProfileDownloadAll {
     private static final String TAG = "(IE|ProfileDL) ";
     private static final String MEDIA = "com.instagram.feed.media.Media";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** Single thread: gathers/captures never overlap, so {@code known} stays confined to it. */
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
     private static final long TICK_MS = 600, IDLE_MS = 6000, SPACING_MS = 700;
     private static boolean busy;
 
@@ -97,34 +102,68 @@ public final class ProfileDownloadAll {
         dlg.cancelable(false);
         dlg.show();
         final long[] lastChange = {System.currentTimeMillis()};
+        final boolean[] gathering = {false};
         Runnable tick = new Runnable() {
             @Override public void run() {
                 try {
                     if (a.isFinishing() || a.isDestroyed() || !grid.isAttachedToWindow()) { busy = false; dlg.dismiss(); return; }
-                    List<Object> fresh = new ArrayList<>();
-                    gather(adapterOf(grid), known, fresh);
-                    // The adapter can also reach media from elsewhere in the app; keep this profile's own.
-                    int before = found.size();
-                    for (Object media : fresh) {
+                    if (gathering[0]) { MAIN.postDelayed(this, TICK_MS); return; }
+                    // Snapshot on the UI thread (adapter + shallow copies of its immediate
+                    // container fields); the walk and captures run on WORKER below.
+                    Object adapter = adapterOf(grid);
+                    List<Object> roots = snapshotRoots(adapter);
+                    gathering[0] = true;
+                    WORKER.execute(() -> {
+                        List<SelectedMediaDownloads.Captured> captured = new ArrayList<>();
+                        Throwable failure = null;
                         try {
-                            SelectedMediaDownloads.Captured c = SelectedMediaDownloads.capture(a, media, "post");
-                            if (username.equalsIgnoreCase(c.media.owner)) found.add(c);
-                        } catch (Throwable ignored) { }
-                    }
-                    if (found.size() != before) lastChange[0] = System.currentTimeMillis();
-                    dlg.message(I18n.t(a, R.string.ig_profile_dl_collecting, found.size()));
-                    boolean end = System.currentTimeMillis() - lastChange[0] > IDLE_MS
-                            || (limit > 0 && found.size() >= limit + PINNED_SLACK);
-                    if (stopped[0] || end) {
-                        dlg.dismiss();
-                        newestFirst(found);
-                        if (limit > 0 && found.size() > limit) found.subList(limit, found.size()).clear();
-                        ModuleLog.line(TAG + username + ": " + found.size() + " posts" + (stopped[0] ? " (stopped)" : ""));
-                        confirm(a, found);
-                        return;
-                    }
-                    swipeUp(a, grid);
-                    MAIN.postDelayed(this, TICK_MS);
+                            List<Object> fresh = new ArrayList<>();
+                            gatherRoots(roots, adapter, known, fresh);
+                            // The adapter can also reach media from elsewhere in the app; keep this profile's own.
+                            for (Object media : fresh) {
+                                try {
+                                    SelectedMediaDownloads.Captured c = SelectedMediaDownloads.capture(a, media, "post");
+                                    if (username.equalsIgnoreCase(c.media.owner)) captured.add(c);
+                                } catch (Throwable ignored) { }
+                            }
+                        } catch (Throwable t) {
+                            failure = t;
+                        }
+                        final Throwable tickFailure = failure;
+                        MAIN.post(() -> {
+                            gathering[0] = false;
+                            try {
+                                if (tickFailure != null) {
+                                    busy = false;
+                                    try { dlg.dismiss(); } catch (Throwable ignored) { }
+                                    ModuleLog.line(TAG + "tick failed: " + tickFailure);
+                                    return;
+                                }
+                                if (a.isFinishing() || a.isDestroyed() || !grid.isAttachedToWindow()) { busy = false; dlg.dismiss(); return; }
+                                int before = found.size();
+                                found.addAll(captured);
+                                if (found.size() != before) lastChange[0] = System.currentTimeMillis();
+                                dlg.message(I18n.t(a, R.string.ig_profile_dl_collecting, found.size()));
+                                boolean end = System.currentTimeMillis() - lastChange[0] > IDLE_MS
+                                        || (limit > 0 && found.size() >= limit + PINNED_SLACK);
+                                if (stopped[0] || end) {
+                                    dlg.dismiss();
+                                    newestFirst(found);
+                                    if (limit > 0 && found.size() > limit) found.subList(limit, found.size()).clear();
+                                    ModuleLog.line(TAG + LogRedact.id(username) + ": " + found.size() + " posts" + (stopped[0] ? " (stopped)" : ""));
+                                    confirm(a, found);
+                                    return;
+                                }
+                                swipeUp(a, grid);
+                                MAIN.postDelayed(this, TICK_MS);
+                            } catch (Throwable t) {
+                                // Never crash the main looper, and never leave the collector stuck on.
+                                busy = false;
+                                try { dlg.dismiss(); } catch (Throwable ignored) { }
+                                ModuleLog.line(TAG + "tick failed: " + t);
+                            }
+                        });
+                    });
                 } catch (Throwable t) {
                     // Never crash the main looper, and never leave the collector stuck on.
                     busy = false;
@@ -248,11 +287,46 @@ public final class ProfileDownloadAll {
         try { return rv.getClass().getMethod("getAdapter").invoke(rv); } catch (Throwable t) { return null; }
     }
 
-    /** Media models reachable from the grid adapter (its item lists), nearest first, each once. */
-    private static void gather(Object root, Set<Object> known, List<Object> out) {
+    /**
+     * Main-thread snapshot for the background walk: the adapter's immediate field values,
+     * with Collection/Map/Object[] fields shallow-copied here, on the UI thread where the
+     * adapter is mutated. The background pass only reads references out of these copies;
+     * deeper model lists are iterated under the walk's existing per-branch try/catch, so a
+     * list the UI mutates mid-walk aborts that branch for this tick and the next tick
+     * re-snapshots. The adapter itself is seeded as seen in {@link #gatherRoots} so a
+     * back-reference from a wrapper can never re-expand its live fields off-thread.
+     */
+    private static List<Object> snapshotRoots(Object adapter) {
+        List<Object> roots = new ArrayList<>();
+        if (adapter == null) return roots;
+        for (Class<?> c = adapter.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Field f : SafeReflect.fields(c)) {
+                if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive() || f.getType() == String.class) continue;
+                Object v;
+                try {
+                    f.setAccessible(true);
+                    v = f.get(adapter);
+                } catch (Throwable ignored) {
+                    continue;
+                }
+                if (v == null) continue;
+                try {
+                    if (v instanceof java.util.Collection<?> col) roots.add(new ArrayList<>(col));
+                    else if (v instanceof java.util.Map<?, ?> m) roots.add(new ArrayList<>(m.values()));
+                    else if (v instanceof Object[] arr) roots.add(new ArrayList<>(java.util.Arrays.asList(arr)));
+                    else roots.add(v);
+                } catch (Throwable ignored) { }
+            }
+        }
+        return roots;
+    }
+
+    /** Media models reachable from the snapshot roots, nearest first, each once. */
+    private static void gatherRoots(List<Object> roots, Object adapter, Set<Object> known, List<Object> out) {
         Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        if (adapter != null) seen.add(adapter);
         java.util.ArrayDeque<Object[]> queue = new java.util.ArrayDeque<>();
-        queue.add(new Object[]{root, 0});
+        for (Object root : roots) if (root != null) queue.add(new Object[]{root, 1});
         int visited = 0;
         while (!queue.isEmpty() && visited++ < 60_000) {
             Object[] e = queue.poll();
