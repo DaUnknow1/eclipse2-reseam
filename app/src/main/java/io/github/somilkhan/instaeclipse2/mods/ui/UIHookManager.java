@@ -53,13 +53,13 @@ public class UIHookManager {
         android.content.Context c = ctx;
         while (c instanceof android.content.ContextWrapper) {
             if (c instanceof Activity a) {
-                if (!a.isFinishing()) return a;
+                if (!a.isFinishing() && !a.isDestroyed()) return a;
                 break;
             }
             c = ((android.content.ContextWrapper) c).getBaseContext();
         }
         Activity main = currentActivity;
-        return main != null && !main.isFinishing() ? main : ctx;
+        return main != null && !main.isFinishing() && !main.isDestroyed() ? main : ctx;
     }
 
     /**
@@ -225,20 +225,24 @@ public class UIHookManager {
         // performLongClick() fires BEFORE any listener/interceptor chain and lets us
         // fully own the event by returning true via setResult.
         // This only fires when the user actually long-presses something — not a hot path.
-        XposedHelpers.findAndHookMethod(View.class, "performLongClick", new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                if (sInboxButtonId == 0 && sDirectTabId == 0) return;
-                View view = (View) param.thisObject;
-                int id = view.getId();
-                if (id != sInboxButtonId && id != sDirectTabId) return;
-                Activity activity = currentActivity;
-                if (activity == null) return;
-                GhostModeUtils.toggleSelectedGhostOptions(activity);
-                VibrationUtil.vibrate(activity);
-                param.setResult(true); // consume — skip Instagram's handler entirely
-            }
-        });
+        try {
+            XposedHelpers.findAndHookMethod(View.class, "performLongClick", new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                    if (sInboxButtonId == 0 && sDirectTabId == 0) return;
+                    View view = (View) param.thisObject;
+                    int id = view.getId();
+                    if (id != sInboxButtonId && id != sDirectTabId) return;
+                    Activity activity = currentActivity;
+                    if (activity == null) return;
+                    GhostModeUtils.toggleSelectedGhostOptions(activity);
+                    VibrationUtil.vibrate(activity);
+                    param.setResult(true); // consume — skip Instagram's handler entirely
+                }
+            });
+        } catch (Throwable t) {
+            ModuleLog.line("(InstaEclipse): ❌ performLongClick hook failed: " + t);
+        }
 
         // Hook onResume - Modal
         try {

@@ -282,7 +282,11 @@ public class Module {
                     }
                     final Runnable installFeatureHooks = () -> {
                     UIHookManager instagramUI = new UIHookManager();
-                    if (!skip("instagramUI")) instagramUI.mainActivity(hostClassLoader);
+                    try {
+                        if (!skip("instagramUI")) instagramUI.mainActivity(hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | InstagramUI): ❌ Failed to hook");
+                    }
 
                     IGNetworkInterceptor interceptor = new IGNetworkInterceptor();
 
@@ -344,7 +348,17 @@ public class Module {
 
                     try {
                         io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | CurrentConversation): ❌ Failed to hook");
+                    }
+
+                    try {
                         io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.install();
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | ConversationMenu): ❌ Failed to hook");
+                    }
+
+                    try {
                         if (!skip("KeepUnsentMessagesHook")) new KeepUnsentMessagesHook().install(dexKitBridge, lpparam.classLoader); // Keep Unsent
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | KeepUnsent): ❌ Failed to hook");
