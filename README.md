@@ -9,13 +9,13 @@
 
 # Eclipse 2
 
-An Xposed module for Instagram (Android 9+) on modern libxposed API 102. Privacy switches, downloads, a cleaner feed, custom themes — controlled from a menu inside Instagram (long-press the Explore tab). A companion app handles status, logs, backups, themes and updates.
+An Xposed module for Instagram (Android 9+) on libxposed API 102, covering privacy switches, downloads, a cleaner feed and custom themes. You control it from a menu inside Instagram (long-press the Explore tab). A companion app handles status, logs, backups, themes and updates.
 
-It finds what it needs inside Instagram at runtime with [DexKit](https://github.com/LuckyPray/DexKit), so most features survive Instagram updates without a new module release.
+Eclipse 2 looks up what it needs inside Instagram at runtime with [DexKit](https://github.com/LuckyPray/DexKit), so most features keep working after Instagram updates without a new module release.
 
 **[Download](https://github.com/somilkhan/Eclipse-2/releases/latest)** · [Telegram](https://t.me/Eclipse2discussion) · [Features](#features) · [Install](#installation)
 
-> Continues [InstaEclipse](https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse) by [ReSo7200](https://github.com/ReSo7200) (called InstaEclipse 2 until 0.8.4). Own package name, so it installs beside the original — settings don't carry over. See [NOTICE](NOTICE).
+> Continues [InstaEclipse](https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse) by [ReSo7200](https://github.com/ReSo7200) (called InstaEclipse 2 until 0.8.4). It has its own package name, so it installs beside the original and settings don't carry over. See [NOTICE](NOTICE).
 
 ## Screenshots
 
@@ -30,14 +30,14 @@ It finds what it needs inside Instagram at runtime with [DexKit](https://github.
 
 ## Features
 
-- **Ghost Mode** — hidden seen/typing/story views, screenshot bypass, view-once unlock, last-seen spoof
-- **Messages** — chat export, jump to first message, unsent log, edit history, voice downloads
-- **Stories & Reels** — story info and results, full downloads, quality/speed/seek controls
-- **Downloads** — posts, reels, stories, profile pictures/profiles, audio-only, max upload quality — [full list](docs/features/REGISTRY_REPORT.md)
-- **Feed** — following-only, hide suggestions and promos, exact dates, no autoplay
-- **Profiles** — confirm follow/like, comment search & export, profile spoofing, followers history
-- **Privacy** — app/DM locks, block ads & tracking, remove Meta AI, location & device spoofing
-- **Looks & focus** — custom themes/fonts/emoji, hide tabs, Focus Lock / Extreme mode
+- **Ghost Mode**: hidden seen/typing/story views, screenshot bypass, view-once unlock, last-seen spoof
+- **Messages**: chat export, jump to first message, unsent log, edit history, voice downloads
+- **Stories & Reels**: story info and results, full downloads, quality/speed/seek controls
+- **Downloads**: posts, reels, stories, profile pictures/profiles, audio-only, max upload quality — [full list](docs/features/REGISTRY_REPORT.md)
+- **Feed**: following-only, hide suggestions and promos, exact dates, no autoplay
+- **Profiles**: confirm follow/like, comment search & export, profile spoofing, followers history
+- **Privacy**: app/DM locks, block ads & tracking, remove Meta AI, location & device spoofing
+- **Looks & focus**: custom themes/fonts/emoji, hide tabs, Focus Lock / Extreme mode
 
 <details>
 <summary><b>All feature groups</b></summary>
@@ -57,11 +57,11 @@ Ghost Mode · Messages · Stories · Reels · Downloads & media · Feed · Likes
 <details>
 <summary><b>Known issues in 1.0.0</b></summary>
 
-- **In-app patcher:** patching works end to end. Installing the patched build over the official Instagram needs the official app uninstalled first — the patched build carries a different signature.
-- A few edge shapes (some thread types, some feed layouts, some Instagram builds) can behave differently. Jump to first message and Hide suggestions both have safety fallbacks, so things degrade gracefully instead of breaking.
-- A "not found" right after an Instagram update usually clears with a DexKit cache clear (Features → Root → Clear DexKit cache).
+- **In-app patcher:** patching works. Installing the patched build over the official Instagram needs the official app uninstalled first, because the patched build carries a different signature.
+- A few edge shapes (some thread types, some feed layouts, some Instagram builds) can behave differently. Jump to first message and Hide suggestions both have safety fallbacks.
+- A "not found" right after an Instagram update usually goes away after you clear the DexKit cache (Features → Root → Clear DexKit cache).
 
-**Something broken?** Please [open an issue](https://github.com/somilkhan/Eclipse-2/issues/new) or report it in the [Telegram group](https://t.me/Eclipse2discussion) — your Instagram version, framework name + version, and a screenshot or logs help a lot.
+**Something broken?** Please [open an issue](https://github.com/somilkhan/Eclipse-2/issues/new) or report it in the [Telegram group](https://t.me/Eclipse2discussion). Your Instagram version, framework name + version, and a screenshot or logs help a lot.
 
 </details>
 
@@ -71,11 +71,11 @@ Download from [**Releases**](https://github.com/somilkhan/Eclipse-2/releases/lat
 
 **Rooted (Vector / LSPosed):** install Eclipse 2 → enable the module + tick Instagram in the manager → force-stop Instagram → long-press the Explore tab.
 
-**No root (in-app patcher):** install Eclipse 2 → open it → **Help → LSPatch** → pick a clean Instagram APK (checked builds above) → Patch → install the result, log in. Patching with standalone LSPatch 1.0+ also works. ⚠️ The patched build uses the patcher's own signature — uninstall the official Instagram first.
+**No root (in-app patcher):** install Eclipse 2 → open it → **Help → LSPatch** → pick a clean Instagram APK (checked builds above) → Patch → install the result, log in. Patching with standalone LSPatch 1.0+ also works. ⚠️ The patched build uses the patcher's own signature, so uninstall the official Instagram first.
 
-> Don't hide Eclipse 2 from Instagram with Hide My Applist — the in-app menu reads its text from this app and will break without it.
+> Don't hide Eclipse 2 from Instagram with Hide My Applist: the in-app menu reads its text from this app and will break without it.
 
-**Updates:** companion app → Help → About → Check for updates. Downloads are checksum- and signature-verified before Android asks to install; nothing installs without your tap.
+**Updates:** companion app → Help → About → Check for updates. The companion app checks the checksum and signature before Android shows the install prompt. Nothing installs until you tap.
 
 ## FAQ
 
@@ -100,7 +100,7 @@ Menu text missing → remove Eclipse 2 from Hide My Applist. Features blocked �
 <details>
 <summary><b>Still stuck?</b></summary>
 
-Ask in the [Telegram group](https://t.me/Eclipse2discussion) — include your Instagram version and framework.
+Ask in the [Telegram group](https://t.me/Eclipse2discussion) and include your Instagram version and framework.
 </details>
 
 <details>
@@ -113,11 +113,11 @@ Needs JDK 21 + Android SDK.
 python3 tools/registry/generate.py --check --strict
 ```
 
-CI also checks the parity matrix, menu index, legacy-reference scan and 16 KB alignment. Rules in [CONTRIBUTING.md](CONTRIBUTING.md); per-hook checks via `tools/hook-verify/run.sh`.
+CI also checks the parity matrix, menu index, legacy-reference scan and 16 KB alignment. See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules. Per-hook checks run via `tools/hook-verify/run.sh`.
 </details>
 
 ## Credits & license
 
 Created by [ReSo7200](https://github.com/ReSo7200); maintained by [somilkhan](https://github.com/somilkhan), with [contributors](https://github.com/somilkhan/Eclipse-2/graphs/contributors) and translators. Built with [libxposed](https://github.com/libxposed/api), [Vector](https://github.com/JingMatrix/Vector), [LSPatch](https://github.com/JingMatrix/LSPatch) and [DexKit](https://github.com/LuckyPray/DexKit).
 
-Free software under [GPL-3.0](LICENSE) — modified builds must publish their source. Includes GPL-3.0 code from HushGram and Apache-2.0 InstaEclipse code (notices in [NOTICE](NOTICE) / [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)). Not affiliated with Meta or Instagram — see [Disclaimer](DISCLAIMER.md).
+Free software under [GPL-3.0](LICENSE). Modified builds must publish their source. It includes GPL-3.0 code from HushGram and Apache-2.0 InstaEclipse code (notices in [NOTICE](NOTICE) / [LICENSES/Apache-2.0.txt](LICENSES/Apache-2.0.txt)). It is not affiliated with Meta or Instagram. See [Disclaimer](DISCLAIMER.md).
