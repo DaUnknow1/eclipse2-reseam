@@ -17,14 +17,17 @@
         android:layout_height="wrap_content"
         android:minHeight="96dp"
         android:orientation="vertical"
-        android:padding="@dimen/space_12">
+        android:paddingStart="@dimen/space_12"
+        android:paddingEnd="@dimen/space_12"
+        android:paddingTop="@dimen/space_8"
+        android:paddingBottom="@dimen/space_8">
 
         <ImageView
             android:id="@+id/iv_icon"
             android:layout_width="@dimen/glass_tile_icon_size"
             android:layout_height="@dimen/glass_tile_icon_size"
-            android:layout_marginBottom="@dimen/space_12"
-            android:padding="@dimen/space_10"
+            android:layout_marginBottom="@dimen/space_6"
+            android:padding="@dimen/space_8"
             android:scaleType="centerInside"
             android:visibility="gone"
             android:contentDescription="@null" />

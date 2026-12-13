@@ -732,8 +732,9 @@ public class FeaturesFragment extends Fragment {
                     itemHolder.cardView.setCardBackgroundColor(
                             androidx.core.graphics.ColorUtils.setAlphaComponent(glassFill,
                                     Appearance.clarityAlpha(bindCtx, 255, 150)));
-                    // Glass radii: tiles 28dp with a 242dp min height (prototype
-                    // .feat-card), list rows 26dp (prototype .group). Set on every
+                    // Glass radii: tiles 28dp with the reduced feat-card min
+                    // height (glass_feat_card_min_height), list rows 26dp
+                    // (prototype .group). Set on every
                     // bind; Material keeps its layout radius (style is fixed per launch).
                     if (itemHolder.tvCount != null) {
                         itemHolder.cardView.setRadius(getResources().getDimension(R.dimen.glass_card_radius));
@@ -745,8 +746,8 @@ public class FeaturesFragment extends Fragment {
                         if (itemHolder.tileContent != null) {
                             itemHolder.tileContent.setMinimumHeight(tileMinHeight);
                         }
-                        // Prototype .feat-card: centered 20px/600 title, 15px desc
-                        // (min 64px), padding 24px 14px 22px, 14px grid gap.
+                        // Prototype .feat-card: centered 20px/600 title, 15px desc,
+                        // 14px grid gap; tile height tokens reduced ~30% (fonts unchanged).
                         itemHolder.tvTitle.setTextSize(TypedValue.COMPLEX_UNIT_PX,
                                 getResources().getDimension(R.dimen.glass_feat_title_text_size));
                         itemHolder.tvTitle.setLetterSpacing(-0.015f);
@@ -758,8 +759,7 @@ public class FeaturesFragment extends Fragment {
                         itemHolder.tvSubtitle.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
                         itemHolder.tvSubtitle.setMinHeight(getResources()
                                 .getDimensionPixelSize(R.dimen.glass_feat_desc_min_height));
-                        // Prototype .feat-card .card-desc margin-top: 6px
-                        // (the XML default is 4dp).
+                        // .feat-card .card-desc margin-top token (the XML default is 4dp).
                         ViewGroup.LayoutParams descLp = itemHolder.tvSubtitle.getLayoutParams();
                         if (descLp instanceof ViewGroup.MarginLayoutParams) {
                             ((ViewGroup.MarginLayoutParams) descLp).topMargin = getResources()
@@ -1161,7 +1161,7 @@ public class FeaturesFragment extends Fragment {
                 tileLp.height = tileIconSize;
                 iconView.setLayoutParams(tileLp);
             }
-            int tilePad = Math.round(10 * td);
+            int tilePad = Math.round(7 * td);
             iconView.setPadding(tilePad, tilePad, tilePad, tilePad);
             android.graphics.drawable.Drawable icon = ContextCompat.getDrawable(ctx,
                     io.github.somilkhan.instaeclipse2.ui.glass.IconMap.ui(iconRes));

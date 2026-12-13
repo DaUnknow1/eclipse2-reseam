@@ -1370,12 +1370,13 @@ public class DialogUtils {
 
         if (gridBuild) {
             // Prototype .feat-card: centered title, sticker artwork filling the middle,
-            // description pinned by its 64dp minimum height.
+            // description pinned by its minimum height. Tile height reduced ~30%
+            // from the prototype (fonts unchanged; artwork stays FIT_CENTER).
             LinearLayout tile = new LinearLayout(context);
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER_HORIZONTAL);
-            tile.setPadding(dp(context, 14), dp(context, 24), dp(context, 14), dp(context, 22));
-            tile.setMinimumHeight(dp(context, 242));
+            tile.setPadding(dp(context, 14), dp(context, 14), dp(context, 14), dp(context, 12));
+            tile.setMinimumHeight(dp(context, 170));
             GradientDrawable bg = roundedColor(C_CARD, dp(context, 28));
             bg.setStroke(dp(context, 1), C_HAIRLINE);
             tile.setBackground(bg);
@@ -1394,20 +1395,20 @@ public class DialogUtils {
             if (artwork != null) {
                 LinearLayout.LayoutParams artworkLp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
-                artworkLp.topMargin = dp(context, 6);
-                artworkLp.bottomMargin = dp(context, 6);
+                artworkLp.topMargin = dp(context, 4);
+                artworkLp.bottomMargin = dp(context, 4);
                 artwork.setLayoutParams(artworkLp);
                 tile.addView(artwork);
             } else {
                 // No scene for this key (restart, cache, ...): the icon tile fills the middle.
                 View chip = buildIconChip(context, iconRes, accentHex);
                 LinearLayout.LayoutParams chipLp = (LinearLayout.LayoutParams) chip.getLayoutParams();
-                chipLp.width = chipLp.height = dp(context, 52);
+                chipLp.width = chipLp.height = dp(context, 36);
                 chipLp.rightMargin = 0;
                 chipLp.gravity = Gravity.CENTER_HORIZONTAL;
-                chipLp.topMargin = dp(context, 6);
-                chipLp.bottomMargin = dp(context, 6);
-                chip.setPadding(dp(context, 14), dp(context, 14), dp(context, 14), dp(context, 14));
+                chipLp.topMargin = dp(context, 4);
+                chipLp.bottomMargin = dp(context, 4);
+                chip.setPadding(dp(context, 10), dp(context, 10), dp(context, 10), dp(context, 10));
                 if (chip.getBackground() instanceof GradientDrawable) {
                     ((GradientDrawable) chip.getBackground()).setCornerRadius(dp(context, 16));
                 }
@@ -1418,10 +1419,10 @@ public class DialogUtils {
                 descView.setTextSize(BODY_SP);
                 descView.setLineSpacing(0, 1.42f);
                 descView.setGravity(Gravity.CENTER);
-                descView.setMinHeight(dp(context, 64));
+                descView.setMinHeight(dp(context, 40));
                 descView.setMaxLines(4);
                 descView.setEllipsize(android.text.TextUtils.TruncateAt.END);
-                descView.setPadding(0, dp(context, 6), 0, 0);
+                descView.setPadding(0, dp(context, 4), 0, 0);
                 tile.addView(descView);
             }
             if (count != null) {

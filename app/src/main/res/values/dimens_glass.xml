@@ -12,7 +12,7 @@
     <dimen name="glass_segmented_thumb_inset">5dp</dimen>
 
     <!-- Card heights -->
-    <dimen name="glass_feat_card_min_height">208dp</dimen>
+    <dimen name="glass_feat_card_min_height">146dp</dimen>
     <dimen name="glass_kpi_gap">8dp</dimen>
     <!-- Prototype .kpis gap is 12px; the 8dp above is the KPI card's inner
          horizontal padding (16dp = gap * 2), so the grid gap is its own token. -->
@@ -23,12 +23,12 @@
     <dimen name="glass_row_icon_size">36dp</dimen>
     <dimen name="glass_row_icon_glyph_size">19dp</dimen>
     <dimen name="glass_row_icon_padding">7dp</dimen>
-    <dimen name="glass_tile_icon_size">42dp</dimen>
+    <dimen name="glass_tile_icon_size">30dp</dimen>
     <dimen name="glass_sticker_width">152dp</dimen>
     <dimen name="glass_sticker_height">106dp</dimen>
     <!-- Height the sticker is drawn at inside a grid tile (fitCenter keeps its aspect). -->
-    <dimen name="glass_tile_scene_view_height">64dp</dimen>
-    <dimen name="glass_tile_scene_margin_top">12dp</dimen>
+    <dimen name="glass_tile_scene_view_height">45dp</dimen>
+    <dimen name="glass_tile_scene_margin_top">6dp</dimen>
     <dimen name="glass_list_icon_size">52dp</dimen>
 
     <!-- Controls -->
@@ -84,7 +84,7 @@
     <dimen name="glass_row_sub_margin_top">1dp</dimen>
     <dimen name="glass_feat_list_sub_margin_top">3dp</dimen>
     <!-- Prototype .feat-card .card-desc margin-top: 6px. -->
-    <dimen name="glass_feat_desc_margin_top">6dp</dimen>
+    <dimen name="glass_feat_desc_margin_top">4dp</dimen>
     <!-- Prototype .segmented button text: 16px. -->
     <dimen name="glass_segmented_text_size">16sp</dimen>
     <!-- Prototype .segmented margin-bottom: 14px (segment -> KPI gap). -->
@@ -101,14 +101,15 @@
     <dimen name="glass_feat_list_row_padding_horizontal">18dp</dimen>
     <dimen name="glass_feat_list_icon_padding">16dp</dimen>
     <dimen name="glass_feat_list_icon_corner_radius">16dp</dimen>
-    <!-- Prototype .feat-card: title 20px/600, desc 15px (min 64px tall),
-         padding 24px 14px 22px, grid gap 14px. -->
+    <!-- Prototype .feat-card: title 20px/600, desc 15px, padding 24px 14px 22px,
+         grid gap 14px. Tile height tokens below are reduced ~30% from the
+         prototype (owner: tiles were too tall); fonts are unchanged. -->
     <dimen name="glass_feat_title_text_size">20sp</dimen>
     <dimen name="glass_feat_desc_text_size">15sp</dimen>
-    <dimen name="glass_feat_desc_min_height">64dp</dimen>
-    <dimen name="glass_feat_card_padding_top">24dp</dimen>
+    <dimen name="glass_feat_desc_min_height">40dp</dimen>
+    <dimen name="glass_feat_card_padding_top">14dp</dimen>
     <dimen name="glass_feat_card_padding_side">14dp</dimen>
-    <dimen name="glass_feat_card_padding_bottom">22dp</dimen>
+    <dimen name="glass_feat_card_padding_bottom">12dp</dimen>
     <dimen name="glass_feat_tile_margin">7dp</dimen>
     <!-- Prototype .sheet .action (Done): 17px/600, ~58px tall. -->
     <!-- Prototype .sheet side/bottom inset: 12px. -->

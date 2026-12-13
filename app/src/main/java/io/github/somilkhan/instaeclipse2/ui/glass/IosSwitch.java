@@ -26,7 +26,7 @@ import com.google.android.material.color.MaterialColors;
 import io.github.somilkhan.instaeclipse2.R;
 
 /**
- * iOS 26 style toggle: 51x31dp capsule track, 27dp white knob with soft shadow, systemGreen when on.
+ * iOS 26 style toggle: 51x31dp capsule track, 27dp knob with soft shadow, selected-theme primary when on.
  *
  * <p>Extends {@link MaterialSwitch} purely so existing code that types rows as MaterialSwitch keeps
  * working (checked state, listeners, accessibility role "switch"); all measuring, drawing and touch
@@ -45,7 +45,7 @@ public class IosSwitch extends MaterialSwitch {
     private final RectF rect = new RectF();
     private final float density;
     private final int touchSlop;
-    private int offColor, onColor;
+    private int offColor, onColor, onThumbColor;
     /** Material 3 style: stock SwitchMaterial drawing/touch, no glass lens. */
     private final boolean material;
 
@@ -80,10 +80,12 @@ public class IosSwitch extends MaterialSwitch {
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         material = !Appearance.glassEffects(context);
         offColor = Appearance.color(context, R.attr.ieSwitchTrackOff);
-        // Monochrome Glass: the "on" track is ink (prototype --switch-on is
-        // --ink: #121414 light / #F4F4F2 dark), not the palette accent. The
-        // Material branch returns early above, so this only ever paints Glass.
-        onColor = Appearance.color(context, R.attr.ieOnSurface);
+        // The "on" track is the selected theme's primary (ieSwitchOn equals
+        // iePrimary in every palette); the knob blends to ieOnPrimary so it
+        // contrasts on that track. The Material branch returns early above,
+        // so this only ever paints Glass.
+        onColor = Appearance.color(context, R.attr.ieSwitchOn);
+        onThumbColor = Appearance.color(context, R.attr.ieOnPrimary);
         pos = isChecked() ? 1f : 0f;
         if (material) {
             // Stock Material 3 switch: keep the style's thumb/track drawables,
@@ -119,9 +121,9 @@ public class IosSwitch extends MaterialSwitch {
         ready = true;
     }
 
-    /** Override the "on" colour. 0 resets to the monochrome Glass ink (ieOnSurface). */
+    /** Override the "on" colour. 0 resets to the selected-theme primary (ieSwitchOn). */
     public void setOnColor(int color) {
-        onColor = color != 0 ? color : Appearance.color(getContext(), R.attr.ieOnSurface);
+        onColor = color != 0 ? color : Appearance.color(getContext(), R.attr.ieSwitchOn);
         invalidate();
     }
 
@@ -302,7 +304,9 @@ public class IosSwitch extends MaterialSwitch {
         } else {
             knobPaint.clearShadowLayer();
         }
-        knobPaint.setColor(Color.argb(glassA, 255, 255, 255));
+        int knobRgb = blend(Color.WHITE, onThumbColor, p);
+        knobPaint.setColor(Color.argb(glassA,
+                Color.red(knobRgb), Color.green(knobRgb), Color.blue(knobRgb)));
         c.drawRoundRect(rect, r, r, knobPaint);
         if (pr > 0.02f) {
             // Glass lens: bright rim + top specular sweep.
