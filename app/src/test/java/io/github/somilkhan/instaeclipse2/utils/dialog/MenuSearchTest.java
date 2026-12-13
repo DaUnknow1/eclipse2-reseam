@@ -33,4 +33,10 @@ public class MenuSearchTest {
         List<String> sections = List.of("Messages", "Lock", "Messages");
         assertEquals(List.of(1, 0, 2), MenuSearch.search("messages", labels, sections));
     }
+
+    @Test public void pausedOnlySectionsFollowThePausedState() {
+        assertFalse(MenuSearch.sectionVisible("showSafetyPauseSection", false));
+        assertTrue(MenuSearch.sectionVisible("showSafetyPauseSection", true));
+        assertTrue(MenuSearch.sectionVisible("showGhostOptions", false));
+    }
 }
