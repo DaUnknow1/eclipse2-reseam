@@ -385,7 +385,8 @@
                 android:layout_height="@dimen/space_32"
                 android:contentDescription="@null"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_logo_lspatch" />
+                android:src="@drawable/ic_ui_bandage"
+                app:tint="?attr/colorOnSurface" />
 
             <LinearLayout
                 android:layout_width="0dp"

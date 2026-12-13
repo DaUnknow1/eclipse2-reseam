@@ -146,6 +146,10 @@
          variant via GlassDashboardTheme. -->
     <dimen name="glass_v6_card_radius">28dp</dimen>
     <dimen name="glass_v6_card_padding">20dp</dimen>
+    <!-- Paired patch/updates cards in one row: one shared min-height so the
+         two tiles measure exactly alike (tallest content wins via
+         match_parent height; this floor covers the taller patch card). -->
+    <dimen name="glass_v6_pair_card_min_height">148dp</dimen>
     <dimen name="glass_v6_section_gap">12dp</dimen>
     <dimen name="glass_v6_space_1">1dp</dimen>
     <dimen name="glass_v6_space_2">2dp</dimen>
