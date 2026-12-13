@@ -859,7 +859,7 @@ public class Module {
 
                     // Story tray size and ring color (#283)
                     try {
-                        if (!skip("StoryTrayHook")) io.github.somilkhan.instaeclipse2.mods.ui.StoryTrayHook.install(hostClassLoader);
+                        if (!skip("StoryTrayHook")) io.github.somilkhan.instaeclipse2.mods.ui.StoryTrayHook.install(dexKitBridge, hostClassLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | StoryTray): ❌ Failed to hook");
                     }

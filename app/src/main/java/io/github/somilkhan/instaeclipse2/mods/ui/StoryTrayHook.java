@@ -6,6 +6,13 @@ import android.graphics.Color;
 import android.view.View;
 import android.view.ViewGroup;
 
+import org.luckypray.dexkit.DexKitBridge;
+import org.luckypray.dexkit.query.FindMethod;
+import org.luckypray.dexkit.query.matchers.MethodMatcher;
+import org.luckypray.dexkit.result.MethodData;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -17,6 +24,8 @@ import java.util.regex.Pattern;
 
 import io.github.somilkhan.instaeclipse2.xposedcompat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
+import io.github.somilkhan.instaeclipse2.utils.core.SafeReflect;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
@@ -75,12 +84,183 @@ public final class StoryTrayHook {
             ModuleLog.line(TAG + "ring gradient hooks=" + hooked);
             if (hooked > 0) FeatureStatusTracker.setHooked("StoryRingColor");
             else ModuleLog.line(TAG + "❌ ring gradient factory not found");
-            // NOTE (457): home-tray rings are drawn by the Compose GradientSpinnerNode from its
-            // own color list — neither this legacy factory nor Segment(int,float,float,int) is
-            // invoked for them (verified on device with call probes: 0 hits across cold starts).
-            // The legacy swap still applies to surfaces using the View GradientSpinner.
+            // NOTE (457): home-tray rings are drawn on the Compose path — neither this legacy
+            // factory nor Segment(int,float,float,int) is invoked for them (verified on device
+            // with call probes: 0 hits across cold starts). The Compose brush factories that
+            // build their gradients are hooked in installCompose below; this legacy swap still
+            // applies to surfaces using the View GradientSpinner.
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ ring: " + t);
+        }
+    }
+
+    /**
+     * Full install entry: the legacy swap above, then the Compose brush factories, which
+     * need a DexKit bridge to be found by shape. {@code Module} calls this overload.
+     */
+    public static void install(DexKitBridge bridge, ClassLoader cl) {
+        install(cl);
+        if (bridge != null) installCompose(bridge, cl);
+    }
+
+    // ---- ring color on the Compose path ----
+    //
+    // On 457 the story rings that the legacy View factory never sees are built as Compose
+    // brushes: a static factory takes (color list, stop list, ...) and answers a
+    // LinearGradient or SweepGradient shader, converting each packed Compose color in the
+    // list to ARGB on the way. The color elements are one of three shapes: boxed Long
+    // (packed Compose color, ARGB in the high 32 bits), boxed Integer (ARGB), or a small
+    // wrapper value class holding one packed long. Only a call whose stops are Instagram's
+    // default ring stops is recoloured, so other brushes keep their colors. When the
+    // factory shape is not found exactly once, or an element shape is not understood, the
+    // call is left untouched: this path stays inert and the legacy swap above still runs.
+
+    /** Instagram's default ring stops, in order (the stops its default ring spec carries). */
+    private static final float[] DEFAULT_RING_STOPS = {0.1435f, 0.3779f, 0.6071f, 0.831f};
+    private static final float STOP_SLACK = 0.001f;
+
+    private static volatile boolean composeFailureLogged;
+
+    private static void installCompose(DexKitBridge bridge, ClassLoader cl) {
+        try {
+            int attached = 0;
+            StringBuilder found = new StringBuilder();
+            attached += hookComposeFactory(bridge, cl,
+                    new String[]{"java.util.List", "java.util.List", "int", "long", "long"},
+                    android.graphics.LinearGradient.class, "linear", found);
+            attached += hookComposeFactory(bridge, cl,
+                    new String[]{"java.util.List", "java.util.List", "long"},
+                    android.graphics.SweepGradient.class, "sweep", found);
+            if (attached > 0) {
+                FeatureStatusTracker.setHooked("StoryRingColor");
+                ModuleLog.line(TAG + "compose ring brush hooks=" + attached + " (" + found + ")");
+            } else {
+                ModuleLog.line(TAG + "compose ring brush factory not found, Compose rings unchanged");
+            }
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "compose ring: " + t);
+        }
+    }
+
+    /** Hooks the one static (colors, stops, ...) factory of the given shape; inert unless exactly one matches. */
+    private static int hookComposeFactory(DexKitBridge bridge, ClassLoader cl, String[] paramTypes,
+                                          Class<?> returnType, String label, StringBuilder found) {
+        Method candidate = null;
+        int matches = 0;
+        for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                .paramTypes(paramTypes).returnType(returnType.getName())))) {
+            try {
+                Method m = md.getMethodInstance(cl);
+                if (!Modifier.isStatic(m.getModifiers())) continue;
+                Class<?>[] p = m.getParameterTypes();
+                if (p.length != paramTypes.length || m.getReturnType() != returnType) continue;
+                candidate = m;
+                matches++;
+            } catch (Throwable ignored) {
+            }
+        }
+        if (matches != 1 || candidate == null) return 0;
+        XposedBridge.hookMethod(candidate, new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                try {
+                    applyComposeColors(param);
+                } catch (Throwable t) {
+                    if (!composeFailureLogged) {
+                        composeFailureLogged = true;
+                        ModuleLog.line(TAG + "compose ring brush skipped: " + t);
+                    }
+                }
+            }
+        });
+        if (found.length() > 0) found.append(", ");
+        found.append(candidate.getDeclaringClass().getSimpleName()).append('.')
+                .append(candidate.getName()).append(' ').append(label);
+        return 1;
+    }
+
+    /**
+     * Swaps the colour list of a default-ring brush factory call for the user's colours,
+     * rebuilt in the same element shape Instagram passed in. Anything that does not match
+     * the default ring (stops, element shape, Close Friends greens) is left as it was.
+     */
+    private static void applyComposeColors(XC_MethodHook.MethodHookParam param) {
+        int[] custom = parseColors(FeatureFlags.storyRingColor);
+        if (custom == null || param.args.length < 2) return;
+        if (!(param.args[0] instanceof List<?> colors) || !(param.args[1] instanceof List<?> stops)) return;
+        if (colors.isEmpty() || colors.size() != stops.size()) return;
+        if (!isDefaultRingStops(stops)) return;
+        int[] original = toArgbColors(colors);
+        if (original == null || isCloseFriends(original)) return;
+        List<Object> replaced = recoloredElements(colors.get(0), spread(custom, colors.size()));
+        if (replaced == null) return;
+        param.args[0] = replaced;
+    }
+
+    private static boolean isDefaultRingStops(List<?> stops) {
+        if (stops.size() != DEFAULT_RING_STOPS.length) return false;
+        for (int i = 0; i < stops.size(); i++) {
+            if (!(stops.get(i) instanceof Number n)) return false;
+            if (Math.abs(n.floatValue() - DEFAULT_RING_STOPS[i]) > STOP_SLACK) return false;
+        }
+        return true;
+    }
+
+    /** ARGB per element, or null when an element is not a boxed/wrapped packed color understood here. */
+    private static int[] toArgbColors(List<?> colors) {
+        int[] out = new int[colors.size()];
+        for (int i = 0; i < colors.size(); i++) {
+            Integer argb = toArgbColor(colors.get(i));
+            if (argb == null) return null;
+            out[i] = argb;
+        }
+        return out;
+    }
+
+    private static Integer toArgbColor(Object element) {
+        if (element instanceof Integer n) return n;
+        Long packed = packedColor(element);
+        // Packed Compose colors carry ARGB in the high 32 bits; a non-zero low half is a
+        // colour space this hook does not read, so the call stays untouched.
+        if (packed == null || (packed & 0xFFFF_FFFFL) != 0) return null;
+        return (int) (packed >>> 32);
+    }
+
+    /** The packed long of a Long element or a wrapper's long field, or null for other shapes. */
+    private static Long packedColor(Object element) {
+        if (element instanceof Long n) return n;
+        if (element == null || element instanceof Number) return null;
+        for (Field f : SafeReflect.fields(element.getClass())) {
+            if (f.getType() != long.class) continue;
+            try {
+                f.setAccessible(true);
+                return f.getLong(element);
+            } catch (Throwable t) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /** The user's shades boxed/wrapped exactly like the sample element, or null when that shape cannot be rebuilt. */
+    private static List<Object> recoloredElements(Object sample, int[] shades) {
+        List<Object> out = new ArrayList<>(shades.length);
+        if (sample instanceof Integer) {
+            for (int argb : shades) out.add(argb);
+            return out;
+        }
+        if (sample instanceof Long) {
+            for (int argb : shades) out.add(((long) argb) << 32);
+            return out;
+        }
+        if (sample == null || sample instanceof Number) return null;
+        try {
+            Constructor<?> ctor = sample.getClass().getDeclaredConstructor(long.class);
+            ctor.setAccessible(true);
+            for (int argb : shades) out.add(ctor.newInstance(((long) argb) << 32));
+            return out;
+        } catch (Throwable t) {
+            return null;
         }
     }
 
