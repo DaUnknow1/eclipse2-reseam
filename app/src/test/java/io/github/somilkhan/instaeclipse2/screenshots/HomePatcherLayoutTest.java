@@ -88,13 +88,22 @@ public class HomePatcherLayoutTest {
         idle();
         ScreenshotSupport.applyPhoneInsets(a);
         idle();
+        View patch = a.findViewById(R.id.glass_v6_patch_card);
+        View updates = a.findViewById(R.id.glass_v6_updates_card);
+        assertTrue("glass patch card inflated", patch != null);
+        assertTrue("glass updates card inflated", updates != null);
         // The paused choreographer can leave the last traversal pending, and
         // the cards' equalizer runs from layout-change listeners during a
         // traversal. Drive two synchronous measure/layout passes on the
-        // decor so the equalizer runs and the raised minimums settle,
-        // exactly as on a device where frames keep presenting.
+        // decor (requestLayout first, so the subtree really re-measures
+        // instead of reusing stale specs) so the equalizer runs and the
+        // exact heights settle, exactly as on a device where frames keep
+        // presenting.
         View decor = a.getWindow().getDecorView();
         for (int pass = 0; pass < 2; pass++) {
+            patch.requestLayout();
+            updates.requestLayout();
+            decor.requestLayout();
             int widthPx = Math.max(decor.getWidth(),
                     a.getResources().getDisplayMetrics().widthPixels);
             int heightPx = Math.max(decor.getHeight(),
@@ -104,10 +113,6 @@ public class HomePatcherLayoutTest {
             decor.layout(0, 0, decor.getMeasuredWidth(), decor.getMeasuredHeight());
             idle();
         }
-        View patch = a.findViewById(R.id.glass_v6_patch_card);
-        View updates = a.findViewById(R.id.glass_v6_updates_card);
-        assertTrue("glass patch card inflated", patch != null);
-        assertTrue("glass updates card inflated", updates != null);
         float d = a.getResources().getDisplayMetrics().density;
         System.out.println("GLASS PAIR patchHeightPx=" + patch.getHeight()
                 + " updatesHeightPx=" + updates.getHeight()
@@ -118,6 +123,8 @@ public class HomePatcherLayoutTest {
         assertTrue("both cards at least the shared pair min-height (" + pairMinPx + "px)",
                 patch.getHeight() >= pairMinPx && updates.getHeight() >= pairMinPx);
         assertEquals("paired Glass cards have exactly the same height"
+                        + " patchLpPx=" + patch.getLayoutParams().height
+                        + " updatesLpPx=" + updates.getLayoutParams().height
                         + " patchMinPx=" + patch.getMinimumHeight()
                         + " updatesMinPx=" + updates.getMinimumHeight()
                         + " patchMeasuredPx=" + patch.getMeasuredHeight()
