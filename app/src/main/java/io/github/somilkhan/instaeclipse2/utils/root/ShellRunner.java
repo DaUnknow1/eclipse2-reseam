@@ -39,4 +39,15 @@ public interface ShellRunner {
     }
 
     Result run(String script, long timeoutMs);
+
+    /**
+     * Runs one already-built script via {@code su -c <script>} (single argv) instead of feeding it
+     * to an interactive shell's stdin. Only the grant check uses this: {@code -c} is the form
+     * every root manager (Magisk, KernelSU, APatch, ...) prompts for reliably, whereas an
+     * interactive {@code su} with piped, non-tty stdin may never bring the prompt forward on
+     * some managers. Default delegates to {@link #run} so simple fakes keep working.
+     */
+    default Result runCommand(String script, long timeoutMs) {
+        return run(script, timeoutMs);
+    }
 }

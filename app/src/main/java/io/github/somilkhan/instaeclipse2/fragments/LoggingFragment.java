@@ -418,8 +418,10 @@ public class LoggingFragment extends Fragment {
      * Only for signer-trusted hosts; never runs su when "Use root" is off.
      */
     private void readMissingWithRoot(Context app) {
-        if (io.github.somilkhan.instaeclipse2.utils.root.RootAccess.session(app).plannedPath()
-                != io.github.somilkhan.instaeclipse2.utils.root.RootCommands.Path.ROOT) {
+        // Automatic load (onResume/refresh) must never trigger a grant prompt: only an already
+        // granted session is reused here. Asking again is the explicit toggle-on / status retry.
+        if (io.github.somilkhan.instaeclipse2.utils.root.RootAccess.session(app).status()
+                != io.github.somilkhan.instaeclipse2.utils.root.RootStatus.GRANTED) {
             rootLogs.clear();
             return;
         }

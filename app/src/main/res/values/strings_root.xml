@@ -11,9 +11,10 @@
     <string name="root_status_unknown">Status: not checked yet</string>
     <string name="root_status_checking">Status: checking… answer the root prompt if one appears</string>
     <string name="root_status_not_rooted">Status: not rooted (no su found)</string>
-    <string name="root_status_denied">Status: denied</string>
+    <string name="root_status_denied">Status: root not granted</string>
     <string name="root_status_granted">Status: granted</string>
     <string name="root_check_again">Check again</string>
+    <string name="root_retry">Tap to retry</string>
     <string name="root_action_restart">Restart Instagram</string>
     <string name="root_action_restart_sub">Force stop and reopen, so restart-required settings apply</string>
     <string name="root_action_dexkit">Clear DexKit cache</string>

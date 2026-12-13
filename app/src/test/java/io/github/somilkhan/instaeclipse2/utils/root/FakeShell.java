@@ -8,7 +8,10 @@ import java.util.function.Function;
 
 /** Records scripts; answers from a function so tests never start a process. */
 final class FakeShell implements ShellRunner {
+    /** Scripts run through the interactive-stdin {@link #run} path (the allow-listed actions). */
     final List<String> scripts = new ArrayList<>();
+    /** Scripts run through the {@code su -c} {@link #runCommand} path (the grant check only). */
+    final List<String> commandScripts = new ArrayList<>();
     final Deque<Result> queued = new ArrayDeque<>();
     Function<String, Result> answer = s -> ok("");
 
@@ -21,6 +24,16 @@ final class FakeShell implements ShellRunner {
     @Override
     public Result run(String script, long timeoutMs) {
         scripts.add(script);
+        return next(script);
+    }
+
+    @Override
+    public Result runCommand(String script, long timeoutMs) {
+        commandScripts.add(script);
+        return next(script);
+    }
+
+    private Result next(String script) {
         if (!queued.isEmpty()) return queued.poll();
         return answer.apply(script);
     }

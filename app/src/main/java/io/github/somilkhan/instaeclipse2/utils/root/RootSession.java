@@ -13,7 +13,12 @@ import java.util.function.Consumer;
  */
 public class RootSession {
 
-    /** Long enough for the user to answer the root manager's prompt (Magisk's default is 10 s). */
+    /**
+     * Prompt wait for the grant check: longer than Magisk's default 10 s prompt timeout, so the
+     * user has time to unlock and answer (KernelSU/APatch show the same manager prompt for the
+     * {@code su -c} form), but bounded so an unanswered prompt cannot hold the single root
+     * thread forever.
+     */
     public static final long CHECK_TIMEOUT_MS = 30_000;
     public static final long ACTION_TIMEOUT_MS = 20_000;
 
@@ -51,8 +56,10 @@ public class RootSession {
     }
 
     /**
-     * Runs the check (may show the root manager's prompt) and caches the result. Concurrent
-     * callers share one check. Does nothing but log when root is switched off.
+     * Runs the check (may show the root manager's prompt) and caches the result. A granted result
+     * is reused without asking again; a denied or missing result is re-asked on the next call, so
+     * the settings "retry" tap works without switching root off and on. Concurrent callers share
+     * one check. Does nothing but log when root is switched off.
      */
     public RootStatus check() {
         offMainCheck.run();
@@ -60,8 +67,10 @@ public class RootSession {
             log.accept("(Root) check skipped: \"Use root\" is off");
             return status;
         }
+        if (status == RootStatus.GRANTED) return RootStatus.GRANTED;
         synchronized (checkLock) {
-            ShellRunner.Result r = runner.run(RootCommands.checkScript(), CHECK_TIMEOUT_MS);
+            if (status == RootStatus.GRANTED) return RootStatus.GRANTED;
+            ShellRunner.Result r = runner.runCommand(RootCommands.checkScript(), CHECK_TIMEOUT_MS);
             RootStatus s;
             if (r.noSu) s = RootStatus.NOT_ROOTED;
             else if (RootCommands.isGranted(r.exitCode, r.stdout)) s = RootStatus.GRANTED;
