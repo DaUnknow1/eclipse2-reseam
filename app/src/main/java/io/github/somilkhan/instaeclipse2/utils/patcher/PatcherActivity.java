@@ -27,6 +27,7 @@ import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 import io.github.somilkhan.instaeclipse2.utils.ipc.CloneTrust;
+import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
  * Non-root patcher: pick a stock Instagram/clone apk, embed Eclipse 2 into it inside
@@ -75,10 +76,15 @@ public class PatcherActivity extends AppCompatActivity {
             refreshButtons();
         }
 
-        @Override public void onFailure(int statusRes) {
+        @Override public void onFailure(int statusRes, String detail) {
             progress.setVisibility(View.GONE);
             worker = null;
-            status.setText(statusRes);
+            if (detail == null || detail.isEmpty()) {
+                status.setText(statusRes);
+            } else {
+                status.setText(getString(R.string.patcher_status_failed_detail,
+                        getString(statusRes), detail));
+            }
             refreshButtons();
         }
 
@@ -239,8 +245,10 @@ public class PatcherActivity extends AppCompatActivity {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(intent);
         } catch (ActivityNotFoundException e) {
+            ModuleLog.line("[patcher] no installer activity for patched apk", e);
             status.setText(R.string.update_err_no_installer);
         } catch (RuntimeException e) {
+            ModuleLog.line("[patcher] could not open installer for patched apk", e);
             status.setText(R.string.patcher_err_install_failed);
         }
     }

@@ -25,6 +25,7 @@
     <string name="patcher_status_cancelled">Patching cancelled. Nothing was installed.</string>
     <string name="patcher_status_cancelling">Cancelling…</string>
     <string name="patcher_status_failed">Patching failed. Pick a clean, single Instagram apk and try again.</string>
+    <string name="patcher_status_failed_detail">%1$s\n(%2$s)</string>
     <string name="patcher_status_module_missing">Eclipse 2 could not find its own apk to embed. Reinstall Eclipse 2 and try again.</string>
     <string name="patcher_stage_reading">Reading Instagram…</string>
     <string name="patcher_stage_signing">Signing the patched apk…</string>
