@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solid surface behind the v6 dashboard title. The dashboard background
+     is a vertical gradient, so the title text must sit on a single solid
+     token colour for its contrast to be guaranteed at every point of the
+     gradient: ieOnSurface on ieBackground passes AA in every palette,
+     and at the title's place near the top of the gradient this colour is
+     visually the gradient's own top stop. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/ieBackground" />
+</shape>

@@ -1082,7 +1082,7 @@ public class HomeFragment extends Fragment {
 
         // The dashboard's TextViews act as buttons: give TalkBack the right role.
         for (int id : new int[]{R.id.glass_v6_avatar, R.id.glass_v6_open, R.id.glass_v6_checked_on,
-                R.id.glass_v6_detected_apps, R.id.glass_v6_check_now, R.id.glass_v6_backup,
+                R.id.glass_v6_check_now, R.id.glass_v6_backup,
                 R.id.glass_v6_restart, R.id.glass_v6_get_apk}) {
             markAsButton(v6Root.findViewById(id));
         }
@@ -1141,14 +1141,15 @@ public class HomeFragment extends Fragment {
         if (getApk != null) getApk.setOnClickListener(v -> safeStart(new Intent(Intent.ACTION_VIEW,
                 Uri.parse(io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.apkMirrorUrl(
                         io.github.somilkhan.instaeclipse2.utils.core.ExportBrand.STABLE_INSTAGRAM)))));
-        // v7: tapping the Instagram card (or its "Detected Instagram apps"
-        // row) lists every detected Instagram install + version and lets
-        // him pick the active one. The Open pill is a clickable child, so
-        // its tap still launches instead of opening this list.
+        // v7: tapping the Instagram card lists every detected Instagram
+        // install + version and lets him pick the active one. The card is
+        // the single touch target for this (its content description is the
+        // "Detected Instagram apps" label); the matching text line inside
+        // is static text, so taps on it reach the card. The Open pill is a
+        // clickable child, so its tap still launches instead of opening
+        // this list.
         View igCard = v6Root.findViewById(R.id.glass_v6_ig_card);
         if (igCard != null) igCard.setOnClickListener(v -> showGlassDetectedAppsDialog());
-        View detectedRow = v6Root.findViewById(R.id.glass_v6_detected_apps);
-        if (detectedRow != null) detectedRow.setOnClickListener(v -> showGlassDetectedAppsDialog());
 
         refreshGlassV6Dashboard();
     }
@@ -1606,12 +1607,17 @@ public class HomeFragment extends Fragment {
         title.setText(s.labelRes);
         title.setTextAppearance(R.style.TextAppearance_IE_Body);
         title.setTextColor(MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnSurface));
+        // The row is the single accessibility node for this control (see the
+        // delegate below); its label comes from the row's content
+        // description, so the child texts stay out of the a11y tree.
+        title.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         texts.addView(title);
         if (locked) {
             TextView sub = new TextView(ctx);
             sub.setText(R.string.home_shortcuts_locked_extreme);
             sub.setTextAppearance(R.style.TextAppearance_IE_Footnote);
             sub.setTextColor(MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnSurfaceVariant));
+            sub.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             texts.addView(sub);
         }
         LinearLayout.LayoutParams textLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -1636,6 +1642,9 @@ public class HomeFragment extends Fragment {
             });
             row.setOnClickListener(v -> sw.toggle());
         }
+        row.setContentDescription(locked
+                ? getString(s.labelRes) + ", " + getString(R.string.home_shortcuts_locked_extreme)
+                : getString(s.labelRes));
         // A10: the whole >=52dp row is the touch target; the 31dp switch is visual only, and
         // the row is announced as a switch with its checked state (one accessibility node).
         sw.setClickable(false);

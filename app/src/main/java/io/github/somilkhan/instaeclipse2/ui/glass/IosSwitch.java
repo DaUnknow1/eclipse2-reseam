@@ -102,7 +102,8 @@ public class IosSwitch extends MaterialSwitch {
         setBackground(null);
         setMinHeight(0);
         // Glass only: 48dp minimum touch height (prototype touch target).
-        // Material keeps the stock 0dp minimum so its layout is unchanged.
+        // Material branches above keep stock measuring in the constructor;
+        // onMeasure below enforces the same 48dp touch height there.
         setMinimumHeight(!material
                 ? getResources().getDimensionPixelSize(R.dimen.glass_switch_min_touch_height) : 0);
         setMinWidth(0);
@@ -131,6 +132,14 @@ public class IosSwitch extends MaterialSwitch {
     public void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         if (material) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            // Same 48dp touch height as the Glass branch: the stock Material
+            // track is 32dp tall, so without this the switch node itself is
+            // a sub-48dp target in Material mode (rows are usually taller,
+            // and the framework centres the track in the taller view).
+            int minHeight = getResources().getDimensionPixelSize(
+                    R.dimen.glass_switch_min_touch_height);
+            setMeasuredDimension(getMeasuredWidth(),
+                    resolveSize(Math.max(getMeasuredHeight(), minHeight), heightMeasureSpec));
             return;
         }
         int w = Math.round(TRACK_W * density) + getPaddingLeft() + getPaddingRight();

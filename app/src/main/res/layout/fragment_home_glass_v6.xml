@@ -51,6 +51,8 @@
                 android:id="@+id/glass_v6_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:background="@drawable/bg_glass_v6_title_surface"
                 android:tag="ie_large_title"
                 android:text="@string/app_name"
                 android:textColor="?attr/ieOnSurface"
@@ -110,13 +112,13 @@
 
             <ImageView
                 android:id="@+id/glass_v6_info"
-                android:layout_width="@dimen/glass_row_icon_size"
-                android:layout_height="@dimen/glass_row_icon_size"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
                 android:layout_marginStart="@dimen/glass_v6_space_8"
                 android:contentDescription="@string/instagram_info"
                 android:clickable="true"
                 android:focusable="true"
-                android:padding="@dimen/glass_v6_space_8"
+                android:padding="@dimen/space_14"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_ui_info_outline"
                 app:tint="?attr/ieSurface" />
@@ -175,6 +177,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/glass_v6_space_8"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
@@ -191,6 +194,8 @@
                 android:layout_height="wrap_content"
                 android:clickable="true"
                 android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_target_min"
                 android:textColor="?attr/ieSurface"
                 android:textSize="@dimen/glass_v6_version_meta_text_size" />
         </LinearLayout>
@@ -203,13 +208,13 @@
             android:textColor="?attr/ieSurface"
             android:textSize="@dimen/glass_v6_version_meta_text_size" />
 
+        <!-- Visual label only: the whole card is the single touch target for
+             this action (see glass_v6_ig_card), so this text is not clickable. -->
         <TextView
             android:id="@+id/glass_v6_detected_apps"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/glass_v6_section_gap"
-            android:clickable="true"
-            android:focusable="true"
             android:text="@string/glass_v7_detected_apps"
             android:textColor="?attr/ieSurface"
             android:textSize="@dimen/glass_v6_version_meta_text_size"
