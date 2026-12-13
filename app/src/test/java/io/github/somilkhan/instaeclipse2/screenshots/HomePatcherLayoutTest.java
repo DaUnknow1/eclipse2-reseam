@@ -98,6 +98,9 @@ public class HomePatcherLayoutTest {
                 + " patchHeightDp=" + Math.round(patch.getHeight() / d)
                 + " updatesHeightDp=" + Math.round(updates.getHeight() / d));
         assertTrue("paired cards measured", patch.getHeight() > 0 && updates.getHeight() > 0);
+        int pairMinPx = a.getResources().getDimensionPixelSize(R.dimen.glass_v6_pair_card_min_height);
+        assertTrue("both cards at least the shared pair min-height (" + pairMinPx + "px)",
+                patch.getHeight() >= pairMinPx && updates.getHeight() >= pairMinPx);
         assertEquals("paired Glass cards have exactly the same height",
                 patch.getHeight(), updates.getHeight());
         c.pause().stop().destroy();

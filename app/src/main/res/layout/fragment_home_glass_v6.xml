@@ -233,7 +233,8 @@
         <LinearLayout
             android:id="@+id/glass_v6_patch_card"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="fill_vertical"
             android:layout_weight="1"
             android:background="@drawable/glass_v6_card_dark"
             android:clickable="true"
@@ -283,7 +284,8 @@
         <LinearLayout
             android:id="@+id/glass_v6_updates_card"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="fill_vertical"
             android:layout_weight="1"
             android:background="@drawable/glass_v6_card_accent"
             android:minHeight="@dimen/glass_v6_pair_card_min_height"
