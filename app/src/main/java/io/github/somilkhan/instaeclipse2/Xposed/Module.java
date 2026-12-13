@@ -84,6 +84,12 @@ public class Module {
     private static final List<String> SUPPORTED_PACKAGES = CommonUtils.SUPPORTED_PACKAGES;
     public static DexKitBridge dexKitBridge;
     public static ClassLoader hostClassLoader;
+    private static android.content.pm.ApplicationInfo hostAppInfo;
+    /** Set once the background feature sweep has been started; attach must never start it twice. */
+    private static final java.util.concurrent.atomic.AtomicBoolean featureSweepStarted =
+            new java.util.concurrent.atomic.AtomicBoolean();
+    /** Startup segment the guard marker covers: DexKit load/create + the whole feature sweep. */
+    private static final String DEXKIT_SEGMENT = "DexKitInit";
     public static String moduleSourceDir;
     private static String moduleLibDir;
 
@@ -154,28 +160,23 @@ public class Module {
             // launches; those linkage errors are contained instead of killing the process.
             io.github.somilkhan.instaeclipse2.utils.crash.LinkageShield.install();
             try {
-                if (dexKitBridge == null) {
-                    // Load the .so file from your module (if not already loaded)
-                    loadDexKit(lpparam.appInfo);
-                    // ModuleLog.line("libdexkit.so loaded successfully.");
-
-                    // Initialize DexKitBridge with the target app's APK
-                    dexKitBridge = DexKitBridge.create(lpparam.appInfo.sourceDir);
-                    // 457 string-table lookups need the APK path to read switch
-                    // tables (the offline harness inits this too — without it
-                    // table fallbacks like MaxUploadQuality never resolve).
-                    io.github.somilkhan.instaeclipse2.utils.core.StringTables.init(lpparam.appInfo.sourceDir);
-                    // ModuleLog.line("DexKitBridge initialized with target APK: " + lpparam.appInfo.sourceDir);
-                }
-
+                // DexKit is created lazily inside the background sweep (see
+                // initDexKitBridge): create() parses the host APK and is documented as
+                // time-consuming, and a native abort inside it is exactly what the
+                // startup guard's in-flight marker exists to blame. Nothing before the
+                // sweep touches the bridge — the attach-time lifecycle hooks are
+                // reflection-only.
+                hostAppInfo = lpparam.appInfo;
                 // Use the target app's ClassLoader
                 hostClassLoader = lpparam.classLoader;
 
                 // Call the method to hook the target app
                 hookInstagram(lpparam);
 
-            } catch (Exception e) {
-                ModuleLog.line("(InstaEclipse): Failed to initialize DexKitBridge for " + lpparam.packageName + ": " + e.getMessage());
+            } catch (Throwable e) {
+                // Throwable, not just Exception: a linkage failure raised while
+                // registering the attach hook must not escape into the host process.
+                ModuleLog.line("(InstaEclipse): Failed to initialize for " + lpparam.packageName + ": " + e.getMessage());
             }
         }
     }
@@ -185,6 +186,56 @@ public class Module {
     /** ...by this module build: a new build can bring new lookups, so its first launch is a cold
      *  one too (the old "1" marker predates DexKitQueryCache, whose entries that launch fills). */
     private static final String CACHE_COMPLETE_VALUE = String.valueOf(io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE);
+
+    /**
+     * Loads libdexkit and creates the bridge, once, on the sweep's background thread.
+     * DexKit 2.0.7 (pinned in gradle/libs.versions.toml) has exactly this shape upstream:
+     * {@code DexKitBridge.create(apkPath)} is the documented entry point, and its only other
+     * overloads take raw dex bytes or a ClassLoader + useMemoryDexFile flag — there is no
+     * fail-soft boolean mode to switch to. Fail-soft therefore lives here: any throw, or a
+     * bridge whose native token never initialised ({@code !isValid()}), leaves
+     * {@link #dexKitBridge} null and the sweep degrades per-hook instead of aborting startup.
+     * The caller wraps this in the startup guard's in-flight segment, so a native abort
+     * inside create() is blamed on the segment at the next start.
+     *
+     * @return true when a usable bridge exists afterwards.
+     */
+    private static boolean initDexKitBridge() {
+        if (dexKitBridge != null) return dexKitBridge.isValid();
+        try {
+            loadDexKit(hostAppInfo);
+            DexKitBridge created = DexKitBridge.create(hostAppInfo.sourceDir);
+            if (created == null || !created.isValid()) {
+                ModuleLog.line("(InstaEclipse): DexKitBridge.create returned an invalid bridge");
+                dexKitBridge = null;
+                return false;
+            }
+            dexKitBridge = created;
+            // 457 string-table lookups need the APK path to read switch
+            // tables (the offline harness inits this too — without it
+            // table fallbacks like MaxUploadQuality never resolve).
+            io.github.somilkhan.instaeclipse2.utils.core.StringTables.init(hostAppInfo.sourceDir);
+            return true;
+        } catch (Throwable e) {
+            ModuleLog.line("(InstaEclipse): Failed to initialize DexKitBridge: " + e.getMessage());
+            dexKitBridge = null;
+            return false;
+        }
+    }
+
+    /** Startup-guard key: Instagram versionCode + module build (versionCode + git sha). */
+    private static String startupBuildKey(Context context) {
+        String ig = "?";
+        try {
+            ig = String.valueOf(context.getPackageManager()
+                    .getPackageInfo(context.getPackageName(), 0).getLongVersionCode());
+        } catch (Throwable ignored) {
+            // Stable fallback: the key stays consistent across launches and still
+            // resets on a module build change via VERSION_CODE + GIT_SHA below.
+        }
+        return ig + "|" + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE
+                + "|" + io.github.somilkhan.instaeclipse2.BuildConfig.GIT_SHA;
+    }
 
     /**
      * Loads DexKit's native library whichever way this module was installed.
@@ -1081,34 +1132,54 @@ public class Module {
                     }
                     };
 
-                    if (DexKitCache.isCacheValid() && CACHE_COMPLETE_VALUE.equals(DexKitCache.loadString(CACHE_COMPLETE_KEY))) {
-                        // Warm cache: installing is quick (every DexKit query is answered by
-                        // DexKitQueryCache, the rest is reflection), so hooks are in place before
-                        // Instagram's own startup code runs.
-                        installFeatureHooks.run();
-                    } else {
-                        // First launch for this Instagram version or module build (or an interrupted one): DexKit has
-                        // to scan the APK, which takes many seconds. Inside Application.attach that
-                        // risks Android killing the app for not finishing startup, before the cache
-                        // is even written. Resolve in the background instead; features turn on a few
-                        // seconds after launch, and from the next launch on everything is cached.
-                        ModuleLog.line("(InstaEclipse): first launch for this Instagram version or module build — installing hooks in background");
-                        Thread t = new Thread(() -> {
-                            long start = android.os.SystemClock.elapsedRealtime();
-                            try {
-                                installFeatureHooks.run();
-                            } catch (Throwable th) {
-                                // An uncaught throw on this thread is a FATAL
-                                // crash of the host process — log and stop here.
-                                ModuleLog.line("(InstaEclipse): ❌ background hook installation failed: " + th);
-                                return;
-                            }
-                            ModuleLog.line("(InstaEclipse): background hook installation took "
-                                    + (android.os.SystemClock.elapsedRealtime() - start) + " ms");
-                        }, "InstaEclipse-Init");
-                        t.setPriority(Thread.NORM_PRIORITY - 1);
-                        t.start();
+                    // The whole sweep -- DexKit load/create plus every feature install --
+                    // runs on one background thread, warm cache or cold. It used to run
+                    // inline on this (main) thread when the cache was warm, which blocked
+                    // Application.attach for the full install list at every launch; the
+                    // cold path already proved background installation safe, and the
+                    // attach-time lifecycle hooks above keep the menu entry available
+                    // while the sweep runs. Guarded once per process, and covered by the
+                    // startup guard's persisted marker for the whole segment.
+                    if (!featureSweepStarted.compareAndSet(false, true)) {
+                        ModuleLog.line("(InstaEclipse): feature sweep already started in this process, skipping duplicate");
+                        return;
                     }
+                    boolean warm = DexKitCache.isCacheValid()
+                            && CACHE_COMPLETE_VALUE.equals(DexKitCache.loadString(CACHE_COMPLETE_KEY));
+                    ModuleLog.line("(InstaEclipse): installing hooks in background"
+                            + (warm ? " (warm cache)" : " (first launch for this Instagram version or module build)"));
+                    Thread t = new Thread(() -> {
+                        long start = android.os.SystemClock.elapsedRealtime();
+                        // Guard first, on this background thread: resolving a leftover
+                        // marker may call ApplicationExitInfo, which must not block
+                        // attach on the main thread either.
+                        io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.init(
+                                context, startupBuildKey(context));
+                        if (io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.isSegmentSkipped(DEXKIT_SEGMENT)) {
+                            // Core-only: early lifecycle + menu hooks are already installed
+                            // from attach; the DexKit sweep stays off until Instagram or
+                            // the module build changes (which resets the guard).
+                            ModuleLog.line("(InstaEclipse): startup guard "
+                                    + io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.skipReason(DEXKIT_SEGMENT)
+                                    + " for " + DEXKIT_SEGMENT + " — core-only, skipping DexKit sweep");
+                            return;
+                        }
+                        io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.beginSegment(DEXKIT_SEGMENT);
+                        try {
+                            initDexKitBridge();
+                            installFeatureHooks.run();
+                        } catch (Throwable th) {
+                            // An uncaught throw on this thread is a FATAL
+                            // crash of the host process — log and stop here.
+                            ModuleLog.line("(InstaEclipse): ❌ background hook installation failed: " + th);
+                        } finally {
+                            io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.endSegment(DEXKIT_SEGMENT);
+                        }
+                        ModuleLog.line("(InstaEclipse): background hook installation took "
+                                + (android.os.SystemClock.elapsedRealtime() - start) + " ms");
+                    }, "InstaEclipse-Init");
+                    t.setPriority(Thread.NORM_PRIORITY - 1);
+                    t.start();
                 }
 
             });
@@ -1174,6 +1245,11 @@ public class Module {
                 .append(", not_exercised=").append(pending).append(", failed=").append(failed)
                 .append("\n\nHOOK INSTALL ATTEMPTS\n")
                 .append(io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.format());
+        out.append("\nSTARTUP GUARD\n");
+        java.util.List<String> guardState =
+                io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.describe();
+        if (guardState.isEmpty()) out.append("(no quarantine, safe mode off)\n");
+        for (String line : guardState) out.append(line).append('\n');
         out.append("\nInterpretation: PASS means the install call returned normally. Runtime observed means a real Instagram code path reported success. This report does not claim UI behavior was manually exercised.\n");
         return out.toString();
     }
