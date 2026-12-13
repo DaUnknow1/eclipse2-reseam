@@ -75,6 +75,12 @@ jobs:
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
 
+      # Assertion messages and captured stdout (e.g. the a11y audit's problem list)
+      # live in the JUnit XML, not the Gradle console; surface them on failure.
+      - name: Show failing test details
+        if: failure()
+        run: python3 .github/scripts/print-test-failures.py
+
       # Record pass/fail/skip counts for the regression baseline, even when tests fail.
       - name: Unit test counts
         if: always()
