@@ -11,7 +11,6 @@ import android.os.Looper;
 import androidx.documentfile.provider.DocumentFile;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -59,7 +58,9 @@ public final class ApkPatchWorker {
     private static final int COPY_BUFFER = 256 * 1024;
 
     private static final String ASSETS_DIR_NAME = "patcher-assets";
-    private static final String KEYSTORE_RESOURCE = "assets/keystore";
+    // PKCS12 form of the patch library's built-in signing key, converted
+    // off-device at build time (see prepareKeystoreFile).
+    private static final String KEYSTORE_RESOURCE = "assets/lspatch/keystore.p12";
     private static final String PUBLIC_XML_RESOURCE = "assets/public.xml";
     // The library reads these through its own classloader (getResourceAsStream);
     // they are also staged into cache by extractAsset() for the pre-flight probe.
@@ -327,51 +328,36 @@ public final class ApkPatchWorker {
     }
 
     /**
-     * Signing key as a cache file: the library accepts a keystore File, and the
-     * device failure stopped at its first keystore step (signer registration,
-     * before any other zip entry was written). The bundled
-     * keystore is converted to PKCS12 because the library loads with the platform
-     * default keystore type, which cannot read the JKS form on device. Defaults
-     * (password/alias) are the library's own built-in ones. Falls back to the
-     * staged JKS file (with the failure logged) when conversion is unavailable.
+     * Signing key as a cache file: the library accepts a keystore File and loads
+     * it with the platform default keystore type, which on device cannot read
+     * the JKS form (and has no JKS engine at all). The bundled asset is
+     * therefore already PKCS12, converted off-device; this method only stages
+     * it and verifies it loads as PKCS12 with the expected alias. The key is
+     * the patch library's public built-in key, shipped by design so anyone can
+     * patch; it is not a private release key. Defaults (password/alias) are
+     * the library's own built-in ones.
      */
     private File prepareKeystoreFile(File assetsDir) throws IOException {
-        File jks = extractAsset(assetsDir, KEYSTORE_RESOURCE);
+        File p12 = extractAsset(assetsDir, KEYSTORE_RESOURCE);
         char[] password = "123456".toCharArray();
         try {
-            KeyStore source = KeyStore.getInstance("JKS");
-            try (InputStream in = new FileInputStream(jks)) {
-                source.load(in, password);
-            }
-            KeyStore.Entry entry = source.getEntry("key0",
-                    new KeyStore.PasswordProtection(password));
-            if (!(entry instanceof KeyStore.PrivateKeyEntry)) {
-                throw new IOException("built-in keystore has no key0 entry");
-            }
-            KeyStore.PrivateKeyEntry key = (KeyStore.PrivateKeyEntry) entry;
-            KeyStore converted = KeyStore.getInstance("PKCS12");
-            converted.load(null, password);
-            converted.setKeyEntry("key0", key.getPrivateKey(), password,
-                    key.getCertificateChain());
-            File tmp = new File(assetsDir, "keystore.p12.tmp");
-            try (OutputStream out = new FileOutputStream(tmp)) {
-                converted.store(out, password);
-            }
-            File p12 = new File(assetsDir, "keystore.p12");
-            if (!tmp.renameTo(p12)) {
-                throw new IOException("could not stage converted keystore");
-            }
-            KeyStore check = KeyStore.getInstance(KeyStore.getDefaultType());
-            try (InputStream in = new FileInputStream(p12)) {
+            KeyStore check = KeyStore.getInstance("PKCS12");
+            try (InputStream in = new java.io.FileInputStream(p12)) {
                 check.load(in, password);
             }
+            if (!check.containsAlias("key0")) {
+                throw new IOException("built-in PKCS12 keystore has no key0 entry");
+            }
             ModuleLog.line("[patcher] keystore staged as PKCS12 bytes=" + p12.length()
-                    + " aliasPresent=" + check.containsAlias("key0"));
-            return p12;
+                    + " aliasPresent=true");
+        } catch (IOException e) {
+            ModuleLog.line("[patcher] staged PKCS12 keystore failed to load", e);
+            throw e;
         } catch (Exception e) {
-            ModuleLog.line("[patcher] keystore conversion failed, using staged file", e);
-            return jks;
+            ModuleLog.line("[patcher] staged PKCS12 keystore failed to load", e);
+            throw new IOException("staged PKCS12 keystore failed to load", e);
         }
+        return p12;
     }
 
     /**
