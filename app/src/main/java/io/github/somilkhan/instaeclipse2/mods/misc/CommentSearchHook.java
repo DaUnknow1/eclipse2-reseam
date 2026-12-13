@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
@@ -93,7 +93,7 @@ public class CommentSearchHook {
                 List<Method> out = new ArrayList<>();
                 try {
                     Class<?> foundVm = null;
-                    for (MethodData md : DexQuery.findMethod(bridge, "q_6d0f943ba4c71cb6", FindMethod.create().matcher(MethodMatcher.create()
+                    for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                             .usingStrings("select_comment_screen_pin_comment_tap")))) {
                         foundVm = cl.loadClass(md.getClassName());
                         break;
@@ -139,7 +139,7 @@ public class CommentSearchHook {
                 List<Method> serializers = DexKitCache.methods("CommentSearch.serializer", cl, () -> {
                     List<Method> out = new ArrayList<>();
                     try {
-                        for (MethodData md : DexQuery.findMethod(bridge, "q_9d04fa59ef0ef638", FindMethod.create().matcher(MethodMatcher.create()
+                        for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                                 .usingStrings("parent_comment_id", "child_comment_count").returnType("void").paramCount(2)))) {
                             Method m = md.getMethodInstance(cl);
                             if (Modifier.isStatic(m.getModifiers())) { out.add(m); break; }
@@ -155,7 +155,7 @@ public class CommentSearchHook {
                     List<Method> writers = DexKitCache.methods("CommentSearch.writer", cl, () -> {
                         List<Method> out = new ArrayList<>();
                         try {
-                            for (MethodData md : DexQuery.findMethod(bridge, "q_6c97f8d90f7c0834", FindMethod.create().matcher(MethodMatcher.create()
+                            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                                     .paramTypes("java.io.Writer").returnType(gen.getName())))) {
                                 Method m = md.getMethodInstance(cl);
                                 if (Modifier.isStatic(m.getModifiers())) continue;
@@ -180,7 +180,7 @@ public class CommentSearchHook {
             List<Method> fragmentMethods = DexKitCache.methods("CommentSearch.fragmentOvc", cl, () -> {
                 List<Method> out = new ArrayList<>();
                 try {
-                    for (MethodData md : DexQuery.findMethod(bridge, "q_487723099636adf8", FindMethod.create().matcher(MethodMatcher.create()
+                    for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                             .usingStrings("Failed to ingest comments close signal")))) {
                         Class<?> frag = cl.loadClass(md.getClassName());
                         try {

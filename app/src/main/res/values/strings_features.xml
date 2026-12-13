@@ -15,10 +15,16 @@
     <string name="feat_staged_review_discard">Discard</string>
     <string name="feat_staged_review_discard_confirm">Discard all %1$d unapplied changes?</string>
     <string name="feat_apply_count">Apply (%1$d)</string>
-    <string name="feat_status_restart">Restart Instagram to apply</string>
     <string name="feat_download_notifications_title">Allow download notifications?</string>
     <string name="feat_download_notifications_body">Android requires notification permission so download progress can be shown. You can still manage downloads without allowing notifications.</string>
     <string name="feat_download_notifications_denied">Notification permission not granted; download setting was not changed.</string>
     <string name="feat_count_on">%1$d on</string>
     <string name="feat_count_off">Off</string>
+    <string name="restore_confirm_title">Restore settings?</string>
+    <string name="restore_confirm_message">Replace your current settings with %1$d values from the backup? This cannot be undone.</string>
+    <string name="restore_locked_skipped">%1$d locked setting(s) will be skipped.</string>
+    <string name="restore_save_failed">Couldn\'t save the restored settings. Nothing was sent to Instagram.</string>
+    <string name="features_header_summary">%1$d settings · %2$d on</string>
+    <string name="features_header_summary_desc">%1$s · %2$d on</string>
+    <string name="features_header_summary_desc_off">%1$s · Off</string>
 </resources>

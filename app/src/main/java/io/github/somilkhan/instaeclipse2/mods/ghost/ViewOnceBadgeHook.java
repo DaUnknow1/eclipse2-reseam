@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -55,7 +55,7 @@ public class ViewOnceBadgeHook {
         try {
             // The render-props ctor inlines BOTH "once" and "replayable" to compute its
             // "isRaven" flag. RavenCornerIcon (0YKc.A00) also references both, so require <init>.
-            List<MethodData> methods = DexQuery.findMethod(bridge, "q_9661334ea8c10a75", FindMethod.create()
+            List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .name("<init>")
                             .usingStrings("once", "replayable")));

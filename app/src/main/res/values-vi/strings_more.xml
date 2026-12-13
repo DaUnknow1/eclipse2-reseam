@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
     <string name="help_community">Cộng đồng</string>
     <string name="feat_group_appearance">Giao diện</string>
     <string name="feat_group_privacy">Quyền riêng tư</string>
@@ -25,7 +23,6 @@
     <string name="ig_locked_coll_need_passcode">Hãy đặt mã khóa trước: cài đặt Eclipse 2 trong Instagram, mục Khóa</string>
     <string name="ig_saved_on_profile">Nút Đã lưu trên trang cá nhân (khởi động lại Instagram)</string>
     <string name="ig_saved_on_profile_button">Đã lưu</string>
-    <string name="ig_nav_tab_search">Tìm kiếm</string>
     <string name="ig_nav_tab_order">Thứ tự tab</string>
     <string name="ig_nav_tab_order_hint">Dùng các mũi tên để sắp xếp lại thanh dưới cùng. Tab bị ẩn vẫn giữ vị trí. Có hiệu lực khi bạn quay lại Instagram.</string>
     <string name="ig_nav_tab_order_reset">Đặt lại</string>
@@ -36,13 +33,10 @@
     <string name="ig_share_dl_saving">Eclipse 2: đang lưu %1$d tệp…</string>
     <string name="ig_share_dl_not_found">Eclipse 2: không thể tải bài viết đó</string>
     <string name="ig_thread_menu">Thao tác chat Eclipse 2</string>
-    <string name="ig_unsent_messages">Tin nhắn đã thu hồi</string>
-    <string name="ig_hide_chat_toggle">Ẩn / hiện đoạn chat</string>
     <string name="ig_chat_export_working">Đang xuất các tin nhắn đã tải…</string>
     <string name="ig_chat_export_done">Đã xuất %1$d tin nhắn vào %2$s</string>
     <string name="ig_chat_export_load_all">Tải toàn bộ đoạn chat trước (nhảy tới tin nhắn đầu tiên)</string>
     <string name="ig_chat_export_media">Tải phương tiện vào thư mục xuất</string>
-    <string name="ig_chat_export_media_progress">Đang tải phương tiện %1$d/%2$d…</string>
     <string name="ig_chat_export_done_media">Đã xuất %1$d tin nhắn và %2$d tệp phương tiện vào %3$s</string>
     <string name="ig_export_media_saved">Đã lưu bản xuất — %1$d tệp phương tiện trong %2$s</string>
     <string name="ig_feat_edit_history">Lịch sử chỉnh sửa</string>
@@ -89,7 +83,6 @@
     <string name="ig_download_choice_title">Tải xuống</string>
     <string name="ig_download_choice_video">Video</string>
     <string name="ig_download_choice_audio">Chỉ âm thanh (.m4a)</string>
-    <string name="ig_download_choice_save">Lưu vào thiết bị</string>
     <string name="ig_download_choice_copy_image">Sao chép ảnh</string>
     <string name="ig_dialog_downloader_offer_copy_image">Thêm Sao chép ảnh vào menu bài viết</string>
     <string name="ig_toast_copy_image_video">Trang này là video — không có gì để sao chép</string>
@@ -102,8 +95,6 @@
     <string name="ig_hide_chats_empty">Không có đoạn chat nào bị ẩn. Mở một đoạn chat, chạm nút Eclipse 2 ở đầu trang và chọn Ẩn / hiện đoạn chat.</string>
     <string name="ig_hide_chats_unhide">Hiện lại</string>
     <string name="ig_hide_chats_hint">Để ẩn một đoạn chat, hãy mở nó, chạm nút Eclipse 2 ở đầu đoạn chat và chọn Ẩn / hiện đoạn chat.</string>
-    <string name="ig_lock_passcode_hint">Đặt mã khóa từ bên trong Instagram (mở menu Eclipse 2 → Khóa).</string>
-    <string name="ig_theme_font_hint">Chọn tệp phông chữ &amp; emoji từ bên trong Instagram (menu Eclipse 2 → Giao diện tùy chỉnh).</string>
     <string name="ig_hide_chat_hidden">Đã ẩn đoạn chat — nó sẽ biến mất khỏi hộp thư</string>
     <string name="ig_hide_chat_unhidden">Đã hiện lại đoạn chat</string>
     <string name="ig_hide_chat_no_thread">Không xác định được đoạn chat này</string>
@@ -114,7 +105,6 @@
     <string name="ig_story_cache_clear">Xóa tin đã lưu tạm</string>
     <string name="ig_story_cache_clear_confirm">Xóa tất cả tin đã lưu tạm? Không thể hoàn tác.</string>
     <string name="ig_story_cache_cleared">Đã xóa tin đã lưu tạm</string>
-    <string name="ig_story_cache_count">%1$d tin đã lưu tạm</string>
     <string name="ig_story_cache_saving">Đang lưu tin…</string>
     <string name="ig_story_cache_saved">Đã lưu tin</string>
     <string name="ig_story_cache_save_fail">Không thể lưu tin</string>
@@ -146,8 +136,6 @@
     <string name="theme_light_same">Giống giao diện chế độ tối</string>
     <string name="theme_light_stock">Instagram gốc (chỉ áp dụng giao diện ở chế độ tối)</string>
     <string name="ig_dialog_clean_feed_hide_liked">Ẩn bài viết bạn đã thích</string>
-    <string name="ig_nav_settings_title">Cài đặt điều hướng</string>
-    <string name="ig_nav_tabs_title">Ẩn tab điều hướng</string>
     <string name="ig_nav_name_home">Trang chủ</string>
     <string name="ig_nav_name_reels">Reels</string>
     <string name="ig_nav_name_create">Tạo</string>
@@ -187,7 +175,6 @@
     <string name="ig_viewer_search_hint">Tìm người xem</string>
     <string name="ig_dialog_misc_comment_search">Tìm bình luận</string>
     <string name="ig_comment_search">Tìm bình luận</string>
-    <string name="ig_comment_search_hint">Tìm trong %1$d bình luận đã tải</string>
     <string name="ig_comment_search_load_all">Tải tất cả</string>
     <string name="ig_comment_search_stop">Dừng</string>
     <string name="ig_comment_search_field_hint">Tìm theo tên hoặc từ</string>

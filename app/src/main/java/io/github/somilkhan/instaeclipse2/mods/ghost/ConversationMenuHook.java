@@ -31,6 +31,8 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 /** One owner for optional shortcuts and the non-destructive title gesture. */
 public final class ConversationMenuHook {
     private static final String HIDE = "ie_hidechat_btn", UNSENT = "ie_unsent_btn";
+    private static final int BUTTON_SIZE_DP = 40; // header shortcut button size
+    private static final int BUTTON_PAD_DP = 9; // header shortcut button padding
     private static final Map<Activity, Registration> registrations = new WeakHashMap<>();
     private static final Map<View, WeakReference<Registration>> titles = new WeakHashMap<>();
     private static boolean installed;
@@ -201,8 +203,8 @@ public final class ConversationMenuHook {
         button.setTag(tag);
         button.setImageDrawable(icon);
         button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        int size = Math.round(40 * a.getResources().getDisplayMetrics().density);
-        int pad = Math.round(9 * a.getResources().getDisplayMetrics().density);
+        int size = Math.round(BUTTON_SIZE_DP * a.getResources().getDisplayMetrics().density);
+        int pad = Math.round(BUTTON_PAD_DP * a.getResources().getDisplayMetrics().density);
         button.setPadding(pad, pad, pad, pad);
         button.setContentDescription(I18n.t(a, labelRes));
         button.setFocusable(true);

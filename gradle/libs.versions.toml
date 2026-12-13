@@ -2,7 +2,6 @@
 agp = "8.7.0"
 dexkit = "2.0.7"
 # DexQueryKey hashes DexKit's FlatBuffer form of a query; keep this in step with dexkit's runtime dep.
-flatbuffers = "23.5.26"
 espressoCoreVersion = "3.6.1"
 fileprefs = "1.0"
 gson = "2.10.1"
@@ -10,15 +9,23 @@ junit = "4.13.2"
 junitVersion = "1.2.1"
 espressoCore = "3.5.1"
 appcompat = "1.7.0"
+core-splashscreen = "1.0.1"
 material = "1.12.0"
+documentfile = "1.1.0"
+dynamicanimation = "1.0.0"
+liquidglass = "v2.0.11"
 activity = "1.8.0"
 constraintlayout = "2.2.0"
 osmdroid = "6.1.20"
+# LSPatch patcher v1.2 (JingMatrix/LSPatch, GPLv3): no Maven/JitPack module is published
+# for the patch library, so the official GitHub release fat jar is vendored as a file
+# dependency (app/libs/lspatch-v1.2-487-patcher.jar, gson classes stripped to avoid
+# duplicating the gson dependency above). Provenance + hashes: docs/PATCHER_DESIGN.md.
+lspatch = "v1.2-487"
 
 [libraries]
 osmdroid = { module = "org.osmdroid:osmdroid-android", version.ref = "osmdroid" }
 dexkit = { module = "org.luckypray:dexkit", version.ref = "dexkit" }
-flatbuffers = { module = "com.google.flatbuffers:flatbuffers-java", version.ref = "flatbuffers" }
 espresso-core-v361 = { module = "androidx.test.espresso:espresso-core", version.ref = "espressoCoreVersion" }
 fileprefs = { module = "com.github.chengxuncc:fileprefs", version.ref = "fileprefs" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
@@ -27,6 +34,9 @@ ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitV
 espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+documentfile = { module = "androidx.documentfile:documentfile", version.ref = "documentfile" }
+dynamicanimation = { module = "androidx.dynamicanimation:dynamicanimation", version.ref = "dynamicanimation" }
+liquidglass = { module = "com.github.QWEA0:liquidglass", version.ref = "liquidglass" }
 activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
 constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 

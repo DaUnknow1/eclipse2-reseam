@@ -105,8 +105,6 @@ public final class CrashReporter {
     /** Package-private: {@link LinkageShield} reports the linkage errors it contains. */
     static void onUncaught(Thread thread, Throwable error) {
         if (!REPORTING.compareAndSet(false, true)) return; // first crash only
-        // Crash guard first (small synchronous file write): blame a hook, count early crashes.
-        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.onCrash(error);
         // Everything runs on a helper thread with a bounded wait: the crashing thread may hold
         // locks (even the log's), and the companion may need a moment to start.
         Thread helper = new Thread(() -> {

@@ -27,3 +27,9 @@ keystore.b64
 # Python bytecode (tools/)
 __pycache__/
 *.pyc
+*.p12
+*.bks
+*.pem
+*.key
+key.properties
+docs/audit/screens/device-verify/

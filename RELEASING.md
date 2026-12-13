@@ -6,6 +6,7 @@ Nobody builds or uploads a release APK by hand.
 
 | Tag | Result |
 |---|---|
+| `v1.0.0` | Signed APK + SHA-256 asset; published as a normal (stable, non-pre-release) GitHub Release because `versionCode` 27 / `versionName` `1.0.0` must match the tag — the workflow accepts the plain `vX.Y.Z` pattern and derives the stable channel from the absence of a pre-release suffix. The changelog section heading must be `## 1.0.0` (see step 4); the workflow fails if it is missing or empty. This is the first 1.0.0 stable target — do not create the tag until the owner has verified the local branch; builders/verifiers never tag, push or release on their own. |
 | `v0.10.0-beta.1` | Signed APK + SHA-256 asset; published as a normal GitHub release to make the upgrade visible to existing stable-channel users |
 | `v0.8.4` | Signed APK, GitHub Release marked **Latest** |
 | `v0.8.5-beta.1`, `v0.8.5-rc.1`, `v0.9.0-alpha.2` | Signed APK, GitHub Release marked **Pre-release** |
@@ -128,20 +129,24 @@ new key (0.8.4). Later releases update in place.
    README Compatibility section.
 4. Add a section to [`CHANGELOG.md`](CHANGELOG.md). The heading must be one of `## 0.8.4`,
    `## v0.8.4` or `## [0.8.4]` (text after the version, like ` - 2026-11-27`, is fine). For
-   `v0.8.5-beta.1` the workflow uses `## 0.8.5-beta.1` if present, otherwise `## 0.8.5`. The section
-   body becomes the release notes; the workflow fails if it is missing or empty. Check locally:
+   `v1.0.0` the heading is `## 1.0.0 (versionCode 27)` and the extractor accepts it as the
+   `1.0.0` section. For `v0.8.5-beta.1` the workflow uses `## 0.8.5-beta.1` if present,
+   otherwise `## 0.8.5`. The section body becomes the release notes; the workflow fails if it
+   is missing or empty. Check locally (same check for 1.0.0):
 
    ```sh
+   .github/scripts/changelog-section.sh 1.0.0
    .github/scripts/changelog-section.sh 0.8.4
    ```
 
-5. Commit, then tag that commit and push the tag:
+5. Commit, then tag that commit and push the tag. For 1.0.0 that is `v1.0.0` with
+   `versionName` `1.0.0` / `versionCode` 27 (never reuse a shipped code):
 
    ```sh
-   git commit -am "Release 0.8.4"
+   git commit -am "Release 1.0.0"        # likewise: "Release 0.8.4"
    git push origin main
-   git tag -a v0.8.4 -m "Eclipse 2 0.8.4"
-   git push origin v0.8.4
+   git tag -a v1.0.0 -m "Eclipse 2 1.0.0" # likewise: v0.8.4
+   git push origin v1.0.0
    ```
 
 6. Watch **Actions -> Release**. It checks the secrets, the tag/versionName match and the

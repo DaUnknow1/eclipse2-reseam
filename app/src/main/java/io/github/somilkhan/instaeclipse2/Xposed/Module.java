@@ -25,11 +25,10 @@ import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
-import io.github.somilkhan.instaeclipse2.compat.XSharedPreferences;
-import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
-import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
-import io.github.somilkhan.instaeclipse2.compat.callbacks.XC_LoadPackage;
+import io.github.somilkhan.instaeclipse2.xposedcompat.XC_MethodHook;
+import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.xposedcompat.XposedHelpers;
+import io.github.somilkhan.instaeclipse2.xposedcompat.XC_LoadPackage;
 import io.github.somilkhan.instaeclipse2.mods.ads.AdBlocker;
 import io.github.somilkhan.instaeclipse2.mods.feed.FeedPhotoZoomHook;
 import io.github.somilkhan.instaeclipse2.mods.location.LocationSpoofHook;
@@ -64,10 +63,10 @@ import io.github.somilkhan.instaeclipse2.mods.misc.DisableVideoAutoPlayHook;
 import io.github.somilkhan.instaeclipse2.mods.misc.StoryMentionHook;
 import io.github.somilkhan.instaeclipse2.mods.network.IGNetworkInterceptor;
 import io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager;
+import io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine;
 import io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook;
 import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
-import io.github.somilkhan.instaeclipse2.utils.core.HookInstallCoordinator;
 import io.github.somilkhan.instaeclipse2.utils.core.SettingsManager;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureManager;
@@ -75,14 +74,14 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 
 @SuppressLint("UnsafeDynamicallyLoadedCode")
-public class Module extends io.github.libxposed.api.XposedModule {
+/**
+ * The module's bootstrap, shared by both entry points: {@code LegacyEntry} (assets/xposed_init,
+ * legacy frameworks) and {@code ModernEntry} (META-INF/xposed/java_init.list, libxposed 102).
+ * It references no framework API itself, so it loads on either. See docs/xposed-api-102.
+ */
+public class Module {
     // List of supported Instagram package names (maintained in CommonUtils)
     private static final List<String> SUPPORTED_PACKAGES = CommonUtils.SUPPORTED_PACKAGES;
-    /** Prevent duplicate receivers/callbacks if Application.attach is observed more than once. */
-    private static final java.util.concurrent.atomic.AtomicBoolean ATTACH_INITIALIZED =
-            new java.util.concurrent.atomic.AtomicBoolean();
-    /** Process-local: a new Instagram process creates a fresh coordinator and reinstalls hooks. */
-    private static final HookInstallCoordinator INSTALL_COORDINATOR = new HookInstallCoordinator();
     public static DexKitBridge dexKitBridge;
     public static ClassLoader hostClassLoader;
     public static String moduleSourceDir;
@@ -95,37 +94,25 @@ public class Module extends io.github.libxposed.api.XposedModule {
     }
     */
 
-    private static android.app.Application application;
-    private static String processName;
-    public static android.app.Application currentApplication() { return application; }
-
-    @Override
-    public void onModuleLoaded(io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam param) {
-        io.github.somilkhan.instaeclipse2.compat.XposedBridge.attach(this);
-        processName = param.getProcessName();
-        try {
-            android.content.pm.ApplicationInfo moduleInfo = getModuleApplicationInfo();
-            moduleSourceDir = moduleInfo.sourceDir;
-            moduleLibDir = moduleInfo.nativeLibraryDir;
-            android.util.Log.i("InstaEclipse", "API102 module loaded in process=" + processName
-                    + " apk=" + moduleSourceDir + " lib=" + moduleLibDir);
-        } catch (Throwable t) {
-            android.util.Log.e("InstaEclipse", "API102 module path initialization failed", t);
+    /** The module APK, and its native library folder when the framework knows it (else derived). */
+    public static void setModulePaths(String apkPath, String nativeLibDir) {
+        moduleSourceDir = apkPath;
+        io.github.somilkhan.instaeclipse2.xposedcompat.ModuleResources.setApkPath(apkPath);
+        if (nativeLibDir != null && new java.io.File(nativeLibDir, "libdexkit.so").exists()) {
+            moduleLibDir = nativeLibDir;
+            return;
         }
-    }
 
-    @Override
-    public void onPackageReady(io.github.libxposed.api.XposedModuleInterface.PackageReadyParam param) {
-        io.github.somilkhan.instaeclipse2.compat.XposedBridge.attach(this);
-        XC_LoadPackage.LoadPackageParam legacy = new XC_LoadPackage.LoadPackageParam();
-        legacy.packageName = param.getPackageName();
-        legacy.processName = processName != null ? processName : param.getPackageName();
-        legacy.classLoader = param.getClassLoader();
-        legacy.appInfo = param.getApplicationInfo();
-        legacy.isFirstApplication = param.isFirstPackage();
-        android.util.Log.i("InstaEclipse", "API102 package ready package=" + legacy.packageName
-                + " process=" + legacy.processName);
-        handleLoadPackage(legacy);
+        String abi = Build.SUPPORTED_ABIS[0];
+        String abiFolder;
+        if (abi.equalsIgnoreCase("arm64-v8a")) abiFolder = "arm64";
+        else if (abi.equalsIgnoreCase("armeabi-v7a") || abi.equalsIgnoreCase("armeabi") || abi.equalsIgnoreCase("armv8i"))
+            abiFolder = "arm";
+        else if (abi.equalsIgnoreCase("x86")) abiFolder = "x86";
+        else if (abi.equalsIgnoreCase("x86_64")) abiFolder = "x86_64";
+        else abiFolder = abi;
+
+        moduleLibDir = moduleSourceDir.substring(0, moduleSourceDir.lastIndexOf("/")) + "/lib/" + abiFolder;
     }
 
     public void handleLoadPackage(final XC_LoadPackage.LoadPackageParam lpparam) {
@@ -145,8 +132,24 @@ public class Module extends io.github.libxposed.api.XposedModule {
             if (lpparam.processName != null && !lpparam.processName.equals(lpparam.packageName)) {
                 return;
             }
-            // Earliest point: catches crashes during our own hook setup too.
+            // Legacy framework = loud unsupported, skip-all (B3 3.2; spike verdict FAIL in
+            // docs/audit/b3-backend-spike.md). ModuleLog.line also writes android.util.Log, so
+            // this single call is the one error line; return before any install attempt.
+            if (io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.isLegacyUnsupported()) {
+                ModuleLog.line("(InstaEclipse): legacy Xposed framework is unsupported in 1.0.0 - libxposed API 102 is required; no hooks installed");
+                // C-18 best effort: register ONLY the prefs-ping responder (no feature
+                // hooks) so the companion can tell legacy-unsupported apart from
+                // "Instagram not running". Needs an Application context, which does
+                // not exist yet at load-package time, so it comes from a single
+                // Application.attach hook on the dual (xposedcompat) backend — the
+                // same backend LegacyEntry selected. Any failure leaves the
+                // skip-all behaviour above untouched.
+                registerLegacyFrameworkSignal();
+                return;
+            }
+            // Earliest point: catches crashes during our own hook setup too. (Eclipse2 crash pipeline)
             io.github.somilkhan.instaeclipse2.utils.crash.CrashReporter.install(lpparam.packageName);
+            ModuleLog.line("(InstaEclipse): Xposed backend: " + io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.backend().name());
             // The LSPatch embedding makes a few IG classes fail runtime verification on some
             // launches; those linkage errors are contained instead of killing the process.
             io.github.somilkhan.instaeclipse2.utils.crash.LinkageShield.install();
@@ -158,32 +161,30 @@ public class Module extends io.github.libxposed.api.XposedModule {
 
                     // Initialize DexKitBridge with the target app's APK
                     dexKitBridge = DexKitBridge.create(lpparam.appInfo.sourceDir);
-                    // 457+: strings moved into shared switch tables; StringTables reads them from the APK.
+                    // 457 string-table lookups need the APK path to read switch
+                    // tables (the offline harness inits this too — without it
+                    // table fallbacks like MaxUploadQuality never resolve).
                     io.github.somilkhan.instaeclipse2.utils.core.StringTables.init(lpparam.appInfo.sourceDir);
                     // ModuleLog.line("DexKitBridge initialized with target APK: " + lpparam.appInfo.sourceDir);
                 }
 
-                if (!INSTALL_COORDINATOR.tryClaimEntry()) {
-                    android.util.Log.i("InstaEclipse", "entry hooks already installed in this process; ignoring "
-                            + lpparam.packageName + " first=" + lpparam.isFirstApplication);
-                    return;
-                }
                 // Use the target app's ClassLoader
                 hostClassLoader = lpparam.classLoader;
 
                 // Call the method to hook the target app
                 hookInstagram(lpparam);
 
-            } catch (UnsatisfiedLinkError e) {
-                // An Error, not an Exception: e.g. a native lib the kernel's page size can't map
-                // (16 KB-page devices need 16 KB-aligned segments). Log it instead of failing silently.
-                ModuleLog.line("(InstaEclipse): ❌ libdexkit.so failed to load for " + lpparam.packageName
-                        + " (no features will work): " + e);
-            } catch (Throwable e) {
-                ModuleLog.line("(InstaEclipse): ❌ Failed to initialize DexKitBridge for " + lpparam.packageName + ": " + e);
+            } catch (Exception e) {
+                ModuleLog.line("(InstaEclipse): Failed to initialize DexKitBridge for " + lpparam.packageName + ": " + e.getMessage());
             }
         }
     }
+
+    /** DexKitCache key set once every feature hook has been installed for this IG version. */
+    private static final String CACHE_COMPLETE_KEY = "InstallComplete";
+    /** ...by this module build: a new build can bring new lookups, so its first launch is a cold
+     *  one too (the old "1" marker predates DexKitQueryCache, whose entries that launch fills). */
+    private static final String CACHE_COMPLETE_VALUE = String.valueOf(io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE);
 
     /**
      * Loads DexKit's native library whichever way this module was installed.
@@ -305,49 +306,6 @@ public class Module extends io.github.libxposed.api.XposedModule {
         }
     }
 
-    /** Identifies this exact module APK: versionCode plus the APK's size and mtime. */
-    static String moduleBuildId() {
-        String id = String.valueOf(io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE);
-        try {
-            java.io.File apk = new java.io.File(moduleSourceDir);
-            if (apk.isFile()) id += "-" + apk.length() + "-" + apk.lastModified();
-        } catch (Throwable ignored) {
-        }
-        return id;
-    }
-
-    /**
-     * Identity of this module build: versionCode plus the commit it was compiled from. Stable
-     * across rebuilds of the same source (so a warm DexKit cache survives local iteration) and
-     * different for every new build (so a module update re-resolves descriptors and clears the
-     * crash guard's quarantine). {@code GIT_SHA} is "unknown" outside a git checkout, which still
-     * gives a stable value.
-     */
-    static String moduleBuildKey() {
-        String sha = io.github.somilkhan.instaeclipse2.BuildConfig.GIT_SHA;
-        if (sha == null || sha.isEmpty()) sha = "unknown";
-        return io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE + "-" + sha;
-    }
-
-    /** First line of every Instagram session, so a shared log always says which build wrote it. */
-    private static void logSessionBanner(Context context) {
-        String ig = "?";
-        try {
-            android.content.pm.PackageInfo pi = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
-            ig = pi.versionName + " (" + pi.getLongVersionCode() + ")";
-        } catch (Throwable ignored) {
-        }
-        ModuleLog.line("(Eclipse 2) session start: module "
-                + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME + " ("
-                + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE + "), build "
-                + moduleBuildId() + ", "
-                + context.getPackageName() + " " + ig
-                + " git=" + io.github.somilkhan.instaeclipse2.BuildConfig.GIT_SHA);
-    }
-
-    /** Discovery sweep reached its end normally; this is not a persistent hook-installed flag. */
-    private static final String CACHE_COMPLETE_KEY = "InstallSweepReachedEnd_v2";
-
     private static java.util.Set<String> skipped;
 
     /** Debug bisect switch: `setprop debug.instaeclipse.skip A,B` skips those hook installs. */
@@ -359,20 +317,6 @@ public class Module extends io.github.libxposed.api.XposedModule {
             if (!skipped.isEmpty()) ModuleLog.line("(InstaEclipse) debug skip: " + skipped);
         }
         return skipped.contains(name);
-    }
-
-    /**
-     * Installs one hook unless skipped ("Hook" or "Hook.part"). Each install gets its own try,
-     * so a throw only loses that hook and the log names it with the cause.
-     */
-    private static void isolatedInstall(String name, Runnable install) {
-        int dot = name.indexOf('.');
-        if (skip(name) || (dot > 0 && skip(name.substring(0, dot)))) {
-            io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.skipped(name, "debug skip");
-            return;
-        }
-        // Quarantine, safe mode, timing and the in-flight crash marker: see HookLoader.
-        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.run(name, install);
     }
 
     /** Reads a system property (debug switches); empty string when unavailable. */
@@ -396,54 +340,49 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     // Install CommentCopyButtonHook BEFORE Instagram's Application.attach() runs
                     // so we catch any ViewBinding pre-inflation that happens during attach()
                     Context context = (Context) param.args[0];
-                    // The Application being attached is the hooked method's receiver; the argument is the
-                    // base ContextImpl, whose getApplicationContext() is still null during attach.
-                    application = param.thisObject instanceof android.app.Application ? (android.app.Application) param.thisObject : application;
+                    if (param.thisObject instanceof android.app.Application app)
+                        io.github.somilkhan.instaeclipse2.xposedcompat.AndroidAppHelper.setCurrentApplication(app);
                     SettingsManager.init(context);
                     SettingsManager.loadAllFlags(context);
 
-                    // Init DexKit cache — checks IG version to decide if saved descriptors are valid.
+                    // Before Instagram reads anything about the device; a change applies on the next start.
+                    io.github.somilkhan.instaeclipse2.mods.misc.DeviceSpoofHook.apply(lpparam.classLoader);
+                    io.github.somilkhan.instaeclipse2.mods.misc.DeviceSpoofHook.syncOverrides(context);
+
+                    // Init DexKit cache — invalidates when IG *or* the InstaEclipse module
+                    // build changes, so new matchers are not skipped via stale descriptors.
                     // Must run before any hook that calls DexKitCache.isCacheValid().
                     try {
                         android.content.pm.PackageInfo pi =
                                 context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
                         long vc = pi.getLongVersionCode();
-                        // Key = Instagram build + cache schema + module build identity.
-                        //
-                        // The module part is what makes a module update re-run the lookups: with
-                        // Instagram's version alone, an updated hook kept replaying descriptors
-                        // that the older query code had resolved, and the crash guard kept its
-                        // quarantine, so a fixed hook stayed disabled until Instagram itself
-                        // updated. The identity is versionCode + the source commit, NOT the APK's
-                        // size/mtime: a rebuild of the same source keeps its commit, so iterating
-                        // on a device stays warm, while any new build invalidates.
-                        //
-                        // The crash guard (HookLoader/HookGuardPolicy) keys on the same value, so
-                        // both an Instagram update and a module update clear quarantine and retry
-                        // every hook.
-                        final String buildKey = vc + "|s" + DexKitCache.CACHE_SCHEMA
-                                + "|m" + moduleBuildKey();
-                        DexKitCache.init(context, buildKey);
-                        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.init(context, buildKey);
+                        DexKitCache.init(context, String.valueOf(vc), CACHE_COMPLETE_VALUE);
                         // Seed-test switch: adb shell setprop debug.instaeclipse.clearcache 1
                         // wipes the runtime cache first, so the bundled seed is exercised exactly
                         // like a fresh install. Never runs unless the property is set.
                         if ("1".equals(debugProp("debug.instaeclipse.clearcache"))) {
                             DexKitCache.clearCache();
-                            DexKitCache.init(context, buildKey);
+                            DexKitCache.init(context, String.valueOf(vc), CACHE_COMPLETE_VALUE);
                         }
                     } catch (Throwable e) {
                         ModuleLog.line("(DexKitCache) ❌ init failed: " + e.getMessage());
+                    }
+
+                    // Settings entry (long-press the search pill) lives on the main activity's
+                    // onCreate/onResume. Install those reflection-only hooks NOW: the background
+                    // DexKit sweep can take minutes on a cold cache, and until it reached the
+                    // sweep the entry would not exist at all. Only the DexKit bottom-sheet half
+                    // waits for the sweep (UIHookManager.mainActivity); the lifecycle half is
+                    // guarded inside UIHookManager, so the sweep call later is a no-op.
+                    try {
+                        if (!skip("instagramUI")) new UIHookManager().installLifecycleHooks(lpparam.classLoader);
+                    } catch (Throwable th) {
+                        ModuleLog.line("(InstaEclipse | InstagramUI early): ❌ Failed to hook: " + th);
                     }
                 }
 
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-
-                    if (!ATTACH_INITIALIZED.compareAndSet(false, true)) {
-                        android.util.Log.d("InstaEclipse", "Duplicate Application.attach ignored");
-                        return;
-                    }
 
                     // Setup context, preferences
                     Context context = (Context) param.args[0];
@@ -456,19 +395,12 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     // Settings changed in the companion while Instagram wasn't running.
                     io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.pull(context);
                     SettingsManager.loadAllFlags(context);
-                    ModuleLog.line("(InstaEclipse) flags snapshot: post=" + FeatureFlags.enablePostDownload
-                            + ", story=" + FeatureFlags.enableStoryDownload
-                            + ", reel=" + FeatureFlags.enableReelDownload
-                            + ", copyLink=" + FeatureFlags.copyMediaLink
-                            + ", moduleSourceDir=" + moduleSourceDir);
                     // ...and the other way: bring the companion's copy up to date with changes
                     // made in this menu (newer side wins per key, see PrefsMerge).
                     io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.pushAsync(context);
                     // ...and while it sat frozen in the background: check again on every resume.
                     if (param.thisObject instanceof android.app.Application) {
                         io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.registerApplication((android.app.Application) param.thisObject);
-                        isolatedInstall("HdrBoostControl", () -> io.github.somilkhan.instaeclipse2.mods.catalog.HdrBoostControl.register((android.app.Application) param.thisObject));
-                        isolatedInstall("CommentKeyboardControl", () -> io.github.somilkhan.instaeclipse2.mods.catalog.CommentKeyboardControl.register((android.app.Application) param.thisObject));
                         ((android.app.Application) param.thisObject).registerActivityLifecycleCallbacks(
                                 new android.app.Application.ActivityLifecycleCallbacks() {
                                     @Override public void onActivityResumed(android.app.Activity a) {
@@ -485,41 +417,27 @@ public class Module extends io.github.libxposed.api.XposedModule {
 
                     // In-app log viewer: every ModuleLog.line(...) call across the hook codebase
                     // appends to this buffer, which the companion app can read via IPC.
-                    // Own file name: the original InstaEclipse (ps.reso.instaeclipse) and older
-                    // forks write "instaeclipse_module.log" in this same Instagram data dir, and
-                    // reading that history mixed their stale failures into our log viewer.
                     Logging.init(context, "eclipse2_module.log");
                     logSessionBanner(context);
                     LegacyModuleCheck.schedule(context);
                     // Mirror the buffer into a file owned by the companion app (LogMirrorProvider)
                     // so its Logs tab works even when Instagram is backgrounded or killed.
                     Logging.enableMirror(context);
-                    // Hand pending/previous-session crash reports to the companion (saved to the chosen folder).
+                    // Hand pending/previous-session crash reports to the companion.
                     io.github.somilkhan.instaeclipse2.utils.crash.CrashReporter.onAppReady(context);
 
-                    // Pull companion settings changed while Instagram was not running (including
-                    // the download folder) through the companion's trusted provider. Off the main
-                    // thread; applies only entries newer than Instagram's own, then reloads flags.
-                    io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.pullAsync(context);
+                    // Pull downloader path from companion app's cache so it's available even
+                    // when Instagram was started without ever receiving the sync broadcast.
+                    try {
+                        String path = io.github.somilkhan.instaeclipse2.xposedcompat.CompanionPrefs.getString("downloaderCustomPath", "");
+                        String uri  = io.github.somilkhan.instaeclipse2.xposedcompat.CompanionPrefs.getString("downloaderCustomUri",  "");
+                        if (!path.isEmpty()) FeatureFlags.downloaderCustomPath = path;
+                        if (!uri.isEmpty())  FeatureFlags.downloaderCustomUri  = uri;
+                    } catch (Throwable ignored) {
+                    }
 
                     FeatureManager.refreshFeatureStatus(); // Update internal feature states
 
-                    // Startup tab must hook framework activity creation before Instagram creates
-                    // its first Activity. It is reflection-only and cheap enough for this phase.
-                    isolatedInstall("StartupTabHook", () -> new io.github.somilkhan.instaeclipse2.mods.ui.StartupTabHook().install(hostClassLoader));
-                    // Custom Like uses direct class/method reflection, not DexKit. Install it
-                    // before the delayed, sequential discovery sweep so it is ready as soon as
-                    // Instagram reaches the feed (especially on a cold/version-change launch).
-                    isolatedInstall("LikeAnimationHook", () -> new io.github.somilkhan.instaeclipse2.mods.piko.LikeAnimationHook().install());
-                    // Copy Username is also reflection-only; install its lifecycle trigger early.
-                    isolatedInstall("CopyProfileUsernameHook", () -> new io.github.somilkhan.instaeclipse2.mods.ui.CopyProfileUsernameHook().install(hostClassLoader));
-                    // Confirm follow/unfollow: reflection-only performClick gate (no-op while both switches are off).
-                    isolatedInstall("ConfirmFollowHook", () -> new io.github.somilkhan.instaeclipse2.mods.ui.ConfirmFollowHook().install(hostClassLoader));
-                    // The settings entry (long-press the search pill) lives on the main activity's
-                    // onCreate/onResume. Install those reflection-only hooks NOW: the background DexKit
-                    // sweep can take minutes on a cold cache, and until it reached mainActivity the
-                    // entry did not exist at all. Only the DexKit bottom-sheet half waits for the sweep.
-                    isolatedInstall("instagramUI", () -> new UIHookManager().installLifecycleHooks(hostClassLoader));
 
                     try {
                         UIHookManager.registerConfigImportReceiver(context);
@@ -528,21 +446,45 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     }
                     try {
                         UIHookManager.registerSettingsRestoreReceiver(context);
+                        io.github.somilkhan.instaeclipse2.mods.media.DataBackup.registerRestoreReceiver(context);
                     } catch (Throwable e) {
                         ModuleLog.line("(InstaEclipse | RestoreReceiver): ❌ " + e.getMessage());
                     }
-                    // Privacy-critical hooks (Ghost Mode, appear offline) and the theme go first. On a
-                    // warm cache they run right here on the attach thread, before Instagram creates its
-                    // first Activity or opens its realtime connection, the way InstaEclipse 0.8.x did;
-                    // cached lookups take milliseconds. On a cold cache they lead the background sweep.
-                    final java.util.concurrent.atomic.AtomicBoolean earlyDone = new java.util.concurrent.atomic.AtomicBoolean();
-                    final Runnable earlyHooks = () -> {
-                    if (!earlyDone.compareAndSet(false, true)) return;
-                    long earlyStart = android.os.SystemClock.elapsedRealtime();
+                    final Runnable installFeatureHooks = () -> {
+                    UIHookManager instagramUI = new UIHookManager();
+                    try {
+                        if (!skip("instagramUI")) instagramUI.mainActivity(hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | InstagramUI): ❌ Failed to hook");
+                    }
+
+                    IGNetworkInterceptor interceptor = new IGNetworkInterceptor();
+
+                    // --- Feature Hooks ---
+
+                    // Developer Options
+                    try {
+                        if (!skip("DevOptionsUnlockHook")) new DevOptionsUnlockHook().handleDevOptions(dexKitBridge);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | DevOptions): ❌ Failed to hook");
+                    }
+
                     // Ghost Mode
-                    isolatedInstall("GhostDMSeenHook", () -> new GhostDMSeenHook().handleSeenBlock(dexKitBridge)); // DM Seen
-                    isolatedInstall("GhostDMMarkAsReadHook", () -> new GhostDMMarkAsReadHook(moduleSourceDir).install(lpparam.classLoader)); // Mark as Read Button
-                    isolatedInstall("GhostChannelMarkAsReadHook", () -> new GhostChannelMarkAsReadHook().install(lpparam.classLoader)); // Channel Mark as Read Button
+                    try {
+                        if (!skip("GhostDMSeenHook")) new GhostDMSeenHook().handleSeenBlock(dexKitBridge); // DM Seen
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | GhostSeen): ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("GhostDMMarkAsReadHook")) new GhostDMMarkAsReadHook(moduleSourceDir).install(lpparam.classLoader); // Mark as Read Button
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | GhostSeen): ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("GhostChannelMarkAsReadHook")) new GhostChannelMarkAsReadHook().install(lpparam.classLoader); // Channel Mark as Read Button
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | GhostSeen): ❌ Failed to hook");
+                    }
 
                     try {
                         if (!skip("GhostTypingIndicatorHook")) new GhostTypingIndicatorHook().handleTypingBlock(dexKitBridge); // DM Typing
@@ -573,61 +515,19 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | GhostStorySeen): ❌ Failed to hook");
                     }
-                    // Extras: keep Instagram's realtime connection down (appear offline)
-                    try {
-                        if (!skip("AirplaneModeHook")) new io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook().install(hostClassLoader);
-                    } catch (Throwable t) {
-                        ModuleLog.line("(InstaEclipse | Airplane): ❌ Failed to hook: " + t);
-                    }
-                    // Custom Theme
-                    try {
-                        if (!skip("IgThemeHook")) new IgThemeHook().install(hostClassLoader);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | Theme): ❌ Failed to hook");
-                    }
-                    ModuleLog.line("(InstaEclipse) early privacy hooks ready in "
-                            + (android.os.SystemClock.elapsedRealtime() - earlyStart) + " ms");
-                    };
-                    final Runnable installFeatureHooks = () -> {
-                    earlyHooks.run();
-                    // Critical media hooks run first. The remaining feature sweep can take tens
-                    // of seconds on a cold DexKit scan; menus must not depend on that unrelated
-                    // work completing before the user opens a post, Reel, or Story.
-                    ModuleLog.line("(InstaEclipse) critical media phase begin flags=post:"
-                            + FeatureFlags.enablePostDownload + ",story=" + FeatureFlags.enableStoryDownload
-                            + ",reel=" + FeatureFlags.enableReelDownload);
-                    isolatedInstall("FeedVideoDownloadHook", () -> new FeedVideoDownloadHook().install(lpparam.classLoader));
-                    isolatedInstall("FeedVideoDownloadHook.videoUrlCapture", () -> FeedVideoDownloadHook.installVideoUrlCaptureHook(dexKitBridge, lpparam.classLoader));
-                    isolatedInstall("PostDownloadContextMenuHook", () -> new PostDownloadContextMenuHook().install(dexKitBridge, lpparam.classLoader));
-                    isolatedInstall("StoryDownloadHook", () -> new StoryDownloadHook().install(dexKitBridge, lpparam.classLoader));
-                    isolatedInstall("ReelDownloadHook", () -> new ReelDownloadHook().install(dexKitBridge, lpparam.classLoader));
-                    ModuleLog.line("(InstaEclipse) critical media phase end");
-
-                    // Resolve renamed model classes (User is X.02gr on 458) before any hook asks.
-                    try {
-                        io.github.somilkhan.instaeclipse2.utils.core.IgModels.ensure(dexKitBridge, hostClassLoader);
-                    } catch (Throwable e) {
-                        ModuleLog.line("(IE|Models) ❌ " + e);
-                    }
-                    // The lifecycle half was installed at Application.attach; only the DexKit
-                    // bottom-sheet hook is left to resolve here.
-                    if (!skip("instagramUI")) new UIHookManager().installBottomSheetHook(dexKitBridge);
-
-                    IGNetworkInterceptor interceptor = new IGNetworkInterceptor();
-
-                    // --- Feature Hooks ---
-
-                    // Developer Options
-                    try {
-                        if (!skip("DevOptionsUnlockHook")) new DevOptionsUnlockHook().handleDevOptions(dexKitBridge);
-                    } catch (Throwable ignored) {
-                        ModuleLog.line("(InstaEclipse | DevOptions): ❌ Failed to hook");
-                    }
-
-
                     try {
                         io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | CurrentConversation): ❌ Failed to hook");
+                    }
+
+                    try {
                         io.github.somilkhan.instaeclipse2.mods.ghost.ConversationMenuHook.install();
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | ConversationMenu): ❌ Failed to hook");
+                    }
+
+                    try {
                         if (!skip("KeepUnsentMessagesHook")) new KeepUnsentMessagesHook().install(dexKitBridge, lpparam.classLoader); // Keep Unsent
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | KeepUnsent): ❌ Failed to hook");
@@ -652,8 +552,16 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     }
 
                     io.github.somilkhan.instaeclipse2.mods.ui.RemoveMetaAIHook metaAi = new io.github.somilkhan.instaeclipse2.mods.ui.RemoveMetaAIHook();
-                    isolatedInstall("metaAi", () -> metaAi.install(lpparam.classLoader));              // composer/search XML layouts
-                    isolatedInstall("metaAi.reels", () -> metaAi.installReels(dexKitBridge, lpparam.classLoader)); // reels Litho unit (#179)
+                    try {
+                        if (!skip("metaAi")) metaAi.install(lpparam.classLoader);              // composer/search XML layouts
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | RemoveMetaAI): ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("metaAi")) metaAi.installReels(dexKitBridge, lpparam.classLoader); // reels Litho unit (#179)
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | RemoveMetaAI): ❌ Failed to hook");
+                    }
 
                     // Disable Repost (feed + reels) — UI/action level; network drop is ineffective
                     try {
@@ -724,6 +632,12 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         ModuleLog.line("(InstaEclipse | UnlimitedAccounts): ❌ Failed to hook: " + t);
                     }
 
+                    // Extras: keep Instagram's realtime connection down (appear offline)
+                    try {
+                        if (!skip("AirplaneModeHook")) new io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook().install(hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | Airplane): ❌ Failed to hook: " + t);
+                    }
 
                     // Extras: pick the largest image candidate
                     try {
@@ -744,6 +658,20 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         if (!skip("NotificationRegistrationHook")) new io.github.somilkhan.instaeclipse2.mods.extras.NotificationRegistrationHook().install();
                     } catch (Throwable t) {
                         ModuleLog.line("(InstaEclipse | NotificationFix): ❌ Failed to hook: " + t);
+                    }
+
+                    // Startup tab
+                    try {
+                        if (!skip("StartupTabHook")) new io.github.somilkhan.instaeclipse2.mods.ui.StartupTabHook().install(hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(InstaEclipse | StartupTab): ❌ Failed to hook: " + t);
+                    }
+
+                    // Back on the home feed leaves Instagram (#272)
+                    try {
+                        if (!skip("BackLeavesHomeHook")) new io.github.somilkhan.instaeclipse2.mods.ui.BackLeavesHomeHook().install(hostClassLoader);
+                    } catch (Throwable t) {
+                        ModuleLog.line("(IE|BackLeavesHome): ❌ Failed to hook: " + t);
                     }
 
                     // Extras: no swipe to camera from the feed
@@ -781,44 +709,6 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         ModuleLog.line("(InstaEclipse | NotesTray): ❌ Failed to hook");
                     }
 
-                    // Ported from Piko: feed share/save/repost/like-count, profile highlights,
-                    // hidden requests row, empty bottom space. Each install fails closed and logs.
-                    isolatedInstall("FeedUfiButtonsHook", () -> new io.github.somilkhan.instaeclipse2.mods.feed.FeedUfiButtonsHook().install(dexKitBridge));
-                    isolatedInstall("ProfileHighlightsHook", () -> new io.github.somilkhan.instaeclipse2.mods.ui.ProfileHighlightsHook().install(dexKitBridge));
-                    isolatedInstall("HideHiddenRequestsHook", () -> new io.github.somilkhan.instaeclipse2.mods.ghost.HideHiddenRequestsHook().install());
-                    isolatedInstall("BottomSpaceHook", () -> new io.github.somilkhan.instaeclipse2.mods.ui.BottomSpaceHook().install(dexKitBridge));
-
-                    // Ported from Piko (batch 2). One try per hook so a failure can't take the
-                    // others down; each install also logs and skips on its own when its target
-                    // isn't found.
-                    isolatedInstall("FollowButtonsHook.stories", () -> new io.github.somilkhan.instaeclipse2.mods.piko.FollowButtonsHook().installStories(dexKitBridge));
-                    isolatedInstall("FollowButtonsHook.reels", () -> new io.github.somilkhan.instaeclipse2.mods.piko.FollowButtonsHook().installReels());
-                    isolatedInstall("LoopStoryHook", () -> new io.github.somilkhan.instaeclipse2.mods.piko.LoopStoryHook().install(dexKitBridge));
-                    isolatedInstall("DisappearingSwipeHook", () -> new io.github.somilkhan.instaeclipse2.mods.piko.DisappearingSwipeHook().install(dexKitBridge));
-                    isolatedInstall("ChatCallButtonsHook", () -> new io.github.somilkhan.instaeclipse2.mods.piko.ChatCallButtonsHook().install(dexKitBridge));
-                    // Catalog features (0.10.0). Settings live in FeatureCatalog; each hook reads them live.
-                    isolatedInstall("ComposerButtonsHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.ComposerButtonsHook().install(dexKitBridge));
-                    isolatedInstall("ProfileTabsHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.ProfileTabsHook().install(dexKitBridge));
-                    isolatedInstall("ProfileNoteBubbleHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.ProfileNoteBubbleHook().install());
-                    isolatedInstall("DeclutterHooks", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.DeclutterHooks().install());
-                    isolatedInstall("InterestPromptHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.InterestPromptHook().install(dexKitBridge));
-                    isolatedInstall("NoteReshareHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.NoteReshareHook().install(dexKitBridge));
-                    isolatedInstall("ActiveTimeHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.ActiveTimeHook().install(dexKitBridge));
-                    isolatedInstall("FullscreenBarsControl", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.FullscreenBarsControl().install());
-                    isolatedInstall("RecentSearchesHook", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.RecentSearchesHook().install(dexKitBridge));
-                    isolatedInstall("SplitMediaByType", () -> io.github.somilkhan.instaeclipse2.mods.media.DownloadPublisher.markReady());
-                    isolatedInstall("GestureHooks.refresh", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installPullToRefresh());
-                    isolatedInstall("GestureHooks.confirmRefresh", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installConfirmRefresh(dexKitBridge));
-                    isolatedInstall("GestureHooks.swipe", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installSwipeNavigation());
-                    isolatedInstall("GestureHooks.home", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installHomeTab(dexKitBridge));
-                    isolatedInstall("GestureHooks.pinch", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installPinchZoom(dexKitBridge));
-                    isolatedInstall("GestureHooks.peek", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installLongPressPreview(dexKitBridge));
-                    isolatedInstall("GestureHooks.storyReply", () -> new io.github.somilkhan.instaeclipse2.mods.catalog.GestureHooks().installStorySwipeReply(dexKitBridge));
-                    isolatedInstall("StoryTrayFilterHook", () -> new io.github.somilkhan.instaeclipse2.mods.piko.StoryTrayFilterHook().install(dexKitBridge));
-                    isolatedInstall("StoryRingSizeHook", () -> new io.github.somilkhan.instaeclipse2.mods.piko.StoryRingSizeHook().install(dexKitBridge));
-                    isolatedInstall("ResumeReelsHook", () -> new io.github.somilkhan.instaeclipse2.mods.piko.ResumeReelsHook().install(dexKitBridge));
-                    isolatedInstall("MarkReadAfterReplyHook", () -> new io.github.somilkhan.instaeclipse2.mods.piko.MarkReadAfterReplyHook().install(dexKitBridge));
-
                     // Download DM voice messages (#223)
                     try {
                         if (!skip("VoiceMessageDownloadHook")) new io.github.somilkhan.instaeclipse2.mods.media.VoiceMessageDownloadHook().install(dexKitBridge, hostClassLoader);
@@ -834,8 +724,16 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     }
 
                     // Jump to the first message of a DM (#244)
-                    isolatedInstall("JumpToFirstMessageHook", () -> new io.github.somilkhan.instaeclipse2.mods.ghost.JumpToFirstMessageHook().install());
-                    isolatedInstall("ReadReceiptChatHook", () -> new io.github.somilkhan.instaeclipse2.mods.ghost.ReadReceiptChatHook().install(hostClassLoader));
+                    try {
+                        if (!skip("JumpToFirstMessageHook")) new io.github.somilkhan.instaeclipse2.mods.ghost.JumpToFirstMessageHook().install();
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(IE|JumpFirst) ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("ReadReceiptChatHook")) new io.github.somilkhan.instaeclipse2.mods.ghost.ReadReceiptChatHook().install(hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(IE|JumpFirst) ❌ Failed to hook");
+                    }
 
                     // Search your story viewers (Plus-style)
                     try {
@@ -871,6 +769,26 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | LikeUndo): ❌ Failed to hook");
                     }
+                    try {
+                        if (!skip("FollowConfirmHook")) new io.github.somilkhan.instaeclipse2.mods.misc.FollowConfirmHook().install(dexKitBridge);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | FollowConfirm): ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("ProfileMenuHook")) new io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook().install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(IE|ProfileMenu) ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("PostCountSpoof")) io.github.somilkhan.instaeclipse2.mods.feed.PostCountSpoof.install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(IE|ProfileMenu) ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("ProfileSpoofHook")) new io.github.somilkhan.instaeclipse2.mods.ui.ProfileSpoofHook().install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(IE|ProfileSpoof) ❌ Failed to hook");
+                    }
 
                     // Hide "Create group" on the DM share sheet (#240)
                     try {
@@ -894,9 +812,21 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     }
 
                     // Story Mentions
-                    isolatedInstall("StoryMentionHook", () -> new StoryMentionHook().install(dexKitBridge, lpparam.classLoader));
-                    isolatedInstall("StoryLinksHook", () -> new io.github.somilkhan.instaeclipse2.mods.misc.StoryLinksHook().install(dexKitBridge, lpparam.classLoader));
-                    isolatedInstall("StoryInfoHook", () -> new io.github.somilkhan.instaeclipse2.mods.misc.StoryInfoHook().install(dexKitBridge, lpparam.classLoader));
+                    try {
+                        if (!skip("StoryMentionHook")) new StoryMentionHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | StoryMentions): ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("StoryLinksHook")) new io.github.somilkhan.instaeclipse2.mods.misc.StoryLinksHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | StoryMentions): ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("StoryInfoHook")) new io.github.somilkhan.instaeclipse2.mods.misc.StoryInfoHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | StoryMentions): ❌ Failed to hook");
+                    }
 
                     // Comment Copy
                     try {
@@ -939,6 +869,12 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         ModuleLog.line("(InstaEclipse | SpoofLocation): ❌ Failed to hook");
                     }
 
+                    // Custom Theme
+                    try {
+                        if (!skip("IgThemeHook")) new IgThemeHook().install(hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | Theme): ❌ Failed to hook");
+                    }
 
                     // Force Reel Quality
                     try {
@@ -965,6 +901,25 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         if (!skip("BuildExpiredPopupHook")) new BuildExpiredPopupHook().install(dexKitBridge, lpparam.classLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | BuildExpired): ❌ Failed to hook");
+                    }
+
+                    // Media Download (feed)
+                    try {
+                        if (!skip("FeedVideoDownloadHook")) new FeedVideoDownloadHook().install(lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | MediaDownload): ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("FeedVideoDownloadHook")) FeedVideoDownloadHook.installVideoUrlCaptureHook(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | MediaDownload): ❌ Failed to hook");
+                    }
+
+                    // Post Download — three-dots menu (replaces floating button + long-press)
+                    try {
+                        if (!skip("PostDownloadContextMenuHook")) new PostDownloadContextMenuHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | PostDownload): ❌ Failed to hook");
                     }
 
                     // Save Instants (#184) — long-press a received Instant (quicksnap) to save it
@@ -1010,14 +965,71 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     }
 
                     // Saved button on your own profile (#237)
-                    isolatedInstall("SavedOnProfileHook", () -> new io.github.somilkhan.instaeclipse2.mods.ui.SavedOnProfileHook().install(dexKitBridge, hostClassLoader));
-                    isolatedInstall("HideHeaderButtonsHook", () -> new io.github.somilkhan.instaeclipse2.mods.ui.HideHeaderButtonsHook().install(hostClassLoader));
+                    try {
+                        if (!skip("SavedOnProfileHook")) new io.github.somilkhan.instaeclipse2.mods.ui.SavedOnProfileHook().install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(IE|SavedProfile) ❌ Failed to hook");
+                    }
+                    try {
+                        if (!skip("HideHeaderButtonsHook")) new io.github.somilkhan.instaeclipse2.mods.ui.HideHeaderButtonsHook().install(hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(IE|SavedProfile) ❌ Failed to hook");
+                    }
 
                     // Download a post/reel link shared to InstaEclipse from another app (#236)
                     try {
                         if (!skip("ShareLinkDownloadHook")) new io.github.somilkhan.instaeclipse2.mods.media.ShareLinkDownloadHook().install(hostClassLoader);
                     } catch (Throwable ignored) {
                         ModuleLog.line("(IE|ShareDL) ❌ Failed to hook");
+                    }
+
+                    // Ask before calling (#277)
+                    try {
+                        if (!skip("CallConfirmHook")) io.github.somilkhan.instaeclipse2.mods.ghost.CallConfirmHook.install();
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | CallConfirm): ❌ Failed to hook");
+                    }
+
+                    // Don't save searches (#280)
+                    try {
+                        if (!skip("SearchHistoryHook")) io.github.somilkhan.instaeclipse2.mods.ghost.SearchHistoryHook.install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | SearchHistory): ❌ Failed to hook");
+                    }
+
+                    // Ask before refreshing the feed (#278)
+                    try {
+                        if (!skip("FeedRefreshConfirmHook")) io.github.somilkhan.instaeclipse2.mods.feed.FeedRefreshConfirmHook.install(hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | RefreshConfirm): ❌ Failed to hook");
+                    }
+
+                    // Rounded feed post corners (#276)
+                    try {
+                        if (!skip("RoundedFeedPostsHook")) io.github.somilkhan.instaeclipse2.mods.feed.RoundedFeedPostsHook.install(hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | RoundedPosts): ❌ Failed to hook");
+                    }
+
+                    // Story tray size and ring color (#283)
+                    try {
+                        if (!skip("StoryTrayHook")) io.github.somilkhan.instaeclipse2.mods.ui.StoryTrayHook.install(dexKitBridge, hostClassLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | StoryTray): ❌ Failed to hook");
+                    }
+
+                    // Story Download
+                    try {
+                        if (!skip("StoryDownloadHook")) new StoryDownloadHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | StoryDownload): ❌ Failed to hook");
+                    }
+
+                    // Reel Download
+                    try {
+                        if (!skip("ReelDownloadHook")) new ReelDownloadHook().install(dexKitBridge, lpparam.classLoader);
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(InstaEclipse | ReelDownload): ❌ Failed to hook");
                     }
 
                     // Profile Picture Download
@@ -1027,9 +1039,9 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         ModuleLog.line("(InstaEclipse | ProfileDownload): ❌ Failed to hook");
                     }
 
-                    // Network Interceptor
+                    // Network Interceptor (Eclipse2 interceptor expects the compat param type)
                     try {
-                        if (!skip("interceptor")) interceptor.handleInterceptor(lpparam);
+                        if (!skip("interceptor")) interceptor.handleInterceptor(toCompatParam(lpparam));
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | Interceptor): ❌ Failed to hook");
                     }
@@ -1043,14 +1055,11 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         ModuleLog.line("(InstaEclipse | ExecGuard): ❌ Failed to hook");
                     }
 
-                    // Every lookup is cached now: later launches take the warm path.
-                    DexKitCache.saveString(CACHE_COMPLETE_KEY, "1");
+                    // Every lookup is cached now: later launches install inline.
+                    DexKitCache.saveString(CACHE_COMPLETE_KEY, CACHE_COMPLETE_VALUE);
                     // apply() is asynchronous; flush before the process can be killed so the
                     // warm path is not lost after a completed sweep.
                     DexKitCache.flush();
-                    ModuleLog.line("(DexQuery) hits=" + DexKitCache.class.getSimpleName()
-                            + " qhits=" + io.github.somilkhan.instaeclipse2.utils.core.DexQuery.hits
-                            + " qmisses=" + io.github.somilkhan.instaeclipse2.utils.core.DexQuery.misses);
                     // One-off seed generation: adb shell setprop debug.instaeclipse.exportcache 1
                     // before launch, then pull files/eclipse2_dexkit_seed.json from the host's
                     // external files dir. Never runs unless the property is set.
@@ -1058,8 +1067,6 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         try {
                             File dir = context.getExternalFilesDir(null);
                             if (dir != null) DexKitCache.exportTo(new File(dir, "eclipse2_dexkit_seed.json"));
-                            // Also emit the snapshot to logcat in chunks: adb cannot read the
-                            // work profile's external files dir, but logcat is always readable.
                             String json = DexKitCache.exportJson();
                             if (json != null) {
                                 for (int i = 0; i < json.length(); i += 1500) {
@@ -1068,66 +1075,40 @@ public class Module extends io.github.libxposed.api.XposedModule {
                                 }
                                 ModuleLog.line("(DexKitCache) seedchunkend " + json.length());
                             }
-                        } catch (Throwable t) {
-                            ModuleLog.line("(DexKitCache) seed export trigger failed: " + t);
+                        } catch (Throwable th) {
+                            ModuleLog.line("(DexKitCache) seed export trigger failed: " + th);
                         }
                     }
                     };
 
-                    boolean warm = DexKitCache.isCacheValid() && "1".equals(DexKitCache.loadString(CACHE_COMPLETE_KEY));
-                    if (!warm) {
-                        // Say why, so a log that repeats this line every launch can be told apart:
-                        // "cache reset" = new Instagram or module build; "previous run unfinished" =
-                        // Instagram was closed or crashed before the background pass got to the end.
-                        ModuleLog.line("(InstaEclipse): first launch for this Instagram version ("
-                                + (DexKitCache.isCacheValid() ? "previous run unfinished" : "cache reset")
-                                + ") — installing hooks in background");
-                    }
-                    if (warm) {
-                        try {
-                            earlyHooks.run();
-                        } catch (Throwable e) {
-                            ModuleLog.line("(InstaEclipse): ❌ early privacy hooks: " + e);
-                        }
-                    }
-                    Thread t = new Thread(() -> {
-                        if (!INSTALL_COORDINATOR.tryStart()) {
-                            ModuleLog.line("(InstaEclipse): duplicate hook sweep ignored; state="
-                                    + INSTALL_COORDINATOR.getState());
-                            return;
-                        }
-                        long start = android.os.SystemClock.elapsedRealtime();
-                        ModuleLog.line("(InstaEclipse): hook sweep starting (" + (warm ? "warm" : "cold") + ")");
-                        try {
-                            installFeatureHooks.run();
-                            INSTALL_COORDINATOR.markComplete();
-                        } catch (Throwable e) {
-                            // A partial sweep is not a successful warm-cache run. Leave the
-                            // completion key unset so the next process retries the cold path.
-                            INSTALL_COORDINATOR.markFailed();
-                            ModuleLog.line("(InstaEclipse): ❌ background install: " + e);
-                        }
-                        long took = android.os.SystemClock.elapsedRealtime() - start;
-                        ModuleLog.line("(InstaEclipse): " + (warm ? "cached" : "cold")
-                                + " hook sweep state=" + INSTALL_COORDINATOR.getState()
-                                + " duration=" + took + " ms");
-                    }, "InstaEclipse-Init");
-                    // DexKit runs each query on every core by default, which starved Instagram's
-                    // own startup ("failed to complete startup" ANR). Keep half the cores free.
-                    try {
-                        int cores = Runtime.getRuntime().availableProcessors();
-                        dexKitBridge.setThreadNum(Math.max(1, cores / 2));
-                    } catch (Throwable ignored) { }
-                    if (warm) {
-                        // Cached discovery still runs in the worker: per-process Xposed callbacks
-                        // must be reinstalled, and the cache is not proof that hooks are live.
-                        t.setPriority(Thread.NORM_PRIORITY - 1);
+                    if (DexKitCache.isCacheValid() && CACHE_COMPLETE_VALUE.equals(DexKitCache.loadString(CACHE_COMPLETE_KEY))) {
+                        // Warm cache: installing is quick (every DexKit query is answered by
+                        // DexKitQueryCache, the rest is reflection), so hooks are in place before
+                        // Instagram's own startup code runs.
+                        installFeatureHooks.run();
                     } else {
-                        // First launch: full DexKit discovery can take many seconds. Start the
-                        // worker immediately after attach returns; all discovery remains off UI.
-                        t.setPriority(Thread.MIN_PRIORITY);
+                        // First launch for this Instagram version or module build (or an interrupted one): DexKit has
+                        // to scan the APK, which takes many seconds. Inside Application.attach that
+                        // risks Android killing the app for not finishing startup, before the cache
+                        // is even written. Resolve in the background instead; features turn on a few
+                        // seconds after launch, and from the next launch on everything is cached.
+                        ModuleLog.line("(InstaEclipse): first launch for this Instagram version or module build — installing hooks in background");
+                        Thread t = new Thread(() -> {
+                            long start = android.os.SystemClock.elapsedRealtime();
+                            try {
+                                installFeatureHooks.run();
+                            } catch (Throwable th) {
+                                // An uncaught throw on this thread is a FATAL
+                                // crash of the host process — log and stop here.
+                                ModuleLog.line("(InstaEclipse): ❌ background hook installation failed: " + th);
+                                return;
+                            }
+                            ModuleLog.line("(InstaEclipse): background hook installation took "
+                                    + (android.os.SystemClock.elapsedRealtime() - start) + " ms");
+                        }, "InstaEclipse-Init");
+                        t.setPriority(Thread.NORM_PRIORITY - 1);
+                        t.start();
                     }
-                    t.start();
                 }
 
             });
@@ -1137,15 +1118,44 @@ public class Module extends io.github.libxposed.api.XposedModule {
         }
     }
 
+    /** First line of every Instagram session, so a shared log always says which build wrote it. (Eclipse2 port) */
+    private static void logSessionBanner(Context context) {
+        String ig = "?";
+        try {
+            android.content.pm.PackageInfo pi = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+            ig = pi.versionName + " (" + pi.getLongVersionCode() + ")";
+        } catch (Throwable ignored) {
+        }
+        ModuleLog.line("(Eclipse 2) session start: module "
+                + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME + " ("
+                + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE + "), "
+                + context.getPackageName() + " " + ig
+                + " build=" + io.github.somilkhan.instaeclipse2.BuildConfig.GIT_SHA);
+    }
+
+    /** Bridge the dual-backend load param to the compat type the interceptor expects. */
+    private static io.github.somilkhan.instaeclipse2.compat.callbacks.XC_LoadPackage.LoadPackageParam toCompatParam(
+            io.github.somilkhan.instaeclipse2.xposedcompat.XC_LoadPackage.LoadPackageParam lp) {
+        io.github.somilkhan.instaeclipse2.compat.callbacks.XC_LoadPackage.LoadPackageParam out =
+                new io.github.somilkhan.instaeclipse2.compat.callbacks.XC_LoadPackage.LoadPackageParam();
+        out.packageName = lp.packageName;
+        out.processName = lp.processName;
+        out.classLoader = lp.classLoader;
+        out.appInfo = lp.appInfo;
+        out.isFirstApplication = lp.isFirstApplication;
+        return out;
+    }
+
+    /** Companion-requested diagnostics report (Eclipse2 port of the same receiver action). */
     private static String diagnosticReport(Context context) {
         java.util.Map<String, io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.HealthState> health =
                 io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.getHealthStatus();
         int runtime = 0, installed = 0, pending = 0, failed = 0;
         StringBuilder out = new StringBuilder();
         out.append("Eclipse 2 Instagram-side patch diagnostics\n")
-                .append("process: ").append(processName == null ? "unknown" : processName).append('\n')
                 .append("package: ").append(context.getPackageName()).append('\n')
-                .append("install sweep: ").append(INSTALL_COORDINATOR.getState()).append("\n\n")
+                .append("module: ").append(io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME)
+                .append(" (").append(io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE).append(")\n\n")
                 .append("FEATURE HEALTH (enabled features)\n");
         for (java.util.Map.Entry<String, io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.HealthState> e : health.entrySet()) {
             io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.HealthState state = e.getValue();
@@ -1166,6 +1176,56 @@ public class Module extends io.github.libxposed.api.XposedModule {
                 .append(io.github.somilkhan.instaeclipse2.utils.feature.DiagnosticTracker.format());
         out.append("\nInterpretation: PASS means the install call returned normally. Runtime observed means a real Instagram code path reported success. This report does not claim UI behavior was manually exercised.\n");
         return out.toString();
+    }
+
+    private static volatile boolean legacySignalHooked;
+
+    /**
+     * Legacy-framework signal (C-18): registers the prefs-ping responder only —
+     * no feature hooks, no sync receiver. The responder answers
+     * ACTION_REQUEST_PREFS on the same nonce-echoed Binder reply channel as the
+     * modern path, carrying framework=legacy-unsupported and no preferences.
+     * Best effort: every failure is swallowed so the B3 skip-all gate holds.
+     */
+    private void registerLegacyFrameworkSignal() {
+        if (legacySignalHooked) return;
+        legacySignalHooked = true;
+        try {
+            // attach() is protected: getMethod would miss it (the modern path finds
+            // it the same way, via findAndHookMethod's declared-method walk).
+            java.lang.reflect.Method attach = android.app.Application.class.getDeclaredMethod("attach", Context.class);
+            // Dual backend only: the compat bridge is unattached on a legacy
+            // framework (B3 spike), xposedcompat is the backend LegacyEntry set.
+            io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.hookMethod(attach, new XC_MethodHook() {
+                @Override
+                protected void afterHookedMethod(MethodHookParam param) {
+                    try {
+                        Context context = (Context) param.args[0];
+                        BroadcastReceiver receiver = new BroadcastReceiver() {
+                            @Override
+                            public void onReceive(Context ctx, Intent intent) {
+                                try {
+                                    if (intent == null
+                                            || !"io.github.somilkhan.instaeclipse2.ACTION_REQUEST_PREFS".equals(intent.getAction())) return;
+                                    Intent reply = new Intent("io.github.somilkhan.instaeclipse2.ACTION_SEND_PREFS");
+                                    reply.setPackage(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.MY_PACKAGE_NAME);
+                                    reply.putExtra(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.EXTRA_FRAMEWORK,
+                                            io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.FRAMEWORK_LEGACY_UNSUPPORTED);
+                                    io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.echoNonce(intent, reply);
+                                    io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.reply(intent, reply.getExtras());
+                                } catch (Throwable ignored) {
+                                }
+                            }
+                        };
+                        IntentFilter filter = new IntentFilter();
+                        filter.addAction("io.github.somilkhan.instaeclipse2.ACTION_REQUEST_PREFS");
+                        io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.registerCompanionOnlyReceiver(context, receiver, filter);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+        } catch (Throwable ignored) {
+        }
     }
 
     /**
@@ -1192,10 +1252,12 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     prefs.edit().putBoolean(key, value).apply();
 
                     SettingsManager.loadAllFlags(ctx);
-                    if ("isDevEnabled".equals(key)) DevOptionsUnlockHook.resetRuntimeLogForFlagChange();
+                    io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
                     if ("airplaneMode".equals(key)) io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook.apply();
                     FeatureManager.refreshFeatureStatus();
-                    io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemeRefresh.onPrefChanged(key);
+                    IgThemeHook.ensureInstalled();
+                    IgThemeEngine.invalidate();
+                    IgThemeHook.refreshCurrentActivity();
 
                 } else if ("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_STRING".equals(action)) {
                     String key = intent.getStringExtra("key");
@@ -1208,7 +1270,10 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     prefs.edit().putString(key, value).apply();
 
                     SettingsManager.loadAllFlags(ctx);
-                    io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemeRefresh.onPrefChanged(key);
+                    io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
+                    IgThemeHook.ensureInstalled();
+                    IgThemeEngine.invalidate();
+                    IgThemeHook.refreshCurrentActivity();
 
                 } else if ("io.github.somilkhan.instaeclipse2.ACTION_UPDATE_PREF_INT".equals(action)) {
                     String key = intent.getStringExtra("key");
@@ -1221,8 +1286,11 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     prefs.edit().putInt(key, value).apply();
 
                     SettingsManager.loadAllFlags(ctx);
+                    io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
                     FeatureManager.refreshFeatureStatus();
-                    io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemeRefresh.onPrefChanged(key);
+                    IgThemeHook.ensureInstalled();
+                    IgThemeEngine.invalidate();
+                    IgThemeHook.refreshCurrentActivity();
 
                 } else if (CommonUtils.ACTION_REQUEST_LOGS.equals(action)) {
                     // Re-attach/rewrite the companion-side mirror file first (covers the companion
@@ -1281,6 +1349,10 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         }
                     }
                     reply.putExtras(bundle);
+                    // Framework signal (C-18): this process reached the sync receiver only
+                    // through the modern path. Bookkeeping extra, dropped by PrefsMerge.
+                    reply.putExtra(io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.EXTRA_FRAMEWORK,
+                            io.github.somilkhan.instaeclipse2.utils.core.CommonUtils.FRAMEWORK_MODERN);
                     io.github.somilkhan.instaeclipse2.utils.core.IpcSecurity.echoNonce(intent, reply);
                             io.github.somilkhan.instaeclipse2.utils.ipc.ModuleReplies.reply(intent, reply.getExtras());
 

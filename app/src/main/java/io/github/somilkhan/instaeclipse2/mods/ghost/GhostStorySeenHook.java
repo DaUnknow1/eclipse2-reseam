@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -74,7 +74,7 @@ public class GhostStorySeenHook {
     /** IG 442+/447: block the reel-seen store's inserts + immediate sender. */
     private boolean tryModernBatchBlock(DexKitBridge bridge) {
         try {
-            List<MethodData> seenMethods = DexQuery.findMethod(bridge, "q_94742c498628f149", FindMethod.create()
+            List<MethodData> seenMethods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings("media/seen/")));
             if (seenMethods.isEmpty()) return false;
 
@@ -184,7 +184,7 @@ public class GhostStorySeenHook {
     /** IG <=441 (436): the sender is a single {@code final void ()} method referencing "media/seen/". */
     private boolean tryLegacyBlock(DexKitBridge bridge) {
         try {
-            List<MethodData> methods = DexQuery.findMethod(bridge, "q_94742c498628f149", FindMethod.create()
+            List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings("media/seen/")));
             for (MethodData method : methods) {
                 Method m;

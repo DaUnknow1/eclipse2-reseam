@@ -23,37 +23,37 @@
             android:descendantFocusability="beforeDescendants"
             android:focusableInTouchMode="true"
             android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingTop="56dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="24dp">
+            android:paddingStart="@dimen/space_16"
+            android:paddingTop="@dimen/space_56"
+            android:paddingEnd="@dimen/space_16"
+            android:paddingBottom="@dimen/space_24">
 
             <!-- ============ LARGE TITLE ============ -->
             <TextView
                 android:id="@+id/theme_large_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
+                android:paddingStart="@dimen/space_4"
+                android:paddingEnd="@dimen/space_4"
                 android:accessibilityHeading="true"
                 android:text="@string/theme_title"
-                android:textAppearance="@style/TextAppearance.IE.LargeTitle" />
+                android:textAppearance="?attr/textAppearanceHeadlineLarge" />
 
             <TextView
                 android:id="@+id/theme_subtitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
-                android:textAppearance="@style/TextAppearance.IE.Subhead"
+                android:layout_marginTop="@dimen/space_2"
+                android:paddingStart="@dimen/space_4"
+                android:paddingEnd="@dimen/space_4"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
             <!-- Master enable switch -->
             <io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp">
+                android:layout_marginTop="@dimen/space_20">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -61,27 +61,27 @@
                     android:gravity="center_vertical"
                     android:minHeight="56dp"
                     android:orientation="horizontal"
-                    android:paddingStart="16dp"
-                    android:paddingTop="6dp"
-                    android:paddingEnd="12dp"
-                    android:paddingBottom="6dp">
+                    android:paddingStart="@dimen/space_16"
+                    android:paddingTop="@dimen/space_6"
+                    android:paddingEnd="@dimen/space_12"
+                    android:paddingBottom="@dimen/space_6">
 
                     <ImageView
                         android:layout_width="30dp"
                         android:layout_height="30dp"
-                        android:layout_marginEnd="14dp"
+                        android:layout_marginEnd="@dimen/space_14"
                         android:background="@drawable/bg_icon_tile_palette"
                         android:contentDescription="@null"
-                        android:padding="6dp"
+                        android:padding="@dimen/space_6"
                         android:src="@drawable/ic_ui_palette"
-                        app:tint="@color/ie_on_accent_tile" />
+                        app:tint="?attr/ieOnAccentTile" />
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/theme_enable"
-                        android:textAppearance="@style/TextAppearance.IE.Body"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
                         android:textColor="?attr/colorOnSurface" />
 
                     <io.github.somilkhan.instaeclipse2.ui.glass.IosSwitch
@@ -97,15 +97,15 @@
                 android:id="@+id/theme_presets_header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/space_16"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
                 android:minHeight="48dp"
                 android:orientation="horizontal"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp">
+                android:paddingStart="@dimen/space_4"
+                android:paddingEnd="@dimen/space_4">
 
                 <TextView
                     android:layout_width="0dp"
@@ -120,8 +120,9 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:background="@drawable/bg_glass_circle"
-                    android:contentDescription="@string/theme_collapse_section"
-                    android:padding="6dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:padding="@dimen/space_6"
                     android:src="@drawable/ic_ui_expand_less"
                     app:tint="?attr/colorPrimary" />
             </LinearLayout>
@@ -148,15 +149,15 @@
                 android:id="@+id/theme_custom_header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/space_16"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
                 android:minHeight="48dp"
                 android:orientation="horizontal"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp">
+                android:paddingStart="@dimen/space_4"
+                android:paddingEnd="@dimen/space_4">
 
                 <TextView
                     android:layout_width="0dp"
@@ -171,8 +172,9 @@
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:background="@drawable/bg_glass_circle"
-                    android:contentDescription="@string/theme_collapse_section"
-                    android:padding="6dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:padding="@dimen/space_6"
                     android:src="@drawable/ic_ui_expand_less"
                     app:tint="?attr/colorPrimary" />
             </LinearLayout>
@@ -192,8 +194,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:nestedScrollingEnabled="false"
-                        android:paddingTop="4dp"
-                        android:paddingBottom="4dp" />
+                        android:paddingTop="@dimen/space_4"
+                        android:paddingBottom="@dimen/space_4" />
                 </io.github.somilkhan.instaeclipse2.ui.glass.GlassCardView>
 
                 <com.google.android.material.button.MaterialButton
@@ -201,7 +203,7 @@
                     style="@style/Widget.IE.Button.Tonal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="@dimen/space_16"
                     android:text="@string/theme_reset_custom"
                     app:icon="@drawable/ic_ui_restart"
                     app:iconGravity="textStart" />
@@ -223,7 +225,8 @@
         <TextView
             android:id="@+id/theme_compact_title"
             android:layout_width="wrap_content"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
             android:layout_gravity="bottom|center_horizontal"
             android:layout_marginStart="72dp"
             android:layout_marginEnd="72dp"
@@ -231,13 +234,13 @@
             android:gravity="center"
             android:maxLines="1"
             android:text="@string/theme_title"
-            android:textAppearance="@style/TextAppearance.IE.Headline" />
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
 
         <View
             android:layout_width="match_parent"
             android:layout_height="0.5dp"
             android:layout_gravity="bottom"
-            android:background="@color/ie_separator" />
+            android:background="?attr/ieSeparator" />
     </io.github.somilkhan.instaeclipse2.ui.glass.BackdropBlurLayout>
 
     <!-- Toolbar only hosts the back button (always visible, glass circle). -->
@@ -251,12 +254,13 @@
 
         <ImageButton
             android:id="@+id/theme_back"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
             android:layout_gravity="start|center_vertical"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="@dimen/space_16"
             android:background="@drawable/bg_glass_circle"
             android:contentDescription="@string/back"
+            android:padding="@dimen/space_12"
             android:src="@drawable/ic_ui_arrow_back"
             app:tint="?attr/colorPrimary" />
     </com.google.android.material.appbar.MaterialToolbar>

@@ -1,5 +1,9 @@
 package io.github.somilkhan.instaeclipse2.fragments;
 
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
+
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -8,17 +12,22 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.graphics.Color;
-import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.LinearInterpolator;
+import android.widget.ImageView;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -34,7 +43,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
+import io.github.somilkhan.instaeclipse2.ui.glass.Motion;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -144,6 +154,8 @@ public class LoggingFragment extends Fragment {
     private TextView countView;
     private TextView statusView;
     private View progressView;
+    private View refreshButton;
+    private ObjectAnimator refreshAnimator;
     private Chip chipAll, chipHooked, chipErrors, chipWarnings;
 
     private final LogAdapter adapter = new LogAdapter();
@@ -155,6 +167,9 @@ public class LoggingFragment extends Fragment {
     /** Logs read with root from Instagram's data dir, for apps whose mirror file is missing. */
     private final Map<String, String> rootLogs = new HashMap<>();
     private boolean waitingForInstagram;
+    /** Last live request timed out with no reply: the status line says so instead of
+     *  claiming Instagram is simply not running. */
+    private boolean instagramTimedOut;
     private boolean noTargetInstalled;
     private Runnable pendingTimeout;
 
@@ -183,6 +198,7 @@ public class LoggingFragment extends Fragment {
             String body = intent.getStringExtra(CommonUtils.EXTRA_LOG_TEXT);
             liveReplies.put(src, body == null ? "" : body);
             cancelInstagramTimeout();
+            instagramTimedOut = false;
             waitingForInstagram = false;
             reload();
         }
@@ -219,8 +235,28 @@ public class LoggingFragment extends Fragment {
 
         adapter.colorInfo = MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurfaceVariant);
         adapter.colorError = MaterialColors.getColor(view, androidx.appcompat.R.attr.colorError);
-        adapter.colorWarn = ContextCompat.getColor(requireContext(), R.color.ie_log_warn);
-        adapter.colorOk = ContextCompat.getColor(requireContext(), R.color.ie_log_ok);
+        adapter.colorWarn = Appearance.color(requireContext(), R.attr.ieLogWarn);
+        adapter.colorOk = Appearance.color(requireContext(), R.attr.ieLogOk);
+        // Monochrome Glass: the level label/dot/text is ink (the ERROR/WARN/
+        // OK/INFO label text carries the meaning); Material keeps the semantic
+        // red/amber/green. INFO stays the grey variant in both modes.
+        adapter.glassLevelColor = Appearance.color(requireContext(), R.attr.ieOnSurface);
+        // Level pill containers: error uses the M3 error-container tone; ok/warn/info are
+        // blends of the level color over the surface container so they follow every palette.
+        Context ctx = requireContext();
+        int surfaceContainer = Appearance.color(ctx,
+                com.google.android.material.R.attr.colorSurfaceContainer);
+        adapter.containerInfo = Appearance.color(ctx,
+                com.google.android.material.R.attr.colorSecondaryContainer);
+        adapter.containerOk = blendColors(surfaceContainer, adapter.colorOk, 0.30f);
+        adapter.containerWarn = blendColors(surfaceContainer, adapter.colorWarn, 0.30f);
+        adapter.containerError = Appearance.color(ctx,
+                com.google.android.material.R.attr.colorErrorContainer);
+        adapter.rowMaterialColor = Appearance.color(ctx,
+                com.google.android.material.R.attr.colorSurfaceContainerLow);
+        adapter.materialRows = Appearance.isMaterial3(ctx);
+        adapter.glassPillColor = Appearance.color(ctx, R.attr.ieGlassFillRaised);
+        adapter.glassPillStroke = Appearance.color(ctx, R.attr.ieSeparator);
 
         LinearLayoutManager lm = new LinearLayoutManager(requireContext());
         listView.setLayoutManager(lm);
@@ -234,20 +270,38 @@ public class LoggingFragment extends Fragment {
             else if (id == R.id.logs_chip_errors) filterKind = KIND_ERROR;
             else if (id == R.id.logs_chip_warnings) filterKind = KIND_WARN;
             else filterKind = FILTER_ALL;
+            // Glass only: re-apply chip styling after the filter changes (logic untouched).
+            if (!Appearance.isMaterial3(requireContext())) {
+                io.github.somilkhan.instaeclipse2.ui.glass.GlassChips.styleChipGroup(g);
+            }
             applyFilter();
         });
+        if (!Appearance.isMaterial3(requireContext())) {
+            // Glass only: prototype .chip styling + 48dp touch targets on the tools.
+            io.github.somilkhan.instaeclipse2.ui.glass.GlassChips.styleChipGroup(group);
+            // Monochrome Glass: the empty-state glyph is ink, not the coral XML tint.
+            View emptyIcon = view.findViewById(R.id.logs_empty_icon);
+            if (emptyIcon instanceof ImageView) {
+                ((ImageView) emptyIcon).setImageTintList(ColorStateList.valueOf(
+                        Appearance.color(requireContext(), R.attr.ieOnSurface)));
+            }
+            int minTouch = getResources().getDimensionPixelSize(R.dimen.glass_chip_min_height);
+            for (int id : new int[]{R.id.logs_refresh, R.id.logs_copy,
+                    R.id.logs_save, R.id.logs_clear}) {
+                View button = view.findViewById(id);
+                if (button != null) {
+                    button.setMinimumWidth(minTouch);
+                    button.setMinimumHeight(minTouch);
+                }
+            }
+        }
 
-        view.findViewById(R.id.logs_refresh).setOnClickListener(v -> loadLogs());
+        refreshButton = view.findViewById(R.id.logs_refresh);
+        refreshButton.setOnClickListener(v -> loadLogs());
         emptyRefresh.setOnClickListener(v -> loadLogs());
         view.findViewById(R.id.logs_copy).setOnClickListener(v -> copyLogs());
         view.findViewById(R.id.logs_save).setOnClickListener(v -> saveLogs());
         view.findViewById(R.id.logs_clear).setOnClickListener(v -> clearLogs());
-    }
-
-    @Override
-    public void onStart() {
-        super.onStart();
-
     }
 
     @Override
@@ -256,6 +310,9 @@ public class LoggingFragment extends Fragment {
         resumed = true;
         loadLogs();
         scheduleLivePoll();
+        if (progressView != null && progressView.getVisibility() == View.VISIBLE) {
+            startRefreshSpin();
+        }
     }
 
     @Override
@@ -263,6 +320,7 @@ public class LoggingFragment extends Fragment {
         super.onPause();
         resumed = false;
         mainHandler.removeCallbacks(livePoll);
+        stopRefreshSpin();
     }
 
     @Override
@@ -273,15 +331,35 @@ public class LoggingFragment extends Fragment {
         cancelLogReplies();
     }
 
+    /** Tabs stay STARTED while hidden (no onPause), so stop the spinner explicitly here. */
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (hidden) {
+            stopRefreshSpin();
+        } else if (resumed && progressView != null && progressView.getVisibility() == View.VISIBLE) {
+            startRefreshSpin();
+        }
+    }
+
     @Override
     public void onDestroyView() {
+        stopRefreshSpin();
+        refreshButton = null;
         super.onDestroyView();
         cancelInstagramTimeout();
         listView = null;
         emptyView = null;
+        emptyTitle = null;
+        emptyBody = null;
+        emptyRefresh = null;
         countView = null;
         statusView = null;
         progressView = null;
+        chipAll = null;
+        chipHooked = null;
+        chipErrors = null;
+        chipWarnings = null;
     }
 
     @Override
@@ -299,6 +377,7 @@ public class LoggingFragment extends Fragment {
         Context ctx = getContext();
         if (ctx == null || listView == null) return;
         liveReplies.clear();
+        instagramTimedOut = false;
         reload();
 
         List<String> targets = findInstalledTargets(ctx);
@@ -326,6 +405,7 @@ public class LoggingFragment extends Fragment {
         pendingTimeout = () -> {
             pendingTimeout = null;
             waitingForInstagram = false;
+            instagramTimedOut = true;
             setProgress(false);
             updateStatus();
         };
@@ -659,8 +739,17 @@ public class LoggingFragment extends Fragment {
         listView.setVisibility(empty ? View.INVISIBLE : View.VISIBLE);
         if (empty) {
             boolean filtered = !p.all.isEmpty();
-            emptyTitle.setText(filtered ? R.string.logs_empty_filter_title : R.string.logs_empty_title);
-            emptyBody.setText(filtered ? R.string.logs_empty_filter_body : R.string.logs_empty_body);
+            if (filtered) {
+                emptyTitle.setText(R.string.logs_empty_filter_title);
+                emptyBody.setText(R.string.logs_empty_filter_body);
+            } else if (noTargetInstalled) {
+                // No supported Instagram at all: telling the user to open it would be wrong.
+                emptyTitle.setText(R.string.logs_status_none);
+                emptyBody.setText(R.string.logs_empty_no_target_body);
+            } else {
+                emptyTitle.setText(R.string.logs_empty_title);
+                emptyBody.setText(R.string.logs_empty_body);
+            }
             emptyRefresh.setVisibility(filtered ? View.GONE : View.VISIBLE);
         } else if (atBottom || wasEmpty || p.delta == null) {
             // Follow the tail unless the user scrolled up to read something.
@@ -673,6 +762,7 @@ public class LoggingFragment extends Fragment {
         int res;
         if (noTargetInstalled) res = R.string.logs_status_none;
         else if (!liveReplies.isEmpty()) res = R.string.logs_status_live;
+        else if (instagramTimedOut) res = R.string.logging_instagram_timeout;
         else if (!rootLogs.isEmpty() && !waitingForInstagram) res = R.string.logs_status_root;
         else if (!waitingForInstagram) res = R.string.logs_status_saved;
         else {
@@ -685,6 +775,41 @@ public class LoggingFragment extends Fragment {
 
     private void setProgress(boolean on) {
         if (progressView != null) progressView.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on) startRefreshSpin();
+        else stopRefreshSpin();
+    }
+
+    /** While a load runs, the circular refresh button's icon spins (the button fill is a
+     *  circle, so only the glyph appears to move). Cancelled with the load, on pause and
+     *  when the view goes away; never starts with screen animations off / reduced motion. */
+    private void startRefreshSpin() {
+        if (refreshButton == null || refreshAnimator != null || isHidden()) return;
+        Context ctx = getContext();
+        if (ctx == null) return;
+        if (!Appearance.screenAnimations(ctx) || Motion.reduceMotion()) return;
+        refreshAnimator = ObjectAnimator.ofFloat(refreshButton, View.ROTATION, 0f, 360f);
+        refreshAnimator.setDuration(Motion.scaledDuration(1000));
+        refreshAnimator.setRepeatCount(ValueAnimator.INFINITE);
+        refreshAnimator.setRepeatMode(ValueAnimator.RESTART);
+        refreshAnimator.setInterpolator(new LinearInterpolator());
+        refreshAnimator.start();
+    }
+
+    private void stopRefreshSpin() {
+        if (refreshAnimator != null) {
+            refreshAnimator.cancel();
+            refreshAnimator = null;
+        }
+        if (refreshButton != null) refreshButton.setRotation(0f);
+    }
+
+    /** Level-pill container tone: {@code accent} blended into {@code base} (palette-derived). */
+    private static int blendColors(int base, int accent, float t) {
+        float f = Math.max(0f, Math.min(1f, t));
+        int r = Math.round(Color.red(base) + (Color.red(accent) - Color.red(base)) * f);
+        int g = Math.round(Color.green(base) + (Color.green(accent) - Color.green(base)) * f);
+        int b = Math.round(Color.blue(base) + (Color.blue(accent) - Color.blue(base)) * f);
+        return Color.rgb(r, g, b);
     }
 
     private void cancelInstagramTimeout() {
@@ -722,6 +847,16 @@ public class LoggingFragment extends Fragment {
         StringBuilder sb = new StringBuilder((int) chars);
         for (int i = start; i < items.size(); i++) sb.append(items.get(i).full).append('\n');
         return sb.toString();
+    }
+
+    /** Copies one entry (full timestamp) to the clipboard; shared by the long-press
+     *  menu and the accessibility Copy action on each row. */
+    private void copyLogEntry(View v, Entry e) {
+        ClipboardManager cm = (ClipboardManager) v.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText("Eclipse 2 log entry", e.full));
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(v.getContext(), R.string.logs_entry_copied, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void copyLogs() {
@@ -851,7 +986,7 @@ public class LoggingFragment extends Fragment {
     private void clearLogs() {
         Context ctx = getContext();
         if (ctx == null) return;
-        new MaterialAlertDialogBuilder(ctx)
+        GlassDialogs.builder(ctx)
                 .setTitle(R.string.logs_clear_confirm_title)
                 .setMessage(R.string.logs_clear_confirm_body)
                 .setNegativeButton(R.string.ig_dialog_cancel, null)
@@ -891,6 +1026,10 @@ public class LoggingFragment extends Fragment {
     private final class LogAdapter extends RecyclerView.Adapter<LogAdapter.VH> {
         List<Entry> items = new ArrayList<>();
         int colorInfo, colorOk, colorWarn, colorError;
+        int containerInfo, containerOk, containerWarn, containerError;
+        int glassPillColor, glassPillStroke, glassLevelColor;
+        int rowMaterialColor;
+        boolean materialRows;
 
         @SuppressWarnings("NotifyDataSetChanged")
         void setItems(List<Entry> list) {
@@ -908,41 +1047,107 @@ public class LoggingFragment extends Fragment {
         @NonNull
         @Override
         public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            TextView tv = new TextView(parent.getContext());
-            tv.setLayoutParams(new RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            tv.setTypeface(Typeface.MONOSPACE);
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-            android.util.DisplayMetrics dm = parent.getResources().getDisplayMetrics();
-            int padV = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 6, dm));
-            int padH = Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4, dm));
-            tv.setPadding(padH, padV, padH, padV);
-            tv.setLineSpacing(0, 1.15f);
-            // Log lines are code: keep them left-to-right even in Arabic / Hebrew.
-            tv.setTextDirection(View.TEXT_DIRECTION_LTR);
-            tv.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
-            return new VH(tv);
+            View row = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.item_log_entry, parent, false);
+            VH holder = new VH(row);
+            if (materialRows) {
+                // Material mode: each entry is its own surfaceContainerLow card.
+                row.setBackground(holder.rowBg);
+                if (row.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                    ViewGroup.MarginLayoutParams lp =
+                            (ViewGroup.MarginLayoutParams) row.getLayoutParams();
+                    float d = parent.getResources().getDisplayMetrics().density;
+                    lp.setMarginStart(Math.round(2 * d));
+                    lp.setMarginEnd(Math.round(2 * d));
+                    lp.bottomMargin = Math.round(6 * d);
+                }
+            } else {
+                // Glass: translucent raised-glass row fill (12dp radius, no stroke);
+                // onBindViewHolder resets the colour on every bind.
+                row.setBackground(holder.rowBg);
+                holder.rowBg.setColor(glassPillColor);
+                holder.rowBg.setStroke(0, 0);
+            }
+            return holder;
         }
 
         @Override
         public void onBindViewHolder(@NonNull VH holder, int position) {
             Entry e = items.get(position);
             holder.text.setText(e.display);
-            int c;
+            int fg;
+            int container;
+            String label;
             switch (e.kind) {
-                case KIND_ERROR: c = colorError; break;
-                case KIND_WARN: c = colorWarn; break;
-                case KIND_OK: c = colorOk; break;
-                default: c = colorInfo;
+                case KIND_ERROR: fg = colorError; container = containerError; label = "ERROR"; break;
+                case KIND_WARN: fg = colorWarn; container = containerWarn; label = "WARN"; break;
+                case KIND_OK: fg = colorOk; container = containerOk; label = "OK"; break;
+                default: fg = colorInfo; container = containerInfo; label = "INFO"; break;
             }
-            holder.text.setTextColor(c);
-            holder.text.setOnLongClickListener(v -> {
-                ClipboardManager cm = (ClipboardManager) v.getContext().getSystemService(Context.CLIPBOARD_SERVICE);
-                if (cm != null) {
-                    cm.setPrimaryClip(ClipData.newPlainText("InstaEclipse log entry", e.full));
-                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(v.getContext(), R.string.logs_entry_copied, Toast.LENGTH_SHORT).show();
-                }
+            // Monochrome Glass: ERROR/WARN/OK rows read in ink (the label
+            // text carries the level); INFO stays grey. Material keeps the
+            // semantic colours. The pill background is already the grey
+            // glassPillColor in Glass (see below).
+            if (!materialRows && e.kind != KIND_INFO) fg = glassLevelColor;
+            holder.text.setTextColor(fg);
+            holder.levelLabel.setText(label);
+            holder.levelLabel.setTextColor(fg);
+            holder.levelDot.setImageTintList(ColorStateList.valueOf(fg));
+            if (materialRows) {
+                holder.pillBg.setColor(container);
+                holder.pillBg.setStroke(0, 0);
+            } else {
+                // Glass level pill: translucent fill + hairline rim, semantic
+                // color stays on the dot and label only.
+                holder.pillBg.setColor(glassPillColor);
+                float pd = holder.itemView.getResources().getDisplayMetrics().density;
+                holder.pillBg.setStroke(Math.max(1, Math.round(0.75f * pd)), glassPillStroke);
+            }
+            if (materialRows) {
+                holder.rowBg.setColor(rowMaterialColor);
+            } else {
+                // Glass row fill, reset on every bind so a recycled row can never
+                // carry the previous row's (or Material's) colour.
+                holder.rowBg.setColor(glassPillColor);
+                holder.rowBg.setStroke(0, 0);
+            }
+            // Visible affordance: long-press opens a small menu with Copy, instead
+            // of a hidden instant copy nobody can discover.
+            View.OnLongClickListener copyEntry = v -> {
+                PopupMenu menu = new PopupMenu(v.getContext(), v);
+                menu.getMenu().add(0, 1, 0, R.string.logs_copy);
+                menu.setOnMenuItemClickListener(item -> {
+                    copyLogEntry(v, e);
+                    return true;
+                });
+                menu.show();
                 return true;
-            });
+            };
+            holder.itemView.setOnLongClickListener(copyEntry);
+            holder.text.setOnLongClickListener(copyEntry);
+            holder.pill.setOnLongClickListener(copyEntry);
+            // TalkBack affordance: a custom "Copy" action on the row and its text,
+            // so screen-reader users can copy an entry without long-pressing.
+            View.AccessibilityDelegate copyDelegate = new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                            AccessibilityNodeInfo.ACTION_COPY,
+                            host.getContext().getString(R.string.logs_copy)));
+                }
+
+                @Override
+                public boolean performAccessibilityAction(View host, int action, Bundle arguments) {
+                    if (action == AccessibilityNodeInfo.ACTION_COPY) {
+                        copyLogEntry(host, e);
+                        return true;
+                    }
+                    return super.performAccessibilityAction(host, action, arguments);
+                }
+            };
+            holder.itemView.setAccessibilityDelegate(copyDelegate);
+            holder.text.setAccessibilityDelegate(copyDelegate);
         }
 
         @Override
@@ -951,11 +1156,25 @@ public class LoggingFragment extends Fragment {
         }
 
         final class VH extends RecyclerView.ViewHolder {
+            final GradientDrawable rowBg;
+            final GradientDrawable pillBg;
+            final LinearLayout pill;
+            final ImageView levelDot;
+            final TextView levelLabel;
             final TextView text;
 
-            VH(TextView tv) {
-                super(tv);
-                text = tv;
+            VH(View row) {
+                super(row);
+                float d = row.getResources().getDisplayMetrics().density;
+                rowBg = new GradientDrawable();
+                rowBg.setCornerRadius(12 * d);
+                pillBg = new GradientDrawable();
+                pillBg.setCornerRadius(12 * d);
+                pill = row.findViewById(R.id.log_level_pill);
+                pill.setBackground(pillBg);
+                levelDot = row.findViewById(R.id.log_level_dot);
+                levelLabel = row.findViewById(R.id.log_level_label);
+                text = row.findViewById(R.id.log_text);
             }
         }
     }

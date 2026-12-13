@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -61,7 +61,7 @@ public class GhostViewOnceHook {
      */
     private boolean tryHookViewOnce(DexKitBridge bridge, FindMethod query, String tag) {
         try {
-            List<MethodData> methods = DexQuery.findMethod(bridge, "q_7cd9148ec5a552db", query);
+            List<MethodData> methods = DexKitQueryCache.findMethod(bridge, query);
             for (MethodData method : methods) {
                 if (method.getParamTypes().size() != 3) continue;
                 if (!String.valueOf(method.getReturnType()).contains("void")) continue;

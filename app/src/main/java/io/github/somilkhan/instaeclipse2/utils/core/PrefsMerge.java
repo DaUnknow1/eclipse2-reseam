@@ -28,7 +28,8 @@ public final class PrefsMerge {
 
     /** Keys that are never copied to the companion (secrets and IPC/bookkeeping extras). */
     static final Set<String> EXCLUDED = new HashSet<>(Arrays.asList(
-            "lockDirectPasscode", "lockDirectSalt", IpcSecurity.EXTRA_NONCE, "pathJustSetLocally"));
+            "lockDirectPasscode", "lockDirectSalt", IpcSecurity.EXTRA_NONCE, "pathJustSetLocally",
+            CommonUtils.EXTRA_FRAMEWORK));
 
     private PrefsMerge() {}
 

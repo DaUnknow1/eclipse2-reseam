@@ -6,7 +6,6 @@
     <string name="ie_view_deleted_for_chat">הצג הודעות שנמחקו בשיחה זו</string>
     <string name="ie_show_hide_button">הצג כפתור להסתרת שיחה</string>
     <string name="ie_show_deleted_button">הצג כפתור להודעות שנמחקו</string>
-    <string name="ie_chat_gesture_hint">לחץ לחיצה ארוכה על כותרת השיחה ובחר הסתר שיחה זו. אם המחווה אינה זמינה, הפעל את האפשרות הצג כפתור להסתרת שיחה וחזור לשיחה. האפשרות פעולות בשיחה הנוכחית זמינה רק כשהשיחה נשארת פתוחה מאחורי ההגדרות האלה. שני הכפתורים בכותרת כבויים כברירת מחדל ונשלטים בנפרד. ההסתרה חלה רק על רשימות נתמכות בתיבת ההודעות; חיפוש, התראות, הצעות לשיתוף וכניסה ישירה עדיין עשויים לחשוף שיחות.</string>
     <string name="ie_downloader_use_original">השתמש בבחירת ההורדה המקורית</string>
     <string name="ie_downloader_original">מקורי</string>
     <string name="ie_downloader_custom">מותאם</string>

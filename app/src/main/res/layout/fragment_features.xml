@@ -17,35 +17,83 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:minHeight="56dp"
-            android:orientation="horizontal"
-            android:paddingStart="12dp"
-            android:paddingTop="12dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="4dp">
+            android:minHeight="48dp"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/space_20"
+            android:paddingTop="@dimen/space_10"
+            android:paddingEnd="@dimen/space_20"
+            android:paddingBottom="@dimen/space_4">
 
             <ImageButton
                 android:id="@+id/btn_back"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_marginEnd="4dp"
-                android:background="@drawable/bg_glass_circle"
+                android:layout_width="@dimen/touch_target_min"
+                android:layout_height="@dimen/touch_target_min"
+                android:layout_marginBottom="@dimen/space_8"
+                android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/back"
+                android:padding="@dimen/space_12"
                 android:src="@drawable/ic_ui_arrow_back"
                 android:visibility="gone"
-                app:tint="?attr/colorPrimary" />
+                app:tint="?attr/colorOnSurface" />
 
-            <TextView
-                android:id="@+id/tv_header_title"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:accessibilityHeading="true"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text="@string/features"
-                android:textAppearance="@style/TextAppearance.IE.LargeTitle" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- Selected-category blob (Material sub-menus only; slowly rotates, see FeaturesFragment). -->
+                <ImageView
+                    android:id="@+id/iv_header_blob"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="@dimen/space_8"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_blob"
+                    android:visibility="gone"
+                    app:tint="?attr/colorPrimary" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_8"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_header_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:accessibilityHeading="true"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:text="@string/features"
+                        android:textAppearance="?attr/textAppearanceHeadlineLarge" />
+
+                    <TextView
+                        android:id="@+id/tv_header_subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:ellipsize="end"
+                        android:maxLines="2"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- Category sticker on the detail screen (prototype .detail-head .sticker). -->
+                <ImageView
+                    android:id="@+id/iv_header_scene"
+                    android:layout_width="106dp"
+                    android:layout_height="76dp"
+                    android:layout_marginStart="@dimen/space_8"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Search across every toggle of every sub-menu (main menu only): glass capsule,
@@ -54,10 +102,10 @@
             android:id="@+id/search_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="8dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="4dp"
+            android:layout_marginStart="@dimen/space_20"
+            android:layout_marginEnd="@dimen/space_20"
+            android:layout_marginTop="@dimen/space_2"
+            android:layout_marginBottom="@dimen/space_4"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -67,14 +115,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            app:boxBackgroundColor="@color/ie_fill_capsule"
-            app:boxCornerRadiusBottomEnd="22dp"
-            app:boxCornerRadiusBottomStart="22dp"
-            app:boxCornerRadiusTopEnd="22dp"
-            app:boxCornerRadiusTopStart="22dp"
+            app:boxBackgroundColor="?attr/colorSurfaceContainer"
+            app:boxCornerRadiusBottomEnd="28dp"
+            app:boxCornerRadiusBottomStart="28dp"
+            app:boxCornerRadiusTopEnd="28dp"
+            app:boxCornerRadiusTopStart="28dp"
             app:boxStrokeColor="@android:color/transparent"
             app:boxStrokeWidth="0dp"
-            app:boxStrokeWidthFocused="0dp"
+            app:boxStrokeWidthFocused="1dp"
             app:endIconMode="clear_text"
             app:endIconTint="?attr/colorOnSurfaceVariant"
             app:hintEnabled="false"
@@ -89,17 +137,25 @@
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1"
-                android:minHeight="44dp"
-                android:paddingTop="11dp"
-                android:paddingBottom="11dp"
-                android:textAppearance="@style/TextAppearance.IE.Body" />
+                android:paddingTop="@dimen/space_14"
+                android:paddingBottom="@dimen/space_14"
+                android:textAppearance="?attr/textAppearanceBodyLarge" />
         </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Prototype .view-toggle track pill (Glass only; in Material the wrapper
+             stays background-less so the pair looks exactly as before). -->
+        <LinearLayout
+            android:id="@+id/view_toggle_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_4"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
         <ImageButton
             android:id="@+id/btn_view_list"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginStart="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/menu_view_list"
             android:src="@drawable/ic_ui_view_list" />
@@ -112,29 +168,29 @@
             android:contentDescription="@string/menu_view_grid"
             android:src="@drawable/ic_ui_view_grid" />
         </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_features"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_alignParentTop="true"
+        android:layout_below="@+id/top_bar"
         android:clipToPadding="false"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="72dp"
+        android:paddingHorizontal="@dimen/space_20"
+        android:paddingTop="@dimen/space_4"
         android:scrollbarStyle="outsideOverlay"
         android:tag="ie_scroll_list" />
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fab_save"
-        style="@style/Widget.IE.ExtendedFab"
+        style="?attr/extendedFloatingActionButtonStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginEnd="@dimen/space_20"
+        android:layout_marginBottom="@dimen/space_16"
         android:tag="ie_float_above_nav"
         android:text="@string/apply_changes"
         android:visibility="gone"

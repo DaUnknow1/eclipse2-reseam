@@ -86,7 +86,11 @@ public class GhostDMMarkAsReadHook {
         ghostBtn.setOnClickListener(v -> triggerSeenLogic(parent));
 
         parent.post(() -> {
-            parent.addView(ghostBtn, 3);
+            // The container may have been re-inflated or detached while posted, and it
+            // can have fewer than 3 children on some IG versions: clamp instead of
+            // throwing IndexOutOfBoundsException on the main thread.
+            if (!parent.isAttachedToWindow() || parent.findViewWithTag(GHOST_BTN_TAG) != null) return;
+            parent.addView(ghostBtn, Math.min(3, parent.getChildCount()));
         });
     }
 

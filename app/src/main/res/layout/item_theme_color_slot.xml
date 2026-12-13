@@ -14,39 +14,39 @@
         android:gravity="center_vertical"
         android:minHeight="56dp"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="8dp">
+        android:paddingStart="@dimen/space_16"
+        android:paddingTop="@dimen/space_8"
+        android:paddingEnd="@dimen/space_12"
+        android:paddingBottom="@dimen/space_8">
 
         <View
             android:id="@+id/theme_slot_swatch"
             android:layout_width="30dp"
             android:layout_height="30dp"
-            android:layout_marginEnd="14dp" />
+            android:layout_marginEnd="@dimen/space_14" />
 
         <TextView
             android:id="@+id/theme_slot_label"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textAppearance="@style/TextAppearance.IE.Body"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
             android:textColor="?attr/colorOnSurface" />
 
         <TextView
             android:id="@+id/theme_slot_hex"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/space_8"
             android:fontFamily="monospace"
-            android:textAppearance="@style/TextAppearance.IE.Subhead"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textDirection="ltr" />
 
         <ImageView
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="@dimen/space_4"
             android:contentDescription="@null"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_ui_chevron_right"
@@ -60,5 +60,5 @@
         android:layout_height="0.5dp"
         android:layout_gravity="bottom"
         android:layout_marginStart="60dp"
-        android:background="@color/ie_separator" />
+        android:background="?attr/ieSeparator" />
 </FrameLayout>

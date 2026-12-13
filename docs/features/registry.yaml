@@ -399,6 +399,7 @@ features:
       device: NOT RUN (no device)
   tests:
     unit_or_screenshot:
+    - app/src/test/java/io/github/somilkhan/instaeclipse2/Xposed/ModuleInstallIsolationTest.java
     - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/ghost/UnsentHookIntegrationTest.java
     offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
@@ -515,7 +516,8 @@ features:
     '458':
       device: NOT RUN (no device)
   tests:
-    unit_or_screenshot: NONE FOUND
+    unit_or_screenshot:
+    - app/src/test/java/io/github/somilkhan/instaeclipse2/Xposed/ModuleInstallIsolationTest.java
     offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
@@ -1206,8 +1208,7 @@ features:
   instagram_builds:
     457.0.0.55.73:
       offline_hook_verify:
-        FeedVideoDownloadHook: NO-HOOK
-        FeedVideoDownloadHook.videoUrlCapture: OK
+        FeedVideoDownloadHook: OK
         PostDownloadContextMenuHook: OK
       offline_feature_state: HOOKED
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
@@ -1701,72 +1702,6 @@ features:
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
-- id: CopyProfileUsername
-  preference_keys:
-  - copyProfileUsername
-  name: Copy username on profile long-press
-  description: UNKNOWN
-  category: ui
-  source: UNKNOWN
-  flags:
-  - copyProfileUsername
-  hooks:
-  - class: CopyProfileUsernameHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/CopyProfileUsernameHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        CopyProfileUsernameHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: ConfirmFollow
-  preference_keys:
-  - confirmFollow
-  - confirmUnfollow
-  name: Ask before following
-  description: UNKNOWN
-  category: ui
-  source: UNKNOWN
-  flags:
-  - confirmFollow
-  - confirmUnfollow
-  hooks:
-  - class: ConfirmFollowHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/ConfirmFollowHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        ConfirmFollowHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
 - id: AdBlocker
   preference_keys:
   - isAdBlockEnabled
@@ -2211,6 +2146,11 @@ features:
     file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/misc/FollowListExportHook.java
     in_verify_inventory: true
     target_457: UNKNOWN
+  - class: ProfileAnalyzer
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/misc/ProfileAnalyzer.java
+    in_verify_inventory: false
+    verified_via_step: ProfileMenuHook
+    target_457: UNKNOWN
   api102_status:
     status: NOT_STARTED
     evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
@@ -2347,603 +2287,6 @@ features:
     457.0.0.55.73:
       offline_hook_verify:
         HideHeaderButtonsHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideFeedShareButton
-  preference_keys:
-  - hideFeedShareButton
-  name: UNKNOWN
-  description: UNKNOWN
-  category: feed
-  source: UNKNOWN
-  flags:
-  - hideFeedShareButton
-  hooks:
-  - class: FeedUfiButtonsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/feed/FeedUfiButtonsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        FeedUfiButtonsHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/feed/BooleanStateFieldsTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideFeedSaveButton
-  preference_keys:
-  - hideFeedSaveButton
-  name: UNKNOWN
-  description: UNKNOWN
-  category: feed
-  source: UNKNOWN
-  flags:
-  - hideFeedSaveButton
-  hooks:
-  - class: FeedUfiButtonsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/feed/FeedUfiButtonsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        FeedUfiButtonsHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/feed/BooleanStateFieldsTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideFeedRepostButton
-  preference_keys:
-  - hideFeedRepostButton
-  name: UNKNOWN
-  description: UNKNOWN
-  category: feed
-  source: UNKNOWN
-  flags:
-  - hideFeedRepostButton
-  hooks:
-  - class: FeedUfiButtonsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/feed/FeedUfiButtonsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        FeedUfiButtonsHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/feed/BooleanStateFieldsTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideFeedLikeCount
-  preference_keys:
-  - hideFeedLikeCount
-  name: UNKNOWN
-  description: UNKNOWN
-  category: feed
-  source: UNKNOWN
-  flags:
-  - hideFeedLikeCount
-  hooks:
-  - class: FeedUfiButtonsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/feed/FeedUfiButtonsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        FeedUfiButtonsHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/feed/BooleanStateFieldsTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: DisableHighlights
-  preference_keys:
-  - disableHighlights
-  name: UNKNOWN
-  description: UNKNOWN
-  category: ui
-  source: UNKNOWN
-  flags:
-  - disableHighlights
-  hooks:
-  - class: ProfileHighlightsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/ProfileHighlightsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        ProfileHighlightsHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideHiddenRequests
-  preference_keys:
-  - hideHiddenRequests
-  name: UNKNOWN
-  description: UNKNOWN
-  category: ghost
-  source: UNKNOWN
-  flags:
-  - hideHiddenRequests
-  hooks:
-  - class: HideHiddenRequestsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ghost/HideHiddenRequestsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        HideHiddenRequestsHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: RemoveEmptyBottomSpace
-  preference_keys:
-  - removeEmptyBottomSpace
-  name: UNKNOWN
-  description: UNKNOWN
-  category: ui
-  source: UNKNOWN
-  flags:
-  - removeEmptyBottomSpace
-  hooks:
-  - class: BottomSpaceHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/BottomSpaceHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        BottomSpaceHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideStoryFollowButton
-  preference_keys:
-  - hideStoryFollowButton
-  name: UNKNOWN
-  description: UNKNOWN
-  category: piko
-  source: UNKNOWN
-  flags:
-  - hideStoryFollowButton
-  hooks:
-  - class: FollowButtonsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/FollowButtonsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        FollowButtonsHook.reels: OK
-        FollowButtonsHook.stories: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/piko/FollowButtonsHookTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideReelsFollowButton
-  preference_keys:
-  - hideReelsFollowButton
-  name: UNKNOWN
-  description: UNKNOWN
-  category: piko
-  source: UNKNOWN
-  flags:
-  - hideReelsFollowButton
-  hooks:
-  - class: FollowButtonsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/FollowButtonsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        FollowButtonsHook.reels: OK
-        FollowButtonsHook.stories: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/piko/FollowButtonsHookTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: LoopStories
-  preference_keys:
-  - loopStories
-  name: UNKNOWN
-  description: UNKNOWN
-  category: piko
-  source: UNKNOWN
-  flags:
-  - loopStories
-  hooks:
-  - class: LoopStoryHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/LoopStoryHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        LoopStoryHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: DisableDisappearingSwipe
-  preference_keys:
-  - disableDisappearingSwipe
-  name: UNKNOWN
-  description: UNKNOWN
-  category: piko
-  source: UNKNOWN
-  flags:
-  - disableDisappearingSwipe
-  hooks:
-  - class: DisappearingSwipeHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/DisappearingSwipeHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        DisappearingSwipeHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideChatCallButtons
-  preference_keys:
-  - hideChatCallButtons
-  name: UNKNOWN
-  description: UNKNOWN
-  category: piko
-  source: UNKNOWN
-  flags:
-  - hideChatCallButtons
-  hooks:
-  - class: ChatCallButtonsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/ChatCallButtonsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        ChatCallButtonsHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: FilterStoryTray
-  preference_keys:
-  - filterStoryTray
-  name: UNKNOWN
-  description: UNKNOWN
-  category: piko
-  source: UNKNOWN
-  flags:
-  - filterStoryTray
-  hooks:
-  - class: StoryTrayFilterHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/StoryTrayFilterHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        StoryTrayFilterHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/piko/StoryTrayFilterHookTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: CustomLikeAnimation
-  preference_keys:
-  - customLikeAnimation
-  name: UNKNOWN
-  description: UNKNOWN
-  category: piko
-  source: UNKNOWN
-  flags:
-  - customLikeAnimation
-  hooks:
-  - class: LikeAnimationHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/LikeAnimationHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        LikeAnimationHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: CustomStoryRingSize
-  preference_keys:
-  - customStoryRingSize
-  name: UNKNOWN
-  description: UNKNOWN
-  category: piko
-  source: UNKNOWN
-  flags:
-  - customStoryRingSize
-  hooks:
-  - class: StoryRingSizeHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/StoryRingSizeHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        StoryRingSizeHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: ResumeReels
-  preference_keys:
-  - resumeReels
-  name: UNKNOWN
-  description: UNKNOWN
-  category: piko
-  source: UNKNOWN
-  flags:
-  - resumeReels
-  hooks:
-  - class: ResumeReelsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/ResumeReelsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        ResumeReelsHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: ExternalDownloader
-  preference_keys:
-  - externalDownloader
-  name: UNKNOWN
-  description: UNKNOWN
-  category: media
-  source: UNKNOWN
-  flags:
-  - externalDownloader
-  hooks:
-  - class: MediaMenuFeatures
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeatures.java
-    in_verify_inventory: false
-    verified_via_step: PostDownloadContextMenuHook
-    target_457: UNKNOWN
-  - class: PostDownloadContextMenuHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/media/PostDownloadContextMenuHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  - class: ReelDownloadHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        PostDownloadContextMenuHook: OK
-        ReelDownloadHook: OK
-      offline_feature_state: HOOKED
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/MediaMenuFeaturesTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/ReelDownloadHookTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: MarkReadAfterReply
-  preference_keys:
-  - markReadAfterReply
-  name: UNKNOWN
-  description: UNKNOWN
-  category: piko
-  source: UNKNOWN
-  flags:
-  - markReadAfterReply
-  hooks:
-  - class: MarkReadAfterReplyHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/piko/MarkReadAfterReplyHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        MarkReadAfterReplyHook: OK
       offline_feature_state: HOOKED
       evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
       device: NOT RUN (no device)
@@ -3306,6 +2649,554 @@ features:
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed
+- id: ConfirmCalls
+  preference_keys:
+  - confirmCalls
+  name: Ask Before Calling
+  description: UNKNOWN
+  category: ghost
+  source: UNKNOWN
+  flags:
+  - confirmCalls
+  hooks:
+  - class: CallConfirmHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ghost/CallConfirmHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        CallConfirmHook: OK
+      offline_feature_state: HOOKED
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: ConfirmLikes
+  preference_keys:
+  - confirmLikes
+  name: Ask Before Liking
+  description: UNKNOWN
+  category: misc
+  source: UNKNOWN
+  flags:
+  - confirmLikes
+  hooks:
+  - class: LikeUndoHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/misc/LikeUndoHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        LikeUndoHook: OK
+      offline_feature_state: HOOKED
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: ConfirmFollows
+  preference_keys:
+  - confirmFollows
+  name: Ask Before Following
+  description: UNKNOWN
+  category: misc
+  source: UNKNOWN
+  flags:
+  - confirmFollows
+  hooks:
+  - class: FollowConfirmHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/misc/FollowConfirmHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        FollowConfirmHook: OK
+      offline_feature_state: HOOKED
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: ConfirmFeedRefresh
+  preference_keys:
+  - confirmFeedRefresh
+  name: Ask Before Refreshing the Feed
+  description: UNKNOWN
+  category: feed
+  source: UNKNOWN
+  flags:
+  - confirmFeedRefresh
+  hooks:
+  - class: FeedRefreshConfirmHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/feed/FeedRefreshConfirmHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        FeedRefreshConfirmHook: OK
+      offline_feature_state: HOOKED
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: BackLeavesHome
+  preference_keys:
+  - backLeavesHome
+  name: Back on Home leaves Instagram
+  description: UNKNOWN
+  category: ui
+  source: UNKNOWN
+  flags:
+  - backLeavesHome
+  hooks:
+  - class: BackLeavesHomeHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/BackLeavesHomeHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        BackLeavesHomeHook: OK
+      offline_feature_state: HOOKED
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: DisableSearchHistory
+  preference_keys:
+  - disableSearchHistory
+  name: Don\'t Save Searches
+  description: UNKNOWN
+  category: ghost
+  source: UNKNOWN
+  flags:
+  - disableSearchHistory
+  hooks:
+  - class: SearchHistoryHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ghost/SearchHistoryHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        SearchHistoryHook: OK
+      offline_feature_state: HOOKED
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: HideInstants
+  preference_keys:
+  - hideInstants
+  name: Hide Instants
+  description: UNKNOWN
+  category: ui
+  source: UNKNOWN
+  flags:
+  - hideInstants
+  hooks:
+  - class: DistractionFreeUIHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/DistractionFreeUIHook.java
+    in_verify_inventory: false
+    verified_via_step: ReelsControlsHook
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify: NOT IN REPORT
+      offline_feature_state: SILENT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: NOT RUN
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: HideDmSuggestions
+  preference_keys:
+  - hideDmSuggestions
+  name: Hide suggested accounts in Messages
+  description: UNKNOWN
+  category: network
+  source: UNKNOWN
+  flags:
+  - hideDmSuggestions
+  hooks:
+  - class: IGNetworkInterceptor
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/network/IGNetworkInterceptor.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify: NOT IN REPORT
+      offline_feature_state: SILENT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: NOT RUN
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: StickerDownload
+  preference_keys:
+  - enableStickerDownload
+  name: Sticker download
+  description: UNKNOWN
+  category: media
+  source: UNKNOWN
+  flags:
+  - enableStickerDownload
+  hooks:
+  - class: VoiceMessageDownloadHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/media/VoiceMessageDownloadHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        VoiceMessageDownloadHook: PARTIAL
+      offline_feature_state: HOOKED
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: ProfileMenuTools
+  preference_keys:
+  - profileMenuTools
+  name: 'Profile Menu: Copy Username, Bio &amp; Download All'
+  description: UNKNOWN
+  category: ui
+  source: UNKNOWN
+  flags:
+  - profileMenuTools
+  hooks:
+  - class: ProfileMenuHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/ProfileMenuHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        ProfileMenuHook: OK
+      offline_feature_state: HOOKED
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: PostCountSpoof
+  preference_keys:
+  - postCountSpoof
+  name: Edit Counts on Your Posts (only you)
+  description: UNKNOWN
+  category: feed
+  source: UNKNOWN
+  flags:
+  - postCountSpoof
+  hooks:
+  - class: PostCountSpoof
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/feed/PostCountSpoof.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        PostCountSpoof: OK
+      offline_feature_state: HOOKED
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: ProfileSpoofer
+  preference_keys:
+  - profileSpoofer
+  name: Profile Spoofer (only on this phone)
+  description: UNKNOWN
+  category: ui
+  source: UNKNOWN
+  flags:
+  - profileSpoofer
+  hooks:
+  - class: ProfileSpoofHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/ProfileSpoofHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        ProfileSpoofHook: OK
+      offline_feature_state: HOOKED
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: ProfileAnalyzer
+  preference_keys:
+  - profileAnalyzer
+  name: 'Profile Analyzer: Watch Followers &amp; Following'
+  description: UNKNOWN
+  category: misc
+  source: UNKNOWN
+  flags:
+  - profileAnalyzer
+  hooks:
+  - class: ProfileAnalyzer
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/misc/ProfileAnalyzer.java
+    in_verify_inventory: false
+    verified_via_step: ProfileMenuHook
+    target_457: UNKNOWN
+  - class: ProfileMenuHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/ProfileMenuHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        ProfileMenuHook: OK
+      offline_feature_state: SILENT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: SpoofDevice
+  preference_keys:
+  - spoofDevice
+  name: Spoof device (HDR video)
+  description: UNKNOWN
+  category: misc
+  source: UNKNOWN
+  flags:
+  - spoofDevice
+  hooks:
+  - class: DeviceSpoofHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/misc/DeviceSpoofHook.java
+    in_verify_inventory: false
+    verified_via_step: Module.attach
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify: NOT IN REPORT
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: NOT RUN
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: StoryRingColor
+  preference_keys:
+  - storyRingColor
+  name: Unseen story ring color (legacy surfaces only; home tray follows Instagram)
+  description: UNKNOWN
+  category: ui
+  source: UNKNOWN
+  flags:
+  - storyRingColor
+  hooks:
+  - class: StoryTrayHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/StoryTrayHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        StoryTrayHook: OK
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: StoryTraySize
+  preference_keys:
+  - storyTrayScale
+  name: Story tray size
+  description: UNKNOWN
+  category: ui
+  source: UNKNOWN
+  flags:
+  - storyTrayScale
+  hooks:
+  - class: StoryTrayHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/ui/StoryTrayHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        StoryTrayHook: OK
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
+- id: RoundedFeedPosts
+  preference_keys:
+  - feedCornerRadius
+  name: Rounded post corners
+  description: UNKNOWN
+  category: feed
+  source: UNKNOWN
+  flags:
+  - feedCornerRadius
+  hooks:
+  - class: RoundedFeedPostsHook
+    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/feed/RoundedFeedPostsHook.java
+    in_verify_inventory: true
+    target_457: UNKNOWN
+  api102_status:
+    status: NOT_STARTED
+    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
+  instagram_builds:
+    457.0.0.55.73:
+      offline_hook_verify:
+        RoundedFeedPostsHook: OK
+      offline_feature_state: NOT IN REPORT
+      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
+      device: NOT RUN (no device)
+    '458':
+      device: NOT RUN (no device)
+  tests:
+    unit_or_screenshot: NONE FOUND
+    offline_verify: legacy harness (see 457 evidence)
+    device: NOT RUN (no device)
+  limitations: UNKNOWN
+  owner_decision: not needed
 - id: disableSwipeToCamera
   preference_keys:
   - disableSwipeToCamera
@@ -3591,817 +3482,6 @@ features:
   tests:
     unit_or_screenshot: NONE FOUND
     offline_verify: NOT RUN
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: GlassDialogs
-  preference_keys:
-  - myinsta_glass
-  - glass_opacity
-  - glass_blur_radius
-  name: Glass dialogs
-  description: UNKNOWN
-  category: security
-  source: UNKNOWN
-  flags:
-  - myinsta_glass
-  - glass_opacity
-  - glass_blur_radius
-  hooks:
-  - class: GlassStyle
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/security/GlassStyle.java
-    in_verify_inventory: false
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: NOT RUN
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideComposerButtons
-  preference_keys:
-  - hide_composer_camera
-  - hide_composer_gallery
-  - hide_composer_voice
-  - hide_composer_sticker
-  name: Hide camera button
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - hide_composer_camera
-  - hide_composer_gallery
-  - hide_composer_voice
-  - hide_composer_sticker
-  hooks:
-  - class: ComposerButtonsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/ComposerButtonsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        ComposerButtonsHook: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/CatalogHooksTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: FullscreenBars
-  preference_keys:
-  - fullscreen_home
-  - fullscreen_reels
-  name: Full screen Home
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - fullscreen_home
-  - fullscreen_reels
-  hooks:
-  - class: FullscreenBarsControl
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/FullscreenBarsControl.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        FullscreenBarsControl: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/FullscreenBarsControlTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: SkipRecentSearches
-  preference_keys:
-  - privacy_recent_searches
-  name: Don\'t save recent searches
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - privacy_recent_searches
-  hooks:
-  - class: RecentSearchesHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/RecentSearchesHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        RecentSearchesHook: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: SplitMediaByType
-  preference_keys:
-  - split_media_by_type
-  name: Sort downloads by type
-  description: UNKNOWN
-  category: media
-  source: UNKNOWN
-  flags:
-  - split_media_by_type
-  hooks:
-  - class: DownloadPublisher
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/media/DownloadPublisher.java
-    in_verify_inventory: false
-    verified_via_step: ChatExportHook
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/androidTest/java/io/github/somilkhan/instaeclipse2/mods/media/FramePublicationTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/DownloadPublisherPathTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/media/DownloadTypeFolderTest.java
-    offline_verify: NOT RUN
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: ActiveTime
-  preference_keys:
-  - exact_active_time
-  - accurate_active_status
-  name: Exact active time
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - exact_active_time
-  - accurate_active_status
-  hooks:
-  - class: ActiveTimeHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/ActiveTimeHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        ActiveTimeHook: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/ActiveTimeHookTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideNoteReshare
-  preference_keys:
-  - hide_note_reshare
-  name: Hide sharing posts to Notes
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - hide_note_reshare
-  hooks:
-  - class: NoteReshareHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/NoteReshareHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        NoteReshareHook: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/NoteReshareHookTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideProfileTabs
-  preference_keys:
-  - hide_profile_reels_tab
-  - hide_profile_reposts_tab
-  - hide_profile_tagged_tab
-  name: Hide Reels tab
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - hide_profile_reels_tab
-  - hide_profile_reposts_tab
-  - hide_profile_tagged_tab
-  hooks:
-  - class: ProfileTabsHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/ProfileTabsHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        ProfileTabsHook: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/CatalogHooksTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideProfileNoteBubble
-  preference_keys:
-  - hide_profile_note_bubble
-  name: Hide note bubble on profiles
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - hide_profile_note_bubble
-  hooks:
-  - class: ProfileNoteBubbleHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/ProfileNoteBubbleHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        ProfileNoteBubbleHook: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideFeedClutter
-  preference_keys:
-  - hide_feed_follow_button
-  - hide_feed_like_button
-  - hide_feed_activity_bubbles
-  - hide_feed_audio_icon
-  - hide_feed_made_with_edits
-  - hide_feed_captions
-  name: Hide Follow buttons in the feed
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - hide_feed_follow_button
-  - hide_feed_like_button
-  - hide_feed_activity_bubbles
-  - hide_feed_audio_icon
-  - hide_feed_made_with_edits
-  - hide_feed_captions
-  hooks:
-  - class: DeclutterHooks
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/DeclutterHooks.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: NOT RUN
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideProfileClutter
-  preference_keys:
-  - hide_profile_song
-  - hide_profile_bio_links
-  - hide_profile_interests
-  - hide_profile_banners
-  name: Hide profile song
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - hide_profile_song
-  - hide_profile_bio_links
-  - hide_profile_interests
-  - hide_profile_banners
-  hooks:
-  - class: DeclutterHooks
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/DeclutterHooks.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify: NOT IN REPORT
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot: NONE FOUND
-    offline_verify: NOT RUN
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: DisablePullToRefresh
-  preference_keys:
-  - disable_pull_to_refresh
-  name: Turn off pull to refresh
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - disable_pull_to_refresh
-  hooks:
-  - class: GestureHooks
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/GestureHooks.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        GestureHooks.confirmRefresh: OK
-        GestureHooks.home: OK
-        GestureHooks.peek: OK
-        GestureHooks.pinch: OK
-        GestureHooks.refresh: OK
-        GestureHooks.storyReply: OK
-        GestureHooks.swipe: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/ConfirmRefreshTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: DisableSwipeNavigation
-  preference_keys:
-  - disable_swipe_to_navigate
-  name: Turn off swiping between tabs
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - disable_swipe_to_navigate
-  hooks:
-  - class: GestureHooks
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/GestureHooks.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        GestureHooks.confirmRefresh: OK
-        GestureHooks.home: OK
-        GestureHooks.peek: OK
-        GestureHooks.pinch: OK
-        GestureHooks.refresh: OK
-        GestureHooks.storyReply: OK
-        GestureHooks.swipe: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/ConfirmRefreshTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: KeepHomeOnRetap
-  preference_keys:
-  - disable_home_retap_refresh
-  name: Keep Home in place on re-tap
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - disable_home_retap_refresh
-  hooks:
-  - class: GestureHooks
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/GestureHooks.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        GestureHooks.confirmRefresh: OK
-        GestureHooks.home: OK
-        GestureHooks.peek: OK
-        GestureHooks.pinch: OK
-        GestureHooks.refresh: OK
-        GestureHooks.storyReply: OK
-        GestureHooks.swipe: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/ConfirmRefreshTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: BackLeavesHome
-  preference_keys:
-  - back_leaves_home
-  name: Back on Home closes Instagram
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - back_leaves_home
-  hooks:
-  - class: GestureHooks
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/GestureHooks.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        GestureHooks.confirmRefresh: OK
-        GestureHooks.home: OK
-        GestureHooks.peek: OK
-        GestureHooks.pinch: OK
-        GestureHooks.refresh: OK
-        GestureHooks.storyReply: OK
-        GestureHooks.swipe: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/ConfirmRefreshTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: DisablePinchZoom
-  preference_keys:
-  - disable_pinch_zoom
-  name: Turn off pinch to zoom
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - disable_pinch_zoom
-  hooks:
-  - class: GestureHooks
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/GestureHooks.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        GestureHooks.confirmRefresh: OK
-        GestureHooks.home: OK
-        GestureHooks.peek: OK
-        GestureHooks.pinch: OK
-        GestureHooks.refresh: OK
-        GestureHooks.storyReply: OK
-        GestureHooks.swipe: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/ConfirmRefreshTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: DisableLongPressPreview
-  preference_keys:
-  - disable_long_press_preview
-  name: Turn off long-press previews
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - disable_long_press_preview
-  hooks:
-  - class: GestureHooks
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/GestureHooks.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        GestureHooks.confirmRefresh: OK
-        GestureHooks.home: OK
-        GestureHooks.peek: OK
-        GestureHooks.pinch: OK
-        GestureHooks.refresh: OK
-        GestureHooks.storyReply: OK
-        GestureHooks.swipe: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/ConfirmRefreshTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: ConfirmRefresh
-  preference_keys:
-  - confirm_refresh
-  name: Confirm before pull to refresh
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - confirm_refresh
-  hooks:
-  - class: GestureHooks
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/GestureHooks.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        GestureHooks.confirmRefresh: OK
-        GestureHooks.home: OK
-        GestureHooks.peek: OK
-        GestureHooks.pinch: OK
-        GestureHooks.refresh: OK
-        GestureHooks.storyReply: OK
-        GestureHooks.swipe: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/ConfirmRefreshTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: DisableStorySwipeReply
-  preference_keys:
-  - disable_story_swipe_reply
-  name: Turn off swipe up to reply on stories
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - disable_story_swipe_reply
-  hooks:
-  - class: GestureHooks
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/GestureHooks.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        GestureHooks.confirmRefresh: OK
-        GestureHooks.home: OK
-        GestureHooks.peek: OK
-        GestureHooks.pinch: OK
-        GestureHooks.refresh: OK
-        GestureHooks.storyReply: OK
-        GestureHooks.swipe: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/ConfirmRefreshTest.java
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/utils/hooks/HookGuardPolicyTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: DisableHdrBoost
-  preference_keys:
-  - disable_hdr_boost
-  name: Turn off HDR brightness boost
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - disable_hdr_boost
-  hooks:
-  - class: HdrBoostControl
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/HdrBoostControl.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        HdrBoostControl: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/HdrBoostControlTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: CommentsWithoutKeyboard
-  preference_keys:
-  - comments_without_keyboard
-  name: Open comments without the keyboard
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - comments_without_keyboard
-  hooks:
-  - class: CommentKeyboardControl
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/CommentKeyboardControl.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        CommentKeyboardControl: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/CommentKeyboardControlTest.java
-    offline_verify: legacy harness (see 457 evidence)
-    device: NOT RUN (no device)
-  limitations: UNKNOWN
-  owner_decision: not needed
-- id: HideInterestPrompt
-  preference_keys:
-  - hide_interest_prompt
-  name: Hide interest prompts
-  description: UNKNOWN
-  category: catalog
-  source: UNKNOWN
-  flags:
-  - hide_interest_prompt
-  hooks:
-  - class: InterestPromptHook
-    file: app/src/main/java/io/github/somilkhan/instaeclipse2/mods/catalog/InterestPromptHook.java
-    in_verify_inventory: true
-    target_457: UNKNOWN
-  api102_status:
-    status: NOT_STARTED
-    evidence: 'main uses compileOnly files(''libs/api-82.jar'') (app/build.gradle); API 102 work lives on PR #24'
-  instagram_builds:
-    457.0.0.55.73:
-      offline_hook_verify:
-        InterestPromptHook: OK
-      offline_feature_state: NOT IN REPORT
-      evidence: docs/hook-verify/report-457.0.0.55.73-386314291.md
-      device: NOT RUN (no device)
-    '458':
-      device: NOT RUN (no device)
-  tests:
-    unit_or_screenshot:
-    - app/src/test/java/io/github/somilkhan/instaeclipse2/mods/catalog/InterestPromptHookTest.java
-    offline_verify: legacy harness (see 457 evidence)
     device: NOT RUN (no device)
   limitations: UNKNOWN
   owner_decision: not needed

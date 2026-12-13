@@ -112,8 +112,10 @@ public final class TabReveal {
     public void play(final ViewGroup root, View stack, final List<? extends View> old, final View page,
                      final float cx, final float cy, final Runnable done) {
         finish();
-        if (Motion.reduceMotion() || root.getWidth() == 0 || root.getHeight() == 0) {
-            done.run();
+        if (root == null || page == null || old == null
+                || Motion.reduceMotion() || !Appearance.screenAnimations(root.getContext())
+                || root.getWidth() == 0 || root.getHeight() == 0) {
+            if (done != null) done.run();
             return;
         }
         final ViewOutlineProvider originalOutline = page.getOutlineProvider();
@@ -153,8 +155,27 @@ public final class TabReveal {
         final Ring ring = new Ring(root.getContext(), cx, cy, dp);
         root.addView(ring, root.indexOfChild(stack) + 1, new ViewGroup.LayoutParams(-1, -1));
 
+        // RenderEffects are expensive to build; create the shader effects once and
+        // reuse them (uniforms still update per frame), caching blur chains by radius.
+        final RenderEffect rimEffect;
+        final RenderEffect pushEffect;
+        final RenderEffect[] blurCache = new RenderEffect[11];
+        final RenderEffect[] chainCache = new RenderEffect[11];
+        RenderEffect preparedRim = null, preparedPush = null;
+        try {
+            // Guard: createRuntimeShaderEffect needs API 33 (rim/push are also null below 33).
+            if (effectsEnabled[0] && Build.VERSION.SDK_INT >= 33) {
+                if (rim != null) preparedRim = RenderEffect.createRuntimeShaderEffect(rim, "content");
+                if (push != null) preparedPush = RenderEffect.createRuntimeShaderEffect(push, "content");
+            }
+        } catch (RuntimeException | LinkageError unsupportedEffect) {
+            effectsEnabled[0] = false;
+        }
+        rimEffect = preparedRim;
+        pushEffect = preparedPush;
+
         final ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(900);
+        a.setDuration(Motion.scaledDuration(900));
         a.setInterpolator(WAVE);
         a.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
             @Override
@@ -166,31 +187,47 @@ public final class TabReveal {
                 page.setScaleX(s);
                 page.setScaleY(s);
                 ring.set(r[0], t);
+                // Fade the light ring out before the wave leaves the screen: at the
+                // very end it is a full-screen glass frame that lingers for a tick.
+                ring.setAlpha(t > 0.85f ? Math.max(0f, (1f - t) / 0.15f) : 1f);
                 // Fuerza de la ola: plena casi todo el recorrido y se calma al final.
                 float force = 1f - t * t * t;
                 try {
-                if (effectsEnabled[0] && rim != null) {
+                // Guard: a non-null rimEffect/rim implies API 33+ shader creation above.
+                if (effectsEnabled[0] && rimEffect != null && Build.VERSION.SDK_INT >= 33) {
                     rim.setFloatUniform("radius", r[0]);
                     rim.setFloatUniform("amount", 26f * dp * force);
-                    page.setRenderEffect(RenderEffect.createRuntimeShaderEffect(rim, "content"));
+                    page.setRenderEffect(t >= 0.97f ? null : rimEffect);
                 }
                 for (View o : old) {
                     float k = 1f - 0.08f * t;
                     o.setScaleX(k);
                     o.setScaleY(k);
-                    o.setAlpha(1f - 0.55f * t);
+                    // The incoming page is glass (translucent): any leftover alpha
+                    // of the old page shows through it. Reach 0 exactly with the wave.
+                    o.setAlpha(Math.max(0f, 1f - t));
                     if (effectsEnabled[0] && Build.VERSION.SDK_INT >= 31 && o.isHardwareAccelerated()) {
-                        RenderEffect e = null;
                         float b = 10f * dp * t;
-                        if (b >= 0.5f) e = RenderEffect.createBlurEffect(b, b, Shader.TileMode.CLAMP);
-                        if (push != null) {
+                        int bucket = Math.min(10, Math.max(0, Math.round(b / dp)));
+                        RenderEffect e = blurCache[bucket];
+                        if (e == null && bucket > 0) {
+                            float bb = bucket * dp;
+                            e = RenderEffect.createBlurEffect(bb, bb, Shader.TileMode.CLAMP);
+                            blurCache[bucket] = e;
+                        }
+                        // Guard: a non-null pushEffect/push implies API 33+ shader creation above.
+                        if (pushEffect != null && Build.VERSION.SDK_INT >= 33) {
                             // El radio de la ola en las coordenadas de la página vieja (que se encoge).
                             push.setFloatUniform("radius", r[0] / k);
                             push.setFloatUniform("amount", 48f * dp * force);
-                            RenderEffect pe = RenderEffect.createRuntimeShaderEffect(push, "content");
-                            e = e == null ? pe : RenderEffect.createChainEffect(e, pe);   // empuje y luego desenfoque
+                            RenderEffect chained = chainCache[bucket];
+                            if (chained == null) {
+                                chained = e == null ? pushEffect : RenderEffect.createChainEffect(e, pushEffect);   // empuje y luego desenfoque
+                                chainCache[bucket] = chained;
+                            }
+                            e = chained;
                         }
-                        o.setRenderEffect(e);
+                        o.setRenderEffect(t >= 0.97f ? null : e);
                     }
                 }
                 } catch (RuntimeException | LinkageError unsupportedEffect) {
@@ -225,7 +262,7 @@ public final class TabReveal {
                     o.setPivotX(oldPivotX[i]);
                     o.setPivotY(oldPivotY[i]);
                 }
-                done.run();
+                if (done != null) done.run();
             }
         });
         running = a;
@@ -247,10 +284,12 @@ public final class TabReveal {
             setFocusable(false);
             this.cx = cx;
             this.cy = cy;
-            int accent = androidx.core.content.ContextCompat.getColor(c,
-                    io.github.somilkhan.instaeclipse2.R.color.ie_primary);
-            int[] b = {accent, accent, accent};
-            sweep = new SweepGradient(cx, cy, new int[]{b[0], b[1], b[2], b[1], b[0]}, null);
+            // Monochrome Glass: the tab-reveal light ring is ink, not the accent.
+            // Stops vary in alpha (same ink) so the spin in onDraw reads as a moving sheen;
+            // uniform stops made the rotation invisible.
+            int accent = Appearance.color(c, io.github.somilkhan.instaeclipse2.R.attr.ieOnSurface);
+            int soft = androidx.core.graphics.ColorUtils.setAlphaComponent(accent, 90);
+            sweep = new SweepGradient(cx, cy, new int[]{accent, soft, accent, soft, accent}, null);
             glow.setStyle(Paint.Style.STROKE);
             glow.setStrokeWidth(16f * dp);
             glow.setShader(sweep);

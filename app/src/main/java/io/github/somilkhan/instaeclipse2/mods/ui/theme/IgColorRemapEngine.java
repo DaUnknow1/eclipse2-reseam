@@ -31,7 +31,6 @@ public final class IgColorRemapEngine {
     // Light theme in light mode: resource id -> corrected color for name-mapped resources whose slot
     // would flip ink/paper (see keepLightPolarity). Null when not in that mode.
     private static volatile SparseIntArray resPolarityFix;
-    private static volatile int moduleUiDepth;
 
     private static volatile int fuzzyBg, fuzzySurface, fuzzyPrimary, fuzzySecondary, fuzzyButton, fuzzyLink, fuzzyDestructive;
     private static volatile boolean fuzzyDarkTheme;
@@ -39,19 +38,7 @@ public final class IgColorRemapEngine {
     private IgColorRemapEngine() {}
 
     public static boolean isBypassing() {
-        return BYPASS_DEPTH.get() > 0 || moduleUiDepth > 0;
-    }
-
-    public static int getModuleUiDepth() {
-        return moduleUiDepth;
-    }
-
-    public static boolean shouldSkipRemap(Object hookTarget) {
-        return isBypassing() || isModuleUiTarget(hookTarget);
-    }
-
-    public static boolean isModuleUiTarget(Object target) {
-        return target instanceof View && isModuleUiView((View) target);
+        return BYPASS_DEPTH.get() > 0;
     }
 
     public static boolean isModuleUiView(View view) {
@@ -61,31 +48,9 @@ public final class IgColorRemapEngine {
         return false;
     }
 
-    public static void markModuleDialogView(View view) {
-        if (view != null) view.setTag(R.id.tag_module_dialog_root, Boolean.TRUE);
-    }
-
     private static View parentView(View view) {
         Object parent = view.getParent();
         return parent instanceof View ? (View) parent : null;
-    }
-
-    public static void enterModuleUi() {
-        moduleUiDepth++;
-    }
-
-    public static void leaveModuleUi() {
-        if (moduleUiDepth > 0) moduleUiDepth--;
-    }
-
-    public static void withBypass(Runnable action) {
-        int depth = BYPASS_DEPTH.get() + 1;
-        BYPASS_DEPTH.set(depth);
-        try {
-            action.run();
-        } finally {
-            BYPASS_DEPTH.set(depth - 1);
-        }
     }
 
     private static void enterBypass() {
@@ -162,11 +127,17 @@ public final class IgColorRemapEngine {
         }
         SparseIntArray fuzzy = fuzzyCache;
         if (fuzzy != null) {
-            int cached = fuzzy.get(color, CACHE_MISS);
-            if (cached != CACHE_MISS) return cached;
+            synchronized (fuzzy) {
+                int cached = fuzzy.get(color, CACHE_MISS);
+                if (cached != CACHE_MISS) return cached;
+            }
         }
         int result = remapFuzzy(color);
-        if (fuzzy != null && fuzzy.size() < FUZZY_CACHE_LIMIT) fuzzy.put(color, result);
+        if (fuzzy != null) {
+            synchronized (fuzzy) {
+                if (fuzzy.size() < FUZZY_CACHE_LIMIT) fuzzy.put(color, result);
+            }
+        }
         return result;
     }
 

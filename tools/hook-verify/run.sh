@@ -89,7 +89,7 @@ REPORT="$BUILD/report.md"
 # that exact build (457.0.0.55.73 and the 457.0.0.6.73 beta obfuscate differently).
 AAPT="$(ls -d "${ANDROID_HOME:-$HOME/sdk}"/build-tools/*/aapt 2>/dev/null | tail -1)"
 APKVER=""
-[ -n "$AAPT" ] && APKVER="$("$AAPT" dump badging "$APK" 2>/dev/null | sed -n "s/^package: .*versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\2 (\1)/p" | head -1)"
+[ -n "$AAPT" ] && APKVER="$("$AAPT" dump badging "$APK" 2>/dev/null | sed -n "s/^package: .*versionCode='\([0-9]*\)' versionName='\([^']*\)'.*/\2 (\1)/p" | head -1 || true)"
 heavy java -Xmx"${HOOKVERIFY_XMX:-3g}" -XX:+UnlockDiagnosticVMOptions -XX:-BytecodeVerificationRemote -XX:-BytecodeVerificationLocal \
   -cp "$FW:$MOCK:$ASM:$DEXLIB" \
   -Dhookverify.apk="$APK" -Dhookverify.dexkit="$LIB" -Dhookverify.moduleCp="$MODULE_CP" \

@@ -9,17 +9,20 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Everything glass may refract. Opaque so lenses never sample "nothing" (renders black). -->
+    <!-- Everything glass may refract. Opaque so lenses never sample "nothing" (renders black).
+         The mesh base lives on the stage so dashboard decor blobs can sit
+         behind the transparent fragment container. -->
     <FrameLayout
         android:id="@+id/content_stage"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="?attr/ieMeshBase">
 
         <FrameLayout
             android:id="@+id/fragment_container"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/ie_mesh_base" />
+            android:background="@android:color/transparent" />
     </FrameLayout>
 
     <!-- Compact title: invisible over the large title, fades in once it scrolls underneath. -->
@@ -34,7 +37,8 @@
         <TextView
             android:id="@+id/toolbar_title_name"
             android:layout_width="wrap_content"
-            android:layout_height="44dp"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp"
             android:layout_gravity="bottom|center_horizontal"
             android:layout_marginHorizontal="72dp"
             android:ellipsize="end"
@@ -42,7 +46,114 @@
             android:importantForAccessibility="no"
             android:maxLines="1"
             android:text="@string/app_name"
-            android:textAppearance="@style/TextAppearance.IE.Headline" />
+            android:textAppearance="?attr/textAppearanceTitleMedium" />
+    </FrameLayout>
+
+    <!-- Combined loading screen: LastWave-style logo morph + flight into the
+         Home header, with an M3 Expressive wavy loader during the hold.
+         Cold start only; see MainActivity splash timeline.
+         Elevation (M3 level5 = 12dp) must exceed the Material nav bar's
+         elevation (m3 level2 = 3dp; legacy Design style 8dp): ViewGroup
+         draws elevated children above non-elevated ones regardless of
+         child index, so bringToFront() alone cannot cover the nav.
+         Clickable so touches cannot fall through to the nav underneath
+         while the splash is showing (LastWave consumes all pointers). -->
+    <FrameLayout
+        android:id="@+id/splash_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:elevation="@dimen/m3_sys_elevation_level5"
+        android:importantForAccessibility="no">
+
+        <FrameLayout
+            android:id="@+id/splash_bg"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/ieBackground">
+
+            <ImageView
+                android:layout_width="220dp"
+                android:layout_height="220dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="-70dp"
+                android:layout_marginEnd="-90dp"
+                android:alpha="0.5"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_blob"
+                app:tint="?attr/colorPrimaryContainer" />
+
+            <ImageView
+                android:layout_width="160dp"
+                android:layout_height="160dp"
+                android:layout_gravity="bottom|start"
+                android:layout_marginBottom="-50dp"
+                android:layout_marginStart="-70dp"
+                android:alpha="0.45"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_blob"
+                app:tint="?attr/colorSecondaryContainer" />
+        </FrameLayout>
+
+        <!-- Badge centered exactly like the system splash icon, so the
+             handoff does not jump; the wavy loader sits below it instead of
+             pushing the badge above center. The flight timeline measures
+             the badge at runtime, so this only moves the start point. -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <FrameLayout
+                android:id="@+id/splash_mark"
+                android:layout_width="192dp"
+                android:layout_height="192dp"
+                android:layout_centerInParent="true"
+                android:clipChildren="false">
+
+                <ImageView
+                    android:id="@+id/splash_blob"
+                    android:layout_width="120dp"
+                    android:layout_height="120dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_blob"
+                    app:tint="?attr/iePrimary" />
+
+                <ImageView
+                    android:id="@+id/splash_glyph"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_app_mark"
+                    app:tint="?attr/ieOnPrimary" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:id="@+id/splash_content"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/splash_mark"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="36dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/splash_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <io.github.somilkhan.instaeclipse2.ui.glass.WavyProgressView
+                    android:id="@+id/splash_spinner"
+                    android:layout_width="160dp"
+                    android:layout_height="12dp"
+                    android:layout_marginTop="24dp" />
+            </LinearLayout>
+        </RelativeLayout>
     </FrameLayout>
 
     <io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill
@@ -54,5 +165,11 @@
         android:layout_marginBottom="12dp"
         android:maxWidth="480dp"
         app:ieMenu="@menu/bottom_navigation_menu" />
+
+    <!-- Single bottom nav in both modes: the GlassNavPill. Glass mode
+         renders it frosted (v7: restored after v6's text dock; less-glass
+         1.5dp blur, four tabs + theme moon); Material mode renders it as
+         a solid ink pill (setSolid). The stock BottomNavigationView was
+         deleted in v4. -->
 
 </FrameLayout>

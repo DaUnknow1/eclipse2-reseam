@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Light system-bar icons are only wanted on the light palette. -->
-    <bool name="ie_light_bars">true</bool>
-</resources>

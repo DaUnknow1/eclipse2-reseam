@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 
@@ -81,13 +81,17 @@ public class ChatExportHook {
     /** the viewer's user id, found next to the participants (set by {@link #participants}) */
     private static volatile String selfId;
     private static final Map<Object, Boolean> STORES = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Most recently constructed store — on 457 the open thread is a Compose host whose
+     *  thread id resolvers (tracker/intent/snapshot) all come up empty, while its store
+     *  is constructed right at thread open. */
+    private static volatile Object lastStore;
     private static Method messagesMethod, serializer, factoryWriterMethod;
     private static Class<?> factoryClass;
 
     public void install(DexKitBridge bridge, ClassLoader cl) {
         try {
             Class<?> store = null;
-            for (MethodData md : DexQuery.findMethod(bridge, "q_4ea600c0b2e52d01", FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("getUnseenMessageCount directMessage is null")))) {
                 store = cl.loadClass(md.getClassName());
                 break;
@@ -100,17 +104,17 @@ public class ChatExportHook {
             for (Constructor<?> c : store.getDeclaredConstructors()) {
                 XposedBridge.hookMethod(c, new XC_MethodHook() {
                     @Override
-                    protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method); STORES.put(param.thisObject, Boolean.TRUE); }
+                    protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method); STORES.put(param.thisObject, Boolean.TRUE); lastStore = param.thisObject; }
                 });
             }
-            for (MethodData md : DexQuery.findMethod(bridge, "q_72fa989872c9f198", FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("timestamp_in_micro", "client_context").returnType("void").paramCount(2)))) {
                 Method m = md.getMethodInstance(cl);
                 if (Modifier.isStatic(m.getModifiers())) { serializer = m; break; }
             }
             if (serializer != null) {
                 Class<?> gen = serializer.getParameterTypes()[0];
-                for (MethodData md : DexQuery.findMethod(bridge, "q_6c97f8d90f7c0834", FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .paramTypes("java.io.Writer").returnType(gen.getName())))) {
                     Method m = md.getMethodInstance(cl);
                     if (Modifier.isStatic(m.getModifiers())) continue;
@@ -856,7 +860,11 @@ public class ChatExportHook {
     /** The live store for exactly this thread (its graph holds the thread id). Never guesses: stores of
      *  other chats (inbox prefetch) stay alive too, so without a confirmed match nothing is exported. */
     private static Object findStore(String threadId) {
-        if (threadId == null) return null;
+        if (threadId == null) {
+            Object s = lastStore;
+            if (s != null) ModuleLog.line(TAG + "store fallback: last constructed store (threadId unresolved)");
+            return s;
+        }
         Object[] all;
         synchronized (STORES) { all = STORES.keySet().toArray(); }
         for (Object s : all) if (s != null && graphHasString(s, threadId)) return s;

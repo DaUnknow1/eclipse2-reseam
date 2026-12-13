@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: GPL-3.0-only. Uses DexKit at runtime, not Morphe bridge stubs.
  */
 package io.github.somilkhan.instaeclipse2.mods.media;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
@@ -32,8 +32,8 @@ import java.util.Set;
 
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
-/** Resolved against the loaded APK; the resolved bindings are persisted in {@link DexKitCache}, one entry per Instagram version and cache schema. */
-final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
+/** Resolved against the loaded APK. The DexKit result is cached per Instagram version + module build (DexKitCache). */
+public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
     private static final String MEDIA = "com.instagram.feed.media.Media";
     private static final String CACHE_BINDINGS = "MediaAdapter.bindings";
     private static final String CACHE_STORY_CLASS = "MediaAdapter.storyClass";
@@ -340,6 +340,26 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
         return (n == 0 ? "creator has no Media" : n + " Media fields on creator") + accessor;
     }
 
+    /**
+     * The id of a Media ("&lt;media pk&gt;_&lt;owner pk&gt;"), or null for other objects.
+     * Use it instead of Media.getId(), which IG 457 removed. (Port)
+     */
+    public static String idOf(Object media) {
+        if (media == null || !MEDIA.equals(media.getClass().getName())) return null;
+        SelectedMediaAdapter adapter = installed;
+        if (adapter != null) {
+            try {
+                if (adapter.read(media, "id").value instanceof String id && !id.isEmpty()) return id;
+            } catch (Exception ignored) { }
+        }
+        // Builds where the adapter did not install still have Media.getId().
+        try {
+            return media.getClass().getMethod("getId").invoke(media) instanceof String id && !id.isEmpty() ? id : null;
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return null;
+        }
+    }
+
     static Object ownedMenuMedia(Object handler, Class<?> creatorType, Class<?> mediaType) {
         // The tapped feed menu owns its selected Media. Its unrelated fragment and
         // listener fields can reach other posts and must not affect this selection.
@@ -489,7 +509,7 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
         try {
             String type = "com.instagram.model.reels.ReelItem";
             Set<Method> matches = new LinkedHashSet<>();
-            for (MethodData data : DexQuery.findMethod(bridge, "q_336427883056f21a", FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData data : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(type).paramCount(0).returnType(MEDIA)
                     .usingEqStrings(List.of("Required value was null."))))) {
                 Method method = data.getMethodInstance(loader);
@@ -618,7 +638,7 @@ final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
             MethodMatcher matcher = MethodMatcher.create().declaredClass(type).paramCount(0);
             if (numeric) matcher.usingNumbers(key.hashCode());
             else matcher.usingEqStrings(List.of(key));
-            List<MethodData> candidates = DexQuery.findMethod(bridge, "q_472fd927e45363b1", FindMethod.create().matcher(matcher));
+            List<MethodData> candidates = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(matcher));
             for (MethodData data : candidates) {
                 try {
                     Method method = getterCandidate(key, data.getName(), data.getReturnTypeName(),

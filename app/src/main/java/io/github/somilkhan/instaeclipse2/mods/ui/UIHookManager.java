@@ -42,6 +42,9 @@ public class UIHookManager {
 
     @SuppressLint("StaticFieldLeak")
     private static Activity currentActivity;
+    /** Set once installLifecycleHooks has run (attach-time early call, then the sweep's
+     *  mainActivity call is a no-op for this half). */
+    private static volatile boolean lifecycleInstalled;
     public static Activity getCurrentActivity() {
         return currentActivity;
     }
@@ -53,13 +56,13 @@ public class UIHookManager {
         android.content.Context c = ctx;
         while (c instanceof android.content.ContextWrapper) {
             if (c instanceof Activity a) {
-                if (!a.isFinishing()) return a;
+                if (!a.isFinishing() && !a.isDestroyed()) return a;
                 break;
             }
             c = ((android.content.ContextWrapper) c).getBaseContext();
         }
         Activity main = currentActivity;
-        return main != null && !main.isFinishing() ? main : ctx;
+        return main != null && !main.isFinishing() && !main.isDestroyed() ? main : ctx;
     }
 
     /**
@@ -121,6 +124,9 @@ public class UIHookManager {
         // Fancy bio fonts: the bio's "Change font" button opens the module's font picker.
         io.github.somilkhan.instaeclipse2.mods.ui.FancyBioFontHook.watchActivity(activity);
 
+        // Story tray size: re-apply scaling on every resume (was never wired — dead path).
+        io.github.somilkhan.instaeclipse2.mods.ui.StoryTrayHook.watchActivity(activity);
+
         // Cache resource IDs once per IG install (string table lookup is non-trivial).
         ensureIdsCached(activity);
 
@@ -168,7 +174,8 @@ public class UIHookManager {
 
     }
 
-    /** Installs every main-activity hook, including the DexKit-resolved bottom sheet. */
+    /** Sweep-time entry: the lifecycle half is normally already installed from
+     *  Application.attach (guarded no-op here); the DexKit bottom-sheet half runs now. */
     public void mainActivity(ClassLoader classLoader) {
         installLifecycleHooks(classLoader);
         installBottomSheetHook(Module.dexKitBridge);
@@ -180,6 +187,11 @@ public class UIHookManager {
      * instead of after the background DexKit discovery sweep (minutes on a cold cache).
      */
     public void installLifecycleHooks(ClassLoader classLoader) {
+        if (lifecycleInstalled) return;
+        synchronized (UIHookManager.class) {
+            if (lifecycleInstalled) return;
+            lifecycleInstalled = true;
+        }
         // Hook onCreate / onResume of Instagram Main.
         // IG 448+ no longer declares these overrides on InstagramMainActivity (they live in the
         // shared base com.instagram.base.activity.IgFragmentActivity, and the activity only has
@@ -214,26 +226,45 @@ public class UIHookManager {
             ModuleLog.line("(InstaEclipse): ❌ main onResume hook failed: " + t);
         }
 
+        try {
+            LifecycleHookUtil.hookAfter(classLoader, INSTAGRAM_MAIN_ACTIVITY, "onDestroy",
+                    (activity, param) -> {
+                        // Static field: never keep a destroyed activity alive.
+                        if (currentActivity == activity) currentActivity = null;
+                    });
+        } catch (Throwable t) {
+            ModuleLog.line("(InstaEclipse): ❌ main onDestroy hook failed: " + t);
+        }
+
+        // The getBottomSheetNavigator DexKit lookup stays out of this early path: a cold
+        // query here would scan the dex on the attach thread. installBottomSheetHook runs
+        // it from the background sweep (see mainActivity).
+
+
         // Hook View.performLongClick — inbox long-press override.
         // setOnLongClickListener is unreliable when Instagram has a parent-level touch
         // interceptor or a custom view that overrides long-press dispatch. Hooking
         // performLongClick() fires BEFORE any listener/interceptor chain and lets us
         // fully own the event by returning true via setResult.
         // This only fires when the user actually long-presses something — not a hot path.
-        XposedHelpers.findAndHookMethod(View.class, "performLongClick", new XC_MethodHook() {
-            @Override
-            protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                if (sInboxButtonId == 0 && sDirectTabId == 0) return;
-                View view = (View) param.thisObject;
-                int id = view.getId();
-                if (id != sInboxButtonId && id != sDirectTabId) return;
-                Activity activity = currentActivity;
-                if (activity == null) return;
-                GhostModeUtils.toggleSelectedGhostOptions(activity);
-                VibrationUtil.vibrate(activity);
-                param.setResult(true); // consume — skip Instagram's handler entirely
-            }
-        });
+        try {
+            XposedHelpers.findAndHookMethod(View.class, "performLongClick", new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                    if (sInboxButtonId == 0 && sDirectTabId == 0) return;
+                    View view = (View) param.thisObject;
+                    int id = view.getId();
+                    if (id != sInboxButtonId && id != sDirectTabId) return;
+                    Activity activity = currentActivity;
+                    if (activity == null) return;
+                    GhostModeUtils.toggleSelectedGhostOptions(activity);
+                    VibrationUtil.vibrate(activity);
+                    param.setResult(true); // consume — skip Instagram's handler entirely
+                }
+            });
+        } catch (Throwable t) {
+            ModuleLog.line("(InstaEclipse): ❌ performLongClick hook failed: " + t);
+        }
 
         // Hook onResume - Modal
         try {

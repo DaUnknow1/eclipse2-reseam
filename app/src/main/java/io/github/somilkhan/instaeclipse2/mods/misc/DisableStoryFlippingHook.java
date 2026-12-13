@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -49,8 +49,7 @@ public class DisableStoryFlippingHook {
             // interface method became a bare bridge to it, and the progress callback also calls
             // it at 100%, so hooking it covers both paths.
             String rvf = "instagram.features.stories.fragment.ReelViewerFragment";
-            List<MethodData> methods = DexQuery.findMethod(bridge, "q_f99e92252e895739", 
-                    FindMethod.create().matcher(
+            List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(
                             MethodMatcher.create()
                                     .declaredClass(rvf)
                                     .paramTypes("com.instagram.model.reels.ReelItem")
@@ -60,8 +59,7 @@ public class DisableStoryFlippingHook {
             );
             // IG <=451: the (Object)V interface method itself held the body.
             if (methods.isEmpty()) {
-                methods = DexQuery.findMethod(bridge, "q_79b8706a15cbd5c1", 
-                        FindMethod.create().matcher(
+                methods = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(
                                 MethodMatcher.create()
                                         .declaredClass(rvf)
                                         .paramTypes("java.lang.Object")
@@ -75,8 +73,7 @@ public class DisableStoryFlippingHook {
             // holds the literal. It is still the only (ReelItem)V on the fragment that opens the
             // "comment" scene and null-checks "userSession".
             if (methods.isEmpty()) {
-                methods = DexQuery.findMethod(bridge, "q_b3bb15d26e9e1f54", 
-                        FindMethod.create().matcher(
+                methods = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(
                                 MethodMatcher.create()
                                         .declaredClass(rvf)
                                         .paramTypes("com.instagram.model.reels.ReelItem")

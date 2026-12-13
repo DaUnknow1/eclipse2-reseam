@@ -86,6 +86,30 @@ public class UpdatePolicyTest {
         assertTrue(SafeMarkdown.inline(null).isEmpty());
     }
 
+    @Test public void wrappedBoldAcrossLinesRendersWithoutLiteralMarkers() {
+        // A ** span opened on one wrapped line and closed on the next must survive:
+        // logicalLines joins the wrapped plain lines before inline parsing.
+        java.util.List<String> lines = SafeMarkdown.logicalLines("This is **Not\nyet** shipped.\n\nNext **line\nbreak** here.");
+        assertEquals(3, lines.size());
+        assertEquals("This is **Not yet** shipped.", lines.get(0));
+        assertEquals("", lines.get(1));
+        assertEquals("Next **line break** here.", lines.get(2));
+        boolean sawBold = false;
+        for (SafeMarkdown.Run r : SafeMarkdown.inline(lines.get(0))) {
+            if (r.kind == SafeMarkdown.Kind.BOLD) {
+                sawBold = true;
+                assertEquals("Not yet", r.text);
+            }
+            if (r.kind == SafeMarkdown.Kind.TEXT) assertFalse(r.text.contains("**"));
+        }
+        assertTrue(sawBold);
+        boolean sawSecondBold = false;
+        for (SafeMarkdown.Run r : SafeMarkdown.inline(lines.get(2))) {
+            if (r.kind == SafeMarkdown.Kind.BOLD && "line break".equals(r.text)) sawSecondBold = true;
+        }
+        assertTrue(sawSecondBold);
+    }
+
     @Test public void newUpdateLogLinesAreRedacted() {
         String e = "Unable to resolve host \"objects.githubusercontent.com\": https://objects.githubusercontent.com/github-production-release-asset/1?X-Amz-Signature=abc123&token=zzz";
         String line = LogRedact.text("(Eclipse2 | Update) releases check failed: " + e);

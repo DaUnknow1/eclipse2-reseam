@@ -25,7 +25,7 @@
             android:layout_gravity="center"
             android:contentDescription="@null"
             android:src="@drawable/ic_pin"
-            android:translationY="-24dp"
+            android:translationY="-18dp"
             app:tint="?attr/colorPrimary" />
 
         <!-- Top: back + search bar, search results, recent places -->
@@ -43,7 +43,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:elevation="6dp"
-                app:cardBackgroundColor="@color/ie_glass_chrome_fallback"
+                app:cardBackgroundColor="?attr/ieGlassChromeFallback"
                 app:cardCornerRadius="28dp">
 
                 <LinearLayout
@@ -75,7 +75,7 @@
                         android:maxLines="1"
                         android:paddingStart="4dp"
                         android:paddingEnd="6dp"
-                        android:textAppearance="@style/TextAppearance.IE.Body"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
                         android:textColor="?attr/colorOnSurface"
                         android:textColorHint="?attr/colorOnSurfaceVariant"
                         android:textDirection="locale" />
@@ -92,10 +92,11 @@
 
                     <ImageButton
                         android:id="@+id/search_clear"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="@dimen/touch_target_min"
+                        android:layout_height="@dimen/touch_target_min"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@null"
+                        android:contentDescription="@string/clear_search"
+                        android:padding="12dp"
                         android:src="@drawable/ic_close"
                         android:visibility="gone"
                         app:tint="?attr/colorOnSurfaceVariant" />
@@ -109,7 +110,7 @@
                 android:layout_marginTop="8dp"
                 android:elevation="6dp"
                 android:visibility="gone"
-                app:cardBackgroundColor="@color/ie_glass_chrome_fallback"
+                app:cardBackgroundColor="?attr/ieGlassChromeFallback"
                 app:cardCornerRadius="24dp">
 
                 <LinearLayout
@@ -147,7 +148,7 @@
             android:layout_marginEnd="12dp"
             android:layout_marginBottom="12dp"
             android:elevation="8dp"
-            app:cardBackgroundColor="@color/ie_glass_chrome_fallback"
+            app:cardBackgroundColor="?attr/ieGlassChromeFallback"
             app:cardCornerRadius="30dp">
 
             <LinearLayout
@@ -166,7 +167,7 @@
                     android:ellipsize="end"
                     android:maxLines="2"
                     android:text="@string/loc_picker_locating"
-                    android:textAppearance="@style/TextAppearance.IE.Title3"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
                     android:textColor="?attr/colorOnSurface" />
 
                 <TextView
@@ -175,14 +176,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:fontFamily="monospace"
-                    android:textAppearance="@style/TextAppearance.IE.Footnote"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textAlignment="viewStart"
                     android:textDirection="ltr" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_use"
-                    style="@style/Widget.IE.Button"
+                    style="?attr/materialButtonStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"

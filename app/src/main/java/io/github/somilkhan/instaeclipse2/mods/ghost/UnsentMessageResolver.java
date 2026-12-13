@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
@@ -86,7 +86,7 @@ final class UnsentMessageResolver {
         }
         String stage = "anchors";
         try {
-            List<MethodData> anchors = DexQuery.findMethod(bridge, "q_9b62a38e29e991dc", FindMethod.create()
+            List<MethodData> anchors = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings(REMOVE)));
             diagnostic("anchors", anchors.size(), anchors.size());
             List<UnsentMessageResolver> resolved = new ArrayList<>();
@@ -117,7 +117,7 @@ final class UnsentMessageResolver {
                 // Invoked-method metadata can be a cross-dex reference without a method body.
                 // Requery the exact reflected method before inspecting the sender field it reads.
                 stage = "ownership-definition";
-                MethodData ownDefinition = unique(methods(DexQuery.findMethod(bridge, "q_2d1e7ca1979b6608", FindMethod.create().matcher(
+                MethodData ownDefinition = unique(methods(DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(
                         MethodMatcher.create().declaredClass(messageType.getName()).name(own.getName()))), loader),
                         stage, own::equals);
                 if (ownDefinition == null) continue;
@@ -129,7 +129,7 @@ final class UnsentMessageResolver {
                 Method client = anchoredGetter(bridge, loader, messageType, CLIENT, stage);
                 if (sender == null || id == null || client == null) continue;
                 stage = "entry-methods";
-                Map<Method, MethodData> getters = methods(DexQuery.findMethod(bridge, "q_55d0ccc9e0bd81c5", FindMethod.create().matcher(
+                Map<Method, MethodData> getters = methods(DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(
                         MethodMatcher.create().declaredClass(entryType.getName()))), loader);
                 stage = "id-lookup";
                 MethodData idLookup = unique(getters, stage, m -> parameters(m, String.class)
@@ -324,7 +324,7 @@ final class UnsentMessageResolver {
         return false;
     }
     private static Method anchoredGetter(DexKitBridge bridge, ClassLoader loader, Class<?> type, String anchor, String stage) {
-        MethodData data = unique(methods(DexQuery.findMethod(bridge, "q_328b92e058a6b73f", FindMethod.create().matcher(MethodMatcher.create()
+        MethodData data = unique(methods(DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                 .declaredClass(type.getName()).usingStrings(anchor))), loader), stage, m -> m.getReturnType() == String.class
                 && m.getParameterCount() == 0 && !Modifier.isStatic(m.getModifiers()));
         return data == null ? null : method(data, loader);

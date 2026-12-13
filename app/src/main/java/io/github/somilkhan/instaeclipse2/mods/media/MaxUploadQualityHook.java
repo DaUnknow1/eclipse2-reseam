@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -42,7 +42,7 @@ public class MaxUploadQualityHook {
         try {
             List<Method> methods = DexKitCache.methods("MaxUploadQuality.getter", classLoader, () -> {
                 List<Method> out = new ArrayList<>();
-                List<MethodData> results = DexQuery.findMethod(bridge, "q_6c4295058542a9f3", FindMethod.create()
+                List<MethodData> results = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .usingEqStrings(List.of(PREF_KEY))
                                 .returnType("boolean")
@@ -66,7 +66,7 @@ public class MaxUploadQualityHook {
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
                             io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                            if (!FeatureFlags.maxUploadQuality) return;
+                            if (!FeatureFlags.maxUploadQuality || param.hasThrowable()) return;
                             param.setResult(Boolean.TRUE);
                         }
                     });

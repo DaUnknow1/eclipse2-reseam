@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.feed;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -43,6 +43,8 @@ public class FollowingOnlyFeedHook {
         boolean paramSeen;
         Method paramAdder;
         Object builder;
+        /** Outer builder call when build() nests; restored when this call finishes. */
+        CallState prev;
     }
 
     private static final ThreadLocal<CallState> STATE = new ThreadLocal<>();
@@ -84,12 +86,17 @@ public class FollowingOnlyFeedHook {
             DexKitCache.saveMethods(CACHE_ADDERS, adders);
         }
         final int builderArg = builderIndex(build);
+        if (builderArg < 0) {
+            ModuleLog.line(TAG + "builder parameter not found");
+            return;
+        }
 
         XposedBridge.hookMethod(build, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (!FeatureFlags.followingOnlyFeed) return;
                 CallState st = new CallState();
+                st.prev = STATE.get();
                 st.builder = param.args[builderArg];
                 STATE.set(st);
             }
@@ -97,7 +104,7 @@ public class FollowingOnlyFeedHook {
             @Override
             protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 CallState st = STATE.get();
-                STATE.remove();
+                if (st != null && st.prev != null) STATE.set(st.prev); else STATE.remove();
                 if (st == null || st.paramSeen || st.paramAdder == null || st.builder == null) return;
                 try {
                     st.paramAdder.setAccessible(true);
@@ -140,7 +147,7 @@ public class FollowingOnlyFeedHook {
         };
         for (String[] strings : fingerprints) {
             try {
-                for (MethodData md : DexQuery.findMethod(bridge, "q_5fde696538142782", FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings(strings)))) {
                     if (md.isConstructor() || md.isStaticInitializer()) continue;
                     Method m = md.getMethodInstance(classLoader);
@@ -164,7 +171,9 @@ public class FollowingOnlyFeedHook {
     }
 
     private static List<Method> findAdders(Method build) {
-        return adders(build.getParameterTypes()[builderIndex(build)]);
+        int idx = builderIndex(build);
+        if (idx < 0) return List.of();
+        return adders(build.getParameterTypes()[idx]);
     }
 
     /** Every non-static {@code void (String, String)} method declared on the request builder. */

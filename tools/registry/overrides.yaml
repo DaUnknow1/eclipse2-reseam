@@ -3,9 +3,6 @@
 
 # Shared helpers under mods/ that are not features themselves.
 infrastructure:
-  - class: GlassStyle
-    reason: Not an Instagram hook; styles Eclipse's own full-page menu windows (Glass dialogs)
-    evidence: called from DialogUtils.createFullScreenDialog; hooks no Instagram method
   - class: UIHookManager
     reason: Shared Activity/View hook dispatcher used by many features
     evidence: referenced from 20+ mods classes (rg UIHookManager)
@@ -15,9 +12,6 @@ infrastructure:
   - class: LifecycleHookUtil
     reason: Lifecycle helper used by HideChatsHook, ReadReceiptChatHook, UIHookManager, UnsentThreadButtonHook
     evidence: mods/**/LifecycleHookUtil.java
-  - class: ViewHookUtil
-    reason: View helper; currently has no callers (dead code, kept; deletion needs owner OK)
-    evidence: rg ViewHookUtil finds only its own file
   - class: IgThemeColorSourceHooks
     reason: Colour-source hooks installed by IgThemeHook for the CustomTheme feature
     evidence: referenced only from IgThemeHook
@@ -30,6 +24,12 @@ extra_hooks:
       evidence: Module.java skip("HideChatsHook"); HideChatsHook class comment
 
 # Features with no on/off flag (always available) and so no FeatureManager registration.
+  SpoofDevice:
+    - class: DeviceSpoofHook
+      reason: Installed directly from Application.attach before Instagram reads device info, so it cannot be a skip-gated sweep step
+      evidence: Module.java attach.beforeHookedMethod calls DeviceSpoofHook.apply + syncOverrides
+      verified_via_step: Module.attach
+
 always_on:
   - id: ShareLinkDownload
     name: Download from a shared link

@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.extras;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import android.view.View;
 
@@ -46,7 +46,7 @@ public class ReelsControlsHook {
             }
             // 457+: the purge marker is gone; the opt-in gate is a static
             // boolean (UserSession, boolean) that compares a MobileConfig string with "auto_scroll".
-            for (MethodData md : DexQuery.findMethod(bridge, "q_e5ea94b9b8315918", org.luckypray.dexkit.query.FindMethod.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, org.luckypray.dexkit.query.FindMethod.create()
                     .matcher(org.luckypray.dexkit.query.matchers.MethodMatcher.create()
                             .usingStrings("auto_scroll")
                             .modifiers(java.lang.reflect.Modifier.STATIC)
@@ -60,7 +60,7 @@ public class ReelsControlsHook {
         XposedBridge.hookMethod(gate, new XC_MethodHook() {
             @Override
             protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                if (FeatureFlags.reelsAutoScroll) param.setResult(true);
+                if (FeatureFlags.reelsAutoScroll && !param.hasThrowable()) param.setResult(true);
             }
         });
         FeatureStatusTracker.setHooked("reelsAutoScroll");
@@ -104,7 +104,7 @@ public class ReelsControlsHook {
             XposedHelpers.findAndHookMethod(refresh, "onInterceptTouchEvent", android.view.MotionEvent.class, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                    if (FeatureFlags.reelsLockScroll) param.setResult(false);
+                    if (FeatureFlags.reelsLockScroll && !param.hasThrowable()) param.setResult(false);
                 }
             });
         } catch (Throwable t) {

@@ -22,7 +22,6 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -38,7 +37,6 @@ import io.github.somilkhan.instaeclipse2.utils.dialog.DialogUtils;
 
 /** Companion Features tab: staged switches, section navigation and Back, List / Grid view. */
 @RunWith(RobolectricTestRunner.class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w393dp-h852dp-xxhdpi")
 public class CompanionFeaturesTest {
     private ActivityController<MainActivity> controller;
@@ -156,6 +154,7 @@ public class CompanionFeaturesTest {
         RecyclerView list = list(f);
         assertTrue(hasTile(list));
         assertTwoTilesShareARow(list);
+        assertSceneTileVisible(list);
 
         recreate();
         idle();
@@ -265,12 +264,32 @@ public class CompanionFeaturesTest {
             View a = list.getChildAt(i), b = list.getChildAt(i + 1);
             if (a.findViewById(R.id.tv_count) != null && b.findViewById(R.id.tv_count) != null && a.getTop() == b.getTop()) {
                 assertTrue(b.getLeft() >= a.getRight());
-                assertEquals("tiles of one row are the same height", a.getHeight(), b.getHeight());
+                // Scene tiles do not stretch to their row partner: both clear the floor.
+                int minTilePx = list.getResources().getDimensionPixelSize(R.dimen.glass_feat_card_min_height);
+                assertTrue("tile a clears the Glass min height", a.getHeight() >= minTilePx);
+                assertTrue("tile b clears the Glass min height", b.getHeight() >= minTilePx);
                 assertTrue(a.getHeight() >= Math.round(48 * list.getResources().getDisplayMetrics().density));
                 return;
             }
         }
         fail("no row with two tiles");
+    }
+
+    /** Glass grid category tiles show their line scene (and hide the count line). */
+    private static void assertSceneTileVisible(RecyclerView list) {
+        if (io.github.somilkhan.instaeclipse2.ui.glass.Appearance.isMaterial3(list.getContext())) return;
+        for (int i = 0; i < list.getChildCount(); i++) {
+            View tile = list.getChildAt(i);
+            View scene = tile.findViewById(R.id.iv_scene);
+            if (scene != null && scene.getVisibility() == View.VISIBLE) {
+                assertTrue("scene has measured height", scene.getHeight() > 0);
+                View count = tile.findViewById(R.id.tv_count);
+                assertNotNull(count);
+                assertEquals("scene tile hides the count line", View.GONE, count.getVisibility());
+                return;
+            }
+        }
+        fail("no visible Glass scene tile");
     }
 
     private static void idle() {
@@ -311,7 +330,7 @@ public class CompanionFeaturesTest {
         }
     }
 
-    @Test public void mainMenuListsDownloadsBeforeAppearance() {
+    @Test public void mainMenuListsAppearanceBeforeDownloads() {
         FeaturesFragment f = features();
         String media = controller.get().getString(R.string.feat_group_media);
         String looks = controller.get().getString(R.string.feat_group_appearance);
@@ -322,6 +341,6 @@ public class CompanionFeaturesTest {
             if (looks.equals(t)) a = i;
         }
         assertTrue("both group headers exist", m >= 0 && a >= 0);
-        assertTrue("downloads group comes first", m < a);
+        assertTrue("appearance group comes first (base arrangement)", a < m);
     }
 }

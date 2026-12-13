@@ -61,11 +61,24 @@ import io.github.somilkhan.instaeclipse2.R;
  * </ul>
  */
 public class LocationPickerActivity extends AppCompatActivity {
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.wrapBase(base));
+    }
+
 
     public static final String EXTRA_LAT = "lat";
     public static final String EXTRA_LNG = "lng";
     public static final String RESULT_LAT = "result_lat";
     public static final String RESULT_LNG = "result_lng";
+
+    private static final String STATE_SEARCH = "loc_search";
+    private static final String STATE_CENTER_LAT = "loc_center_lat";
+    private static final String STATE_CENTER_LNG = "loc_center_lng";
+    private static final String STATE_ZOOM = "loc_zoom";
+    private static final String STATE_LABEL = "loc_label";
+    private static final String STATE_LABEL_LOCKED = "loc_label_locked";
+    private static final String STATE_RESULTS = "loc_results";
 
     private static final long REVERSE_DELAY_MS = 900;
 
@@ -85,11 +98,16 @@ public class LocationPickerActivity extends AppCompatActivity {
     private String currentLabel = "";
     /** Set when the pin was placed from a named source (search hit / recent chip). */
     private boolean labelLocked;
+    /** Last Nominatim hits shown in the results card; kept so rotation can rebuild the rows. */
+    private JSONArray lastResults;
     private final Runnable reverseTask = this::reverseGeocodeCenter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyNightMode(this);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyTheme(this);
         super.onCreate(savedInstanceState);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
 
         try {
             SharedPreferences prefs = getApplicationContext()
@@ -100,6 +118,7 @@ public class LocationPickerActivity extends AppCompatActivity {
 
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_location_picker);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applySystemBars(this);
         applyEdgeToEdgeInsets();
 
         map = findViewById(R.id.map);
@@ -147,6 +166,17 @@ public class LocationPickerActivity extends AppCompatActivity {
             map.getController().setZoom(11.0);
         }
         map.getController().setCenter(new GeoPoint(startLat, startLng));
+        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_CENTER_LAT)) {
+            // Rotation: put the map and its label back where the user left them,
+            // before onCenterChanged() would schedule a fresh reverse geocode.
+            double lat = savedInstanceState.getDouble(STATE_CENTER_LAT, startLat);
+            double lng = savedInstanceState.getDouble(STATE_CENTER_LNG, startLng);
+            map.getController().setCenter(new GeoPoint(lat, lng));
+            map.getController().setZoom(savedInstanceState.getDouble(STATE_ZOOM, map.getZoomLevel()));
+            currentLabel = savedInstanceState.getString(STATE_LABEL, "");
+            labelLocked = savedInstanceState.getBoolean(STATE_LABEL_LOCKED, false);
+            if (!currentLabel.isEmpty()) placeName.setText(currentLabel);
+        }
         onCenterChanged();
 
         map.addMapListener(new MapListener() {
@@ -165,6 +195,20 @@ public class LocationPickerActivity extends AppCompatActivity {
         });
 
         buildRecentChips();
+
+        if (savedInstanceState != null) {
+            String savedSearch = savedInstanceState.getString(STATE_SEARCH);
+            if (savedSearch != null && !savedSearch.isEmpty()) searchInput.setText(savedSearch);
+            String savedResults = savedInstanceState.getString(STATE_RESULTS);
+            if (savedResults != null) {
+                try {
+                    JSONArray arr = new JSONArray(savedResults);
+                    if (arr.length() > 0) showResults(arr);
+                } catch (Throwable ignored) {
+                    // Corrupt saved state: start from the plain map instead.
+                }
+            }
+        }
 
         useBtn.setOnClickListener(v -> {
             GeoPoint c = (GeoPoint) map.getMapCenter();
@@ -280,6 +324,7 @@ public class LocationPickerActivity extends AppCompatActivity {
     }
 
     private void showResults(JSONArray arr) {
+        lastResults = arr;
         searchProgress.setVisibility(View.GONE);
         resultsList.removeAllViews();
         if (arr.length() == 0) {
@@ -384,6 +429,41 @@ public class LocationPickerActivity extends AppCompatActivity {
             InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
             if (imm != null && searchInput != null) imm.hideSoftInputFromWindow(searchInput.getWindowToken(), 0);
         } catch (Throwable ignored) {}
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (searchInput != null && searchInput.getText() != null) {
+            outState.putString(STATE_SEARCH, searchInput.getText().toString());
+        }
+        if (map != null) {
+            GeoPoint c = (GeoPoint) map.getMapCenter();
+            outState.putDouble(STATE_CENTER_LAT, c.getLatitude());
+            outState.putDouble(STATE_CENTER_LNG, c.getLongitude());
+            outState.putDouble(STATE_ZOOM, map.getZoomLevel());
+        }
+        outState.putString(STATE_LABEL, currentLabel);
+        outState.putBoolean(STATE_LABEL_LOCKED, labelLocked);
+        if (lastResults != null && resultsCard != null
+                && resultsCard.getVisibility() == View.VISIBLE) {
+            // Keep only what the rows are rebuilt from; the full payload is waste.
+            try {
+                JSONArray compact = new JSONArray();
+                for (int i = 0; i < lastResults.length(); i++) {
+                    JSONObject o = lastResults.optJSONObject(i);
+                    if (o == null) continue;
+                    JSONObject row = new JSONObject();
+                    row.put("lat", o.optDouble("lat"));
+                    row.put("lon", o.optDouble("lon"));
+                    row.put("display_name", o.optString("display_name", ""));
+                    compact.put(row);
+                }
+                outState.putString(STATE_RESULTS, compact.toString());
+            } catch (Throwable ignored) {
+                // No results survive this rotation.
+            }
+        }
     }
 
     @Override

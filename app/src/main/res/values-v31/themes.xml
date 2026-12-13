@@ -3,15 +3,35 @@
     <!-- Keep Android 12+ dialogs identical to the fixed OLED companion theme. -->
     <style name="ThemeOverlay.IE.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.IE.Dialog</item>
-        <item name="backgroundTint">@color/ie_dialog_bg</item>
+        <item name="backgroundTint">?attr/ieDialogBg</item>
         <item name="android:backgroundDimAmount">0.55</item>
         <item name="android:windowBlurBehindEnabled">false</item>
         <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.IE.Title</item>
         <item name="elevationOverlayEnabled">false</item>
-        <item name="colorControlActivated">@color/ie_primary</item>
+        <item name="colorControlActivated">?attr/iePrimary</item>
         <item name="checkboxStyle">@style/Widget.IE.CheckBox</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.IE.Button.DialogText</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.IE.Button.DialogText</item>
         <item name="buttonBarNeutralButtonStyle">@style/Widget.IE.Button.DialogText</item>
+    </style>
+
+    <!-- System splash is intentionally invisible (transparent): the single
+         loading screen is the in-app overlay in activity_main.xml. -->
+    <style name="Theme.IE.Splash" parent="Theme.InstaEclipse">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground">@android:color/transparent</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_empty_transparent</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenAnimationDuration">120</item>
+    </style>
+
+    <!-- Real glass on 12+: the window behind the dialog is blurred by the system,
+         the panel stays translucent with its hairline rim. -->
+    <style name="ThemeOverlay.IE.Dialog.Glass" parent="ThemeOverlay.IE.Dialog">
+        <item name="backgroundTint">?attr/ieDialogGlass</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.IE.Dialog.Glass</item>
+        <item name="android:windowBlurBehindEnabled">true</item>
+        <item name="android:windowBlurBehindRadius">20dp</item>
+        <item name="listPreferredItemHeight">56dp</item>
     </style>
 </resources>

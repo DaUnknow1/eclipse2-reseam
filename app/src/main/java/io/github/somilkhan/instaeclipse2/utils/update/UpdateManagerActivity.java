@@ -16,7 +16,7 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -33,17 +33,27 @@ import io.github.somilkhan.instaeclipse2.utils.core.RepoLinks;
  * available as the manual fallback in every state.
  */
 public class UpdateManagerActivity extends AppCompatActivity implements UpdateController.Listener {
+
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.wrapBase(base));
+    }
     private UpdateController controller;
     private TextView installed, latest, status, changelog;
     private MaterialSwitch channel;
     private LinearProgressIndicator progress;
     private MaterialButton primary, secondary;
     private boolean awaitingPermission;
+    private static final String STATE_AWAITING_PERMISSION = "awaiting_permission";
 
     @Override protected void onCreate(Bundle savedInstanceState) {
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyNightMode(this);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyTheme(this);
         super.onCreate(savedInstanceState);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_update_manager);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applySystemBars(this);
         installed = findViewById(R.id.update_installed);
         latest = findViewById(R.id.update_latest);
         status = findViewById(R.id.update_status);
@@ -83,9 +93,19 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
             }
         });
         secondary.setOnClickListener(v -> openExternal(target() != null && target().htmlUrl != null ? target().htmlUrl : RepoLinks.RELEASES_URL));
-        if (savedInstanceState == null && (controller.state == UpdateController.State.IDLE
-                || controller.state == UpdateController.State.FAILED || controller.state == UpdateController.State.UNAVAILABLE))
+        if (savedInstanceState != null) {
+            awaitingPermission = savedInstanceState.getBoolean(STATE_AWAITING_PERMISSION, false);
+        }
+        // Run the check in IDLE/FAILED/UNAVAILABLE even after a process-death
+        // restore (savedInstanceState != null), or the screen would sit stuck.
+        if (controller.state == UpdateController.State.IDLE
+                || controller.state == UpdateController.State.FAILED || controller.state == UpdateController.State.UNAVAILABLE)
             controller.check(0);
+    }
+
+    @Override protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_AWAITING_PERMISSION, awaitingPermission);
     }
 
     @Override protected void onStart() { super.onStart(); controller.setListener(this); }
@@ -108,8 +128,14 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
         ReleaseInfo t = c.target;
         latest.setText(t == null ? getString(R.string.update_latest_unknown)
                 : getString(t.prerelease ? R.string.update_latest_pre : R.string.update_latest, t.version));
-        changelog.setText(t == null || t.body.isEmpty() ? getString(R.string.update_no_changelog)
-                : SafeMarkdown.render(t.body, Math.round(8 * getResources().getDisplayMetrics().density)));
+        if (t == null && c.state == UpdateController.State.CHECKING) {
+            // Before the first check answers, show a checking placeholder, not
+            // a claim that there are no release notes.
+            changelog.setText(R.string.update_status_checking);
+        } else {
+            changelog.setText(t == null || t.body.isEmpty() ? getString(R.string.update_no_changelog)
+                    : SafeMarkdown.render(t.body, Math.round(8 * getResources().getDisplayMetrics().density)));
+        }
         guardLinks(changelog);
         progress.setVisibility(c.state == UpdateController.State.DOWNLOADING ? View.VISIBLE : View.GONE);
         if (c.state == UpdateController.State.DOWNLOADING) {
@@ -123,7 +149,12 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
                 primary.setText(R.string.update_checking); primary.setEnabled(false); primary.setOnClickListener(null); break;
             case AVAILABLE:
                 if (t != null && t.installable()) { primary.setText(R.string.update_download); primary.setOnClickListener(v -> c.download()); }
-                else { primary.setText(R.string.update_check); primary.setOnClickListener(v -> c.check(0)); }
+                else {
+                    // No verified in-app download for this release: the honest
+                    // primary action is the Releases page, not another check.
+                    primary.setText(R.string.update_open_releases);
+                    primary.setOnClickListener(v -> openExternal(t != null && t.htmlUrl != null ? t.htmlUrl : RepoLinks.RELEASES_URL));
+                }
                 break;
             case DOWNLOADING:
                 primary.setText(R.string.update_cancel); primary.setOnClickListener(v -> c.cancelDownload()); break;
@@ -190,7 +221,7 @@ public class UpdateManagerActivity extends AppCompatActivity implements UpdateCo
     private void install() {
         switch (UpdateInstaller.install(this, controller.apk)) {
             case NEEDS_PERMISSION:
-                new MaterialAlertDialogBuilder(this)
+                GlassDialogs.builder(this)
                         .setTitle(R.string.update_perm_title)
                         .setMessage(R.string.update_perm_message)
                         .setPositiveButton(R.string.update_perm_open, (d, w) -> {

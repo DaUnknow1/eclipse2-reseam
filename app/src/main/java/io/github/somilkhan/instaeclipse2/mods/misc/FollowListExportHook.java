@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 
@@ -78,7 +78,7 @@ public class FollowListExportHook {
         try {
             Class<?> frag = findFragment(bridge, cl);
             if (frag == null) { ModuleLog.line(TAG + "❌ FollowListFragment not found"); return; }
-            for (MethodData md : DexQuery.findMethod(bridge, "q_b3d7ba9669ed8579", FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(IgModels.userClassName()).paramCount(0).returnType("java.lang.String").usingNumbers(-1677176261)))) {
                 fullNameGetter = md.getMethodInstance(cl); // "full_name".hashCode()
                 break;
@@ -122,14 +122,14 @@ public class FollowListExportHook {
     static final String[] EXACT_ANCHORS = {"FollowListFragment", "FollowListFragment.LazyLoading"};
 
     private static Class<?> findFragment(DexKitBridge bridge, ClassLoader cl) throws Throwable {
-        for (MethodData md : DexQuery.findMethod(bridge, "q_c30169ce2a235816", FindMethod.create().matcher(MethodMatcher.create()
+        for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                 .usingStrings(LEGACY_ANCHOR)))) {
             return cl.loadClass(md.getClassName());
         }
         Class<?> fragmentBase = cl.loadClass("androidx.fragment.app.Fragment");
         java.util.Set<String> seen = new java.util.HashSet<>();
         for (String anchor : EXACT_ANCHORS) {
-            for (MethodData md : DexQuery.findMethod(bridge, "q_96ad9478e348164a", FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingEqStrings(List.of(anchor))))) {
                 if (!seen.add(md.getClassName())) continue;
                 Class<?> c;
@@ -148,7 +148,7 @@ public class FollowListExportHook {
 
     /** The tab whose list is on screen right now. The tab pager keeps neighbouring tabs attached
      *  (isShown() is true for them too), so take the one with the largest on-screen area. */
-    private static Object[] visibleList() {
+    static Object[] visibleList() {
         Object[] best = null;
         long bestArea = 0;
         android.graphics.Rect rc = new android.graphics.Rect();
@@ -224,7 +224,7 @@ public class FollowListExportHook {
             }
         if (pagerField != null) {
             // "load more if idle": the no-arg void method that checks the lifecycle first
-            for (MethodData md : DexQuery.findMethod(bridge, "q_c92ca16a63e57b19", FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(pagerField.getType().getName()).paramCount(0).returnType("void")
                     .addInvoke(MethodMatcher.create().name("getLifecycle"))))) {
                 pagerLoadMore = md.getMethodInstance(cl);
@@ -240,13 +240,17 @@ public class FollowListExportHook {
      *  non-cancelable progress dialog keeps the user here; its button (or a second tap on the pill)
      *  stops early. */
     private static void loadAll(View root, Object frag, int titleRes, java.util.function.Consumer<Boolean> done) {
+        loadAll(root, frag, I18n.t(root.getContext(), titleRes), done);
+    }
+
+    static void loadAll(View root, Object frag, CharSequence title, java.util.function.Consumer<Boolean> done) {
         Object pager = null;
         try { if (pagerField != null) pager = pagerField.get(frag); } catch (Throwable ignored) {}
         if (pager == null || pagerLoadMore == null) { done.accept(false); return; }
         loading = true;
         final Object pg = pager;
         Handler h = new Handler(Looper.getMainLooper());
-        io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog dlg = progressDialog(root.getContext(), titleRes);
+        io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog dlg = progressDialog(root.getContext(), title);
         new Runnable() {
             int idle = 0;
             boolean first = true;
@@ -299,6 +303,10 @@ public class FollowListExportHook {
     }
 
     private static io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog progressDialog(android.content.Context c, int titleRes) {
+        return progressDialog(c, I18n.t(c, titleRes));
+    }
+
+    private static io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog progressDialog(android.content.Context c, CharSequence title) {
         try {
             // the Activity that hosts the list (UIHookManager's current one can be a different, hidden one)
             android.content.Context ctx = c;
@@ -308,7 +316,7 @@ public class FollowListExportHook {
                 ctx = act != null ? act : c;
             }
             io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog d = new io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog(ctx)
-                    .title(I18n.t(ctx, titleRes))
+                    .title(title.toString())
                     .message(I18n.t(ctx, R.string.ig_follow_export_loading, 0))
                     .cancelable(false); // leaving the list would stop IG's pager
             android.widget.ProgressBar bar = new android.widget.ProgressBar(d.ctx, null, android.R.attr.progressBarStyleHorizontal);
@@ -327,7 +335,7 @@ public class FollowListExportHook {
     }
 
     /** Every user of the pages IG has received, as held by the list's adapter. */
-    private static Map<String, String[]> listUsers(View root) {
+    static Map<String, String[]> listUsers(View root) {
         AbsListView list = findList(root);
         Adapter ad = list != null ? list.getAdapter() : null;
         if (ad instanceof HeaderViewListAdapter h) ad = h.getWrappedAdapter();
@@ -562,6 +570,104 @@ public class FollowListExportHook {
         }
         return out;
     }
+
+
+    // ---- Whose list, which tab (Profile analyzer; Port) ----
+
+    static final String FOLLOWERS = "FOLLOWERS", FOLLOWING = "FOLLOWING";
+
+    static boolean isLoading() { return loading; }
+
+    static void stopLoading() { loading = false; }
+
+    /** A list fragment's arguments: the logged-in user, the profile whose list it is, and the tab. */
+    static final class ListInfo {
+        String self;
+        String owner;
+        String type;
+        String username;
+        Object frag;
+    }
+
+    static ListInfo listInfo(Object frag) {
+        try {
+            android.os.Bundle b = (android.os.Bundle) frag.getClass().getMethod("getArguments").invoke(frag);
+            if (b == null) return null;
+            Object token = b.get("IgSessionManager.SESSION_TOKEN_KEY");
+            Object data = b.get("FollowListFragment.FollowListData");
+            if (data == null) return null;
+            ListInfo info = new ListInfo();
+            info.frag = frag;
+            if (token instanceof String tk) {
+                String s = tk.substring(tk.lastIndexOf(':') + 1);
+                if (s.matches("\\d+")) info.self = s;
+            }
+            Object un = b.get("FollowListFragment.Username");
+            if (un instanceof String u && !u.isEmpty()) info.username = u;
+            for (Field f : io.github.somilkhan.instaeclipse2.utils.core.SafeReflect.fields(data.getClass())) {
+                if (Modifier.isStatic(f.getModifiers())) continue;
+                f.setAccessible(true);
+                Object v = f.get(data);
+                if (v instanceof Enum<?> e) {
+                    String n = e.name();
+                    if (n.equals("FOLLOWERS") || n.equals("SELF_FOLLOWERS")) info.type = FOLLOWERS;
+                    else if (n.equals("FOLLOWING") || n.equals("FOLLOWING_SIMPLIFIED") || n.equals("SELF_FOLLOWING")) info.type = FOLLOWING;
+                } else if (v instanceof String s && s.matches("\\d+") && info.owner == null) info.owner = s;
+            }
+            return info.owner != null ? info : null;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    static boolean showTab(Object frag, String type) {
+        try {
+            Object parent = null;
+            for (Class<?> c = frag.getClass(); c != null && parent == null; c = c.getSuperclass())
+                try {
+                    Field pf = c.getDeclaredField("mParentFragment");
+                    pf.setAccessible(true);
+                    parent = pf.get(frag);
+                } catch (NoSuchFieldException ignored) {}
+            if (parent == null) return false;
+            Object pager = null;
+            java.util.List<?> tabs = null;
+            for (Class<?> c = parent.getClass(); c != null && c != Object.class; c = c.getSuperclass())
+                for (Field f : io.github.somilkhan.instaeclipse2.utils.core.SafeReflect.fields(c)) {
+                    if (Modifier.isStatic(f.getModifiers())) continue;
+                    f.setAccessible(true);
+                    Object v = f.get(parent);
+                    if (v instanceof View vp && pager == null) {
+                        for (Class<?> k = vp.getClass(); k != null; k = k.getSuperclass())
+                            if (k.getName().equals("androidx.viewpager2.widget.ViewPager2")) { pager = vp; break; }
+                    } else if (v instanceof java.util.List<?> l && tabs == null && isTabList(l)) tabs = l;
+                }
+            if (pager == null || tabs == null) return false;
+            for (int i = 0; i < tabs.size(); i++) {
+                String n = ((Enum<?>) tabs.get(i)).name();
+                boolean match = FOLLOWERS.equals(type) ? n.equals("FOLLOWERS") || n.equals("SELF_FOLLOWERS")
+                        : n.equals("FOLLOWING") || n.equals("FOLLOWING_SIMPLIFIED") || n.equals("SELF_FOLLOWING");
+                if (match) {
+                    pager.getClass().getMethod("setCurrentItem", int.class).invoke(pager, i);
+                    return true;
+                }
+            }
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "\u26a0\ufe0f tab: " + t);
+        }
+        return false;
+    }
+
+    private static boolean isTabList(java.util.List<?> l) {
+        boolean tab = false;
+        for (Object o : l) {
+            if (!(o instanceof Enum<?> e)) return false;
+            if (e.name().startsWith("FOLLOW")) tab = true;
+        }
+        return tab;
+    }
+
+    static String idOf(Object user) { return userId(user); }
 
     private static String userId(Object user) {
         for (Field f : user.getClass().getDeclaredFields()) {

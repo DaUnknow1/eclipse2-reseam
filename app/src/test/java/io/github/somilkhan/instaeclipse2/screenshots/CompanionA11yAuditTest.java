@@ -18,7 +18,6 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.GraphicsMode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,7 +34,6 @@ import io.github.somilkhan.instaeclipse2.utils.ui.Contrast;
  * This is a static tree audit; it does not replace device testing.
  */
 @RunWith(RobolectricTestRunner.class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w393dp-h852dp-xxhdpi")
 public class CompanionA11yAuditTest {
     static final int[] TABS = {R.id.nav_home, R.id.nav_features, R.id.nav_logs, R.id.nav_help};
@@ -102,7 +100,7 @@ public class CompanionA11yAuditTest {
             android.view.PixelCopy.request(activity.getWindow(), bmp, r -> result[0] = r, new android.os.Handler(Looper.getMainLooper()));
             shadowOf(Looper.getMainLooper()).idle();
         } catch (Throwable ignored) { }
-        if (result[0] != android.view.PixelCopy.SUCCESS) decor.draw(new android.graphics.Canvas(bmp));
+        if (result[0] != android.view.PixelCopy.SUCCESS || !ScreenshotSupport.hasDetail(bmp)) decor.draw(new android.graphics.Canvas(bmp));
         return bmp;
     }
 

@@ -42,12 +42,12 @@ jobs:
           python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --user -q pyyaml
           python3 tools/registry/generate.py --check --strict
 
-      # Step 2: Set up JDK 17 (also caches Gradle dependencies/wrapper)
-      - name: Set up JDK 17
+      # Step 2: Set up JDK 21 (also caches Gradle dependencies/wrapper; LSPatch patcher jar is Java 21 bytecode)
+      - name: Set up JDK 21
         uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
-          java-version: '17'
+          java-version: '21'
           cache: 'gradle'
 
       # Step 3: Set up Android SDK
@@ -74,6 +74,12 @@ jobs:
       # Step 5: Run unit tests before building
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
+
+      # Assertion messages and captured stdout (e.g. the a11y audit's problem list)
+      # live in the JUnit XML, not the Gradle console; surface them on failure.
+      - name: Show failing test details
+        if: failure()
+        run: python3 .github/scripts/print-test-failures.py
 
       # Record pass/fail/skip counts for the regression baseline, even when tests fail.
       - name: Unit test counts

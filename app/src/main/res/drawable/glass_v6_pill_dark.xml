@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v6 Glass dashboard: dark pill (Backup &amp; restore, Restart Instagram).
+     Solid is the palette's ieSurfaceContainer, resolved against the dark
+     palette variant the v6 layout is inflated with. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/ieSurfaceContainer" />
+    <corners android:radius="@dimen/glass_v6_card_radius" />
+</shape>

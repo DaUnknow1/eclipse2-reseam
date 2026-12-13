@@ -18,6 +18,16 @@ public class IGNetworkInterceptor {
     private static final URI FAKE_URI = URI.create("https://127.0.0.1/404");
     private static final String FAKE_URL = "https://127.0.0.1/404";
 
+    /** Features already reported hooked by this process. The drop hook runs on network threads for
+     *  every request, so {@code FeatureStatusTracker.setHooked} (synchronized sets/maps) must only
+     *  fire on the first matching request per feature, not on each one. */
+    private static final java.util.Set<String> REPORTED_HOOKED =
+            java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
+
+    private static void markHookedOnce(String name) {
+        if (REPORTED_HOOKED.add(name)) FeatureStatusTracker.setHooked(name);
+    }
+
     /**
      * Neutralise a dropped request by redirecting it to a dead local URL. IG 446+/447.0.0.39+ keeps
      * the request URL in MULTIPLE fields on the request object (e.g. a String copy plus two java.net.URI
@@ -148,11 +158,11 @@ public class IGNetworkInterceptor {
                                         // Version-agnostic: getPath() excludes the ?reel=... query, so it
                                         // reads /api/vN/media/seen/ on both old (v2) and new (447: v1) builds.
                                         shouldDrop |= uri.getPath().contains("/media/seen/");
-                                        FeatureStatusTracker.setHooked("GhostStories");
+                                        markHookedOnce("GhostStories");
                                     }
                                     if (FeatureFlags.isGhostLive) {
                                         shouldDrop |= uri.getPath().contains("/heartbeat_and_get_viewer_count/");
-                                        FeatureStatusTracker.setHooked("GhostLive");
+                                        markHookedOnce("GhostLive");
                                     }
                                     // Remove Meta AI (#179): stop Meta AI from replying/loading.
                                     if (FeatureFlags.removeMetaAI) {
@@ -189,19 +199,27 @@ public class IGNetworkInterceptor {
                                                 || uri.getPath().contains("mixed_media/discover/stream/");
                                     }
                                     if (FeatureFlags.disableReelsExceptDM) {
-                                        if (uri.getPath().startsWith("/api/v1/direct_v2/")) {
-                                            return;
+                                        // DM requests stay (they borrow the reels player) but must
+                                        // still pass the other drop rules below, so only skip the
+                                        // reels-feed drops here instead of returning.
+                                        if (!uri.getPath().startsWith("/api/v1/direct_v2/")) {
+                                            shouldDrop |= (uri.getPath().startsWith("/api/v1/clips/") && uri.getQuery() != null
+                                                    && (uri.getQuery().contains("next_media_ids=")
+                                                    || uri.getQuery().contains("max_id=")))
+                                                    || uri.getPath().contains("/clips/discover/")
+                                                    || uri.getPath().contains("/mixed_media/discover/stream/");
                                         }
-                                        shouldDrop |= (uri.getPath().startsWith("/api/v1/clips/") && uri.getQuery() != null
-                                                && (uri.getQuery().contains("next_media_ids=")
-                                                || uri.getQuery().contains("max_id=")))
-                                                || uri.getPath().contains("/clips/discover/")
-                                                || uri.getPath().contains("/mixed_media/discover/stream/");
                                     }
                                     if (FeatureFlags.disableExplore) {
                                         shouldDrop |= uri.getPath().contains("/discover/topical_explore")
                                                 || uri.getPath().contains("/discover/topical_explore_stream")
                                                 || (host != null && host.contains("i.instagram.com") && uri.getPath().contains("/api/v1/fbsearch/top_serp/"));
+                                    }
+                                    // Suggested accounts under the DM inbox: the inbox's
+                                    // "empty state" unit carries them; the chat list is unaffected.
+                                    if (FeatureFlags.hideDmSuggestions) {
+                                        shouldDrop |= uri.getPath().contains("/dynamic_onboarding/get_direct_empty_state/");
+                                        markHookedOnce("HideDmSuggestions");
                                     }
                                     if (FeatureFlags.disableComments) {
                                         shouldDrop |= uri.getPath().contains("/api/v1/media/") && uri.getPath().contains("comments/");
@@ -233,7 +251,7 @@ public class IGNetworkInterceptor {
                                                 || p.contains("/banyan/banyan/")
                                                 || p.endsWith("/last_active/")
                                                 || p.contains("/presence/");
-                                        FeatureStatusTracker.setHooked("SpoofLastSeen");
+                                        markHookedOnce("SpoofLastSeen");
                                     }
                                     // NOTE: Disable Repost is handled at the UI/action level in
                                     // mods.ui.DisableRepostHook — NOT here. Dropping the repost network
@@ -242,7 +260,7 @@ public class IGNetworkInterceptor {
                                     if (FeatureFlags.disableDiscoverPeople) {
                                         shouldDrop |= uri.getPath().contains("/discover/ayml/");
                                         shouldDrop |= uri.getPath().contains("discover/chaining/");
-                                        FeatureStatusTracker.setHooked("DisableDiscoverPeople");
+                                        markHookedOnce("DisableDiscoverPeople");
                                     }
 
                                     if (shouldDrop) {
@@ -251,7 +269,7 @@ public class IGNetworkInterceptor {
 
                                     // Follow status
                                     if (FeatureFlags.showFollowerToast || FeatureFlags.profileFollowsYouLabel) {
-                                        FeatureStatusTracker.setHooked("FollowerToast");
+                                        markHookedOnce("FollowerToast");
                                         FollowStatusHook.handleRequest(uri, param.args);
                                     }
                                 }
@@ -262,6 +280,14 @@ public class IGNetworkInterceptor {
                         };
                 XposedHelpers.findAndHookMethod("com.instagram.api.tigon.TigonServiceLayer", classLoader, "startRequest",
                         random_param_1, random_param_2, random_param_3, dropHook);
+                // The drop hook attached successfully (a lookup failure throws above): report the
+                // features it serves, gated by the same flags the hook body checks. The body's
+                // markHookedOnce calls stay as the once-per-process guard for later requests.
+                if (FeatureFlags.isGhostLive) FeatureStatusTracker.setHooked("GhostLive");
+                if (FeatureFlags.hideDmSuggestions) FeatureStatusTracker.setHooked("HideDmSuggestions");
+                if (FeatureFlags.spoofLastSeen) FeatureStatusTracker.setHooked("SpoofLastSeen");
+                if (FeatureFlags.disableDiscoverPeople) FeatureStatusTracker.setHooked("DisableDiscoverPeople");
+                if (FeatureFlags.showFollowerToast || FeatureFlags.profileFollowsYouLabel) FeatureStatusTracker.setHooked("FollowerToast");
                 hookChainEntry(classLoader, random_param_1, random_param_2, random_param_3, dropHook);
             } else {
                 ModuleLog.line("(InstaEclipse | Interceptor): Could not resolve required classes or fields.");

@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.devops;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -126,7 +126,7 @@ public class DevOptionsUnlockHook {
             if (!found) {
                 ModuleLog.line("(InstaEclipse | DevOptionsEnable): ⚠️ Tier 2 failed. Discovery Tier 3 (Config ID)...");
                 for (long configId : IS_EMPLOYEE_CONFIG_IDS) {
-                    List<MethodData> idMethods = DexQuery.findMethod(bridge, "q_b760f10837642aa0", FindMethod.create()
+                    List<MethodData> idMethods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                             .matcher(MethodMatcher.create()
                                     .usingNumbers(configId)
                                     .returnType("boolean")
@@ -147,7 +147,7 @@ public class DevOptionsUnlockHook {
             // Final Debug Trace: If all tiers fail, log where the string is used ANYWHERE
             if (!found) {
                 ModuleLog.line("(InstaEclipse | DevOptionsEnable): ❌ Tier 3 failed. Debugging global references...");
-                List<MethodData> debugMethods = DexQuery.findMethod(bridge, "q_38936e558be81f2f", FindMethod.create()
+                List<MethodData> debugMethods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings("is_employee")));
                 for (MethodData m : debugMethods) {
                     ModuleLog.line("(InstaEclipse | DevOptionsDebug): String 'is_employee' found in: " + m.getClassName() + "." + m.getName());
@@ -177,7 +177,7 @@ public class DevOptionsUnlockHook {
      */
     private MethodData resolveEmployeeGateStructurally(DexKitBridge bridge) {
         try {
-            List<MethodData> getters = DexQuery.findMethod(bridge, "q_0ede0ea4a599b976", FindMethod.create()
+            List<MethodData> getters = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .declaredClass(MOBILECONFIG_GETTER_CLASS)
                             .returnType("boolean")
@@ -189,7 +189,7 @@ public class DevOptionsUnlockHook {
                 getterInvoke.add(MethodMatcher.create(getter.getDescriptor()));
             }
 
-            List<MethodData> candidates = DexQuery.findMethod(bridge, "q_0b2d0cbf32d8708d", FindMethod.create()
+            List<MethodData> candidates = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .returnType("boolean")
                             .paramTypes(USER_SESSION_CLASS)
@@ -227,7 +227,7 @@ public class DevOptionsUnlockHook {
                 io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 if (!FeatureFlags.isDevEnabled) return;
                 if (EmployeeConfigOverride.beginCapture()) return; // let it run; forced in after
-                param.setResult(true);
+                if (!param.hasThrowable()) param.setResult(true);
                 recordEnabledGate();
             }
 
@@ -235,6 +235,7 @@ public class DevOptionsUnlockHook {
             protected void afterHookedMethod(MethodHookParam param) {
                 if (!FeatureFlags.isDevEnabled) return;
                 EmployeeConfigOverride.endCapture();
+                if (param.hasThrowable()) return;
                 if (!Boolean.TRUE.equals(param.getResult())) param.setResult(true);
                 recordEnabledGate();
             }
@@ -305,7 +306,7 @@ public class DevOptionsUnlockHook {
 
     private void hookAllBooleanMethodsInClass(DexKitBridge bridge, String className) {
         try {
-            List<MethodData> methods = DexQuery.findMethod(bridge, "q_d8da26b171ba5671", FindMethod.create()
+            List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create().declaredClass(className))
             );
 

@@ -6,7 +6,6 @@
     <string name="ie_view_deleted_for_chat">عرض الرسائل المحذوفة لهذه المحادثة</string>
     <string name="ie_show_hide_button">إظهار زر إخفاء المحادثة</string>
     <string name="ie_show_deleted_button">إظهار زر الرسائل المحذوفة</string>
-    <string name="ie_chat_gesture_hint">اضغط مطولًا على عنوان المحادثة، ثم اختر إخفاء هذه المحادثة. إذا لم تتوفر هذه الإيماءة، فعّل خيار إظهار زر إخفاء المحادثة وارجع إلى المحادثة. يعمل خيار إجراءات المحادثة الحالية فقط عندما تبقى المحادثة مفتوحة خلف هذه الإعدادات. الزران في رأس المحادثة معطّلان افتراضيًا ويمكن التحكم في كل منهما بشكل مستقل. يقتصر الإخفاء على قوائم صندوق الوارد المدعومة؛ قد تظل المحادثات ظاهرة في البحث والإشعارات واقتراحات المشاركة وعند فتحها مباشرة.</string>
     <string name="ie_downloader_use_original">استخدام طريقة الاختيار الأصلية للتنزيل</string>
     <string name="ie_downloader_original">الأصلي</string>
     <string name="ie_downloader_custom">المخصص</string>

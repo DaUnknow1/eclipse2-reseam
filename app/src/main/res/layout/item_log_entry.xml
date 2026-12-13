@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One log entry: level pill (blob dot + label, tinted by LoggingFragment) followed by the
+     monospace message. In Material mode the adapter gives the row a surfaceContainerLow card
+     fill with small margins; in Glass mode the row stays flush like the old console lines. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/log_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="top"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/space_10"
+    android:paddingTop="@dimen/space_6"
+    android:paddingEnd="@dimen/space_12"
+    android:paddingBottom="@dimen/space_6">
+
+    <LinearLayout
+        android:id="@+id/log_level_pill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_1"
+        android:gravity="start|center_vertical"
+        android:minWidth="72dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_8"
+        android:paddingTop="@dimen/space_4"
+        android:paddingEnd="@dimen/space_8"
+        android:paddingBottom="@dimen/space_4">
+
+        <ImageView
+            android:id="@+id/log_level_dot"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_blob" />
+
+        <TextView
+            android:id="@+id/log_level_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_6"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.06"
+            android:maxLines="1"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/log_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_10"
+        android:layout_weight="1"
+        android:fontFamily="monospace"
+        android:lineSpacingMultiplier="1.15"
+        android:textAlignment="textStart"
+        android:textDirection="ltr"
+        android:textSize="12sp" />
+</LinearLayout>

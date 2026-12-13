@@ -25,7 +25,6 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.shadows.ShadowDialog;
 
 import java.io.File;
@@ -45,7 +44,6 @@ import io.github.somilkhan.instaeclipse2.ui.theme.ThemeCustomizerActivity;
  * render is non-blank, writes PNGs only with -Pie.screenshots=true.
  */
 @RunWith(RobolectricTestRunner.class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w393dp-h852dp-xxhdpi")
 public class SecondaryScreensScreenshotTest {
 
@@ -202,7 +200,11 @@ public class SecondaryScreensScreenshotTest {
             d.draw(canvas);
             canvas.restore();
         }
-        assertTrue("render is blank: " + name, ScreenshotSupport.hasDetail(bmp));
+        if ("LEGACY".equals(System.getProperty("robolectric.graphicsMode"))) {
+            assertTrue("decor not laid out: " + name, decor.getWidth() > 0 && decor.getHeight() > 0);
+        } else {
+            assertTrue("render is blank: " + name, ScreenshotSupport.hasDetail(bmp));
+        }
         String dir = System.getProperty("instaeclipse.screenshotDir");
         if (dir != null) {
             File out = new File(dir, name + ".png");

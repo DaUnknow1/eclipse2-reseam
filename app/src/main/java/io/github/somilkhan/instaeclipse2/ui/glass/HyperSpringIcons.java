@@ -68,7 +68,7 @@ final class HyperSpringIcons extends Drawable {
 
     boolean isAnimating(long now) {
         if (playStart < 0L) return false;
-        float scale = ValueAnimator.getDurationScale();
+        float scale = Motion.durationScale();
         long elapsed = now - playStart;
         if (elapsed >= GESTURE_MS * (scale > 0f ? scale : 1f)) {
             playStart = -1L;
@@ -86,7 +86,7 @@ final class HyperSpringIcons extends Drawable {
 
     private float gestureTime() {
         if (playStart < 0L) return -1f;
-        float scale = ValueAnimator.getDurationScale();
+        float scale = Motion.durationScale();
         float t = (AnimationUtils.currentAnimationTimeMillis() - playStart) / (scale > 0f ? scale : 1f);
         if (t >= GESTURE_MS) {
             playStart = -1L;

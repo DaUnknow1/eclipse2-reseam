@@ -1,55 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="ToolbarTitleTextAppearance" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="android:textSize">17sp</item>
-        <item name="android:fontFamily">sans-serif</item>
-        <item name="fontFamily">sans-serif</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-    <style name="ShapeAppearance.App.Circle" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
-    </style>
-    <style name="SpinnerPopup" parent="Theme.AppCompat.Light">
-        <item name="android:textAppearance">@style/SpinnerTextAppearance</item>
-        <item name="android:background">@color/ie_glass_fill</item>
-    </style>
-    <style name="SpinnerTextAppearance" parent="TextAppearance.AppCompat.Body1">
-        <item name="android:autoSizeTextType">uniform</item>
-        <item name="android:autoSizeMinTextSize">10sp</item>
-        <item name="android:autoSizeMaxTextSize">16sp</item>
-        <item name="android:autoSizeStepGranularity">1sp</item>
-        <item name="android:fontFamily">sans-serif</item>
-        <item name="fontFamily">sans-serif</item>
-        <item name="android:textColor">@color/ie_on_surface</item>
-    </style>
 
     <!-- Compact grouped rows retain their existing layout/style contracts. -->
-    <style name="MenuRow">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">56dp</item>
-        <item name="android:padding">16dp</item>
-        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
-        <item name="android:background">?attr/selectableItemBackground</item>
-        <item name="android:clickable">true</item>
-        <item name="android:focusable">true</item>
-    </style>
-    <style name="MenuDivider">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">1dp</item>
-        <item name="android:background">@color/ie_separator</item>
-    </style>
-    <style name="SubmenuCard">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="cardBackgroundColor">@color/ie_glass_fill</item>
-        <item name="cardCornerRadius">18dp</item>
-        <item name="cardElevation">0dp</item>
-        <item name="strokeColor">@color/ie_glass_outline</item>
-        <item name="strokeWidth">1dp</item>
-    </style>
 
     <!-- SettingsActivity.label(): 11.5sp medium, uppercase, 0.14em tracking. -->
     <style name="IeSectionLabel" parent="TextAppearance.IE.Footnote">
@@ -65,14 +17,7 @@
     <style name="IeHairline">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
-        <item name="android:background">@color/ie_separator</item>
-    </style>
-    <style name="SubmenuSwitch">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">56dp</item>
-        <item name="android:padding">16dp</item>
-        <item name="android:textAppearance">?attr/textAppearanceTitleMedium</item>
+        <item name="android:background">?attr/ieSeparator</item>
     </style>
 
     <!-- Native sans-serif matches the reference; no new font dependency/assets. -->
@@ -176,14 +121,6 @@
         <item name="android:textFontWeight">400</item>
         <item name="android:letterSpacing">0</item>
     </style>
-    <style name="TextAppearance.IE.Callout" parent="TextAppearance.Material3.BodyLarge">
-        <item name="android:textSize">15sp</item>
-        <item name="lineHeight">21sp</item>
-        <item name="android:fontFamily">sans-serif</item>
-        <item name="fontFamily">sans-serif</item>
-        <item name="android:textFontWeight">400</item>
-        <item name="android:letterSpacing">0</item>
-    </style>
     <style name="TextAppearance.IE.Subhead" parent="TextAppearance.Material3.BodyMedium">
         <item name="android:textSize">12.5sp</item>
         <item name="lineHeight">17sp</item>
@@ -271,6 +208,11 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">18dp</item>
     </style>
+    <style name="ShapeAppearance.IE.Dialog.Glass" parent="ShapeAppearance.IE.Dialog">
+        <item name="cornerSize">24dp</item>
+        <item name="strokeColor">?attr/ieGlassRim</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
     <style name="ShapeAppearance.IE.Full" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
@@ -279,7 +221,7 @@
     <!-- GlassCardView already draws its own 0.75dp hairline from ie_glass_outline;
          leave Material stroke off to avoid drawing the fine edge twice. -->
     <style name="Widget.IE.Card" parent="Widget.Material3.CardView.Filled">
-        <item name="cardBackgroundColor">@color/ie_glass_fill</item>
+        <item name="cardBackgroundColor">?attr/ieGlassFill</item>
         <item name="cardCornerRadius">18dp</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeWidth">0dp</item>
@@ -297,7 +239,7 @@
         <item name="backgroundTint">@color/ie_tonal_button_bg</item>
         <item name="android:textColor">@color/ie_tonal_button_fg</item>
         <item name="iconTint">@color/ie_tonal_button_fg</item>
-        <item name="strokeColor">@color/ie_glass_outline</item>
+        <item name="strokeColor">?attr/ieGlassOutline</item>
         <item name="strokeWidth">1dp</item>
     </style>
     <style name="Widget.IE.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
@@ -306,7 +248,7 @@
         <item name="shapeAppearance">@style/ShapeAppearance.IE.Full</item>
         <item name="android:textColor">?attr/colorOnSurface</item>
         <item name="iconTint">?attr/colorOnSurface</item>
-        <item name="strokeColor">@color/ie_separator</item>
+        <item name="strokeColor">?attr/ieSeparator</item>
     </style>
     <style name="Widget.IE.Button.Text" parent="Widget.Material3.Button.TextButton">
         <item name="android:minHeight">48dp</item>
@@ -319,52 +261,18 @@
         <item name="shapeAppearance">@style/ShapeAppearance.IE.Full</item>
     </style>
     <!-- Neutral capsule secondary action; only primary/selected controls are coral. -->
-    <style name="Widget.IE.Button.Capsule" parent="Widget.Material3.Button.TonalButton">
-        <!-- A10: 48dp minimum touch target -->
-        <item name="android:minHeight">48dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="android:paddingStart">8dp</item>
-        <item name="android:paddingEnd">10dp</item>
-        <item name="android:maxLines">1</item>
-        <item name="autoSizeTextType">uniform</item>
-        <item name="autoSizeMinTextSize">11sp</item>
-        <item name="autoSizeMaxTextSize">15sp</item>
-        <item name="android:textAppearance">@style/TextAppearance.IE.Subhead.Emphasized</item>
-        <item name="android:textColor">@color/ie_capsule_fg</item>
-        <item name="backgroundTint">@color/ie_fill_capsule</item>
-        <item name="iconTint">@color/ie_capsule_fg</item>
-        <item name="iconSize">17dp</item>
-        <item name="iconPadding">6dp</item>
-        <item name="iconGravity">textStart</item>
-        <item name="elevation">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
-        <item name="rippleColor">@color/ie_ripple</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.IE.Full</item>
-    </style>
     <style name="Widget.IE.CheckBox" parent="Widget.Material3.CompoundButton.CheckBox">
         <item name="buttonTint">@color/ie_checkbox_tint</item>
-    </style>
-    <style name="Widget.IE.Button.PlainIcon" parent="Widget.Material3.Button.IconButton">
-        <!-- A10: 48dp minimum touch target -->
-        <item name="android:minWidth">48dp</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
-        <item name="iconTint">?attr/colorPrimary</item>
-        <item name="iconSize">20dp</item>
-        <item name="rippleColor">@color/ie_ripple</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.IE.Full</item>
     </style>
     <style name="Widget.IE.Button.GlassIcon" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
         <item name="android:minWidth">48dp</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:insetTop">4dp</item>
         <item name="android:insetBottom">4dp</item>
-        <item name="backgroundTint">@color/ie_glass_fill_raised</item>
+        <item name="backgroundTint">?attr/ieGlassFillRaised</item>
         <item name="iconTint">?attr/colorOnSurface</item>
         <item name="iconSize">20dp</item>
-        <item name="strokeColor">@color/ie_glass_outline</item>
+        <item name="strokeColor">?attr/ieGlassOutline</item>
         <item name="strokeWidth">1dp</item>
         <item name="shapeAppearance">@style/ShapeAppearance.IE.Full</item>
     </style>
@@ -372,7 +280,7 @@
         <item name="chipBackgroundColor">@color/ie_chip_bg</item>
         <item name="android:textColor">@color/ie_chip_fg</item>
         <item name="checkedIconTint">@color/ie_chip_fg</item>
-        <item name="chipStrokeColor">@color/ie_glass_outline</item>
+        <item name="chipStrokeColor">?attr/ieGlassOutline</item>
         <item name="chipStrokeWidth">1dp</item>
         <item name="chipMinHeight">36dp</item>
         <item name="android:textAppearance">@style/TextAppearance.IE.Subhead.Emphasized</item>
@@ -400,4 +308,6 @@
         <item name="trackTint">@color/ie_switch_track_tint</item>
         <item name="trackDecorationTint">@android:color/transparent</item>
     </style>
+
+    <!-- Material navigation labels: 11sp, semibold when active (M3 Expressive spec). -->
 </resources>

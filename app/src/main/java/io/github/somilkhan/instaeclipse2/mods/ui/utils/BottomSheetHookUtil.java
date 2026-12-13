@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ui.utils;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -32,8 +32,7 @@ public class BottomSheetHookUtil {
         }
 
         try {
-            List<MethodData> methods = DexQuery.findMethod(bridge, "q_06e81577e242be80", 
-                    FindMethod.create()
+            List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                             .matcher(MethodMatcher.create().usingStrings("BottomSheetConstants"))
             );
 
@@ -72,7 +71,14 @@ public class BottomSheetHookUtil {
         // onCreate and onResume hooks are responsible for all UI setup and ghost emoji
         // updates. This hook exists only to locate the method; its body is intentionally
         // empty to avoid any per-call overhead.
-        XposedBridge.hookMethod(reflectMethod, new XC_MethodHook() { });
+        try {
+            XposedBridge.hookMethod(reflectMethod, new XC_MethodHook() { });
+        } catch (Throwable t) {
+            // Never let a failed hook install kill the host process (this runs
+            // on the background InstaEclipse-Init thread during startup).
+            ModuleLog.line("(InstaEclipse | BottomSheet): ❌ Hook failed: " + t);
+            return;
+        }
         ModuleLog.line("(InstaEclipse | BottomSheet): ✅ Hooked: " + reflectMethod.getDeclaringClass().getName() + "." + reflectMethod.getName());
     }
 }

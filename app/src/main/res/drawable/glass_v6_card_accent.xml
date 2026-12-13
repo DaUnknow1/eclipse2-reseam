@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v6 Glass dashboard: Updates card. Solid is the palette's iePrimary
+     (the accent — amber/gold on the Amber palette, coral on Eclipse),
+     resolved against the dark palette variant the v6 layout is inflated
+     with. The picture's yellow is one palette's rendering, not a fixed hex. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/iePrimary" />
+    <corners android:radius="@dimen/glass_v6_card_radius" />
+</shape>

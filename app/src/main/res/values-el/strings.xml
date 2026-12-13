@@ -6,47 +6,27 @@
     <string name="home">Αρχική</string>
     <string name="features">Λειτουργίες</string>
     <string name="help">Βοήθεια</string>
-    <string name="instagram_version">Έκδοση</string>
 
     <!-- home -->
     <string name="back">Πίσω</string>
     <string name="apply_changes">Εφαρμογή Αλλαγών</string>
     <string name="multiple_versions_detected">⚠️ Εντοπίστηκαν πολλαπλές εκδόσεις</string>
-    <string name="module_disabled">Το Module δεν είναι ενεργό. Παρακαλούμε ενεργοποιήστε το.</string>
-    <string name="module_status">Κατάσταση Module:</string>
-    <string name="module_status_disabled">Κατάσταση Module: Ανενεργό</string>
-    <string name="request_enable_module">Παρακαλούμε ενεργοποιήστε το Module στο Xposed Installer.</string>
-    <string name="module_status_enabled_no_root">Κατάσταση Module: Ενεργό (Χωρίς Πρόσβαση Root)</string>
-    <string name="request_enable_root">Η πρόσβαση Root είναι απαραίτητη για την αυτόματη επανεκκίνηση. Απαιτείται χειροκίνητη επανεκκίνηση.</string>
-    <string name="module_status_enabled">Κατάσταση Module: Ενεργό</string>
-    <string name="module_active">Το module είναι ενεργό και λειτουργεί.</string>
     <string name="checking_instagram">Γίνεται έλεγχος του Instagram</string>
     <string name="installed_instagram_version">Το Instagram είναι εγκατεστημένο</string>
     <string name="not_installed_instagram">Το Instagram δεν είναι εγκατεστημένο</string>
-    <string name="error_instagram">Σφάλμα ελέγχου κατάστασης του Instagram</string>
-    <string name="launch_instagram">Άνοιγμα του Instagram</string>
-    <string name="download_apk">Λήψη APK</string>
     <string name="how_to_use">Οδηγίες χρήσης</string>
     <string name="usage_instructions">Πατήστε παρατεταμένα το κουμπί αναζήτησης</string>
     <string name="contributors">Συνεισφέροντες</string>
     <string name="special_thanks">Θερμές ευχαριστίες</string>
 
     <!-- Don't translate! -->
-    <string name="instagram_logo" translatable="false">Instagram Logo</string>
-    <string name="instagram_info" translatable="false">instagram_info</string>
+    <string name="instagram_info">Λεπτομέρειες κατάστασης Instagram</string>
 
     <!-- help -->
-    <string name="help_amp_troubleshooting">Βοήθεια &amp; Υποστήριξη</string>
-    <string name="find_updates_and_documentation">Βρείτε ενημερώσεις και οδηγίες.</string>
     <string name="go_to_github">Μετάβαση στο GitHub</string>
-    <string name="find_support">Βρείτε υποστήριξη.</string>
     <string name="go_to_telegram">Μετάβαση στο Telegram</string>
-    <string name="instaeclipse_telegram_group" translatable="false">InstaEclipse Telegram Group</string>
 
     <!-- Don't translate! -->
-    <string name="instaeclipse_github" translatable="false">InstaEclipse GitHub</string>
-    <string name="github">GitHub</string>
-    <string name="telegram">Telegram</string>
 
     <!-- faq -->
     <string name="frequently_asked_questions">Συχνές ερωτήσεις</string>
@@ -61,8 +41,6 @@
     <string name="module_not_working_title">Το Module εξακολουθεί να μην λειτουργεί;</string>
 
     <!-- features fragment section headers -->
-    <string name="feat_categories">Κατηγορίες:</string>
-    <string name="feat_tools">Εργαλεία:</string>
     <string name="feat_features">Λειτουργίες:</string>
     <string name="feat_config">Ρυθμίσεις:</string>
     <string name="feat_options">Επιλογές:</string>
@@ -74,55 +52,21 @@
     <string name="feat_downloader_reset_folder">Επαναφορά Φακέλου Λήψεων</string>
 
     <!-- features -->
-    <string name="developer_options">Επιλογές Προγραμματιστών</string>
-    <string name="ghost_mode">Αόρατη Λειτουργία</string>
-    <string name="distraction_free">Αφαίρεση Περισπασμών</string>
-    <string name="remove_ads">Αφαίρεση Διαφημίσεων</string>
-    <string name="remove_analytics">Αφαίρεση Αναλυτικών Στοιχείων</string>
-    <string name="enable_disable_all">Ενεργοποίηση/Απενεργοποίηση Όλων</string>
 
     <!-- Don't translate! -->
-    <string name="hint" translatable="false">Hint</string>
 
     <!-- ghost -->
-    <string name="ghost_mode_options">Ρυθμίσεις Αόρατης Λειτουργίας</string>
-    <string name="typing">Πληκτρολόγηση</string>
     <string name="story">Ιστορία</string>
-    <string name="view_once">Προβολή μία φορά</string>
     <string name="live">Ζωντανή Παρακολούθηση</string>
-    <string name="direct_messages">Μηνύματα</string>
-    <string name="disable_typing">Πληκτρολόγηση</string>
-    <string name="screen_shot">Στιγμιότυπο Οθόνης</string>
 
     <!-- developer_options -->
-    <string name="developer_options_guide">Οδηγός Επιλογών Προγραμματιστών</string>
-    <string name="dev_options_version_req">Χρησιμοποιήστε το σε εκδόσεις Beta/Alpha μόνο!</string>
-    <string name="dev_options_req">Βεβαιωθείτε πως έχετε συνδεθεί πρώτα!</string>
-    <string name="dev_options_1">1. Ανοίξτε το Instagram και πατήστε παρατεταμένα το κουμπί της αρχικής σελίδας.</string>
-    <string name="dev_options_2">2. Μεταβείτε στο Developer Options > MetaConfig Settings &amp; Overrides.</string>
-    <string name="dev_options_3">3. Κάντε αναζήτηση για \'Employee\' και ενεργοποιήστε τις ακόλουθες επιλογές:</string>
-    <string name="dev_options_4">4. Τέλος, απενεργοποιήστε τις Επιλογές Προγραμματιστών από το module για την αποφυγή προβλημάτων.</string>
 
     <!-- Don't translate! -->
     <string name="is_employee" translatable="false">• is employee</string>
-    <string name="is_employee_or_test_user" translatable="false">• is employee or test user</string>
-    <string name="employee_options" translatable="false">• employee options</string>
 
     <!-- distraction free -->
-    <string name="distraction_free_options">Ρυθμίσεις Αφαίρεσης Περισπασμών</string>
-    <string name="disable_stories">Απενεργοποίηση Ιστοριών</string>
-    <string name="disable_feed">Απενεργοποίηση Ροής Δημοσιεύσεων</string>
-    <string name="disable_reels">Απενεργοποίηση των Reels</string>
-    <string name="disable_explore">Απενεργοποίηση Εξερεύνησης</string>
-    <string name="disable_comments">Απενεργοποίηση Σχολίων</string>
 
     <!-- Miscellaneous -->
-    <string name="misc">Διάφορα</string>
-    <string name="miscellaneous_options">Διάφορες Ρυθμίσεις</string>
-    <string name="story_flipping">Απενεργοποίηση Εναλλαγής Ιστοριών</string>
-    <string name="video_autoplay">Απενεργοποίηση Αυτόματης Αναπαραγωγής Βίντεο</string>
-    <string name="follower_toast">Εμφάνιση μηνύματος ακόλουθου</string>
-    <string name="hooked_methods_toast">Εμφάνιση μηνύματος ενεργοποιημένων λειτουργιών</string>
 
     <!-- contributor card -->
     <string name="contributor_name">Όνομα Συνεισφέροντα</string>
@@ -143,10 +87,8 @@
     <!-- Main menu items -->
     <string name="ig_dialog_menu_dev_options">Επιλογές Προγραμματιστών</string>
     <string name="ig_dialog_menu_ghost_settings">Ρυθμίσεις Αόρατης Λειτουργίας</string>
-    <string name="ig_dialog_menu_ad_analytics">Αποκλεισμός Διαφημίσεων/Αναλυτικών</string>
     <string name="ig_dialog_menu_clean_feed">Καθαρό Feed</string>
     <string name="ig_dialog_menu_distraction_free">Instagram Χωρίς Περισπασμούς</string>
-    <string name="ig_dialog_menu_misc">Διάφορες Λειτουργίες</string>
     <string name="ig_dialog_menu_downloader">Λήψη</string>
     <string name="ig_dialog_menu_backup_restore">Δημιουργία Αντιγράφου &amp; Επαναφορά</string>
     <string name="ig_dialog_menu_about">Σχετικά</string>
@@ -155,10 +97,7 @@
     <!-- Section titles -->
     <string name="ig_dialog_section_dev_options">Επιλογές Προγραμματιστών</string>
     <string name="ig_dialog_section_ghost_mode">Αόρατη Λειτουργία</string>
-    <string name="ig_dialog_section_ad_analytics">Αποκλεισμός Διαφημίσεων/Αναλυτικών</string>
-    <string name="ig_dialog_section_clean_feed">Καθαρό Feed</string>
     <string name="ig_dialog_section_distraction_free">Instagram Χωρίς Περισπασμούς</string>
-    <string name="ig_dialog_section_misc">Διάφορα</string>
     <string name="ig_dialog_section_downloader">Λήψη</string>
     <string name="ig_dialog_section_downloader_settings">Ρυθμίσεις Λήψης</string>
     <string name="ig_dialog_section_backup_restore">Δημιουργία Αντιγράφου &amp; Επαναφορά</string>
@@ -301,7 +240,6 @@
     <string name="ig_toast_comment_copied">✅ Αντιγράφηκε στο πρόχειρο!</string>
 
     <!-- Downloader options -->
-    <string name="ig_dialog_downloader_settings">Ρυθμίσεις Λήψης</string>
     <string name="ig_dialog_downloader_posts">Λήψη Δημοσιεύσεων</string>
     <string name="ig_dialog_downloader_stories">Λήψη Ιστοριών</string>
     <string name="ig_dialog_downloader_reels">Λήψη Reels</string>
@@ -318,8 +256,6 @@
 
     <!-- About -->
     <string name="ig_dialog_about_created_by" translatable="false">Maintained by @somilkhan · Original by @reso7200</string>
-    <string name="ig_dialog_about_github">GitHub</string>
-    <string name="ig_dialog_about_telegram">Telegram</string>
 
     <!-- Restart -->
     <string name="ig_dialog_restart_message">⚠️ Εκκαθάριση cache εφαρμογής και επανεκκίνηση;</string>
@@ -349,7 +285,6 @@
     <string name="ig_toast_restore_failed">Αποτυχία επαναφοράς: %1$s</string>
 
     <!-- Toast: Download folder -->
-    <string name="ig_toast_download_folder_set">Φάκελος λήψεων: %1$s</string>
     <string name="ig_toast_download_folder_updated">Ο φάκελος λήψεων ενημερώθηκε!</string>
     <string name="ig_toast_download_folder_reset">Ο φάκελος λήψεων επαναφέρθηκε στην προεπιλογή</string>
 
@@ -413,7 +348,6 @@
     <string name="ig_update_message">Μια νέα έκδοση (%1$s) είναι διαθέσιμη. Θέλετε να ενημερώσετε τώρα;</string>
     <string name="ig_update_button">Ενημέρωση</string>
     <string name="ig_update_later">Αργότερα</string>
-    <string name="ig_update_error_message">Αποτυχία ελέγχου ενημερώσεων. Δοκιμάστε ξανά αργότερα.</string>
     <!-- Custom Theme -->
     <string name="ig_dialog_menu_theme">Προσαρμοσμένο Θέμα</string>
     <string name="theme_title">Προσαρμοσμένο Θέμα</string>
@@ -421,8 +355,6 @@
     <string name="theme_customize">Προσαρμογή Θέματος…</string>
     <string name="theme_section_presets">Προεπιλογές</string>
     <string name="theme_section_custom">Προσαρμοσμένα Χρώματα</string>
-    <string name="theme_collapse_section">Σύμπτυξη ενότητας</string>
-    <string name="theme_expand_section">Ανάπτυξη ενότητας</string>
     <string name="theme_reset_custom">Επαναφορά στα Προεπιλεγμένα</string>
     <string name="theme_saved">Το θέμα αποθηκεύτηκε</string>
     <string name="theme_pick_color">Επιλέξτε χρώμα</string>
@@ -451,20 +383,10 @@
     <string name="feat_group_tools">Εργαλεία</string>
     <string name="ig_dialog_subtitle">Πατήστε μια ενότητα για ρύθμιση</string>
     <string name="ig_dialog_menu_location">Τοποθεσία</string>
-    <string name="ig_dialog_menu_quality">Ποιότητα Βίντεο</string>
     <string name="logging">Καταγραφές</string>
-    <string name="logging_clear">Εκκαθάριση</string>
     <string name="logging_copy">Αντιγραφή</string>
-    <string name="logging_copied">Αντιγράφηκε στο πρόχειρο</string>
-    <string name="logging_companion">Eclipse 2</string>
-    <string name="logging_instagram">Instagram</string>
     <string name="logging_instagram_timeout">Το Instagram δεν απάντησε έγκαιρα. Εμφανίζονται μόνο οι καταγραφές του Eclipse 2.</string>
-    <string name="logging_no_target">Εγκαταστήστε πρώτα μια υποστηριζόμενη εφαρμογή Instagram.</string>
-    <string name="logging_empty_reply">(κενή προσωρινή μνήμη - ανοίξτε το Instagram με ενεργοποιημένο το module)</string>
-    <string name="logging_placeholder">Δεν έχουν φορτωθεί ακόμη καταγραφές.</string>
-    <string name="logging_lines_format">%1$d γραμμές</string>
     <string name="ig_dialog_section_location">Τοποθεσία</string>
-    <string name="ig_dialog_section_quality">Ποιότητα Βίντεο</string>
     <string name="ig_dialog_quality_force_reels">Επιβολή Ποιότητας Reels</string>
     <string name="ig_dialog_quality_auto">Αυτόματη</string>
     <string name="ig_dialog_quality_360">360p</string>
@@ -479,8 +401,6 @@
     <string name="ig_dialog_location_spoof_enable">Πλαστογράφηση Τοποθεσίας GPS</string>
     <string name="ig_dialog_location_pick">Επιλογή Τοποθεσίας στον Χάρτη</string>
     <string name="ig_dialog_location_unset">Δεν έχει οριστεί τοποθεσία</string>
-    <string name="ig_dialog_location_current">Τρέχουσα: %1$.4f, %2$.4f</string>
-    <string name="loc_picker_title">Επιλογή Τοποθεσίας</string>
     <string name="loc_picker_search_hint">Αναζήτηση πόλης, διεύθυνσης ή τοποθεσίας</string>
     <string name="loc_picker_use">Χρήση αυτής της Τοποθεσίας</string>
     <string name="loc_picker_search_failed">Η τοποθεσία δεν βρέθηκε</string>
@@ -519,7 +439,6 @@
     <string name="ig_download_choice_title">Λήψη</string>
     <string name="ig_download_choice_video">Βίντεο</string>
     <string name="ig_download_choice_audio">Μόνο ήχος (.m4a)</string>
-    <string name="ig_download_choice_save">Αποθήκευση στη συσκευή</string>
     <string name="ig_download_choice_copy_image">Αντιγραφή εικόνας</string>
     <string name="ig_dialog_downloader_offer_copy_image">Προσθήκη Αντιγραφής Εικόνας στο Μενού Δημοσίευσης</string>
     <string name="ig_toast_copy_image_video">Αυτή η διαφάνεια είναι βίντεο — τίποτα για αντιγραφή</string>
@@ -532,8 +451,6 @@
     <string name="ig_hide_chats_empty">Δεν υπάρχουν κρυμμένες συνομιλίες. Ανοίξτε μια συνομιλία και πατήστε το κουμπί με το διαγραμμένο μάτι για να την κρύψετε.</string>
     <string name="ig_hide_chats_unhide">Επανεμφάνιση</string>
     <string name="ig_hide_chats_hint">Για να κρύψετε μια συνομιλία, ανοίξτε την και πατήστε το κουμπί με το διαγραμμένο μάτι στην κεφαλίδα της συνομιλίας.</string>
-    <string name="ig_lock_passcode_hint">Ορίστε τον κωδικό σας μέσα από το Instagram (ανοίξτε το μενού Eclipse 2 → Κλείδωμα).</string>
-    <string name="ig_theme_font_hint">Επιλέξτε τα αρχεία γραμματοσειράς &amp; emoji μέσα από το Instagram (μενού Eclipse 2 → Προσαρμοσμένο Θέμα).</string>
     <string name="ig_hide_chat_hidden">Η συνομιλία κρύφτηκε — θα εξαφανιστεί από τα εισερχόμενά σας</string>
     <string name="ig_hide_chat_unhidden">Η συνομιλία επανεμφανίστηκε</string>
     <string name="ig_hide_chat_no_thread">Δεν ήταν δυνατός ο εντοπισμός αυτής της συνομιλίας</string>
@@ -542,7 +459,6 @@
     <string name="ig_story_cache_view">Προβολή αποθηκευμένων ιστοριών</string>
     <string name="ig_story_cache_empty">Δεν υπάρχουν ακόμη αποθηκευμένες ιστορίες. Ενεργοποιήστε το και μετά δείτε μερικές ιστορίες — θα διατηρηθούν εδώ για 24 ώρες.</string>
     <string name="ig_story_cache_clear">Εκκαθάριση αποθηκευμένων ιστοριών</string>
-    <string name="ig_story_cache_count">%1$d αποθηκευμένες ιστορίες</string>
     <string name="ig_story_cache_saving">Αποθήκευση ιστορίας…</string>
     <string name="ig_story_cache_saved">Η ιστορία αποθηκεύτηκε</string>
     <string name="ig_story_cache_save_fail">Δεν ήταν δυνατή η αποθήκευση της ιστορίας</string>
@@ -559,7 +475,6 @@
     <string name="ig_dialog_unsent_unknown_chat">Άγνωστη συνομιλία</string>
     <string name="ig_dialog_clean_feed_hide_threads">Απόκρυψη Προτάσεων Threads</string>
     <string name="ig_dialog_clean_feed_hide_liked">Απόκρυψη Δημοσιεύσεων που Σας Αρέσουν Ήδη</string>
-    <string name="ig_nav_settings_title">Ρυθμίσεις πλοήγησης</string>
     <string name="ig_nav_name_home">Αρχική</string>
     <string name="ig_nav_name_reels">Reels</string>
     <string name="ig_nav_name_create">Δημιουργία</string>
@@ -567,7 +482,6 @@
     <string name="ig_nav_name_activity">Δραστηριότητα</string>
     <string name="ig_nav_name_profile">Προφίλ</string>
     <string name="ig_nav_name_search">Αναζήτηση</string>
-    <string name="ig_nav_tabs_title">Απόκρυψη καρτελών πλοήγησης</string>
     <string name="ig_nav_tab_home">Απόκρυψη καρτέλας Αρχική</string>
     <string name="ig_nav_tab_reels">Απόκρυψη καρτέλας Reels</string>
     <string name="ig_nav_tab_create">Απόκρυψη καρτέλας Δημιουργία</string>
@@ -623,7 +537,6 @@
     <string name="ig_locked_coll_need_passcode">Ορίστε πρώτα έναν κωδικό: ρυθμίσεις Eclipse 2 στο Instagram, Κλείδωμα</string>
     <string name="ig_saved_on_profile">Κουμπί Αποθηκευμένα στο προφίλ σας (επανεκκινήστε το Instagram)</string>
     <string name="ig_saved_on_profile_button">Αποθηκευμένα</string>
-    <string name="ig_nav_tab_search">Αναζήτηση</string>
     <string name="ig_nav_tab_order">Σειρά καρτελών</string>
     <string name="ig_nav_tab_order_hint">Χρησιμοποιήστε τα βέλη για να αλλάξετε τη σειρά της κάτω μπάρας. Οι κρυμμένες καρτέλες διατηρούν τη θέση τους. Ισχύει μόλις επιστρέψετε στο Instagram.</string>
     <string name="ig_nav_tab_order_reset">Επαναφορά</string>
@@ -634,13 +547,10 @@
     <string name="ig_share_dl_saving">Eclipse 2: αποθήκευση %1$d αρχείου(ων)…</string>
     <string name="ig_share_dl_not_found">Eclipse 2: δεν ήταν δυνατή η φόρτωση αυτής της δημοσίευσης</string>
     <string name="ig_thread_menu">Ενέργειες συνομιλίας Eclipse 2</string>
-    <string name="ig_unsent_messages">Μη απεσταλμένα μηνύματα</string>
-    <string name="ig_hide_chat_toggle">Απόκρυψη / επανεμφάνιση συνομιλίας</string>
     <string name="ig_chat_export_working">Εξαγωγή φορτωμένων μηνυμάτων…</string>
     <string name="ig_chat_export_done">Εξήχθησαν %1$d μηνύματα στο %2$s</string>
     <string name="ig_chat_export_load_all">Φορτώστε πρώτα ολόκληρη τη συνομιλία (μεταβαίνει στο πρώτο μήνυμα)</string>
     <string name="ig_chat_export_media">Λήψη πολυμέσων στον φάκελο εξαγωγής</string>
-    <string name="ig_chat_export_media_progress">Λήψη πολυμέσων %1$d/%2$d…</string>
     <string name="ig_chat_export_done_media">Εξήχθησαν %1$d μηνύματα και %2$d αρχεία πολυμέσων στο %3$s</string>
     <string name="ig_export_media_saved">Η εξαγωγή αποθηκεύτηκε — %1$d αρχείο(α) πολυμέσων στο %2$s</string>
     <string name="ig_feat_edit_history">Ιστορικό επεξεργασίας</string>
@@ -656,7 +566,6 @@
     <string name="ig_media_info_copy">Αντιγραφή</string>
     <string name="ig_dialog_misc_comment_search">Αναζήτηση Σχολίων</string>
     <string name="ig_comment_search">Αναζήτηση σχολίων</string>
-    <string name="ig_comment_search_hint">Αναζήτηση σε %1$d φορτωμένα σχόλια</string>
     <string name="ig_comment_search_load_all">Φόρτωση όλων</string>
     <string name="ig_comment_search_stop">Διακοπή</string>
     <string name="ig_comment_search_field_hint">Αναζήτηση με όνομα ή λέξεις</string>
@@ -706,10 +615,4 @@
     <string name="ig_dialog_confirm_follow">Ερώτηση πριν την ακολούθηση</string>
     <string name="ig_dialog_confirm_unfollow">Ερώτηση πριν την κατάργηση ακολούθησης ή ακύρωση αιτήματος</string>
     <string name="ig_confirm_follow_title">Ακολούθηση αυτού του προφίλ;</string>
-    <string name="ig_confirm_unfollow_title">Κατάργηση ακολούθησης αυτού του προφίλ;</string>
-    <string name="ig_confirm_cancel_request_title">Απόσυρση του αιτήματος ακολούθησης;</string>
-    <string name="ig_confirm_follow_action">Ακολούθηση</string>
-    <string name="ig_confirm_unfollow_action">Κατάργηση ακολούθησης</string>
-    <string name="ig_confirm_cancel_request_action">Απόσυρση</string>
-    <string name="ig_confirm_follow_keep">Όχι τώρα</string>
 </resources>

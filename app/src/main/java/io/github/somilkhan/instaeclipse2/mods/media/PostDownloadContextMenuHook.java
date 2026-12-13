@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import android.content.Context;
@@ -127,15 +127,6 @@ public class PostDownloadContextMenuHook {
                     speedOptionValue = v;
                 }
             }
-            for (String carrier : io.github.somilkhan.instaeclipse2.mods.piko.ExternalDownloader.CARRIERS) {
-                for (Object v : values) if (v != null && enumName(v).equals(carrier)) { externalOptionValue = v; break; }
-                if (externalOptionValue != null) { externalCarrier = carrier; break; }
-            }
-            if (externalCarrier != null) {
-                io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.EXTRA_REEL_LABELS.put(externalCarrier, R.string.ig_external_downloader_title);
-                io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("ExternalDownloader");
-            }
-            else ModuleLog.line("(IE|Post) ⚠️ no carrier for External downloader on this build");
             io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.EXTRA_REEL_LABELS.put(MEDIA_INFO_CARRIER, R.string.ig_media_info_title);
             io.github.somilkhan.instaeclipse2.mods.misc.CaptionCopyContextMenuHook.EXTRA_REEL_LABELS.put(SPEED_CARRIER, R.string.ig_playback_speed_title);
             for (Object v : values) {
@@ -213,7 +204,7 @@ public class PostDownloadContextMenuHook {
             String creatorClassName = pass1.get(0).getName();
             menuCreatorClass = classLoader.loadClass(creatorClassName);
 
-            List<MethodData> pass2 = DexQuery.findMethod(bridge, "q_c933ad85dabab551", FindMethod.create()
+            List<MethodData> pass2 = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .declaredClass(creatorClassName)
                             .returnType("void")));
@@ -405,7 +396,7 @@ public class PostDownloadContextMenuHook {
     private static void resolveReelClickDispatcher(DexKitBridge bridge, ClassLoader loader) {
         reelClickDispatcher = null;
         try {
-            List<MethodData> matches = DexQuery.findMethod(bridge, "q_c2898c9b7f43c840", FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> matches = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void")
                     .paramTypes("com.instagram.feed.media.mediaoption.MediaOption$Option")
                     .usingStrings(List.of("ClipsOrganicMoreOptionsHelper_handleOptionSelected"),
@@ -444,7 +435,7 @@ public class PostDownloadContextMenuHook {
         try {
             String optionClassName = "com.instagram.feed.media.mediaoption.MediaOption$Option";
 
-            List<MethodData> results = DexQuery.findMethod(bridge, "q_d73c0f9d59217d60", FindMethod.create()
+            List<MethodData> results = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .returnType("void")
                             .paramTypes(optionClassName)));
@@ -559,7 +550,7 @@ public class PostDownloadContextMenuHook {
             String typeDesc = "L" + optionClassName.replace('.', '/') + ";";
             String prefix = typeDesc + "->";
 
-            List<MethodData> results = DexQuery.findMethod(bridge, "q_822068b47c396dfe", FindMethod.create()
+            List<MethodData> results = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .paramTypes("boolean")
                             .returnType("java.util.List")
@@ -665,7 +656,6 @@ public class PostDownloadContextMenuHook {
             }
 
             if (isInfo) { MediaInfo.show(ctx, media, thisObj); return; }
-            if (isExternal) { io.github.somilkhan.instaeclipse2.mods.piko.ExternalDownloader.open(ctx, media); return; }
             if (isCopyLink)       triggerCopyLink(ctx, media, thisObj);
             else if (isCopyImage) triggerCopyImage(ctx, media, thisObj);
             else                  triggerDownload(ctx, media, thisObj);

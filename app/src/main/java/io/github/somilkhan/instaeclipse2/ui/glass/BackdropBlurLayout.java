@@ -29,6 +29,8 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.material.color.MaterialColors;
+
 import io.github.somilkhan.instaeclipse2.R;
 
 /**
@@ -117,7 +119,8 @@ public class BackdropBlurLayout extends FrameLayout {
         density = getResources().getDisplayMetrics().density;
         TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.BackdropBlurLayout);
         cornerRadius = a.getDimension(R.styleable.BackdropBlurLayout_ieCornerRadius, -1);
-        blurRadius = a.getDimension(R.styleable.BackdropBlurLayout_ieBlurRadius, 28 * density);
+        blurRadius = a.getDimension(R.styleable.BackdropBlurLayout_ieBlurRadius, 28 * density)
+                * Appearance.glassBlurFactor(context);
         refraction = a.getBoolean(R.styleable.BackdropBlurLayout_ieRefraction, false);
         edgeFade = a.getBoolean(R.styleable.BackdropBlurLayout_ieEdgeFade, false);
         a.recycle();
@@ -125,12 +128,16 @@ public class BackdropBlurLayout extends FrameLayout {
         nightMode = (getResources().getConfiguration().uiMode
                 & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-        chromeColor = ContextCompat.getColor(context, R.color.ie_glass_chrome);
-        fallbackColor = ContextCompat.getColor(context, R.color.ie_glass_chrome_fallback);
-        rimColor = ContextCompat.getColor(context, R.color.ie_glass_rim);
+        chromeColor = Appearance.color(context, R.attr.ieGlassChrome);
+        fallbackColor = Appearance.color(context, R.attr.ieGlassChromeFallback);
+        // Clarity modulates the chrome tint over the blurred backdrop.
+        int chromeAlpha = Appearance.clarityAlpha(context, 210, 90);
+        chromeColor = androidx.core.graphics.ColorUtils.setAlphaComponent(chromeColor, chromeAlpha);
+        fallbackColor = androidx.core.graphics.ColorUtils.setAlphaComponent(fallbackColor, chromeAlpha);
+        rimColor = Appearance.color(context, R.attr.ieGlassRim);
         outlinePaint.setStyle(Paint.Style.STROKE);
         outlinePaint.setStrokeWidth(Math.max(1f, 0.6f * density));
-        outlinePaint.setColor(ContextCompat.getColor(context, R.color.ie_glass_outline));
+        outlinePaint.setColor(Appearance.color(context, R.attr.ieGlassOutline));
         specularPaint.setStyle(Paint.Style.STROKE);
         specularPaint.setStrokeWidth(Math.max(1f, 1.1f * density));
         redPaint.setColorFilter(new LightingColorFilter(0xFFFF0000, 0));
@@ -242,6 +249,15 @@ public class BackdropBlurLayout extends FrameLayout {
     private void drawGlass(Canvas canvas) {
         int w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
+        // Material 3 style: flat fill only, no blur/refraction/scroll-edge fade.
+        if (!Appearance.glassEffects(getContext())) {
+            if (edgeFade) return;
+            glassRect(rect);
+            float fr = Math.min(radius(), rect.height() / 2f);
+            fillPaint.setColor(chromeColor);
+            canvas.drawRoundRect(rect, fr, fr, fillPaint);
+            return;
+        }
         boolean opaque = LiquidSupport.highContrast(getContext());
         backdropKind = BD_NONE;
         if (!opaque && source != null && source.getWidth() > 0 && !drawingBackdrop) {
@@ -346,13 +362,14 @@ public class BackdropBlurLayout extends FrameLayout {
     @Override
     public void onDrawForeground(@NonNull Canvas canvas) {
         super.onDrawForeground(canvas);
-        if (!glassDrawingEnabled || !rimVisible || edgeFade) return;
+        if (!glassDrawingEnabled || !rimVisible || edgeFade
+                || !Appearance.glassOutlinesVisible(getContext())) return;
         glassRect(rect);
         float r = Math.min(radius(), rect.height() / 2f);
         float half = outlinePaint.getStrokeWidth() / 2f;
         rect.inset(half, half);
         boolean opaque = LiquidSupport.highContrast(getContext());
-        outlinePaint.setAlpha(opaque ? 255 : Color.alpha(ContextCompat.getColor(getContext(), R.color.ie_glass_outline)));
+        outlinePaint.setAlpha(opaque ? 255 : Color.alpha(Appearance.color(getContext(), R.attr.ieGlassOutline)));
         canvas.drawRoundRect(rect, r, r, outlinePaint);
         if (opaque) return;
         int w = Math.round(rect.width()), h = Math.round(rect.height());

@@ -11,6 +11,11 @@ public class FeatureFlags {
     public static volatile boolean downloaderCompatibility = false;
     public static volatile boolean downloaderAllowFallback = false;
 
+    // Legacy story tray (#283)
+    public static volatile int feedCornerRadius = 0;       // rounded feed post corners in dp, 0 = square
+    public static volatile int storyTrayScale = 100;       // story tray size in percent, 100 = Instagram's
+    public static volatile String storyRingColor = "";     // unseen story ring: "#RRGGBB" or "#RRGGBB,#RRGGBB"
+
     // Dev Options
     public static volatile boolean isDevEnabled = false;
 
@@ -56,10 +61,13 @@ public class FeatureFlags {
     public static volatile boolean hideTabMessages = false;
     public static volatile boolean hideTabActivity = false;
     public static volatile boolean hideTabProfile = false;
+    public static volatile boolean backLeavesHome = false; // Back on the scrolled home feed leaves Instagram (#272)
     public static volatile boolean readReceiptChats = false; // per-chat read receipts, chosen in the chat menu
     public static volatile boolean hideDmBlend = false; // hide the Blend button in DM thread headers
     public static volatile boolean hideThreadsButton = false; // hide the Threads button on profiles
     public static volatile boolean hideNotesTray = false; // hide the Notes tray in the DM inbox (#241)
+    public static volatile boolean hideInstants = false; // the floating Instants stack
+    public static volatile boolean hideDmSuggestions = false; // no "Suggested for you" accounts under the DM inbox
     public static volatile boolean chatExport = false; // header button: export the open chat to HTML (#225)
     public static volatile boolean jumpToFirstMessage = false; // header button: scroll a DM to its first message (#244)
     public static volatile boolean translateMessages = false; // "Translate" in the DM message long-press menu
@@ -71,6 +79,7 @@ public class FeatureFlags {
     public static volatile boolean holdLeftSlowMotion = false; // hold the left half of a reel: 0.5x instead of IG's 2x
     public static volatile boolean offerCopyImage = false; // offer "Copy image to clipboard" when downloading a photo (#228)
     public static volatile boolean enableVoiceDownload = false; // Download row for DM voice messages (#223)
+    public static volatile boolean enableStickerDownload = false; // Download row for DM stickers and GIFs
     public static volatile boolean enableDmMediaDownload = false; // Download row for DM photos/videos (named + foldered like posts)
     public static volatile boolean offerAudioDownload = false; // ask Video / Audio only when downloading a video (#234)
     public static volatile boolean maxUploadQuality = false; // force IG's "Upload at highest quality" switch always on
@@ -88,6 +97,7 @@ public class FeatureFlags {
     public static volatile boolean reelsAutoScroll = false; // unlock Instagram's own Reels auto-scroll option
     public static volatile boolean disableSwipeToCamera = false; // sideways swipe on the feed no longer opens the camera
     public static volatile boolean followingOnlyFeed = false; // home feed shows only accounts you follow
+    public static volatile boolean confirmFeedRefresh = false; // ask before pull-to-refresh reloads the home feed (#278)
     public static volatile boolean hideLikedPosts = false; // drop already-liked posts from the feed at parse time (#249)
     public static volatile boolean hideSpecificChats = false; // hide chosen DM threads from the inbox (per-thread)
 
@@ -127,10 +137,29 @@ public class FeatureFlags {
     public static volatile boolean showFollowerToast = false;
     public static volatile boolean showFeatureToasts = false;
     public static volatile boolean disableRepost = false;
+    public static volatile boolean confirmCalls = false; // ask before a chat call starts (#277)
     public static volatile boolean followListExport = false; // Export CSV pill on followers/following lists (#224)
     public static volatile boolean followersHistory = false; // who unfollowed / followed you, checked on your Followers tab
     /** Safe pacing (default ON): random 0.7–1.6 s between bulk items, 3–6 s every 8 (SafePacer). */
     public static volatile boolean safePacing = true;
+
+    // Legacy identity & profile tools
+    public static volatile boolean confirmLikes = false; // ask before a like is sent
+    public static volatile boolean confirmFollows = false; // ask before a follow is sent
+    public static volatile boolean postCountSpoof = false; // edit likes / comments / reposts / shares on your posts, this phone only
+    public static volatile boolean profileMenuTools = false; // profile ⋮ menu: copy username / bio, download all posts
+    public static volatile boolean profileSpoofer = false; // own profile counts / verified badge, shown on this phone only
+    public static volatile int     spoofFollowers = -1;    // -1 = unchanged
+    public static volatile int     spoofFollowing = -1;    // -1 = unchanged
+    public static volatile int     spoofPosts = -1;        // -1 = unchanged
+    public static volatile boolean spoofVerified = false;  // show the verified badge on your own profile
+    public static volatile String  spoofName = "";         // own profile header name, "" = unchanged
+    public static volatile String  spoofUsername = "";     // own profile action bar username, "" = unchanged
+    public static volatile String  spoofBio = "";          // own profile bio, "" = unchanged
+    public static volatile String  spoofAvatar = "";       // own profile picture: Base64 JPEG (max 320x320), "" = unchanged
+    public static volatile boolean profileAnalyzer = false; // watchlist: compare a profile's Followers / Following between analyses
+    public static volatile String  spoofDevice = "";          // device Instagram sees: "" = real, "pixel", "s26" (DeviceSpoofHook)
+    public static volatile boolean disableSearchHistory = false; // keep searches out of Recent (#280)
 
     /** Features under the Ghost Mode "Enable/disable all" switch (companion and in-app menus). */
     public static final java.util.List<String> GHOST_MASTER_KEYS = java.util.Collections.unmodifiableList(java.util.Arrays.asList(
@@ -180,7 +209,6 @@ public class FeatureFlags {
     // Piko ports, batch 2
     public static volatile boolean hideStoryFollowButton = false; // hide Follow on stories of people you don't follow
     public static volatile boolean hideReelsFollowButton = false; // hide the inline Follow next to the author on Reels
-    public static volatile boolean loopStories = false; // replay the current story instead of advancing
     public static volatile boolean disableDisappearingSwipe = false; // swipe up in a chat can't turn ON vanish mode
     public static volatile boolean hideChatCallButtons = false; // hide audio/video call buttons in the chat header
     public static volatile boolean filterStoryTray = false; // filter the story tray by type / user

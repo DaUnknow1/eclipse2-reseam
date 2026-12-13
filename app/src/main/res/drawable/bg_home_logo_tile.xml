@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Header logo tile (prototype .logo: ink rounded square, bg-coloured glyph). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="@dimen/glass_v6_header_tile_radius" />
+    <solid android:color="?attr/ieOnSurface" />
+</shape>

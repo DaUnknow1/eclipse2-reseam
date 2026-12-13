@@ -2,9 +2,7 @@
 <resources>
     <!-- In-Instagram menu: version and health chips -->
     <string name="menu_chip_instagram">Instagram %1$s</string>
-    <string name="menu_chip_active">%1$d/%2$d active</string>
-    <string name="menu_inactive_all_good">Every enabled feature is active on this Instagram version.</string>
-    <string name="menu_inactive_hint">These are switched on, but they could not attach to this Instagram version:</string>
+    <string name="menu_chip_eclipse">Eclipse 2 %1$s</string>
     <string name="menu_health_summary">Runtime %1$d · Installed %2$d · Pending %3$d · Failed %4$d</string>
     <string name="menu_health_title">Feature health</string>
     <string name="menu_health_runtime">Runtime observed (%1$d)</string>
@@ -24,8 +22,6 @@
     <string name="menu_health_sheet_close">Close feature health</string>
     <string name="menu_health_sheet_done">Done</string>
     <string name="ig_toast_feature_details">Details</string>
-    <string name="tool_patch_diagnostics">Run patch diagnostics</string>
-    <string name="tool_patch_diagnostics_sub">Test enabled patches inside the running Instagram process</string>
     <string name="patch_diagnostics_title">Patch diagnostics</string>
     <string name="patch_diagnostics_running">Testing patches inside Instagram…</string>
     <string name="patch_diagnostics_no_instagram">Install or start Instagram first, then run diagnostics again.</string>

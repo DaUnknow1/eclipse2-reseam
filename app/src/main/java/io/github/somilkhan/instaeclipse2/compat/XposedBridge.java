@@ -14,11 +14,20 @@ import java.util.Set;
 public final class XposedBridge {
     public static final ClassLoader BOOTCLASSLOADER = XposedBridge.class.getClassLoader();
     private static volatile XposedInterface framework;
+    /** Shared attach-wait deadline: one 8s budget across all hooks, not per hook. */
+    private static volatile long attachDeadlineNanos;
     private XposedBridge() {}
     public static void attach(XposedInterface api) { framework = api; }
     public static XposedInterface framework() {
         XposedInterface api = framework;
-        if (api == null) throw new IllegalStateException("libxposed API is not attached");
+        if (api == null) {
+            // Legacy entry marked unsupported (B3 3.2): fail loudly and immediately.
+            // This message deliberately lacks "not attached" so hookMethod's attach retry
+            // below rethrows instead of burning the shared 8s deadline.
+            if (io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.isLegacyUnsupported())
+                throw new IllegalStateException("legacy Xposed framework is unsupported in 1.0.0: libxposed API 102 is required");
+            throw new IllegalStateException("libxposed API is not attached");
+        }
         return api;
     }
     public static void log(String text) { android.util.Log.i("InstaEclipse", text); }
@@ -30,10 +39,37 @@ public final class XposedBridge {
         // PASSTHROUGH is deliberate: invoke() already isolates callback exceptions with legacy
         // semantics. Under PROTECTIVE the framework would treat a deliberate param.setThrowable()
         // (or an XC_MethodReplacement that throws) as a hooker failure and run the original instead.
-        XposedInterface.HookHandle handle = framework().hook((Executable) member)
-                .setPriority(callback.priority)
-                .setExceptionMode(XposedInterface.ExceptionMode.PASSTHROUGH)
-                .intercept(chain -> invoke(callback, chain));
+        // The attach handshake can lag onModuleLoaded on first launch; retry
+        // briefly instead of losing the hook (installs run off the main thread).
+        XposedInterface.HookHandle handle;
+        while (true) {
+            try {
+                handle = framework().hook((Executable) member)
+                        .setPriority(callback.priority)
+                        .setExceptionMode(XposedInterface.ExceptionMode.PASSTHROUGH)
+                        .intercept(chain -> invoke(callback, chain));
+                attachDeadlineNanos = 0;
+                break;
+            } catch (IllegalStateException e) {
+                if (io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.isLegacyUnsupported()) throw e;
+                String msg = e.getMessage() != null ? e.getMessage() : "";
+                if (!msg.contains("not attached")) throw e;
+                long now = System.nanoTime();
+                long deadline = attachDeadlineNanos;
+                if (deadline == 0) {
+                    deadline = now + 8_000_000_000L;
+                    attachDeadlineNanos = deadline;
+                }
+                long remainingMs = (deadline - now) / 1_000_000;
+                if (remainingMs <= 0) throw e;
+                try {
+                    Thread.sleep(Math.min(250, remainingMs));
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
         HANDLES.computeIfAbsent(member, k -> java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>()))
                 .put(callback, handle);
         return callback.new Unhook(member, handle);

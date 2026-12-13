@@ -21,10 +21,12 @@ import androidx.dynamicanimation.animation.SpringForce;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 
+import com.google.android.material.color.MaterialColors;
+
 import io.github.somilkhan.instaeclipse2.R;
 
 /**
- * iOS 26 style toggle: 51x31dp capsule track, 27dp white knob with soft shadow, systemGreen when on.
+ * iOS 26 style toggle: 51x31dp capsule track, 27dp knob with soft shadow, selected-theme primary when on.
  *
  * <p>Extends {@link MaterialSwitch} purely so existing code that types rows as MaterialSwitch keeps
  * working (checked state, listeners, accessibility role "switch"); all measuring, drawing and touch
@@ -43,7 +45,9 @@ public class IosSwitch extends MaterialSwitch {
     private final RectF rect = new RectF();
     private final float density;
     private final int touchSlop;
-    private int offColor, onColor;
+    private int offColor, onColor, onThumbColor;
+    /** Material 3 style: stock SwitchMaterial drawing/touch, no glass lens. */
+    private final boolean material;
 
     /** 0 = off, 1 = on (logical; mirrored for RTL at draw time). */
     private float pos;
@@ -74,6 +78,21 @@ public class IosSwitch extends MaterialSwitch {
         super(context, attrs, defStyleAttr);
         density = context.getResources().getDisplayMetrics().density;
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
+        material = !Appearance.glassEffects(context);
+        offColor = Appearance.color(context, R.attr.ieSwitchTrackOff);
+        // The "on" track is the selected theme's primary (ieSwitchOn equals
+        // iePrimary in every palette); the knob blends to ieOnPrimary so it
+        // contrasts on that track. The Material branch returns early above,
+        // so this only ever paints Glass.
+        onColor = Appearance.color(context, R.attr.ieSwitchOn);
+        onThumbColor = Appearance.color(context, R.attr.ieOnPrimary);
+        pos = isChecked() ? 1f : 0f;
+        if (material) {
+            // Stock Material 3 switch: keep the style's thumb/track drawables,
+            // measuring, drawing and touch handling entirely to MaterialSwitch.
+            ready = true;
+            return;
+        }
         // Kill every Material drawable so nothing of SwitchCompat ever paints.
         setThumbDrawable(null);
         setTrackDrawable(null);
@@ -82,17 +101,18 @@ public class IosSwitch extends MaterialSwitch {
         setShowText(false);
         setBackground(null);
         setMinHeight(0);
-        setMinimumHeight(0);
+        // Glass only: 48dp minimum touch height (prototype touch target).
+        // Material branches above keep stock measuring in the constructor;
+        // onMeasure below enforces the same 48dp touch height there.
+        setMinimumHeight(!material
+                ? getResources().getDimensionPixelSize(R.dimen.glass_switch_min_touch_height) : 0);
         setMinWidth(0);
         setMinimumWidth(0);
         setPadding(0, 0, 0, 0);
         setLayerType(View.LAYER_TYPE_NONE, null);
-        offColor = ContextCompat.getColor(context, R.color.ie_switch_track_off);
-        onColor = ContextCompat.getColor(context, R.color.ie_switch_on);
         knobPaint.setColor(Color.WHITE);
         rimPaint.setStyle(Paint.Style.STROKE);
         rimPaint.setStrokeWidth(density);
-        pos = isChecked() ? 1f : 0f;
         posSpring = new SpringAnimation(this, POS).setSpring(new SpringForce()
                 .setStiffness(700f).setDampingRatio(0.72f));
         pressSpring = new SpringAnimation(this, PRESS).setSpring(new SpringForce()
@@ -102,17 +122,33 @@ public class IosSwitch extends MaterialSwitch {
         ready = true;
     }
 
-    /** Override the "on" colour (e.g. theme customizer accent). 0 resets to systemGreen. */
+    /** Override the "on" colour. 0 resets to the selected-theme primary (ieSwitchOn). */
     public void setOnColor(int color) {
-        onColor = color != 0 ? color : ContextCompat.getColor(getContext(), R.color.ie_switch_on);
+        onColor = color != 0 ? color : Appearance.color(getContext(), R.attr.ieSwitchOn);
         invalidate();
     }
 
     @Override
     public void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        if (material) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            // Same 48dp touch height as the Glass branch: the stock Material
+            // track is 32dp tall, so without this the switch node itself is
+            // a sub-48dp target in Material mode (rows are usually taller,
+            // and the framework centres the track in the taller view).
+            int minHeight = getResources().getDimensionPixelSize(
+                    R.dimen.glass_switch_min_touch_height);
+            setMeasuredDimension(getMeasuredWidth(),
+                    resolveSize(Math.max(getMeasuredHeight(), minHeight), heightMeasureSpec));
+            return;
+        }
         int w = Math.round(TRACK_W * density) + getPaddingLeft() + getPaddingRight();
-        // Keep a 44dp-ish touch target vertically when the parent allows it, track stays 31dp.
+        // Keep a 48dp touch target vertically when the parent allows it, track stays 31dp.
         int h = Math.round(TRACK_H * density) + getPaddingTop() + getPaddingBottom();
+        // The custom onMeasure ignores suggested minimum height, so enforce
+        // the 48dp Glass touch target here (this branch is Glass-only:
+        // Material returns early above).
+        h = Math.max(h, getMinimumHeight());
         setMeasuredDimension(resolveSize(w, widthMeasureSpec), resolveSize(h, heightMeasureSpec));
     }
 
@@ -127,7 +163,13 @@ public class IosSwitch extends MaterialSwitch {
     }
 
     private void animateTo(float target) {
-        if (Motion.reduceMotion() || !isAttachedToWindow() || getWindowVisibility() != VISIBLE) {
+        if (material) {
+            pos = target;
+            invalidate();
+            return;
+        }
+        if (Motion.reduceMotion() || !Appearance.screenAnimations(getContext())
+                || !isAttachedToWindow() || getWindowVisibility() != VISIBLE) {
             posSpring.cancel();
             pos = target;
             invalidate();
@@ -139,7 +181,7 @@ public class IosSwitch extends MaterialSwitch {
     @Override
     public void jumpDrawablesToCurrentState() {
         super.jumpDrawablesToCurrentState();
-        if (!ready) return;
+        if (!ready || material) return;
         posSpring.cancel();
         pressSpring.cancel();
         pos = isChecked() ? 1f : 0f;
@@ -148,7 +190,8 @@ public class IosSwitch extends MaterialSwitch {
     }
 
     private void setPressedVisual(boolean down) {
-        if (Motion.reduceMotion()) {
+        if (material) return;
+        if (Motion.reduceMotion() || !Appearance.screenAnimations(getContext())) {
             pressSpring.cancel();
             press = down ? 1f : 0f;
             invalidate();
@@ -157,10 +200,20 @@ public class IosSwitch extends MaterialSwitch {
         }
     }
 
+    @Override
+    protected void onDetachedFromWindow() {
+        // Rows recycle: never leave a spring animating a detached view. The
+        // springs exist only in the Glass path, so null-check them.
+        if (posSpring != null) posSpring.cancel();
+        if (pressSpring != null) pressSpring.cancel();
+        super.onDetachedFromWindow();
+    }
+
     private boolean rtl() { return getLayoutDirection() == View.LAYOUT_DIRECTION_RTL; }
 
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
+        if (material) return super.onTouchEvent(ev);
         if (!isEnabled()) return false;
         float travel = (TRACK_W - KNOB - 2 * INSET) * density;
         switch (ev.getActionMasked()) {
@@ -227,6 +280,10 @@ public class IosSwitch extends MaterialSwitch {
 
     @Override
     protected void onDraw(@NonNull Canvas c) {
+        if (material) {
+            super.onDraw(c);
+            return;
+        }
         final float d = density;
         float w = TRACK_W * d, h = TRACK_H * d;
         float left = (getWidth() - w) / 2f, top = (getHeight() - h) / 2f;
@@ -256,7 +313,9 @@ public class IosSwitch extends MaterialSwitch {
         } else {
             knobPaint.clearShadowLayer();
         }
-        knobPaint.setColor(Color.argb(glassA, 255, 255, 255));
+        int knobRgb = blend(Color.WHITE, onThumbColor, p);
+        knobPaint.setColor(Color.argb(glassA,
+                Color.red(knobRgb), Color.green(knobRgb), Color.blue(knobRgb)));
         c.drawRoundRect(rect, r, r, knobPaint);
         if (pr > 0.02f) {
             // Glass lens: bright rim + top specular sweep.

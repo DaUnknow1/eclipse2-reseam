@@ -18,17 +18,41 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 
-import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
  * Caches DexKit-resolved method signatures in SharedPreferences, keyed by
- * Instagram's version code plus
+ * Instagram's version code <em>and</em> the InstaEclipse module build. On the
+ * first run (or after an IG / module update), DexKit runs as normal and saves
+ * each resolved {@link Method} descriptor. On every subsequent launch of the
+ * same pair, the saved descriptor is used via reflection — skipping DexKit.
+ * A fresh install may instead start from the descriptor snapshot baked into
+ * the module APK (see {@link #seedFromAsset}).
+ *
+ * <h3>Usage pattern (single method)</h3>
+ * <pre>
+ *   if (DexKitCache.isCacheValid()) {
+ *       Method m = DexKitCache.loadMethod("MyHook", classLoader);
+ *       if (m != null) { hookIt(m); return; }
+ *   }
+ *   // DexKit path
+ *   Method m = findViaDexKit(bridge);
+ *   if (m != null) {
+ *       DexKitCache.saveMethod("MyHook", m);
+ *       hookIt(m);
+ *   }
+ * </pre>
+ *
+ * <h3>Separator</h3>
+ * Method descriptors are encoded as {@code className + NUL + methodName + NUL + descriptor}.
+ * The NUL character ({@code \u0000}) never appears in class/method names or JVM descriptors.
  */
 public class DexKitCache {
 
     private static final String PREF_NAME  = "eclipse2_dexkit_cache";
     private static final String KEY_VER    = "_v";
+    private static final String KEY_MOD    = "_mod";
     private static final char   SEP        = '\u0000';
     /** Baked descriptor snapshot generated once from a completed phone sweep (see seed export). */
     private static final String SEED_ASSET = "eclipse2_dexkit_seed.json";
@@ -45,6 +69,18 @@ public class DexKitCache {
 
     private static SharedPreferences prefs;
     private static boolean cacheValid = false;
+    /** Non-{@link RescanReason#NONE} when this process cleared the cache at {@link #init}. */
+    private static RescanReason rescanReason = RescanReason.NONE;
+    private static boolean rescanNoticeConsumed = false;
+
+    /** Why the hooks cache was wiped for this process (drives the one-shot update popup). */
+    public enum RescanReason {
+        NONE,
+        FIRST_RUN,
+        IG_UPDATE,
+        MODULE_UPDATE,
+        BOTH
+    }
 
     // ── Lifecycle ────────────────────────────────────────────────────────────
 
@@ -54,36 +90,75 @@ public class DexKitCache {
      * with the stored version; clears the cache when they differ.
      */
     public static void init(Context context, String igVersion) {
-        prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        // Older builds shared "instaeclipse_dexkit_cache" with the original module; stop reading it.
-        // It is left in place because the original module may still be installed and using it.
-        String stored = prefs.getString(KEY_VER, "");
-        if (stored.equals(igVersion)) {
-            cacheValid = true;
-            ModuleLog.line("(DexKitCache) Cache valid for IG " + igVersion);
-        } else if (stored.isEmpty() && seedFromAsset(context, igVersion)) {
-            // Fresh install: start from the descriptors baked into the module instead of
-            // re-running DexKit over the whole APK on this device.
-            cacheValid = true;
-            ModuleLog.line("(DexKitCache) Seeded from " + SEED_ASSET + " for IG " + igVersion);
-        } else {
-            cacheValid = false;
-            prefs.edit().clear().putString(KEY_VER, igVersion).apply();
-            // A schema bump keeps the same Instagram version, and the new seed is keyed for it.
-            // Seed after clearing so upgrading users do not pay for a full cold sweep; an IG
-            // update still fails the seed's key check and starts cold.
-            if (seedFromAsset(context, igVersion)) {
-                cacheValid = true;
-                ModuleLog.line("(DexKitCache) Seeded from " + SEED_ASSET + " after clearing " + stored);
-            } else {
-                ModuleLog.line("(DexKitCache) Version " + stored + " → " + igVersion + ", cache cleared");
-            }
-        }
+        init(context, igVersion, null);
     }
 
-    /** Returns {@code true} when the stored cache was built for the currently-running IG version. */
+    /**
+     * Same as {@link #init(Context, String)}, also keyed by the InstaEclipse
+     * {@code moduleVersion} (typically {@code BuildConfig.VERSION_CODE}). A module
+     * update with the same Instagram build still invalidates the cache so new
+     * DexKit matchers are not skipped via stale descriptors.
+     */
+    public static void init(Context context, String igVersion, String moduleVersion) {
+        prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        String storedIg = prefs.getString(KEY_VER, "");
+        String storedMod = prefs.getString(KEY_MOD, "");
+        String mod = moduleVersion != null ? moduleVersion : "";
+        boolean igOk = storedIg.equals(igVersion);
+        boolean modOk = mod.isEmpty() || storedMod.equals(mod);
+        if (igOk && modOk && !storedIg.isEmpty()) {
+            cacheValid = true;
+            rescanReason = RescanReason.NONE;
+            ModuleLog.line("(DexKitCache) Cache valid for IG " + igVersion
+                    + (mod.isEmpty() ? "" : " / module " + mod));
+            return;
+        }
+
+        cacheValid = false;
+        boolean hadIg = !storedIg.isEmpty();
+        boolean hadMod = !storedMod.isEmpty();
+        boolean igChanged = hadIg && !igOk;
+        boolean modChanged = !mod.isEmpty() && hadMod && !modOk;
+        if (!hadIg && !hadMod) rescanReason = RescanReason.FIRST_RUN;
+        else if (igChanged && modChanged) rescanReason = RescanReason.BOTH;
+        else if (igChanged) rescanReason = RescanReason.IG_UPDATE;
+        else if (modChanged || (!mod.isEmpty() && !modOk)) rescanReason = RescanReason.MODULE_UPDATE;
+        else rescanReason = RescanReason.FIRST_RUN;
+
+        SharedPreferences.Editor ed = prefs.edit().clear().putString(KEY_VER, igVersion);
+        if (!mod.isEmpty()) ed.putString(KEY_MOD, mod);
+        ed.apply();
+        // Start from the descriptors baked into the module when the seed was made for this
+        // Instagram build + schema; an IG update still fails the seed's key check and starts cold.
+        if (seedFromAsset(context, igVersion, mod)) {
+            cacheValid = true;
+            rescanReason = RescanReason.NONE;
+            ModuleLog.line("(DexKitCache) Seeded from " + SEED_ASSET + " for IG " + igVersion);
+            return;
+        }
+        ModuleLog.line("(DexKitCache) IG " + storedIg + "→" + igVersion
+                + " module " + storedMod + "→" + mod
+                + ", cache cleared (" + rescanReason + ")");
+    }
+
+    /** Returns {@code true} when the stored cache matches this IG + module build. */
     public static boolean isCacheValid() {
         return cacheValid;
+    }
+
+    /** Why a cold re-scan started this process, or {@link RescanReason#NONE}. */
+    public static RescanReason getRescanReason() {
+        return rescanReason;
+    }
+
+    /**
+     * One-shot: {@code true} the first time a cold re-scan notice should be shown
+     * this process (IG and/or module update, or first run).
+     */
+    public static boolean consumeRescanNotice() {
+        if (rescanReason == RescanReason.NONE || rescanNoticeConsumed) return false;
+        rescanNoticeConsumed = true;
+        return true;
     }
 
     /**
@@ -94,6 +169,8 @@ public class DexKitCache {
         if (prefs == null) return;
         prefs.edit().clear().apply();
         cacheValid = false;
+        rescanReason = RescanReason.MODULE_UPDATE;
+        rescanNoticeConsumed = false;
         ModuleLog.line("(DexKitCache) Cache manually cleared — DexKit will re-run on next launch");
     }
 
@@ -194,7 +271,7 @@ public class DexKitCache {
         return module < 0 ? buildKey : buildKey.substring(0, module);
     }
 
-    private static boolean seedFromAsset(Context context, String igVersion) {
+    private static boolean seedFromAsset(Context context, String igVersion, String moduleVersion) {
         try {
             String seed = readSeed(context);
             if (seed == null) return false;
@@ -202,8 +279,11 @@ public class DexKitCache {
             // The seed is written for an Instagram build + schema, never for one module build: it
             // is regenerated when a query changes, and tying it to a commit would make every
             // module update start cold. The module part of the runtime key is therefore ignored
-            // here and stamped onto the imported entries below.
-            if (!seedKey(igVersion).equals(root.optString("key"))) return false;
+            // here and stamped onto the imported entries below. Callers pass either a plain
+            // Instagram version code (schema appended here) or a full "ig|s<schema>|m<module>"
+            // build key (module part dropped by seedKey).
+            String checkKey = igVersion.contains("|s") ? igVersion : igVersion + "|s" + CACHE_SCHEMA;
+            if (!seedKey(checkKey).equals(root.optString("key"))) return false;
             JSONObject entries = root.optJSONObject("entries");
             if (entries == null || entries.length() == 0) return false;
             SharedPreferences.Editor editor = prefs.edit();
@@ -222,6 +302,9 @@ public class DexKitCache {
             // running build is the one that must find them valid next launch. Without this the
             // stored key would stay the seed's and every launch would clear + reseed.
             editor.putString(KEY_VER, igVersion);
+            if (moduleVersion != null && !moduleVersion.isEmpty()) {
+                editor.putString(KEY_MOD, moduleVersion);
+            }
             if (!editor.commit()) return false;
             ModuleLog.line("(DexKitCache) seed entries=" + n + " for " + igVersion);
             return true;
@@ -385,7 +468,7 @@ public class DexKitCache {
             String methodName = encoded.substring(i1 + 1, i2);
             String desc       = encoded.substring(i2 + 1);
             Class<?> clazz = Class.forName(className, false, loader);
-            for (Method m : clazz.getDeclaredMethods()) {
+            for (Method m : io.github.somilkhan.instaeclipse2.utils.core.SafeReflect.methods(clazz)) {
                 if (m.getName().equals(methodName) && descriptor(m).equals(desc)) {
                     m.setAccessible(true);
                     return m;

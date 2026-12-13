@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ui;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import android.content.Context;
 import android.text.SpannableStringBuilder;
@@ -53,9 +53,9 @@ public class ProfileFollowsYouHook {
             Method updated = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("FollowsYou_onUserUpdated", cl) : null;
             followedByGetter = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("FollowsYou_followedBy", cl) : null;
             if (updated == null || followedByGetter == null) {
-                List<MethodData> u = DexQuery.findMethod(bridge, "q_8dd39e3cf0e8017f", FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> u = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(FRAGMENT).usingStrings("UserDetailFragment.onUserUpdated")));
-                List<MethodData> f = DexQuery.findMethod(bridge, "q_97fda7495a59b0f1", FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> f = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(IgModels.userClassName()).paramCount(0).returnType("java.lang.Boolean")
                         .usingEqStrings(java.util.List.of("followed_by"))));
                 // IG 458+: typed getter is gone; read "followed_by" through the User accessor.
@@ -116,6 +116,10 @@ public class ProfileFollowsYouHook {
      *  profile screen registers is still applied. */
     private static final java.util.Map<String, Boolean> RESULTS = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Fragments with a pending 1.5 s retry (weak: never keeps a fragment alive). */
+    private static final java.util.Set<Object> RETRYING =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
     public static void onFollowResult(String userId, boolean followedBy) {
         if (!FeatureFlags.profileFollowsYouLabel || userId == null) return;
         RESULTS.put(userId, followedBy);
@@ -140,9 +144,17 @@ public class ProfileFollowsYouHook {
             Boolean followsMe = known != null ? known : followedBy(frag);
             if (followsMe == null) followsMe = cachedResult(frag);
             if (followsMe == null) {
-                // result may still be on its way: look again shortly
+                // Result may still be on its way. One pending retry per fragment: every
+                // profile resume used to add another 1.5 s chain holding the fragment.
+                if (!root.isAttachedToWindow() || !RETRYING.add(frag)) return;
                 final Object f = frag;
-                root.postDelayed(() -> { Boolean c = cachedResult(f); if (c != null) apply(f, c); }, 1500);
+                final View r = root;
+                r.postDelayed(() -> {
+                    RETRYING.remove(f);
+                    if (!r.isAttachedToWindow()) return;
+                    Boolean c = cachedResult(f);
+                    if (c != null) apply(f, c);
+                }, 1500);
                 return;
             }
             final boolean fm = followsMe;

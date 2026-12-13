@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -105,10 +105,10 @@ public final class BulkUnsend {
         if (message == null) { ModuleLog.line(TAG + "❌ no message class"); return; }
         try {
             Class<?> dtk = cl.loadClass(DTK);
-            for (MethodData md : DexQuery.findMethod(bridge, "q_d269659860750664", FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("DirectUnsendMessageInteractor")))) {
                 String owner = md.getClassName();
-                for (MethodData m : DexQuery.findMethod(bridge, "q_6ab358e74be92c3d", FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData m : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(owner)))) {
                     for (MethodData inv : m.getInvokes()) {
                         if (!"com.google.common.util.concurrent.ListenableFuture".equals(inv.getReturnTypeName())) continue;

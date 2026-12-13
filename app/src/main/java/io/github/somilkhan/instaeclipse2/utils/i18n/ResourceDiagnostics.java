@@ -110,6 +110,6 @@ public final class ResourceDiagnostics {
     }
 
     private static void log(String s) {
-        android.util.Log.i("InstaEclipse", "(I18n diag) " + s);
+        android.util.Log.i("Eclipse2", "(I18n diag) " + s);
     }
 }

@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -16,6 +17,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -24,6 +26,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.color.MaterialColors;
+import io.github.somilkhan.instaeclipse2.ui.glass.Appearance;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.io.File;
@@ -36,6 +39,11 @@ import io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemePresets;
 import io.github.somilkhan.instaeclipse2.mods.ui.theme.ThemeSettingsHelper;
 
 public class ThemeCustomizerActivity extends AppCompatActivity implements AdvancedColorPickerDialog.Listener {
+
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(io.github.somilkhan.instaeclipse2.ui.glass.Appearance.wrapBase(base));
+    }
 
     private static final String CACHE_NAME = "instaeclipse_cache";
     private static final String KEY_ENABLED = "customThemeEnabled";
@@ -52,6 +60,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
     };
     private static final String STATE_PRESETS_EXPANDED = "presets_expanded";
     private static final String STATE_CUSTOM_EXPANDED = "custom_expanded";
+    private static final String STATE_PENDING_SLOT = "pending_slot";
 
     private MaterialSwitch enableSwitch;
     private View presetsContent;
@@ -73,9 +82,13 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyNightMode(this);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applyTheme(this);
         super.onCreate(savedInstanceState);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.apply(this);
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_theme_customizer);
+        io.github.somilkhan.instaeclipse2.ui.glass.Appearance.applySystemBars(this);
 
         MaterialToolbar toolbar = findViewById(R.id.theme_toolbar);
         findViewById(R.id.theme_back).setOnClickListener(v -> finish());
@@ -98,6 +111,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         if (savedInstanceState != null) {
             presetsExpanded = savedInstanceState.getBoolean(STATE_PRESETS_EXPANDED, true);
             customExpanded = savedInstanceState.getBoolean(STATE_CUSTOM_EXPANDED, true);
+            pendingSlotKey = savedInstanceState.getString(STATE_PENDING_SLOT);
         }
         setupCollapsibleSection(findViewById(R.id.theme_presets_header), presetsContent, presetsExpandIcon, presetsExpanded);
         setupCollapsibleSection(findViewById(R.id.theme_custom_header), customContent, customExpandIcon, customExpanded);
@@ -123,14 +137,20 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
             customContent.setVisibility(View.GONE);
         }
 
-        resetButton.setOnClickListener(v -> {
-            workingPalette = ThemePresets.getById(1).palette.copy();
-            customMode = true;
-            selectedPresetId = 0;
-            presetAdapter.notifyDataSetChanged();
-            slotAdapter.notifyDataSetChanged();
-            persist();
-        });
+        resetButton.setOnClickListener(v ->
+                io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs.builder(this)
+                        .setTitle(R.string.theme_reset_custom)
+                        .setMessage(R.string.theme_reset_confirm)
+                        .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                            workingPalette = ThemePresets.getById(1).palette.copy();
+                            customMode = true;
+                            selectedPresetId = 0;
+                            presetAdapter.notifyDataSetChanged();
+                            slotAdapter.notifyDataSetChanged();
+                            persist();
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show());
     }
 
     @Override
@@ -176,25 +196,35 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         super.onSaveInstanceState(outState);
         outState.putBoolean(STATE_PRESETS_EXPANDED, presetsExpanded);
         outState.putBoolean(STATE_CUSTOM_EXPANDED, customExpanded);
+        outState.putString(STATE_PENDING_SLOT, pendingSlotKey);
     }
 
     private void setupCollapsibleSection(View header, View content, ImageView icon, boolean expanded) {
-        setSectionExpanded(content, icon, expanded);
+        setSectionExpanded(header, content, icon, expanded);
         header.setOnClickListener(v -> {
             if (content == presetsContent) {
                 presetsExpanded = !presetsExpanded;
-                setSectionExpanded(content, icon, presetsExpanded);
+                setSectionExpanded(header, content, icon, presetsExpanded);
             } else {
                 customExpanded = !customExpanded;
-                setSectionExpanded(content, icon, customExpanded);
+                setSectionExpanded(header, content, icon, customExpanded);
             }
         });
     }
 
-    private void setSectionExpanded(View content, ImageView icon, boolean expanded) {
+    private void setSectionExpanded(View header, View content, ImageView icon, boolean expanded) {
         content.setVisibility(expanded ? View.VISIBLE : View.GONE);
         icon.setImageResource(expanded ? R.drawable.ic_ui_expand_less : R.drawable.ic_ui_expand_more);
-        icon.setContentDescription(getString(expanded ? R.string.theme_collapse_section : R.string.theme_expand_section));
+        // The chevron is decorative (hidden from accessibility in the layout);
+        // the header itself carries the expanded/collapsed state.
+        header.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                AccessibilityNodeInfoCompat.wrap(info).setStateDescription(
+                        getString(expanded ? R.string.theme_section_expanded : R.string.theme_section_collapsed));
+            }
+        });
     }
 
     /**
@@ -235,7 +265,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
 
     /** Hairline around preview swatches so near-white / near-black colours stay visible on glass. */
     private void outlineSwatches(ViewGroup container) {
-        int outline = androidx.core.content.ContextCompat.getColor(this, R.color.ie_separator);
+        int outline = Appearance.color(this, R.attr.ieSeparator);
         for (int i = 0; i < container.getChildCount(); i++) {
             if (container.getChildAt(i).getBackground() instanceof GradientDrawable) {
                 ((GradientDrawable) container.getChildAt(i).getBackground()).setStroke(Math.max(1, dp(1) / 2 + 1), outline);
@@ -244,8 +274,8 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
     }
 
     private static String formatColorHex(int color) {
-        if (Color.alpha(color) == 255) return String.format("#%06X", 0xFFFFFF & color);
-        return String.format("#%08X", color);
+        if (Color.alpha(color) == 255) return String.format(java.util.Locale.ROOT, "#%06X", 0xFFFFFF & color);
+        return String.format(java.util.Locale.ROOT, "#%08X", color);
     }
 
     /** Persists to the companion app's local cache and syncs to Instagram, matching every
@@ -313,16 +343,20 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         } catch (Throwable ignored) {}
     }
 
+    // Picking a colour or a preset only stages the change in memory: it neither
+    // turns the enable switch on nor persists anything. The staged values are
+    // applied (persisted + broadcast) only when the user explicitly toggles the
+    // enable switch, whose listener calls persist(). Discard: leaving the
+    // screen drops staged picks, because onResume() reloads the persisted
+    // palette/preset from the cache (reloadPaletteState).
     @Override
     public void onColorPicked(int color) {
         if (pendingSlotKey == null) return;
         workingPalette.set(pendingSlotKey, color);
         customMode = true;
         selectedPresetId = 0;
-        if (!enableSwitch.isChecked()) enableSwitch.setChecked(true);
         presetAdapter.notifyDataSetChanged();
         slotAdapter.notifyDataSetChanged();
-        persist();
         pendingSlotKey = null;
     }
 
@@ -330,10 +364,8 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
         selectedPresetId = preset.id;
         customMode = false;
         workingPalette = preset.palette.copy();
-        if (!enableSwitch.isChecked()) enableSwitch.setChecked(true);
         presetAdapter.notifyDataSetChanged();
         slotAdapter.notifyDataSetChanged();
-        persist();
     }
 
     private void openPicker(String slotKey, int color, String label) {
@@ -419,7 +451,7 @@ public class ThemeCustomizerActivity extends AppCompatActivity implements Advanc
             swatch.setCornerRadius(dp(10));
             swatch.setColor(color);
             swatch.setStroke(Math.max(1, dp(1) / 2 + 1),
-                    androidx.core.content.ContextCompat.getColor(holder.itemView.getContext(), R.color.ie_separator));
+                    Appearance.color(holder.itemView.getContext(), R.attr.ieSeparator));
             holder.swatch.setBackground(swatch);
             holder.divider.setVisibility(position == getItemCount() - 1 ? View.GONE : View.VISIBLE);
             holder.itemView.setOnClickListener(v -> {

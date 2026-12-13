@@ -32,6 +32,9 @@ public final class CompanionEntrance {
     private ValueAnimator clock;
     private FrameLayout host;
     private View nav;
+    private View skipView;
+    private float navAlpha = 1f;
+    private float navTranslationY;
     private WaveView wave;
     private boolean finished;
 
@@ -72,7 +75,9 @@ public final class CompanionEntrance {
     /** Starts after the first Home layout has real bounds; screenshot runs intentionally skip it. */
     public void play(final FrameLayout root, final View page, final View navigation) {
         finish();
-        if (Motion.reduceMotion() || Boolean.getBoolean("instaeclipse.screenshotDir")
+        if (root == null || Motion.reduceMotion()
+                || !Appearance.screenAnimations(root.getContext())
+                || Boolean.getBoolean("instaeclipse.screenshotDir")
                 || page == null || navigation == null || !(page instanceof ViewGroup)) return;
         final ViewGroup content = (ViewGroup) page;
         if (content.getChildCount() == 0) return;
@@ -81,10 +86,17 @@ public final class CompanionEntrance {
         finished = false;
         preDrawObserver = new ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
+                // Host has no bounds yet: stay registered for the next
+                // pre-draw instead of silently dropping the entrance.
+                // finish() still removes this listener on stop/destroy.
+                if (finished || host == null || host.getWidth() == 0 || host.getHeight() == 0) {
+                    return true;
+                }
                 if (page.getViewTreeObserver().isAlive()) {
                     page.getViewTreeObserver().removeOnPreDrawListener(this);
                 }
                 preDrawObserver = null;
+                preDrawSource = null;
                 start(content);
                 return true;
             }
@@ -120,10 +132,13 @@ public final class CompanionEntrance {
         wave = new WaveView(host.getContext(), center[0], center[1], density);
         ViewGroup stage = host.findViewById(io.github.somilkhan.instaeclipse2.R.id.content_stage);
         if (stage != null) stage.addView(wave, new ViewGroup.LayoutParams(-1, -1));
+        navAlpha = nav.getAlpha();
+        navTranslationY = nav.getTranslationY();
         nav.setAlpha(0f);
-        nav.setTranslationY(NAV_DY_DP * density);
+        nav.setTranslationY(navTranslationY + NAV_DY_DP * density);
 
         final View skip = new View(host.getContext());
+        skipView = skip;
         skip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         skip.setOnTouchListener((v, event) -> {
             if (event.getActionMasked() == MotionEvent.ACTION_DOWN && clock != null) clock.end();
@@ -132,28 +147,12 @@ public final class CompanionEntrance {
         host.addView(skip, new FrameLayout.LayoutParams(-1, -1));
 
         clock = ValueAnimator.ofFloat(0f, 1f);
-        clock.setDuration(DURATION_MS);
+        clock.setDuration(Motion.scaledDuration(DURATION_MS));
         clock.setInterpolator(null);
         clock.addUpdateListener(a -> frame((Float) a.getAnimatedValue(), maxRadius, density));
         clock.addListener(new AnimatorListenerAdapter() {
             @Override public void onAnimationEnd(Animator animation) {
-                frame(1f, maxRadius, density);
-                for (AnimatedView item : animated) item.restore();
-                animated.clear();
-                if (nav != null) {
-                    nav.setAlpha(1f);
-                    nav.setTranslationY(0f);
-                }
-                if (skip.getParent() instanceof ViewGroup) {
-                    ((ViewGroup) skip.getParent()).removeView(skip);
-                }
-                if (wave != null && wave.getParent() instanceof ViewGroup) {
-                    ((ViewGroup) wave.getParent()).removeView(wave);
-                }
-                clock = null;
-                wave = null;
-                host = null;
-                nav = null;
+                cleanupEnded();
             }
         });
         clock.start();
@@ -177,8 +176,8 @@ public final class CompanionEntrance {
         if (nav != null) {
             float navP = Math.max(0f, Math.min(1f, (progress - 0.58f) / 0.42f));
             float n = Motion.spring(navP * 1.1f, 0.6f, 0.7f);
-            nav.setAlpha(n);
-            nav.setTranslationY(NAV_DY_DP * density * (1f - n));
+            nav.setAlpha(navAlpha * n);
+            nav.setTranslationY(navTranslationY + NAV_DY_DP * density * (1f - n));
             nav.invalidate();
         }
         if (wave != null) {
@@ -205,21 +204,36 @@ public final class CompanionEntrance {
         preDrawObserver = null;
         preDrawSource = null;
         if (clock != null) {
-            clock.end();
+            ValueAnimator runningClock = clock;
+            runningClock.end();
+            // Normally the end listener already cleaned up; if it did not
+            // run (animator already cancelled/detached), do it here so the
+            // skip overlay and zeroed properties are never stranded.
+            if (clock != null) cleanupEnded();
             return;
         }
+        cleanupEnded();
+    }
+
+    /** Restores every touched view and removes the overlays. Idempotent. */
+    private void cleanupEnded() {
         for (AnimatedView item : animated) item.restore();
         animated.clear();
+        if (skipView != null && skipView.getParent() instanceof ViewGroup) {
+            ((ViewGroup) skipView.getParent()).removeView(skipView);
+        }
         if (wave != null && wave.getParent() instanceof ViewGroup) {
             ((ViewGroup) wave.getParent()).removeView(wave);
         }
         if (nav != null) {
-            nav.setAlpha(1f);
-            nav.setTranslationY(0f);
+            nav.setAlpha(navAlpha);
+            nav.setTranslationY(navTranslationY);
         }
+        clock = null;
+        skipView = null;
+        wave = null;
         host = null;
         nav = null;
-        wave = null;
     }
 
     private static final class WaveView extends View {
@@ -233,7 +247,8 @@ public final class CompanionEntrance {
             this.cy = cy;
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(1.5f * density);
-            paint.setColor(0xFFFF5F45);
+            // Monochrome Glass: the entrance ripple ring is ink, not the accent.
+            paint.setColor(Appearance.color(context, io.github.somilkhan.instaeclipse2.R.attr.ieOnSurface));
             setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
 

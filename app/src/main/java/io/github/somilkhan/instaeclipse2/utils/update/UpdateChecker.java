@@ -6,7 +6,7 @@ import android.content.Intent;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
 
 import java.lang.ref.WeakReference;
 
@@ -49,7 +49,7 @@ public final class UpdateChecker {
         // Count the prompt as shown before opening it. Returning from Update Manager must not
         // immediately stack the same dialog again; a newer release still bypasses this snooze.
         c.snooze(r.version);
-        new MaterialAlertDialogBuilder(a)
+        GlassDialogs.builder(a)
                 .setTitle(R.string.ig_update_title)
                 .setMessage(a.getString(R.string.ig_update_message, r.version + (r.prerelease ? " (" + a.getString(R.string.update_prerelease_tag) + ")" : "")))
                 .setPositiveButton(R.string.ig_update_button, (d, w) -> a.startActivity(new Intent(a, UpdateManagerActivity.class)))

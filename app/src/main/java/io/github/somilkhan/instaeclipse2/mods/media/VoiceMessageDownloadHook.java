@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import android.app.Activity;
 import android.content.Context;
@@ -55,6 +55,12 @@ public class VoiceMessageDownloadHook {
     private static final String ACTION_DATA = "com.instagram.direct.messagethread.interaction.longpressaction.LongPressActionData";
     private static final String AUDIO_INFO = "com.instagram.api.schemas.AudioInfoIntf";
     private static final String MEDIA = "com.instagram.feed.media.Media";
+    private static final String ANIMATED_MEDIA = "com.instagram.model.direct.gifs.DirectAnimatedMedia";
+    private static final String GIF_URL = "com.instagram.model.mediasize.GifUrlImpl";
+    private static final String STORE_STICKER = "com.instagram.model.direct.stickerstore.DirectStoreSticker";
+    private static final String TYPED_IMAGE_URL = "com.instagram.model.direct.stickerstore.TypedImageUrl";
+    private static final String IMAGE_URL = "com.instagram.common.typedurl.ImageUrl";
+    private static final String USER_CACHE = "com.instagram.user.model.UserCache";
     // Row carrier: an action IG fully wires (click → dispatch) but never offers on voice messages.
     private static final String CARRIER = "COPY_TEXT";
     // Translate row carrier: a staff-only action every menu renderer dispatches but that never
@@ -69,12 +75,31 @@ public class VoiceMessageDownloadHook {
     private static Class<?> messageClass;
     private static Class<?> audioInfoClass;
     private static Method audioMapper;
+    private static Class<?> animatedMediaClass, gifUrlClass, storeStickerClass, typedImageUrlClass, imageUrlClass;
+    /** Instagram's user caches (one per signed-in account), kept from their constructor. */
+    private static final java.util.List<java.lang.ref.WeakReference<Object>> userCaches = new java.util.concurrent.CopyOnWriteArrayList<>();
     private static Object saveMediaAction;
 
     public void install(DexKitBridge bridge, ClassLoader cl) {
         try {
             audioInfoClass = cl.loadClass(AUDIO_INFO);
-            for (MethodData md : DexQuery.findMethod(bridge, "q_22b81995cd49a6ce", FindMethod.create().matcher(MethodMatcher.create()
+            try {
+                animatedMediaClass = cl.loadClass(ANIMATED_MEDIA);
+                gifUrlClass = cl.loadClass(GIF_URL);
+                storeStickerClass = cl.loadClass(STORE_STICKER);
+                typedImageUrlClass = cl.loadClass(TYPED_IMAGE_URL);
+                imageUrlClass = cl.loadClass(IMAGE_URL);
+                io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.hookAllConstructors(cl.loadClass(USER_CACHE), new io.github.somilkhan.instaeclipse2.xposedcompat.XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        userCaches.removeIf(r -> r.get() == null);
+                        userCaches.add(new java.lang.ref.WeakReference<>(param.thisObject));
+                    }
+                });
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "sticker classes: " + t);
+            }
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("audio_src_expiration_timestamp_us", "waveform_sampling_frequency_hz")
                     .returnType("java.util.Map")))) {
                 Method m = md.getMethodInstance(cl);
@@ -84,7 +109,7 @@ public class VoiceMessageDownloadHook {
 
             // message lookup → remember the long-pressed message
             int lookups = 0;
-            for (MethodData md : DexQuery.findMethod(bridge, "q_20b8132811fb520b", FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings(": null_direct_message")))) {
                 Class<?> owner = md.getMethodInstance(cl).getDeclaringClass();
                 messageClass = md.getMethodInstance(cl).getReturnType();
@@ -124,7 +149,7 @@ public class VoiceMessageDownloadHook {
                     protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                         if ((!FeatureFlags.enableVoiceDownload && !FeatureFlags.translateMessages && !FeatureFlags.bulkUnsend) || ctor == null) return;
                         Object msg = recentMessage();
-                        String url = FeatureFlags.enableVoiceDownload && msg != null ? audioUrl(msg) : null;
+                        String url = FeatureFlags.enableVoiceDownload && msg != null ? downloadUrl(msg) : null;
                         // Translate (like comments): hand a text message to the user's translator app.
                         String text = FeatureFlags.translateMessages && url == null && msg != null ? messageText(msg) : null;
                         ModuleLog.line(TAG + "menu: message=" + (msg != null) + " voice=" + (url != null) + " text=" + (text != null));
@@ -181,7 +206,7 @@ public class VoiceMessageDownloadHook {
 
             // tap dispatcher
             int dispatchers = 0;
-            for (MethodData md : DexQuery.findMethod(bridge, "q_33ae8c76d0c9f11c", FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("DirectReportDailyPromptInteractor.reportDailyPrompt")))) {
                 Method m = md.getMethodInstance(cl);
                 XposedBridge.hookMethod(m, new XC_MethodHook() {
@@ -227,7 +252,7 @@ public class VoiceMessageDownloadHook {
                         }
                         if (action == null) return;
                         if (msg == null) msg = recentMessage();
-                        String url = msg != null ? audioUrl(msg) : null;
+                        String url = msg != null ? downloadUrl(msg) : null;
                         if (url == null) return;
                         param.setResult(null);
                         startDownload(ctx, url);
@@ -237,7 +262,7 @@ public class VoiceMessageDownloadHook {
             }
             // Row taps of the long-press menu go through the static method of the menu controller
             // that takes a LongPressActionData (MessageActionsController.A02 on 452).
-            for (MethodData md : DexQuery.findMethod(bridge, "q_5bce4cf1b95f2aab", FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .paramTypes(ACTION_DATA, null, "java.lang.String")))) {
                 Method m = md.getMethodInstance(cl);
                 if (!Modifier.isStatic(m.getModifiers())) continue;
@@ -261,7 +286,7 @@ public class VoiceMessageDownloadHook {
                         }
                         if (!FeatureFlags.enableVoiceDownload || !isSaveMedia(row)) return;
                         Object msg = recentMessage();
-                        String url = msg != null ? audioUrl(msg) : null;
+                        String url = msg != null ? downloadUrl(msg) : null;
                         ModuleLog.line(TAG + "row tap: voice=" + (url != null));
                         if (url == null) return;
                         startDownload(null, url);
@@ -272,7 +297,7 @@ public class VoiceMessageDownloadHook {
             // "Action selected" listeners: (ActionEnum, String) -> void, e.g. X.0lMj.E5t on 452.
             if (ctor != null) {
                 String actionEnum = ctor.getParameterTypes()[2].getName();
-                for (MethodData md : DexQuery.findMethod(bridge, "q_89e1d039f4cd873a", FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .paramTypes(actionEnum, "java.lang.String").returnType("void")))) {
                     Method m;
                     try { m = md.getMethodInstance(cl); } catch (Throwable t) { continue; }
@@ -294,7 +319,7 @@ public class VoiceMessageDownloadHook {
                             if (!FeatureFlags.enableVoiceDownload) return;
                             if (!(param.args[0] instanceof Enum<?> e) || !CARRIER.equals(e.name())) return;
                             Object msg = recentMessage();
-                            String url = msg != null ? audioUrl(msg) : null;
+                            String url = msg != null ? downloadUrl(msg) : null;
                             ModuleLog.line(TAG + "action selected via " + param.method.getDeclaringClass().getName() + ": voice=" + (url != null));
                             if (url == null) return;
                             param.setResult(null);
@@ -327,7 +352,7 @@ public class VoiceMessageDownloadHook {
                     final Field lf = labelField;
                     String desc = "L" + ACTION_DATA.replace('.', '/') + ";->" + lf.getName() + ":Ljava/lang/String;";
                     Class<?> fn1 = cl.loadClass("kotlin.jvm.functions.Function1");
-                    for (MethodData md : DexQuery.findMethod(bridge, "q_9a2cdec5591c57a4", FindMethod.create().matcher(MethodMatcher.create()
+                    for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                             .addUsingField(desc)))) {
                         if (!md.isMethod()) continue;
                         Method m;
@@ -359,7 +384,7 @@ public class VoiceMessageDownloadHook {
                                         if (method.getName().equals("invoke") && margs != null && margs.length == 1
                                                 && data.isInstance(margs[0]) && isOurRow(margs[0], downloadLabel(), CARRIER)) {
                                             Object msg = recentMessage();
-                                            String url = msg != null ? audioUrl(msg) : null;
+                                            String url = msg != null ? downloadUrl(msg) : null;
                                             ModuleLog.line(TAG + "compose row tap: voice=" + (url != null));
                                             if (url != null) {
                                                 startDownload(null, url);
@@ -390,6 +415,7 @@ public class VoiceMessageDownloadHook {
             if (factories > 0 && dispatchers > 0) {
                 FeatureStatusTracker.setHooked("VoiceDownload");
                 FeatureStatusTracker.setHooked("DmMediaDownload");
+                if (animatedMediaClass != null && gifUrlClass != null) FeatureStatusTracker.setHooked("StickerDownload");
             }
             if (factories > 0 && labelFieldRef != null) {
                 FeatureStatusTracker.setHooked("ChatTranslate");
@@ -805,6 +831,98 @@ public class VoiceMessageDownloadHook {
     }
 
     /** audio_src of the message's voice clip, or null when it isn't a voice message. */
+    private static boolean downloadEnabled() {
+        return FeatureFlags.enableVoiceDownload || FeatureFlags.enableStickerDownload;
+    }
+
+    private static String downloadUrl(Object message) {
+        String url = FeatureFlags.enableVoiceDownload ? audioUrl(message) : null;
+        if (url == null && FeatureFlags.enableStickerDownload) {
+            url = stickerUrl(message);
+            if (url != null) lastStickerUrl = url;
+        }
+        return url;
+    }
+
+    static String stickerUrl(Object message) {
+        if (animatedMediaClass == null || gifUrlClass == null) return null;
+        try {
+            Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+            ArrayDeque<Object[]> q = new ArrayDeque<>();
+            q.add(new Object[]{message, 0});
+            while (!q.isEmpty() && seen.size() < 300) {
+                Object[] e = q.poll();
+                Object o = e[0];
+                int d = (int) e[1];
+                if (o == null || !seen.add(o)) continue;
+                if (storeStickerClass != null && storeStickerClass.isInstance(o)) {
+                    String store = storeStickerUrl(o);
+                    if (store != null) return store;
+                    continue;
+                }
+                if (animatedMediaClass.isInstance(o)) {
+                    String best = null;
+                    for (Field f : io.github.somilkhan.instaeclipse2.utils.core.SafeReflect.fields(animatedMediaClass)) {
+                        if (f.getType() != gifUrlClass || Modifier.isStatic(f.getModifiers())) continue;
+                        f.setAccessible(true);
+                        Object gif = f.get(o);
+                        if (gif == null) continue;
+                        for (Field g : io.github.somilkhan.instaeclipse2.utils.core.SafeReflect.fields(gifUrlClass)) {
+                            if (g.getType() != String.class || Modifier.isStatic(g.getModifiers())) continue;
+                            g.setAccessible(true);
+                            if (!(g.get(gif) instanceof String u) || !u.startsWith("http")) continue;
+                            String path = u.split("\\?", 2)[0].toLowerCase(Locale.ROOT);
+                            if (path.endsWith(".gif")) return u;
+                            if (best == null) best = u;
+                        }
+                    }
+                    return best;
+                }
+                if (d >= 3) continue;
+                String n = o.getClass().getName();
+                if (!n.startsWith("X.") && !n.startsWith("com.instagram.")) continue;
+                for (Class<?> k = o.getClass(); k != null && k != Object.class; k = k.getSuperclass()) {
+                    for (Field f : io.github.somilkhan.instaeclipse2.utils.core.SafeReflect.fields(k)) {
+                        if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive() || f.getType() == String.class) continue;
+                        try { f.setAccessible(true); q.add(new Object[]{f.get(o), d + 1}); } catch (Throwable ignored) {}
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "\u26a0\ufe0f sticker url: " + t);
+        }
+        return null;
+    }
+
+    private static String storeStickerUrl(Object sticker) throws ReflectiveOperationException {
+        if (typedImageUrlClass == null || imageUrlClass == null) return null;
+        String best = null;
+        long bestArea = -1;
+        for (Field f : io.github.somilkhan.instaeclipse2.utils.core.SafeReflect.fields(storeStickerClass)) {
+            if (f.getType() != typedImageUrlClass || Modifier.isStatic(f.getModifiers())) continue;
+            f.setAccessible(true);
+            Object typed = f.get(sticker);
+            if (typed == null) continue;
+            String type = null;
+            Object image = null;
+            for (Field g : io.github.somilkhan.instaeclipse2.utils.core.SafeReflect.fields(typedImageUrlClass)) {
+                if (Modifier.isStatic(g.getModifiers())) continue;
+                g.setAccessible(true);
+                if (g.getType() == String.class) type = (String) g.get(typed);
+                else if (imageUrlClass.isAssignableFrom(g.getType())) image = g.get(typed);
+            }
+            if (image == null) continue;
+            String url = (String) imageUrlClass.getMethod("getUrl").invoke(image);
+            long area = (long) (int) imageUrlClass.getMethod("getWidth").invoke(image)
+                    * (int) imageUrlClass.getMethod("getHeight").invoke(image);
+            ModuleLog.line(TAG + "store sticker: " + type + " " + area + " " + url);
+            if (url != null && url.startsWith("http") && area > bestArea) { best = url; bestArea = area; }
+        }
+        return best;
+    }
+
+    private static volatile String lastStickerUrl;
+
     static String audioUrl(Object message) {
         if (audioMapper == null || audioInfoClass == null) return null;
         try {

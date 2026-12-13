@@ -1,5 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
-import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 
@@ -171,7 +171,7 @@ public class CommentCopyHook {
                 return false;
             }
 
-            List<MethodData> callees = DexQuery.findMethod(bridge, "q_a6eb79edc775f7e5", FindMethod.create()
+            List<MethodData> callees = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .paramCount(3)
                             .addCaller(MethodMatcher.create(fmj))));
@@ -213,7 +213,7 @@ public class CommentCopyHook {
     private static final String CACHE_KEY_OLD = "CommentCopy_LongPress";
 
     private void findAndHookOld(DexKitBridge bridge, ClassLoader classLoader) {
-        List<MethodData> found = DexQuery.findMethod(bridge, "q_e3820f6c6e14969d", FindMethod.create()
+        List<MethodData> found = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                 .matcher(MethodMatcher.create()
                         .name("onLongPress")
                         .usingStrings("fb_comment_long_press")
@@ -221,7 +221,7 @@ public class CommentCopyHook {
         );
 
         if (found.isEmpty()) {
-            found = DexQuery.findMethod(bridge, "q_58d18fdef6b4e10a", FindMethod.create()
+            found = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .name("onLongPress")
                             .usingStrings("comment_row_component")
@@ -236,7 +236,7 @@ public class CommentCopyHook {
                     )
             );
             for (ClassData cd : classes) {
-                found.addAll(DexQuery.findMethod(bridge, "q_879939160fcee71d", FindMethod.create()
+                found.addAll(DexKitQueryCache.findMethod(bridge, FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass(cd.getName())
                                 .name("onLongPress")

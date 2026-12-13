@@ -16,6 +16,8 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.shape.ShapeAppearanceModel;
 
+import com.google.android.material.color.MaterialColors;
+
 import io.github.somilkhan.instaeclipse2.R;
 
 /**
@@ -36,6 +38,8 @@ public class GlassCardView extends MaterialCardView {
     private int segmentPosition = 0;
     private int segmentSize = 1;
     private float separatorInset;
+    /** Right-end inset of the row separator (prototype .feat-list divider stops 18px short). */
+    private float separatorInsetEnd;
     private boolean sheen;
     private float baseRadius;
     private int specularColor;
@@ -59,13 +63,30 @@ public class GlassCardView extends MaterialCardView {
         float hair = Math.max(1f, 0.75f * d);
         outlinePaint.setStyle(Paint.Style.STROKE);
         outlinePaint.setStrokeWidth(hair);
-        outlinePaint.setColor(ContextCompat.getColor(context, R.color.ie_glass_outline));
+        outlinePaint.setColor(Appearance.color(context, R.attr.ieGlassOutline));
         specularPaint.setStyle(Paint.Style.STROKE);
         specularPaint.setStrokeWidth(Math.max(1f, d));
-        specularColor = ContextCompat.getColor(context, R.color.ie_glass_specular);
-        sheenColor = ContextCompat.getColor(context, R.color.ie_glass_sheen);
-        separatorPaint.setColor(ContextCompat.getColor(context, R.color.ie_separator));
+        specularColor = Appearance.color(context, R.attr.ieGlassSpecular);
+        sheenColor = Appearance.color(context, R.attr.ieGlassSheen);
+        separatorPaint.setColor(Appearance.color(context, R.attr.ieSeparator));
         separatorPaint.setStrokeWidth(Math.max(1f, Math.round(0.5f * d)));
+        // Material 3 style: stock elevated card, no glass rim/specular/sheen.
+        // Glass style with outlines off: keep the fill, drop rim + specular.
+        if (!Appearance.glassEffects(context)) {
+            outlinePaint.setAlpha(0);
+            specularColor = android.graphics.Color.TRANSPARENT;
+            sheenColor = android.graphics.Color.TRANSPARENT;
+        } else {
+            if (!Appearance.glassOutlines(context)) {
+                outlinePaint.setAlpha(0);
+                specularColor = android.graphics.Color.TRANSPARENT;
+            }
+            // Glass clarity drives the fill transparency directly (Mornye-style):
+            // Tinted = opaque fill, Clear = translucent fill over the backdrop.
+            int alpha = Appearance.clarityAlpha(context, 255, 150);
+            setCardBackgroundColor(androidx.core.graphics.ColorUtils.setAlphaComponent(
+                    getCardBackgroundColor().getDefaultColor(), alpha));
+        }
         baseRadius = getRadius();
         setWillNotDraw(false);
     }
@@ -77,15 +98,25 @@ public class GlassCardView extends MaterialCardView {
         segmentSize = Math.max(1, size);
         boolean first = position == 0, last = position >= segmentSize - 1;
         float r = baseRadius;
+        // Flush joins in both styles: rows in a group stack with no inter-row
+        // gap (a spacer exists only between groups), so any inner radius would
+        // cut a background notch at each join. Outer corners keep full radius.
+        float inner = 0f;
         ShapeAppearanceModel.Builder b = getShapeAppearanceModel().toBuilder()
-                .setTopLeftCornerSize(first ? r : 0).setTopRightCornerSize(first ? r : 0)
-                .setBottomLeftCornerSize(last ? r : 0).setBottomRightCornerSize(last ? r : 0);
+                .setTopLeftCornerSize(first ? r : inner).setTopRightCornerSize(first ? r : inner)
+                .setBottomLeftCornerSize(last ? r : inner).setBottomRightCornerSize(last ? r : inner);
         setShapeAppearanceModel(b.build());
         invalidate();
     }
 
     public void setSeparatorInset(float px) {
+        setSeparatorInset(px, 0f);
+    }
+
+    /** Row separator insets: {@code px} from the leading edge, {@code endPx} from the trailing edge. */
+    public void setSeparatorInset(float px, float endPx) {
         separatorInset = px;
+        separatorInsetEnd = endPx;
         invalidate();
     }
 
@@ -132,7 +163,8 @@ public class GlassCardView extends MaterialCardView {
         if (!last) {
             boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
             float y = h - separatorPaint.getStrokeWidth() / 2f;
-            float x0 = rtl ? 0 : separatorInset, x1 = rtl ? w - separatorInset : w;
+            float x0 = rtl ? separatorInsetEnd : separatorInset,
+                    x1 = rtl ? w - separatorInset : w - separatorInsetEnd;
             canvas.drawLine(x0, y, x1, y, separatorPaint);
         }
         canvas.restore();

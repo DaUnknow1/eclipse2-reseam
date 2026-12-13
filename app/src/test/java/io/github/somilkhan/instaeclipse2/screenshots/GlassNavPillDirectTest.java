@@ -23,7 +23,6 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
-import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.time.Duration;
@@ -33,7 +32,6 @@ import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassNavPill;
 
 @RunWith(RobolectricTestRunner.class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w393dp-h852dp-xxhdpi")
 public class GlassNavPillDirectTest {
     private ActivityController<MainActivity> controller;
@@ -158,6 +156,13 @@ public class GlassNavPillDirectTest {
         pill.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(270, View.MeasureSpec.EXACTLY));
         pill.layout(0, 0, 1080, 270);
+        // Absorb one-time startup traversals (splash dismiss, tab prewarm,
+        // async status bind) so the measured round below is travel alone.
+        pill.setSelectedItemId(R.id.nav_features);
+        pill.setSelectedItemId(R.id.nav_logs);
+        pill.setSelectedItemId(R.id.nav_help);
+        pill.setSelectedItemId(R.id.nav_home);
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2300));
         pill.resetCounters();
         pill.setOnItemSelectedListener(null);
         pill.setSelectedItemId(R.id.nav_features);

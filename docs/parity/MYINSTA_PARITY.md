@@ -21,16 +21,16 @@ reviewed mapping in `tools/parity/mapping.py`. Do not edit by hand; CI runs `--c
 |---|---|
 | branding | 11 |
 | container | 32 |
-| existing | 114 |
+| existing | 113 |
 | incompatible | 3 |
-| missing | 141 |
+| missing | 142 |
 | partial | 57 |
 
 | Decision | Rows |
 |---|---|
-| defer | 137 |
+| defer | 138 |
 | improve | 4 |
-| keep | 134 |
+| keep | 133 |
 | n/a | 43 |
 | port | 34 |
 | reject | 3 |
@@ -285,7 +285,7 @@ Gate: every MyInsta item has a Decision and a Status; every deferred or rejected
 | Open Instagram links here | `settings.link_handling` | existing | App menu action (link_handling) | sub-option, no registry entry (verify on device) | port: ported in 0.10.0 batch 3 (opens Android Open by default settings) | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Read locally | `settings.local_read` | missing | ReadReceiptChats | ReadReceiptChats: HOOKED | defer: needs local-only read state in the inbox model; risky to fake | NONE FOUND | DEFERRED, blocker: needs local-only read state in the inbox model; risky to fake |
 | Enable request logs | `settings.log_requests` | partial | ModuleLog / LogExport | sub-option, no registry entry (verify on device) | keep: Eclipse logs module events, not request hostnames | NONE | SOURCE; DEVICE: NOT RUN (no device) |
-| Loop current Story | `settings.loop_story` | existing | LoopStories | LoopStories: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
+| Loop current Story | `settings.loop_story` | missing | - | not resolved | defer: stub flag removed for 1.0.0 (no hook behind it); re-add only with a hook-verify PASS plus device replay proof | NONE | DEFERRED, blocker: stub flag removed for 1.0.0 (no hook behind it); re-add only with a hook-verify PASS plus device replay proof |
 | Mark conversations as read | `settings.mark_chat_read` | existing | GhostSeen (GhostDMMarkAsReadHook) | GhostSeen: HOOKED | keep | NONE FOUND | LOOKUP-RESOLVED (457 offline: HOOKED); DEVICE: NOT RUN (no device) |
 | Media cache limit | `settings.media_cache_limit` | existing | autoClearCacheSizeMb | sub-option, no registry entry (verify on device) | keep | NONE | SOURCE; DEVICE: NOT RUN (no device) |
 | Open Media Center | `settings.media_center` | missing | - | not resolved | defer: needs a downloads database + browser UI (new feature area); planned after Phase 5 | NONE | DEFERRED, blocker: needs a downloads database + browser UI (new feature area); planned after Phase 5 |

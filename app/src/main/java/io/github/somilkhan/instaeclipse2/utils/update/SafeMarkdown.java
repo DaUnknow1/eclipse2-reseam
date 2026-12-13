@@ -54,10 +54,54 @@ public final class SafeMarkdown {
         return out;
     }
 
+    /**
+     * Joins wrapped plain-text lines into logical lines (paragraphs), so an inline
+     * span opened on one physical line — e.g. {@code **Not} — still closes on the
+     * next. Headings, bullets, fences and blank lines stay separate logical lines.
+     * Pure string work, unit-tested on the JVM.
+     */
+    static List<String> logicalLines(String markdown) {
+        List<String> out = new ArrayList<>();
+        if (markdown == null) return out;
+        StringBuilder paragraph = new StringBuilder();
+        boolean inFence = false;
+        for (String raw : markdown.replace("\r", "").split("\n", -1)) {
+            String t = raw.trim();
+            if (t.startsWith("```")) {
+                if (paragraph.length() > 0) { out.add(paragraph.toString()); paragraph.setLength(0); }
+                inFence = !inFence;
+                out.add(raw);
+                continue;
+            }
+            if (inFence) {
+                out.add(raw);
+                continue;
+            }
+            if (t.isEmpty()) {
+                if (paragraph.length() > 0) { out.add(paragraph.toString()); paragraph.setLength(0); }
+                out.add("");
+                continue;
+            }
+            int level = 0;
+            while (level < t.length() && level < 6 && t.charAt(level) == '#') level++;
+            boolean heading = level > 0 && level < t.length() && t.charAt(level) == ' ';
+            boolean bullet = t.startsWith("- ") || t.startsWith("* ") || t.startsWith("+ ");
+            if (heading || bullet) {
+                if (paragraph.length() > 0) { out.add(paragraph.toString()); paragraph.setLength(0); }
+                out.add(raw);
+            } else {
+                if (paragraph.length() > 0) paragraph.append(' ');
+                paragraph.append(t);
+            }
+        }
+        if (paragraph.length() > 0) out.add(paragraph.toString());
+        return out;
+    }
+
     public static CharSequence render(String markdown, int bulletGapPx) {
         SpannableStringBuilder sb = new SpannableStringBuilder();
         if (markdown == null) return sb;
-        String[] lines = markdown.replace("\r", "").split("\n", -1);
+        String[] lines = logicalLines(markdown).toArray(new String[0]);
         boolean inFence = false;
         for (String raw : lines) {
             String line = raw;
