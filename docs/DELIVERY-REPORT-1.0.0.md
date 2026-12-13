@@ -409,3 +409,146 @@ PASS B10b, MINI RETEST) · regression `docs/audit/b10-automated-regression.md`
 `tools/hook-verify/build/report.md` · unverified-installs manifest
 `tools/hook-verify/UNVERIFIED.md` · screenshots
 `docs/audit/screens/device-verify/` (01–122) and `docs/screenshots/README.md`.*
+
+---
+
+## ADDENDUM (post-candidate decisions and fixes)
+
+**What this addendum is:** sections A–G above are the truth at the time they
+were written and are unchanged. After that report, the owner made the seven
+decisions in section G4, work continued in local commits, and device passes
+RETEST-6 to RETEST-11 (in `docs/audit/master-device-verify.md`) gave final
+verdicts on the open items. This addendum records those decisions, those
+commits and those verdicts in one place. It changes no app code. Nothing
+here was pushed, merged or tagged.
+
+**Hash note (read first):** after the report above was written, one commit
+message was rewritten to remove an old brand name. That rewrite changed
+commit hashes (for example the delivery-report commit, `ffa26260` in the
+old numbering, is `3e9948a3` in the fresh log below), but subjects and
+trees are the same: the tree hash at HEAD `95d5b187` is
+`5b4adefff1492f037781be9092617fbbeab4b835`, identical before and after the
+scrub. Old hashes inside sections A–G are left as they were at writing
+time; never mix the two numberings. All hashes in this addendum are the
+fresh post-scrub ones.
+
+### A1 — Owner decisions #1–#7, now recorded
+
+| # | Decision | What it means in plain words |
+|---|---|---|
+| 1 | **Pill: accept (B), plus update-card height fix** | The companion bottom pill may cover the buttons' second line at rest; "scroll to reveal" is accepted as the design. Separately, the update card height was fixed to match the privacy card (see A3/A4). |
+| 2 | **Jump to first message: C** | Clean-room implementation using the HushGram mechanism as reference, with GPL substantiation recorded; the mechanism was translated into this app's own code. |
+| 3 | **Story ring: C** | Same reference route: the colour is applied at the tray producer (the `apply` method hook, "A05"), not by repainting finished ring views. |
+| 4 | **Wrapper suggestions: C** | Hide only units positively identified by kind + marker, with a safety valve: after 8 consecutive suggestion nulls, units pass through untouched for 3 seconds (with a ⚠️ log line) so the feed can never skeleton-lock. |
+| 5 | **In-Instagram menu: A (dark-only)** | The in-Instagram menu is dark-only for 1.0.0; no light token set is commissioned for this release. |
+| 6 | **Minify: A (ship unminified)** | 1.0.0 ships with minify off, exactly as built and tested; the inert rules files are not protection and are labelled as such. |
+| 7 | **Gesture mapping: A (blessed)** | The documented gesture-name mapping (`docs/GESTURE_HOOKS_MAPPING.md`) is owner-approved as the correct record for 1.0.0; no classes were renamed. |
+
+### A2 — Push-plan decisions, now recorded (`docs/PUSH-PLAN-1.0.0.md`)
+
+- **Remote branch name:** `dev/v1.0.0-candidate` is okay (the plan's Option A).
+- **Master audit reports:** stay **OFFLINE** (local only) for this push.
+- **Screenshots:** raw device screenshots **and** the curated set stay
+  offline for this push; a new public showcase set will be made later.
+- **Patcher design doc:** `docs/PATCHER_DESIGN.md` contains one local
+  machine path (line 52). Scrubbing it is a separate pre-push step; this
+  addendum only records that the scrub is still owed before any push.
+- **Built-in patcher key risk: accepted.** The in-app patcher signs with a
+  public-by-design built-in key (not the release signing key). Every APK it
+  patches carries the same signature, so that signature proves only
+  "patched by this app", not "patched by the owner".
+- **History:** no rewrite, except the one message scrub noted above
+  (tree-identical proof given). The push plan's trailer audit found no AI
+  trailers; history otherwise goes up exactly as it stands.
+- **Three separate yes signals:** (a) push the candidate branch, (b) later,
+  merge the pull request, (c) later still, tag `v1.0.0`. Each needs its own
+  owner yes, in that order. No direct push to `main`.
+
+### A3 — New local commits since the delivery report (fresh log)
+
+`git log 3e9948a3..HEAD` at HEAD `95d5b187` — 29 commits, newest first.
+In plain words: update-card height, the Jump hunt and its landing-proof
+fixes, the gesture blessing, companion polish, story-ring attempts ending
+in the tray-producer hook, feed marker + safety valve, grid heights, the
+in-app patcher and its keystore/verify fixes, CI on JDK 21, the push plan,
+and the one message scrub.
+
+```text
+95d5b187 jump landing proof direction-aware progress
+4a8338ad feed suggestion marker-positive predicate with safety valve
+1e80373b jump landing proof requires travel and stamp change
+198e72ff jump landing proof requires actual travel and stamp change
+266f2b5c patcher verify accepts root classes.dex metaloader by size
+65f8474d jump reversed layout target and stamp landing proof
+32ba8d34 patcher runtime-matched keystore type and BC provider ensure
+3cb1291a docs: scrub legacy name from agent instructions and audit note
+cb2393ae patcher PKCS12 keystore asset, no runtime JKS conversion
+2c46060c story ring tray producer hook via apply method
+55b622c5 jump compose list hunt with count-free fallback
+e2f1fb72 docs push plan for 1.0.0
+dbbce410 patcher file-staged assets and surfaced failures
+06981108 story ring shader layer hook and node diagnostics
+3ad73231 jump count-free fallback and full diagnostic logging
+a4278308 grid heights fixed caps and update card back-nav equalize
+0c0769a2 story ring node-level colour replacement
+30bb1772 jump list count sources and diagnostic logging
+6d4062b6 ci: JDK 21 for LSPatch patcher jar bytecode
+8fb27b07 in-app non-root patcher: embedded LSPatch patching with CloneTrust approval
+5131ac89 story ring compose guard removal, replacement on structural factory
+b5b04ed8 jump pager logging and list refind, no silent stalls
+b2608ce8 grid height reduction and theme matched switch
+4e6fcb33 feed suggestion positive kind identification fail-safe
+b9e52197 story ring compose brush hook via structural descriptor search
+6c5fffa8 companion visual polish spacing tokens and empty states
+206cd0cb docs: owner-approved gesture hooks mapping
+c5f818e9 jump to first message via translated list scroll
+57718518 match update card height to privacy card
+```
+
+### A4 — Final device verdicts, RETEST-6 to RETEST-11 (consolidated)
+
+Source: `docs/audit/master-device-verify.md`, RETEST-6 (HEAD `72002423`
+pre-scrub numbering) through RETEST-11. Where a row was last measured
+before RETEST-6, that is said plainly instead of implying a later re-check.
+
+| Check | Final verdict | Evidence in short |
+|---|---|---|
+| Jump to first message | **PASS** (RETEST-11 scrolled landing proof) | `compose scrollToItem` invoked, identity ROW:1→ROW:16 with direction-aware progress toward the target, top-bound reached, terminal `compose landing proof` + `landing=proof`; landing frame differs from the newest-end baseline and shows the first message at the top. Repeated from ROW:0. Tap-again stop and already-at-first classification correct, with no false proof anywhere. **Caveat:** RETEST-10's `initialRow=21` scrolled-start shape was not reproduced in RETEST-11 (manual scrolling hits a hard newest-end limit there); the logic is proven on the `1→16` and `0→16` shapes actually exercised. Normal-mode thread still **NOT TESTED** (only the disappearing-mode thread exists on the test account). |
+| Story ring colour (home tray) | **PASS** (RETEST-6 onward) | Tray-producer hook attaches every launch (`tray ring apply hook=1 (A05)`, `ring gradient hooks=2`); `tray ring colours applied via apply count=4` on every flag-set launch; unseen rings visibly red→green with the test colours set, and back to the Instagram gradient with the flag empty. Close-friends ring **NOT TESTED** (no close-friends user in the tray). |
+| Wrapper suggestions / feed | **PASS** (RETEST-10/11 build) | Marker-positive hiding works (`hiding kind=EXPLORE_STORY marker=inventory_source=explore_story`, first-hit logged); the ⚠️ safety valve trips are logged (3× per cold launch in RETEST-10, ×6 in-window in RETEST-11) with posts rendering throughout; cold launches render posts with no skeleton (RETEST-10: 2/2 full-protocol cold launches; RETEST-11: quick check PASS). Suggested posts visible with the switch ON were low (≈1 first cold launch, ≈2 second) versus ≥4 distinct with it OFF in the RETEST-10 control — cause and effect hold. The shipped-state skeleton seen on intermediate builds in RETEST-7/8/9 did not recur on the RETEST-10/11 build. Marker-absent pass-through path **NOT TESTED** (no marker-negative unit was logged; the valve path was exercised instead). |
+| Grid heights | **PASS, measured in RETEST-4; not re-measured in RETEST-6..11** | Companion tile 392 px / 160.8 dp (was 606 px / 248.6 dp); in-Instagram tile 507 px / 208.0 dp (was 717 px / 294.2 dp, ≈5% over the brief's expectation). The RETEST-6..11 sections contain no grid-bounds measurement, so the RETEST-4 numbers are the last measured evidence and are not claimed as re-proven later. |
+| Custom Theme toggle | **PASS, measured in RETEST-4; not re-run in RETEST-6..11** | ON: purple track with the white thumb clearly visible (no white-on-white). OFF: grey track with dark thumb, unchanged. Pending-cancel restore verified in both prefs files. Later passes left flags untouched apart from the RETEST-10 feed control, so RETEST-4 is the last toggle evidence. |
+| Update card height | **PASS cold + back-nav, measured in RETEST-4; not re-measured in RETEST-10/11** | Privacy and "Check now" bottoms flush at 1352 px on cold Home and after back-navigation ×2 (the RETEST-3 back-nav defect fixed). Honest caveat kept: the very first entry right after the temporary Glass style switch measured short (1207 px) before a cold relaunch. RETEST-10/11 sections record no update-card bottom measurement. |
+| Companion pill at rest | **Accepted known** (decision #1B) | At rest the pill can still cover the Home buttons' second lines; scrolled to the end everything is visible. Recorded as accepted design, not re-scored as a failure in later passes. |
+| In-app patcher (no root) | **PASS patch-only** (RETEST-8); install pending | Full patch run completes: runtime-matched BKS keystore staged, classpath assets found ×7, all patch stages, then `verify … rootClassesDexBytes=12020 expectedBytes=12020 accepted=true` → `verify entries=9155 missing=[]` → `patch ok … bytes=296918354`, output SHA-256 `3482658d0f8f3a2618691d9c05af5af017e78ec94b53d7f67556f05599887a88`. (RETEST-7's earlier output `bf11b288…` completed patching but failed that verify step; RETEST-8's size-based accept supersedes it.) **Install step NOT TESTED:** the patched APK carries the built-in patcher signature, so installing it over the official Instagram needs the official app uninstalled first (signature mismatch) — an owner-only action, deliberately not done in any retest. Split-bundle negative check: RETEST-4 PASS stands, not re-proven (skipped in RETEST-6/7/8 per brief). |
+| Ghost cross-account | **NOT TESTED (inconclusive)** | Seen sync: with Ghost seen ON and OFF, no "Seen" update appeared in the observer's disappearing-mode thread within the window (RETEST-2/3/4) — inconclusive either way, never a pass. Typing: a transient indicator cannot be observed across two accounts on one virtual screen. Story views: no observer segment appeared in the test account's tray positions checked. RETEST-6..11 ran no observer batch (observer app untouched by brief), so this stays open exactly as before. |
+| Chat export (load-all) | **PASS** (every retest) | Completes on the Jump landing-proof finish each pass (15 messages in RETEST-8..11, HTML + media on disk with this-run timestamps, `store=true` logged). |
+
+Automated counts are unchanged by this addendum (docs only, no Gradle run
+for it): 740 authored tests, 733 runnable on ARM, 620 passed, 111
+ARM-blocked, 2 skipped, 0 ordinary failures — evidence in
+`docs/audit/b10-automated-regression.md`. The 111 still need an
+x86_64/CI run before any full-pass claim.
+
+### A5 — Still open (not hidden by the verdicts above)
+
+- Jump: the RETEST-10 `initialRow=21` start shape and normal-mode threads.
+- Story ring: close-friends ring interaction.
+- Feed: marker-absent pass-through path on device.
+- Patcher: install step (owner action; official uninstall needed first).
+- Ghost cross-account suite (seen / typing / story views) — needs a real
+  two-account observer pass.
+- From section G3, unchanged: hide-liked-posts and hide-Threads units,
+  post-count editor and save-on-close, updater offline state,
+  real-keyboard Back, menu-motion capture, legacy-framework cold start,
+  and the x86_64/CI run for the 111 ARM-blocked tests.
+
+### Sign-off (addendum)
+
+The section-G sign-off above stands for its own point in time. For this
+post-decisions build the sign-off line is:
+
+> 1.0.0 CANDIDATE (post-decisions build) ready for owner verification; push blocked until owner says yes. Patcher install on own phone is owner action only.
+
+No "stable" claim is made: the Jump shape caveat, the pending patcher
+install step and the NOT TESTED ghost suite above are still open.

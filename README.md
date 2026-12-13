@@ -37,13 +37,13 @@ Version **1.0.0** (versionCode 27), tested against Instagram **457.0.0.55.73**.
 - **Device spoofing.** Choose what device Instagram sees (real device, Pixel, or Galaxy S26 class) from the in-Instagram Quality menu; applies on the next Instagram start.
 - **Profile tools.** Profile spoofer (own name, username, bio, post/follower/following counts, verified badge and avatar — shown only on this phone, with a photo picker in the companion app), a profile analyzer with watchlist that tracks other profiles' follower changes, post-count editing, and profile-menu tools (copy username/bio, download a whole profile).
 - **Confirmations.** Ask before calling, liking or following, and ask before pull-to-refresh reloads the home feed.
-- **Feed and stories.** Rounded feed post corners, story tray size, and unseen-ring color on legacy surfaces only (solid or gradient of up to four colors; the home tray still follows Instagram — see Known issues below), don't save searches, hide Instants and DM inbox suggestions, and Back on the scrolled home feed now leaves Instagram.
+- **Feed and stories.** Rounded feed post corners, story tray size, and unseen-ring color on the home tray too (solid or gradient of up to four colors, applied at the tray producer; the close-friends ring is not yet device-tested — see Known issues below), don't save searches, hide Instants and DM inbox suggestions, and Back on the scrolled home feed now leaves Instagram.
 - **Downloads.** DM sticker/GIF downloads, plus the existing whole-profile, story, reel and DM media downloads.
 - **Optional root actions.** In the companion app (Features → Root, off by default): restart Instagram, clear the DexKit cache, read the module log and collect crash reports without opening App info.
 - **Modern framework only.** libxposed API 102 is the supported path in 1.0.0. A legacy framework gets one clear unsupported log line and no feature installs — update to a 102-capable Vector, LSPosed or LSPatch build instead of running half-supported.
 - **Loop stories removed.** The old loop-stories switch was a stub with no hook behind it, so it did nothing. It has been removed rather than shipped as if it worked; it is no longer in the menu.
 
-**Validation status for 1.0.0:** the app builds cleanly. Unit tests: 740 authored `@Test` methods; 733 runnable on aarch64 after the build's own 7 exclusions; the final ARM run passed 620 with 0 ordinary failures, 111 blocked by the Robolectric/conscrypt native helper (`UnsatisfiedLinkError: libc.so.6`) and 2 skipped. A full-pass claim needs an x86_64/CI machine where that native helper loads, so this page does not claim one. On a device (build `ec9a48a9`, 2026-12-13, Instagram 457.0.0.55.73): the companion app, in-Instagram menu, chat export and whole-profile download passed; see Known issues for the features that did **not** pass. See [Compatibility](#compatibility) and the [device test checklist](docs/testing/DEVICE_TEST_SCRIPTS.md).
+**Validation status for 1.0.0:** the app builds cleanly. Unit tests: 740 authored `@Test` methods; 733 runnable on aarch64 after the build's own 7 exclusions; the final ARM run passed 620 with 0 ordinary failures, 111 blocked by the Robolectric/conscrypt native helper (`UnsatisfiedLinkError: libc.so.6`) and 2 skipped. A full-pass claim needs an x86_64/CI machine where that native helper loads, so this page does not claim one. On a device (2026-12-13, Instagram 457.0.0.55.73, passes through RETEST-11): the companion app, in-Instagram menu, chat export, whole-profile download, feed with "Hide suggestions" on, Jump to first message (with one shape caveat), home-tray story rings and the in-app patcher's patch step passed; see Known issues for what is still NOT TESTED. See [Compatibility](#compatibility) and the [device test checklist](docs/testing/DEVICE_TEST_SCRIPTS.md).
 
 ## What's new in 0.10.0
 
@@ -128,7 +128,7 @@ Everything here is a switch in the menu. Tap a section to open it.
 | Log unsent messages | When someone unsends a message, keep a private copy, grouped per chat and named after it |
 | Edit history | See every earlier version of a message that was edited |
 | Chat export | Export a chat to a readable HTML page with replies, reactions, edit history and optional media |
-| Jump to first message | Scroll a chat all the way back to its first message (**known issue on Instagram 457** — the menu entry works, but the jump does not reach the first message yet; see Known issues) |
+| Jump to first message | Scroll a chat all the way back to its first message (device-verified on Instagram 457 with a landing proof; one scrolled-start shape and normal-mode threads are still untested — see Known issues) |
 | Voice message downloads | Save voice messages, named by sender |
 | Translate messages | Send a message to your translator app from its long press menu (under More) |
 | Unsend multiple messages | Long press one of your messages, then More, Unsend multiple: check your messages right in the chat and unsend them all at once |
@@ -361,7 +361,7 @@ All chat tools live in one Eclipse 2 button in the chat header, next to the back
 |---|---|
 | **Release target** | Instagram `457.0.0.55.73` (stable), version **1.0.0** (versionCode 27); hooks checked offline and exercised on a device (see below) |
 | **Also checked offline** | Instagram `458.0.0.0.67` (alpha), not device-tested yet |
-| **Device-tested** | On Instagram 457.0.0.55.73 (build `ec9a48a9`, 2026-12-13, cooled and logged session): companion app (Home, Features, updater entry), in-Instagram menu (list, section, back navigation), chat export, and whole-profile download (no ANR, new file written). A green offline hook check proves hooks attach; it does not by itself prove runtime behaviour. |
+| **Device-tested** | On Instagram 457.0.0.55.73 (2026-12-13, cooled and logged sessions through RETEST-11): companion app (Home, Features, updater entry), in-Instagram menu (list, section, back navigation), chat export, whole-profile download (no ANR, new file written), feed cleanup with its safety valve, Jump to first message, home-tray story-ring colour, grid tile heights and the update card, and the in-app patcher's patch step (install step not tested). A green offline hook check proves hooks attach; it does not by itself prove runtime behaviour. |
 | **Also works in** | Instafel and InstaAlpha, including their clone apps |
 | **Get a checked version** | [457.0.0.55.73 (stable)](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-457-0-0-55-73-release/) or [458.0.0.0.67 (alpha)](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-458-0-0-0-67-release/) on APKMirror |
 | **Survives updates** | DexKit finds what it needs at runtime. Note: a transient empty DexKit lookup result is persisted until the cache is healed — an Instagram version change or clearing the cache (Features → Root → Clear DexKit cache) forces a fresh lookup, so a "not found" right after an update may need a cache clear before it needs a code change. |
@@ -375,9 +375,11 @@ All chat tools live in one Eclipse 2 button in the chat header, next to the back
 
 Honest list — these are **not** verified working, so they are not sold as such anywhere above:
 
-- **Jump to first message — FAIL on Instagram 457 (device-confirmed).** The chat menu entry opens, but the message list is not found and the fallback swipe opens Instagram's disappearing-messages sheet instead of jumping. Export still works.
-- **Unseen story ring color on the home tray — FAIL (device-confirmed).** With a custom color set, home-tray rings stay Instagram's pink/white; the current hooks do not reach the node that draws them. The setting is labelled "legacy surfaces only; home tray follows Instagram" in the menu, and that is the honest scope.
-- **Home feed with "Hide suggestions" on — fixed and device-verified.** Device triage isolated `hideSuggestionsInFeed` as the cause of a skeleton-only feed on 457; the type-guarded filter fix (hide only positively identified units, fail-safe pass-through) was re-checked on device in the final mini-retest: a cold launch with the switch on renders posts immediately. Trade-off, observed on device: wrapper-form suggested posts are shown as normal posts — general hiding is inert by design on this build.
+- **Jump to first message — device-verified with a caveat.** On Instagram 457 the jump now finds the Compose message list, scrolls to the first message and proves the landing in its log (frame-verified arrival at the first message). Caveat, honestly: one scrolled-start window shape seen in an earlier pass could not be reproduced for re-proof, and normal-mode (non-disappearing) threads were not available on the test account — so those two shapes are NOT TESTED, not claimed.
+- **Unseen story ring color on the home tray — applied via the tray producer.** With a custom color set, unseen home-tray rings render in the set colors (device-verified red→green test pair, reverting to Instagram's gradient when the flag is empty). The close-friends ring interaction is still NOT TESTED (no close-friends user in the test tray).
+- **Home feed with "Hide suggestions" on — fixed and device-verified.** Hiding now requires a positive kind + marker match, backed by a safety valve that passes units through for 3 seconds after 8 consecutive suggestion nulls (trips are logged). Cold launches with the switch on render posts with no skeleton (two full-protocol cold launches plus a later quick check); suggested posts visible with the switch on were low versus several distinct ones with it off. The marker-absent pass-through path itself was not observed on device and stays NOT TESTED.
+- **In-app patcher install — NOT TESTED (owner action).** Patching a clean Instagram APK inside the app completes and passes its verify step on device. Installing the result over the official Instagram was deliberately not done: the patched APK carries the built-in patcher signature, so the official app must be uninstalled first (signature mismatch) — your call, on your phone, not silently assumed here.
+- **Ghost cross-account — NOT TESTED (inconclusive).** Seen sync showed no "Seen" update in the observer thread with Ghost seen on or off; typing cannot be judged across two accounts on one screen; no observer story segment appeared. Nothing here is claimed as working across accounts yet.
 - **Menu counts mean different things on each surface.** The companion Home number counts switches that are on; the in-Instagram pill (Runtime / Installed / Pending / Failed) counts registered hooks by evidence state. The two numbers are labelled definitions, not two counts of the same thing, so a small difference between them is expected.
 
 A big Instagram update can still knock a feature out until it is patched. The menu inside Instagram shows its Runtime / Installed / Pending / Failed hook-evidence pill; tap it to see which ones could not attach. If something breaks right after an update, check the [Telegram group](https://t.me/Eclipse2discussion) first.
@@ -402,7 +404,16 @@ Download the latest Eclipse 2 APK from [**Releases**](https://github.com/somilkh
 > [!CAUTION]
 > Using Hide My Applist? Do not hide Eclipse 2 from Instagram. Instagram needs to see it, or the menu text goes missing and features stop working.
 
-### No root, with LSPatch
+### No root — patch inside Eclipse 2 (primary), or with LSPatch yourself (alternative)
+
+**Primary: the in-app patcher.** Eclipse 2 ships an embedded patcher, so you do not need a separate patching app:
+
+1. **Install Eclipse 2** from the APK (the companion app is part of it).
+2. **Open Help → FAQ → "No root? Patch Instagram inside this app"**, pick a clean, single Instagram APK file (a checked build from above works well), and tap Patch. The patched APK is produced on your phone and passes the app's own verify step before it is offered.
+3. **Install the patched APK** and log in — with one honest caveat: the patched APK is signed with the patcher's built-in signing key, which differs from Instagram's official signature. Installing it *over* the official Instagram will therefore fail with a signature mismatch; the official app has to be uninstalled first. That install step is your own action on your phone — it was deliberately not automated or tested over anyone's official install in 1.0.0 validation (see Known issues).
+4. **Open the menu.** Long press the Explore (search) tab.
+
+**Alternative: patch it yourself with LSPatch.** This still works and is the route if you prefer managing modules yourself:
 
 > Needs [JingMatrix's LSPatch](https://github.com/JingMatrix/LSPatch/releases/latest) 1.0 or newer, which loads API 102 modules. Instagram patched with an older LSPatch has to be patched again.
 
