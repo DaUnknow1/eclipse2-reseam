@@ -183,6 +183,7 @@ public class CaptionCopyContextMenuHook {
     // ── Step 2: caption getter (LiveTreeMediaDict -> caption object) ────────
 
     private static void resolveCaptionGetter(DexKitBridge bridge, ClassLoader classLoader) {
+        IgModels.ensure(bridge, classLoader);
         if (DexKitCache.isCacheValid()) {
             Method cached = DexKitCache.loadMethod("CaptionGetter", classLoader);
             if (cached != null) {
@@ -198,7 +199,7 @@ public class CaptionCopyContextMenuHook {
             // class. Only stable com.instagram.feed.media.* class names are used — never an
             // obfuscated X.* name (those change every Instagram version).
             String[] declClassCandidates = {
-                    "com.instagram.feed.media.Media",             // 442+ (447: Media caption getter)
+                    IgModels.mediaClassName(),                  // 442+ (renamed on 458+)
                     "com.instagram.feed.media.LiveTreeMediaDict"  // 436 and earlier
             };
 
@@ -228,9 +229,8 @@ public class CaptionCopyContextMenuHook {
                     } catch (Throwable ignored) {}
                 }
             }
-            try {
-                hashedCaption = IgModels.accessor(Class.forName(IgModels.MEDIA, false, classLoader)) != null;
-            } catch (Throwable ignored) {}
+            Class<?> mediaClass = IgModels.mediaClass(classLoader);
+            hashedCaption = mediaClass != null && IgModels.accessor(mediaClass) != null;
             ModuleLog.line(hashedCaption
                     ? "(IE|Caption) ✅ caption via hashed accessor"
                     : "(IE|Caption) ❌ captionGetter not found");
@@ -242,7 +242,7 @@ public class CaptionCopyContextMenuHook {
     private static String extractCaptionText(Object media) {
         if (media == null || (captionGetter == null && !hashedCaption)) return null;
         if (captionGetter == null) {
-            Object receiver = IgModels.readable(media) ? media : firstFieldOf(media, IgModels.MEDIA);
+            Object receiver = IgModels.readable(media) ? media : firstFieldOf(media, IgModels.mediaClassName());
             Object captionObj = IgModels.read(receiver, "caption");
             if (captionObj == null) return null;
             String text = IgModels.readString(captionObj, "text");
@@ -1027,7 +1027,7 @@ public class CaptionCopyContextMenuHook {
             Class<?> cCls = creator.getClass();
             while (cCls != null && cCls != Object.class) {
                 for (Field f : cCls.getDeclaredFields()) {
-                    if (f.getType().getName().equals("com.instagram.feed.media.Media")) {
+                    if (IgModels.isMediaClass(f.getType().getName())) {
                         f.setAccessible(true);
                         return f.get(creator);
                     }
@@ -1058,7 +1058,7 @@ public class CaptionCopyContextMenuHook {
                     Object v = f.get(obj);
                     if (v == null) continue;
                     String name = v.getClass().getName();
-                    if (name.equals("com.instagram.feed.media.Media")) return v;
+                    if (IgModels.isMediaClass(name)) return v;
                     if (nextLevel != null && !name.startsWith("java.") && !name.startsWith("android."))
                         nextLevel.add(v);
                 } catch (Throwable ignored) {}

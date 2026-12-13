@@ -29,6 +29,7 @@ import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.mods.feed.HideSuggestedFeedItemsHook;
 import io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.core.StringTables;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
@@ -63,13 +64,14 @@ public class LikeUndoHook {
             try {
                 Method m = md.getMethodInstance(Module.hostClassLoader);
                 for (Class<?> p : m.getParameterTypes())
-                    if (p.getName().equals("com.instagram.feed.media.Media")) return m;
+                    if (IgModels.isMediaClass(p.getName())) return m;
             } catch (Throwable ignored) { }
         }
         return null;
     }
 
     public void install(DexKitBridge bridge) {
+        IgModels.ensure(bridge, Module.hostClassLoader);
         Method target = DexKitCache.isCacheValid() ? DexKitCache.loadMethod(CACHE_KEY, Module.hostClassLoader) : null;
         if (target == null) {
             try {
@@ -121,7 +123,7 @@ public class LikeUndoHook {
                 if (!(FeatureFlags.likeUndo || FeatureFlags.confirmLikes) || REPLAYING.get() == Boolean.TRUE) return;
                 Object media = null;
                 for (Object a : param.args) {
-                    if (a != null && a.getClass().getName().equals("com.instagram.feed.media.Media")) { media = a; break; }
+                    if (IgModels.isMedia(a)) { media = a; break; }
                 }
                 if (media == null || !HideSuggestedFeedItemsHook.isLiked(media)) return; // unlike → send now
                 boolean confirmed = !FeatureFlags.confirmLikes || System.currentTimeMillis() <= confirmedUntil;
@@ -194,7 +196,7 @@ public class LikeUndoHook {
             boolean activity = false, media = false;
             for (Class<?> p : m.getParameterTypes()) {
                 if (p == Activity.class) activity = true;
-                if (p.getName().equals("com.instagram.feed.media.Media")) media = true;
+                if (IgModels.isMediaClass(p.getName())) media = true;
             }
             if (!activity || !media) continue;
             XposedBridge.hookMethod(m, new XC_MethodHook() {
@@ -204,7 +206,7 @@ public class LikeUndoHook {
                             || System.currentTimeMillis() <= confirmedUntil) return;
                     Object media = null;
                     for (Object a : param.args) {
-                        if (a != null && a.getClass().getName().equals("com.instagram.feed.media.Media")) { media = a; break; }
+                        if (IgModels.isMedia(a)) { media = a; break; }
                     }
                     if (media == null || HideSuggestedFeedItemsHook.isLiked(media)) return; // already liked: not a new like
                     Activity act = UIHookManager.getCurrentActivity();

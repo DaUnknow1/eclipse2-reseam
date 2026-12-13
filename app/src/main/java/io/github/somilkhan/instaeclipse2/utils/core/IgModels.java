@@ -20,9 +20,10 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  *
  * <p>Two things changed in Instagram 458:
  * <ol>
- *   <li>{@code com.instagram.user.model.User} was renamed by the obfuscator (it is {@code X.02gr}
- *       in 458.0.0.0.67). It still reports {@code getTypeName() == "XDTUserDict"}, so we find it by
- *       that string and keep {@link #userClassName()} pointing at the right class.</li>
+ *   <li>{@code com.instagram.user.model.User} and {@code com.instagram.feed.media.Media} were
+ *       renamed by the obfuscator. They still report {@code getTypeName()} values
+ *       {@code "XDTUserDict"} / {@code "XDTMediaDict"}, so we find them by those strings and keep
+ *       {@link #userClassName()} / {@link #mediaClassName()} pointing at the right classes.</li>
  *   <li>The typed per-field getters ({@code Media.A3t() -> has_liked}, ...) were deleted. Every
  *       model still has one generic accessor {@code Object x(int)} that switches on the JSON field
  *       name's {@link String#hashCode()} ({@code "has_liked".hashCode() == 63659464}). It exists in
@@ -37,13 +38,21 @@ public final class IgModels {
     private IgModels() {}
 
     public static final String LEGACY_USER = "com.instagram.user.model.User";
-    public static final String MEDIA = "com.instagram.feed.media.Media";
+    public static final String LEGACY_MEDIA = "com.instagram.feed.media.Media";
+    public static final String LEGACY_USER_CACHE = "com.instagram.user.model.UserCache";
     public static final String USER_TYPE_NAME = "XDTUserDict";
+    public static final String MEDIA_TYPE_NAME = "XDTMediaDict";
+    private static final String USER_CACHE_EMPTY_KEY = "UserCache getOrPut called with empty String";
 
     private static final String CACHE_KEY_USER = "IgModels.userClass";
+    private static final String CACHE_KEY_MEDIA = "IgModels.mediaClass";
+    private static final String CACHE_KEY_USER_CACHE = "IgModels.userCacheClass";
 
     private static volatile String userClass;
+    private static volatile String mediaClass;
+    private static volatile String userCacheClass;
     private static volatile boolean resolved;
+    private static volatile boolean userCacheResolved;
     private static final Map<Class<?>, Object> ACCESSORS = new ConcurrentHashMap<>();
     private static final Object NONE = new Object();
 
@@ -51,6 +60,18 @@ public final class IgModels {
     public static String userClassName() {
         String u = userClass;
         return u != null ? u : LEGACY_USER;
+    }
+
+    /** Resolved Media model class name; the legacy name until {@link #ensure} found something else. */
+    public static String mediaClassName() {
+        String m = mediaClass;
+        return m != null ? m : LEGACY_MEDIA;
+    }
+
+    /** Resolved UserCache class name; the legacy name until {@link #ensureUserCache} found something else. */
+    public static String userCacheClassName() {
+        String u = userCacheClass;
+        return u != null ? u : LEGACY_USER_CACHE;
     }
 
     /** True when {@code o} is an instance of the User model (legacy or renamed). */
@@ -73,6 +94,36 @@ public final class IgModels {
         }
     }
 
+    /** True when {@code o} is an instance of the Media model (legacy or renamed). */
+    public static boolean isMedia(@Nullable Object o) {
+        return o != null && o.getClass().getName().equals(mediaClassName());
+    }
+
+    /** True when {@code className} names the Media model (legacy or renamed). */
+    public static boolean isMediaClass(@Nullable String className) {
+        return className != null && (className.equals(mediaClassName()) || className.equals(LEGACY_MEDIA));
+    }
+
+    /** Loads the Media model class (resolved name), or null. */
+    @Nullable
+    public static Class<?> mediaClass(ClassLoader cl) {
+        try {
+            return Class.forName(mediaClassName(), false, cl);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** Loads the UserCache class (resolved name), or null. */
+    @Nullable
+    public static Class<?> userCacheClass(ClassLoader cl) {
+        try {
+            return Class.forName(userCacheClassName(), false, cl);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /**
      * Resolves the renamed classes once. Cheap after the first call; safe from any hook's install.
      */
@@ -80,32 +131,94 @@ public final class IgModels {
         if (resolved) return;
         synchronized (IgModels.class) {
             if (resolved) return;
-            try {
-                Class.forName(LEGACY_USER, false, cl);
-                userClass = LEGACY_USER;
+            if (userClass == null && loads(LEGACY_USER, cl)) userClass = LEGACY_USER;
+            if (mediaClass == null && loads(LEGACY_MEDIA, cl)) mediaClass = LEGACY_MEDIA;
+            if (userClass != null && mediaClass != null) {
                 resolved = true;
                 return;
-            } catch (Throwable ignored) {
-                // Renamed (458+). Look it up below.
             }
             if (DexKitCache.isCacheValid()) {
-                String cached = DexKitCache.loadString(CACHE_KEY_USER);
-                if (cached != null && loads(cached, cl)) {
-                    userClass = cached;
+                if (userClass == null) {
+                    String cached = DexKitCache.loadString(CACHE_KEY_USER);
+                    if (cached != null && loads(cached, cl)) userClass = cached;
+                }
+                if (mediaClass == null) {
+                    String cached = DexKitCache.loadString(CACHE_KEY_MEDIA);
+                    if (cached != null && loads(cached, cl)) mediaClass = cached;
+                }
+                if (userClass != null && mediaClass != null) {
                     resolved = true;
                     return;
                 }
             }
             if (bridge == null) return;
-            String found = findByTypeName(bridge, cl, USER_TYPE_NAME);
-            if (found != null) {
-                userClass = found;
-                DexKitCache.saveString(CACHE_KEY_USER, found);
-                ModuleLog.line("(IE|Models) ✅ User model = " + found);
-            } else {
-                ModuleLog.line("(IE|Models) ❌ User model not found (XDTUserDict)");
+            if (userClass == null) {
+                String found = findByTypeName(bridge, cl, USER_TYPE_NAME);
+                if (found != null) {
+                    userClass = found;
+                    DexKitCache.saveString(CACHE_KEY_USER, found);
+                    ModuleLog.line("(IE|Models) ✅ User model = " + found);
+                } else {
+                    ModuleLog.line("(IE|Models) ❌ User model not found (XDTUserDict)");
+                }
+            }
+            if (mediaClass == null) {
+                String found = findByTypeName(bridge, cl, MEDIA_TYPE_NAME);
+                if (found != null) {
+                    mediaClass = found;
+                    DexKitCache.saveString(CACHE_KEY_MEDIA, found);
+                    ModuleLog.line("(IE|Models) ✅ Media model = " + found);
+                } else {
+                    ModuleLog.line("(IE|Models) ❌ Media model not found (XDTMediaDict)");
+                }
             }
             resolved = true;
+        }
+    }
+
+    /**
+     * Resolves the UserCache class once. Legacy name while it loads; on builds where it was
+     * obfuscated away, the class is the one whose code carries the getOrPut empty-key string.
+     * Cheap after the first call; safe from any hook's install.
+     */
+    public static void ensureUserCache(@Nullable DexKitBridge bridge, ClassLoader cl) {
+        if (userCacheResolved) return;
+        synchronized (IgModels.class) {
+            if (userCacheResolved) return;
+            if (userCacheClass == null && loads(LEGACY_USER_CACHE, cl)) {
+                userCacheClass = LEGACY_USER_CACHE;
+                userCacheResolved = true;
+                return;
+            }
+            if (DexKitCache.isCacheValid()) {
+                String cached = DexKitCache.loadString(CACHE_KEY_USER_CACHE);
+                if (cached != null && loads(cached, cl)) {
+                    userCacheClass = cached;
+                    userCacheResolved = true;
+                    return;
+                }
+            }
+            if (bridge == null) return;
+            String found = null;
+            try {
+                List<MethodData> hits = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
+                        .usingStrings(USER_CACHE_EMPTY_KEY)));
+                for (MethodData md : hits) {
+                    if (!md.isMethod()) continue;
+                    String cls = md.getClassName();
+                    if (loads(cls, cl)) { found = cls; break; }
+                }
+            } catch (Throwable t) {
+                ModuleLog.line("(IE|Models) ⚠️ UserCache lookup: " + t.getMessage());
+            }
+            if (found != null) {
+                userCacheClass = found;
+                DexKitCache.saveString(CACHE_KEY_USER_CACHE, found);
+                ModuleLog.line("(IE|Models) ✅ UserCache = " + found);
+            } else {
+                ModuleLog.line("(IE|Models) ❌ UserCache not found");
+            }
+            userCacheResolved = true;
         }
     }
 
@@ -244,7 +357,10 @@ public final class IgModels {
     /** Test hook. */
     static void resetForTest() {
         userClass = null;
+        mediaClass = null;
+        userCacheClass = null;
         resolved = false;
+        userCacheResolved = false;
         ACCESSORS.clear();
     }
 }

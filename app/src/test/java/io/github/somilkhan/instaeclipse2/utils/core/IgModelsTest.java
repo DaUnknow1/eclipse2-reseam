@@ -71,4 +71,12 @@ public class IgModelsTest {
         assertFalse(IgModels.isUser(new FakeModel()));
         assertFalse(IgModels.isUserClass(null));
     }
+
+    @Test public void legacyMediaAndUserCacheNamesByDefault() {
+        assertEquals(IgModels.LEGACY_MEDIA, IgModels.mediaClassName());
+        assertTrue(IgModels.isMediaClass(IgModels.LEGACY_MEDIA));
+        assertFalse(IgModels.isMediaClass(null));
+        assertFalse(IgModels.isMedia(new FakeModel()));
+        assertEquals(IgModels.LEGACY_USER_CACHE, IgModels.userCacheClassName());
+    }
 }
