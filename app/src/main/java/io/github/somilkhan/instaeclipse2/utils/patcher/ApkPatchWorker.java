@@ -20,7 +20,11 @@ import java.security.Security;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -120,7 +124,84 @@ public final class ApkPatchWorker {
             copyUriToFile(sourceUri, input);
             if (cancelled.get()) { postCancelled(); return; }
 
-            PackageInfo parsed = parseApk(input);
+            // Inspect the picked file before any patching: single apk vs split
+            // bundle, already-patched markers, zip corruption. This replaces the
+            // old name-only split rejection and catches already-patched apks
+            // (nested assets/lspatch/origin.apk) with a clean message instead of
+            // the library's cryptic overlapping-zip stack trace.
+            PatchInputInspector.Inspection inputInspection =
+                    PatchInputInspector.inspect(input, sourceName);
+            ModuleLog.line("[patcher] input kind=" + inputInspection.kind
+                    + " entries=" + inputInspection.entryCount
+                    + " apkEntries=" + inputInspection.apkEntries
+                    + " base=" + inputInspection.baseEntry
+                    + " markers=" + inputInspection.markers);
+            if (inputInspection.kind == PatchInputInspector.InputKind.NOT_A_ZIP) {
+                ModuleLog.line("[patcher] target rejected: NOT_AN_APK");
+                postFailure(io.github.somilkhan.instaeclipse2.R.string.patcher_err_not_apk);
+                return;
+            }
+            if (inputInspection.kind == PatchInputInspector.InputKind.CORRUPT) {
+                ModuleLog.line("[patcher] target rejected: CORRUPT_INPUT markers="
+                        + inputInspection.markers);
+                postFailure(io.github.somilkhan.instaeclipse2.R.string.patcher_err_corrupt);
+                return;
+            }
+            if (inputInspection.alreadyPatched()) {
+                ModuleLog.line("[patcher] target rejected: ALREADY_PATCHED markers="
+                        + inputInspection.markers);
+                postFailure(io.github.somilkhan.instaeclipse2.R.string.patcher_err_already_patched);
+                return;
+            }
+            boolean isBundle = inputInspection.kind == PatchInputInspector.InputKind.BUNDLE;
+            List<File> stagedFiles = null;
+            List<String> stagedEntries = null;
+            PackageInfo parsed;
+            if (isBundle) {
+                File bundleDir = new File(workDir, "patch-bundle-input");
+                //noinspection ResultOfMethodCallIgnored
+                bundleDir.mkdirs();
+                stagedFiles = new ArrayList<>();
+                stagedEntries = new ArrayList<>();
+                Set<String> usedNames = new HashSet<>();
+                // Base first: the patch library iterates the spec list in order,
+                // and the base must land at outputs.get(0) for verification below.
+                List<String> orderedEntries = new ArrayList<>();
+                orderedEntries.add(inputInspection.baseEntry);
+                for (String entry : inputInspection.apkEntries) {
+                    if (!entry.equals(inputInspection.baseEntry)) orderedEntries.add(entry);
+                }
+                for (String entry : orderedEntries) {
+                    if (cancelled.get()) { postCancelled(); return; }
+                    boolean entryIsBase = entry.equals(inputInspection.baseEntry);
+                    String stagedName = PatchInputInspector.stagedPatcherFileName(
+                            entry, entryIsBase, usedNames);
+                    File staged = new File(bundleDir, stagedName);
+                    PatchInputInspector.extractEntry(input, entry, staged);
+                    stagedFiles.add(staged);
+                    stagedEntries.add(entry);
+                    ModuleLog.line("[patcher] bundle entry staged entry=" + entry
+                            + " as=" + stagedName + " bytes=" + staged.length()
+                            + " base=" + entryIsBase);
+                }
+                PatchInputInspector.Inspection bad =
+                        PatchInputInspector.firstAlreadyPatched(stagedFiles);
+                if (bad != null) {
+                    if (bad.kind == PatchInputInspector.InputKind.CORRUPT) {
+                        ModuleLog.line("[patcher] target rejected: CORRUPT_INPUT markers="
+                                + bad.markers);
+                        postFailure(io.github.somilkhan.instaeclipse2.R.string.patcher_err_corrupt);
+                    } else {
+                        ModuleLog.line("[patcher] target rejected: ALREADY_PATCHED markers="
+                                + bad.markers);
+                        postFailure(io.github.somilkhan.instaeclipse2.R.string.patcher_err_already_patched);
+                    }
+                    return;
+                }
+                parsed = parseApk(stagedFiles.get(0));
+            } else {
+                parsed = parseApk(input);
+            }
             String pkg = parsed == null ? null : parsed.packageName;
             PatchTargetValidator.Verdict verdict = PatchTargetValidator.validate(sourceName, pkg);
             if (!verdict.ok()) {
@@ -137,7 +218,8 @@ public final class ApkPatchWorker {
             }
 
             postProgress(io.github.somilkhan.instaeclipse2.R.string.patcher_status_patching, 0.15f);
-            ModuleLog.line("[patcher] patch start inputBytes=" + input.length() + " pkg=" + pkg);
+            ModuleLog.line("[patcher] patch start inputBytes=" + input.length() + " pkg=" + pkg
+                    + " bundle=" + isBundle);
             File assetsDir = new File(workDir, ASSETS_DIR_NAME);
             //noinspection ResultOfMethodCallIgnored
             assetsDir.mkdirs();
@@ -157,8 +239,7 @@ public final class ApkPatchWorker {
             }
             probeClasspathResources();
 
-            PatchSpec spec = PatchSpec.builder()
-                    .apk(input)
+            PatchSpec.Builder specBuilder = PatchSpec.builder()
                     .outputDir(workDir)
                     .useManager(false)
                     .modules(Collections.singletonList(module))
@@ -166,8 +247,15 @@ public final class ApkPatchWorker {
                     .keystore(KeystoreSpec.of(keystore, "123456", "key0", "123456"))
                     .sigBypassLevel(Constants.SIGBYPASS_LV_DISABLE)
                     .forceOverwrite(true)
-                    .verbose(false)
-                    .build();
+                    .verbose(false);
+            if (isBundle) {
+                // The library's own multi-apk path (PatchSpec.apks): the base gets
+                // the full injection, split_* files are only re-packed/re-signed.
+                specBuilder.apks(stagedFiles);
+            } else {
+                specBuilder.apk(input);
+            }
+            PatchSpec spec = specBuilder.build();
             Logger logger = new Logger() {
                 @Override public void d(String message) { ModuleLog.probe("[patcher] " + message); }
                 @Override public void i(String message) { ModuleLog.line("[patcher] " + message); }
@@ -188,6 +276,15 @@ public final class ApkPatchWorker {
                         "patcher returned no output");
                 return;
             }
+            if (isBundle && outputs.size() != stagedFiles.size()) {
+                ModuleLog.line("[patcher] patcher bundle output count mismatch outputs="
+                        + outputs.size() + " staged=" + stagedFiles.size());
+                postFailure(io.github.somilkhan.instaeclipse2.R.string.patcher_status_failed,
+                        "patcher bundle output count mismatch");
+                return;
+            }
+            // Base was staged first, and the library returns outputs in spec
+            // order, so outputs.get(0) is the patched base in both paths.
             File patched = outputs.get(0);
 
             postProgress(io.github.somilkhan.instaeclipse2.R.string.patcher_status_verifying, 0.9f);
@@ -200,20 +297,49 @@ public final class ApkPatchWorker {
                 return;
             }
             ModuleLog.line("[patcher] patch ok output=" + patched.getAbsolutePath()
-                    + " bytes=" + patched.length());
+                    + " bytes=" + patched.length() + " bundle=" + isBundle);
+
+            File successFile = patched;
+            if (isBundle) {
+                postProgress(io.github.somilkhan.instaeclipse2.R.string.patcher_stage_packing, 0.95f);
+                Map<String, File> replacements = new LinkedHashMap<>();
+                for (int i = 0; i < stagedEntries.size(); i++) {
+                    replacements.put(stagedEntries.get(i), outputs.get(i));
+                }
+                File bundleOutput = new File(workDir, PatchTargetValidator.patchedBundleFileName(
+                        sourceName, org.lsposed.lspatch.share.LSPConfig.instance.VERSION_CODE));
+                PatchInputInspector.writeBundle(input, replacements, bundleOutput);
+                String bundleDetail = verifyBundle(bundleOutput, inputInspection);
+                if (bundleDetail != null) {
+                    ModuleLog.line("[patcher] bundle verify failed: " + bundleDetail
+                            + " file=" + bundleOutput.getAbsolutePath());
+                    postFailure(io.github.somilkhan.instaeclipse2.R.string.patcher_status_verify_failed,
+                            bundleDetail);
+                    return;
+                }
+                ModuleLog.line("[patcher] bundle ok output=" + bundleOutput.getAbsolutePath()
+                        + " bytes=" + bundleOutput.length()
+                        + " entries=" + inputInspection.entryCount);
+                successFile = bundleOutput;
+            }
 
             if (outputFolder != null && !cancelled.get()) {
-                copyToFolder(patched, outputFolder);
+                copyToFolder(successFile, outputFolder);
             }
             if (cancelled.get()) { postCancelled(); return; }
             String version = parsed.versionName == null ? "" : parsed.versionName;
-            main.post(() -> listener.onSuccess(patched, pkg, version));
+            File success = successFile;
+            main.post(() -> listener.onSuccess(success, pkg, version));
         } catch (PatchCancelled e) {
             postCancelled();
         } catch (Throwable e) {
             ModuleLog.line("[patcher] patch failed", e);
             if (cancelled.get()) postCancelled();
-            else postFailure(io.github.somilkhan.instaeclipse2.R.string.patcher_status_failed,
+            else if (PatchInputInspector.isZipCorruption(e)) {
+                // Overlapping/corrupt zip input: clean message for the user,
+                // the full stack stays in the log above.
+                postFailure(io.github.somilkhan.instaeclipse2.R.string.patcher_err_corrupt);
+            } else postFailure(io.github.somilkhan.instaeclipse2.R.string.patcher_status_failed,
                     shortReason(e));
         }
     }
@@ -322,6 +448,32 @@ public final class ApkPatchWorker {
         if (count < 3) missing.add("entries=" + count);
         if (missing.isEmpty()) return null;
         return "missing " + missing + " entries=" + count;
+    }
+
+    /**
+     * Reopens the written bundle. Returns null when it carries the same number
+     * of entries as the picked bundle and every apk entry survived (patched
+     * base and re-packed splits included), otherwise a short technical reason.
+     * Entry contents are not re-read here; the patched base already passed
+     * {@link #verifyResult} before repacking.
+     */
+    private String verifyBundle(File bundle, PatchInputInspector.Inspection source) {
+        List<String> names;
+        try {
+            names = PatchInputInspector.entryNames(bundle);
+        } catch (IOException e) {
+            ModuleLog.line("[patcher] bundle verify could not open output zip", e);
+            return "output bundle unreadable: " + firstLine(e.getMessage());
+        }
+        if (names.size() != source.entryCount) {
+            return "bundle entries=" + names.size() + " expected=" + source.entryCount;
+        }
+        for (String apkEntry : source.apkEntries) {
+            if (!names.contains(apkEntry)) return "bundle missing " + apkEntry;
+        }
+        ModuleLog.line("[patcher] bundle verify entries=" + names.size()
+                + " apkEntries=" + source.apkEntries);
+        return null;
     }
 
     /**
@@ -488,9 +640,13 @@ public final class ApkPatchWorker {
         try {
             DocumentFile folder = DocumentFile.fromTreeUri(context, folderUri);
             if (folder == null || !folder.canWrite()) return;
-            String name = PatchTargetValidator.patchedFileName(
-                    patched.getName(), org.lsposed.lspatch.share.LSPConfig.instance.VERSION_CODE);
-            DocumentFile target = folder.createFile("application/vnd.android.package-archive", name);
+            boolean bundle = PatchTargetValidator.isBundleFileName(patched.getName());
+            String name = bundle ? patched.getName()
+                    : PatchTargetValidator.patchedFileName(
+                            patched.getName(), org.lsposed.lspatch.share.LSPConfig.instance.VERSION_CODE);
+            String mime = bundle ? "application/octet-stream"
+                    : "application/vnd.android.package-archive";
+            DocumentFile target = folder.createFile(mime, name);
             if (target == null) return;
             try (InputStream in = new java.io.FileInputStream(patched);
                  OutputStream out = context.getContentResolver().openOutputStream(target.getUri())) {
@@ -512,8 +668,10 @@ public final class ApkPatchWorker {
 
     private int rejectionRes(PatchTargetValidator.Rejection rejection) {
         switch (rejection) {
-            case SPLIT_BUNDLE:
-                return io.github.somilkhan.instaeclipse2.R.string.patcher_err_split;
+            case ALREADY_PATCHED:
+                return io.github.somilkhan.instaeclipse2.R.string.patcher_err_already_patched;
+            case CORRUPT_INPUT:
+                return io.github.somilkhan.instaeclipse2.R.string.patcher_err_corrupt;
             case UNSUPPORTED_PACKAGE:
                 return io.github.somilkhan.instaeclipse2.R.string.patcher_err_package;
             case MISSING_PACKAGE:
