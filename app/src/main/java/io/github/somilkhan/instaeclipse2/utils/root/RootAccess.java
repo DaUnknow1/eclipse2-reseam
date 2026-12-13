@@ -65,11 +65,14 @@ public final class RootAccess {
         return EXECUTOR;
     }
 
-    /** Re-checks off the main thread and delivers the status on the main thread. */
+    /**
+     * Re-checks off the main thread and delivers the status on the main thread. No unconditional
+     * reset: a granted session is reused (no second prompt), while a denied/missing/unknown
+     * result is asked again — that is the retry after a refusal or timeout.
+     */
     public static void checkAsync(Context context, Consumer<RootStatus> onMain) {
         RootSession s = session(context);
         EXECUTOR.execute(() -> {
-            s.reset();
             RootStatus st = s.check();
             MAIN.post(() -> onMain.accept(st));
         });

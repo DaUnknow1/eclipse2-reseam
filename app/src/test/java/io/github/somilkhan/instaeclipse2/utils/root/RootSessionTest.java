@@ -24,15 +24,19 @@ public class RootSessionTest {
         assertFalse(actions.forceStop("com.instagram.android").rootFailed);
         assertNull(actions.readModuleLog("com.instagram.android"));
         assertTrue(shell.scripts.isEmpty());
+        assertTrue(shell.commandScripts.isEmpty());
     }
 
     @Test public void firstUseChecksThenRunsAndCaches() {
         shell.queued.add(FakeShell.granted());
         assertEquals(RootCommands.Path.ROOT, actions.forceStop("com.instagram.android").path);
         assertEquals(RootStatus.GRANTED, session.status());
-        assertEquals(Arrays.asList(RootCommands.checkScript(), "am force-stop --user 0 'com.instagram.android'"), shell.scripts);
+        assertEquals("grant check runs via the su -c form, not interactive stdin",
+                Arrays.asList(RootCommands.checkScript()), shell.commandScripts);
+        assertEquals(Arrays.asList("am force-stop --user 0 'com.instagram.android'"), shell.scripts);
         actions.forceStop("com.instagram.android");
-        assertEquals("check is cached", 3, shell.scripts.size());
+        assertEquals("check is cached", 1, shell.commandScripts.size());
+        assertEquals(2, shell.scripts.size());
     }
 
     @Test public void noSuMeansNotRootedAndFallbackWithoutRetrying() {
@@ -41,7 +45,7 @@ public class RootSessionTest {
         assertEquals(RootCommands.Path.FALLBACK, o.path);
         assertEquals(RootStatus.NOT_ROOTED, session.status());
         actions.forceStop("com.instagram.android");
-        assertEquals("not retried once known", 1, shell.scripts.size());
+        assertEquals("not retried once known", 1, shell.scripts.size() + shell.commandScripts.size());
         assertTrue(log.toString(), log.stream().anyMatch(l -> l.contains("NOT_ROOTED")));
     }
 
@@ -78,6 +82,42 @@ public class RootSessionTest {
         enabled.set(false);
         assertEquals(RootStatus.UNKNOWN, session.check());
         assertTrue(shell.scripts.isEmpty());
+        assertTrue(shell.commandScripts.isEmpty());
+    }
+
+    @Test public void grantedCheckIsReusedWithoutAskingAgain() {
+        shell.queued.add(FakeShell.granted());
+        assertEquals(RootStatus.GRANTED, session.check());
+        assertEquals(RootStatus.GRANTED, session.check());
+        assertEquals("no second prompt once granted", 1, shell.commandScripts.size());
+    }
+
+    @Test public void deniedRetrySucceedsWithoutToggleCycle() {
+        shell.queued.add(FakeShell.fail(1, "permission denied"));
+        assertEquals(RootStatus.DENIED, session.check());
+        shell.queued.add(FakeShell.granted());
+        assertEquals("retry re-asks without reset", RootStatus.GRANTED, session.check());
+        assertEquals(2, shell.commandScripts.size());
+    }
+
+    @Test public void timeoutRetrySucceedsWithoutToggleCycle() {
+        shell.queued.add(FakeShell.timeout());
+        assertEquals(RootStatus.DENIED, session.check());
+        shell.queued.add(FakeShell.granted());
+        assertEquals(RootStatus.GRANTED, session.check());
+        assertEquals(2, shell.commandScripts.size());
+    }
+
+    @Test public void toggleOffResetForgetsGrantAndRunsNoSu() {
+        shell.queued.add(FakeShell.granted());
+        assertEquals(RootStatus.GRANTED, session.check());
+        enabled.set(false);
+        session.reset(); // RootAccess.setEnabled(false)
+        assertEquals(RootStatus.UNKNOWN, session.status());
+        assertEquals(RootStatus.UNKNOWN, session.check());
+        assertNull(session.run("x", "id", 1000));
+        assertEquals("toggle off runs no su", 1, shell.commandScripts.size());
+        assertTrue(shell.scripts.isEmpty());
     }
 
     @Test public void mainThreadGuardRunsBeforeAnything() {
@@ -88,6 +128,7 @@ public class RootSessionTest {
             fail();
         } catch (IllegalStateException expected) { }
         assertTrue(shell.scripts.isEmpty());
+        assertTrue(shell.commandScripts.isEmpty());
     }
 
     @Test public void readModuleLogReturnsOutputOnlyOnSuccess() {

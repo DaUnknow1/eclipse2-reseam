@@ -4098,7 +4098,16 @@ public class FeaturesFragment extends Fragment {
         };
         FeatureItem status = createClickable(R.drawable.ic_ui_info, "#8E8E93", rootStatusText(), this::checkRoot);
         status.textColor = 0;
-        if (on && !rootChecking) status.subtitle = getString(R.string.root_check_again);
+        if (on && !rootChecking) {
+            io.github.somilkhan.instaeclipse2.utils.root.RootStatus st =
+                    io.github.somilkhan.instaeclipse2.utils.root.RootAccess.session(ctx).status();
+            if (st == io.github.somilkhan.instaeclipse2.utils.root.RootStatus.DENIED
+                    || st == io.github.somilkhan.instaeclipse2.utils.root.RootStatus.NOT_ROOTED) {
+                status.subtitle = getString(R.string.root_retry);
+            } else if (st != io.github.somilkhan.instaeclipse2.utils.root.RootStatus.GRANTED) {
+                status.subtitle = getString(R.string.root_check_again);
+            }
+        }
         defs.add(getString(R.string.root_section_access));
         defs.add(Arrays.asList(use, status));
 

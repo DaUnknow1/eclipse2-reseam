@@ -8,10 +8,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Starts {@code su} with no arguments and writes the script to its stdin, so the script is never
- * re-split by an {@code su -c} implementation. Both output pipes are drained on their own threads
- * (a full pipe would block the script), each capped at {@link #MAX_OUTPUT_BYTES}. On timeout the
- * process is killed. Must not be called on the main thread.
+ * {@link #run} starts {@code su} with no arguments and writes the script to its stdin, so the
+ * script is never re-split by an {@code su -c} implementation. {@link #runCommand} instead passes
+ * the script as the single {@code su -c} argv; only the grant check uses it, because that is the
+ * form root managers prompt for reliably (see {@link ShellRunner#runCommand}). Both output pipes
+ * are drained on their own threads (a full pipe would block the script), each capped at
+ * {@link #MAX_OUTPUT_BYTES}. On timeout the process is killed. Must not be called on the main thread.
  */
 public final class SuShellRunner implements ShellRunner {
 
@@ -27,14 +29,32 @@ public final class SuShellRunner implements ShellRunner {
         } catch (IOException e) {
             return new Result(-1, "", "", true, false, e.getClass().getSimpleName() + ": " + e.getMessage());
         }
+        return execute(p, script + "\nexit\n", timeoutMs);
+    }
+
+    @Override
+    public Result runCommand(String script, long timeoutMs) {
+        Process p;
+        try {
+            p = new ProcessBuilder("su", "-c", script).start();
+        } catch (IOException e) {
+            return new Result(-1, "", "", true, false, e.getClass().getSimpleName() + ": " + e.getMessage());
+        }
+        return execute(p, null, timeoutMs);
+    }
+
+    /** Drains both pipes, feeds {@code stdinScript} when non-null, and waits up to the timeout. */
+    private Result execute(Process p, String stdinScript, long timeoutMs) {
         Drain out = new Drain(p.getInputStream(), MAX_OUTPUT_BYTES, "ie-su-out");
         Drain err = new Drain(p.getErrorStream(), MAX_STDERR_BYTES, "ie-su-err");
         out.start();
         err.start();
         String writeError = null;
         try (OutputStream in = p.getOutputStream()) {
-            in.write((script + "\nexit\n").getBytes(StandardCharsets.UTF_8));
-            in.flush();
+            if (stdinScript != null) {
+                in.write(stdinScript.getBytes(StandardCharsets.UTF_8));
+                in.flush();
+            }
         } catch (IOException e) {
             // su exited before reading (denied right away); the exit code below says why.
             writeError = "stdin: " + e.getMessage();
