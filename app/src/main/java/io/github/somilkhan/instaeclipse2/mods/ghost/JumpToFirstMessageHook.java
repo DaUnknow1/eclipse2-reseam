@@ -2,6 +2,8 @@ package io.github.somilkhan.instaeclipse2.mods.ghost;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Context;
+import android.content.ContextWrapper;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -39,7 +41,8 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * nothing has changed for a while, the first message is scrolled into place at the top.
  *
  * <p>Fail-safe: if no message list can be found, nothing is touched — no synthetic input is
- * ever dispatched into the thread.
+ * ever dispatched into the thread. The list is re-found every tick while its adapter holds
+ * no rows yet, and every wait, page, and exit is logged.
  */
 public class JumpToFirstMessageHook {
 
@@ -59,11 +62,12 @@ public class JumpToFirstMessageHook {
     private static final int ASK_STEP = 1;
     /** Layout passes a found row is waited for before it is left where the list put it. */
     private static final int TOP_TRIES = 5;
-    /** How long the message list is looked for before giving up (tries x delay). */
-    private static final int FIND_TRIES = 10;
-    private static final long FIND_MS = 300;
     /** Overall cap for one jump, as before. */
     private static final long CAP_MS = 5 * 60_000L;
+    /** Ticks spent re-finding the message list while its adapter holds no rows yet. */
+    private static final int LIST_WAIT_TICKS = (int) (60_000 / TICK_MS);
+    /** Ticks between progress log lines while waiting, or paging, so a stall is visible. */
+    private static final int LIST_LOG_TICKS = 8;
     /** How deep under a row Instagram's old-end row is looked for. */
     private static final int END_DEPTH = 3;
 
@@ -148,44 +152,29 @@ public class JumpToFirstMessageHook {
         if (running != null) {
             MAIN.removeCallbacks(running);
             running = null;
+            ModuleLog.line("(IE|JumpFirst) jump stopped (tap again)");
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_jump_first_stopped), Toast.LENGTH_SHORT).show();
             return;
         }
+        ModuleLog.line("(IE|JumpFirst) jump start requested (tap) hasCallback=" + (onDone != null));
         final View decor = a.getWindow().getDecorView();
-        final int[] tries = {0};
-        Runnable finder = new Runnable() {
-            @Override
-            public void run() {
-                if (running != this) return;
-                View list = findMessageList(decor);
-                if (list != null) {
-                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_jump_first_loading), Toast.LENGTH_SHORT).show();
-                    PagerRun pager = new PagerRun(a, list, onDone);
-                    running = pager;
-                    MAIN.post(pager);
-                    return;
-                }
-                if (++tries[0] < FIND_TRIES) {
-                    MAIN.postDelayed(this, FIND_MS);
-                    return;
-                }
-                // Fail-safe: no list, no touching the thread.
-                running = null;
-                ModuleLog.line("(IE|JumpFirst) ⚠️ message list not found — not jumping");
-                if (onDone != null) onDone.run();
-            }
-        };
-        running = finder;
-        MAIN.post(finder);
+        PagerRun pager = new PagerRun(a, decor, onDone);
+        running = pager;
+        MAIN.post(pager);
     }
 
     /** One jump: drives one list to its old end until nothing older loads, then puts the
      *  first message at the top. One tick per look; the list is re-read every tick. */
     private static final class PagerRun implements Runnable {
         private final Activity activity;
-        private final View list;
+        private final View root;
         private final Runnable onDone;
         private final long startedAt = System.currentTimeMillis();
+        private View list;
+        private ListSearch lastSearch;
+        private boolean hasList;
+        private boolean announced;
+        private int listWaitTicks;
         /** Which end the oldest message sits at once the rows have shown it: 0 unknown, 1 first row, 2 last row. */
         private int oldSide;
         private int lastCount = -1;
@@ -198,25 +187,71 @@ public class JumpToFirstMessageHook {
         private int lastEnd = END_NONE;
         private boolean done;
 
-        PagerRun(Activity activity, View list, Runnable onDone) {
+        PagerRun(Activity activity, View root, Runnable onDone) {
             this.activity = activity;
-            this.list = list;
+            this.root = root;
             this.onDone = onDone;
         }
 
         @Override
         public void run() {
-            if (done || running != this) return;
-            if (!list.isAttachedToWindow() || System.currentTimeMillis() - startedAt > CAP_MS) {
-                ModuleLog.line("(IE|JumpFirst) ⚠️ jump timed out");
-                finish(readSnapshot(list), true);
+            if (done) {
+                ModuleLog.line("(IE|JumpFirst) tick ignored: jump already finished");
+                return;
+            }
+            if (running != this) {
+                ModuleLog.line("(IE|JumpFirst) tick ignored: jump stopped or superseded");
+                return;
+            }
+            if (System.currentTimeMillis() - startedAt > CAP_MS) {
+                ModuleLog.line("(IE|JumpFirst) ⚠️ jump timed out: ticks=" + tickNo
+                        + " count=" + lastCount + " stalls=" + stalls);
+                if (hasList && list != null) finish(readSnapshot(list), true);
+                else abortNotFound("timed out still waiting for the list");
                 return;
             }
             tickNo++;
-            Snapshot snap = readSnapshot(list);
+            Snapshot snap = acquireSnapshot();
+            if (snap == null) {
+                hasList = false;
+                listWaitTicks++;
+                if (listWaitTicks == 1 || listWaitTicks % LIST_LOG_TICKS == 0) {
+                    ModuleLog.line("(IE|JumpFirst) waiting for message list: tick=" + tickNo
+                            + " waitedTicks=" + listWaitTicks
+                            + " candidates=" + (lastSearch == null ? 0 : lastSearch.candidates)
+                            + " bestCount=" + (lastSearch == null ? 0 : lastSearch.bestCount)
+                            + " biggestClass=" + (lastSearch == null || lastSearch.biggest == null
+                                    ? "none" : lastSearch.biggest.getClass().getName())
+                            + " biggestCount=" + (lastSearch == null ? 0 : lastSearch.biggestCount));
+                }
+                if (listWaitTicks >= LIST_WAIT_TICKS) {
+                    abortNotFound("no usable list after waiting");
+                } else {
+                    MAIN.postDelayed(this, TICK_MS);
+                }
+                return;
+            }
+            if (!hasList) {
+                hasList = true;
+                listWaitTicks = 0;
+                ModuleLog.line("(IE|JumpFirst) message list found: class="
+                        + list.getClass().getName() + " count=" + snap.count
+                        + " candidates=" + (lastSearch == null ? 0 : lastSearch.candidates));
+                if (!announced) {
+                    announced = true;
+                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(activity,
+                            I18n.t(activity, R.string.ig_jump_first_loading), Toast.LENGTH_SHORT).show();
+                }
+            }
             boolean olderPage = snap.oldestStamp > 0
                     && (lastOldestStamp == 0 || snap.oldestStamp < lastOldestStamp);
+            int prevCount = lastCount;
             if (snap.count != lastCount || olderPage) {
+                if (prevCount >= 0 && snap.count != prevCount) {
+                    ModuleLog.line("(IE|JumpFirst) paging progress: tick=" + tickNo
+                            + " count=" + prevCount + "->" + snap.count
+                            + " oldestPos=" + snap.oldestPos + " olderPage=" + olderPage);
+                }
                 stalls = 0;
                 waits = 0;
                 taps = 0;
@@ -234,6 +269,10 @@ public class JumpToFirstMessageHook {
                     stalls++;
                 }
             }
+            if (tickNo % LIST_LOG_TICKS == 0 && snap.count == prevCount) {
+                ModuleLog.line("(IE|JumpFirst) paging: tick=" + tickNo + " count=" + snap.count
+                        + " stalls=" + stalls + " waits=" + waits + " end=" + lastEnd);
+            }
             lastCount = snap.count;
             if (snap.oldestStamp > 0) lastOldestStamp = snap.oldestStamp;
             if (stalls >= STALL_TICKS) {
@@ -245,8 +284,45 @@ public class JumpToFirstMessageHook {
             MAIN.postDelayed(this, TICK_MS);
         }
 
+        /** Re-finds the message list under [root] and reads it; null while no list holds
+         *  rows yet, so the caller waits and searches again next tick. */
+        private Snapshot acquireSnapshot() {
+            lastSearch = searchMessageList(root, activity);
+            if (lastSearch.list == null) {
+                if (hasList) {
+                    ModuleLog.line("(IE|JumpFirst) message list lost, re-searching: candidates="
+                            + lastSearch.candidates + " bestCount=" + lastSearch.bestCount);
+                    list = null;
+                }
+                return null;
+            }
+            list = lastSearch.list;
+            Snapshot snap = readSnapshot(list);
+            return snap.count > 0 ? snap : null;
+        }
+
+        /** Terminal exit when no usable list appeared: logged, callback runs, thread untouched. */
+        private void abortNotFound(String reason) {
+            if (done) {
+                ModuleLog.line("(IE|JumpFirst) abort ignored: jump already finished");
+                return;
+            }
+            done = true;
+            list = null;
+            hasList = false;
+            if (running == this) running = null;
+            ModuleLog.line("(IE|JumpFirst) ⚠️ message list not found — not jumping (" + reason
+                    + ", waitedTicks=" + listWaitTicks
+                    + ", candidates=" + (lastSearch == null ? 0 : lastSearch.candidates)
+                    + ", bestCount=" + (lastSearch == null ? 0 : lastSearch.bestCount) + ")");
+            if (onDone != null) onDone.run();
+        }
+
         private void finish(Snapshot snap, boolean stoppedShort) {
-            if (done) return;
+            if (done) {
+                ModuleLog.line("(IE|JumpFirst) finish ignored: jump already finished");
+                return;
+            }
             done = true;
             if (running == this) running = null;
             int position = snap.oldestPos >= 0 ? snap.oldestPos : oldEndPos(snap);
@@ -294,7 +370,10 @@ public class JumpToFirstMessageHook {
         private void toOldest(Snapshot snap) {
             try {
                 int end = oldEndPos(snap);
-                if (end < 0) return;
+                if (end < 0) {
+                    ModuleLog.line("(IE|JumpFirst) ⚠️ toOldest skipped: no old end (count=" + snap.count + ")");
+                    return;
+                }
                 int toward = end == 0 ? -ASK_STEP : ASK_STEP;
                 list.scrollBy(0, -toward);
                 list.scrollBy(0, toward);
@@ -307,7 +386,10 @@ public class JumpToFirstMessageHook {
         private boolean jumpToPosition(int position) {
             try {
                 Object manager = layoutManager();
-                if (manager == null) return false;
+                if (manager == null) {
+                    ModuleLog.line("(IE|JumpFirst) ⚠️ scrollToPosition skipped: no layout manager");
+                    return false;
+                }
                 manager.getClass().getMethod("scrollToPosition", int.class).invoke(manager, position);
                 return true;
             } catch (Throwable t) {
@@ -327,7 +409,9 @@ public class JumpToFirstMessageHook {
 
                 @Override
                 public void run() {
-                    if (!alignTopOnce(position, messageRows) && --tries > 0) MAIN.post(this);
+                    boolean aligned = alignTopOnce(position, messageRows);
+                    if (!aligned && --tries > 0) MAIN.post(this);
+                    else if (!aligned) ModuleLog.line("(IE|JumpFirst) ⚠️ align top gave up: position=" + position);
                 }
             });
         }
@@ -335,7 +419,10 @@ public class JumpToFirstMessageHook {
         private boolean alignTopOnce(int position, Set<Integer> messageRows) {
             try {
                 Object manager = layoutManager();
-                if (manager == null) return true;
+                if (manager == null) {
+                    ModuleLog.line("(IE|JumpFirst) ⚠️ align top skipped: no layout manager");
+                    return true;
+                }
                 Method find = manager.getClass().getMethod("findViewByPosition", int.class);
                 View row = (View) find.invoke(manager, position);
                 if (row == null) return false;
@@ -408,8 +495,9 @@ public class JumpToFirstMessageHook {
                     snap.newestPos = i;
                 }
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
             // What was found so far stands.
+            ModuleLog.line("(IE|JumpFirst) ⚠️ readSnapshot: " + t);
         }
         return snap;
     }
@@ -634,7 +722,8 @@ public class JumpToFirstMessageHook {
         try {
             ViewAnimator row = endRow(list);
             return row == null ? END_NONE : row.getDisplayedChild();
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|JumpFirst) ⚠️ endState: " + t);
             return END_NONE;
         }
     }
@@ -648,7 +737,8 @@ public class JumpToFirstMessageHook {
             if (tappable == null) return false;
             ModuleLog.line("(IE|JumpFirst) tapping Instagram's old-end row (child " + row.getDisplayedChild() + ")");
             return tappable.performClick();
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|JumpFirst) ⚠️ pressEnd: " + t);
             return false;
         }
     }
@@ -696,29 +786,61 @@ public class JumpToFirstMessageHook {
         return false;
     }
 
+    /** What one search of the thread screen found: the usable list (adapter holds rows),
+     *  how many lists were seen, and the biggest list overall for the log when none is usable. */
+    private static final class ListSearch {
+        View list;
+        int candidates;
+        int bestCount;
+        View biggest;
+        int biggestCount;
+    }
+
     /**
-     * The message list under [root]: the biggest RecyclerView that holds rows (an adapter with
-     * items), else the biggest RecyclerView of all. Null when the thread has no RecyclerView —
-     * the caller then does nothing rather than touching the screen blindly.
+     * Searches [root] for the message list: the biggest RecyclerView whose adapter holds
+     * rows, in any thread mode. Ties go to the candidate running in the thread
+     * [activity]'s own context. When no adapter holds rows yet, [ListSearch.list] stays
+     * null and the caller keeps searching next tick rather than paging an empty list.
      */
-    private static View findMessageList(View root) {
+    private static ListSearch searchMessageList(View root, Activity activity) {
+        ListSearch search = new ListSearch();
         List<View> found = new ArrayList<>();
         collectRecyclerViews(root, found);
-        View bestWithRows = null;
-        View bestAny = null;
+        search.candidates = found.size();
+        long bestArea = -1;
+        boolean bestInActivity = false;
+        long biggestArea = -1;
         for (View candidate : found) {
             long area = (long) candidate.getWidth() * candidate.getHeight();
-            if (bestAny == null
-                    || area > (long) bestAny.getWidth() * bestAny.getHeight()) {
-                bestAny = candidate;
+            int count = adapterCountOf(candidate);
+            boolean inActivity = inActivityContext(candidate, activity);
+            if (area > biggestArea) {
+                biggestArea = area;
+                search.biggest = candidate;
+                search.biggestCount = count;
             }
-            if (adapterCountOf(candidate) > 0
-                    && (bestWithRows == null
-                            || area > (long) bestWithRows.getWidth() * bestWithRows.getHeight())) {
-                bestWithRows = candidate;
+            if (count <= 0) continue;
+            boolean better = search.list == null || area > bestArea
+                    || (area == bestArea && inActivity && !bestInActivity);
+            if (better) {
+                search.list = candidate;
+                search.bestCount = count;
+                bestArea = area;
+                bestInActivity = inActivity;
             }
         }
-        return bestWithRows != null ? bestWithRows : bestAny;
+        return search;
+    }
+
+    /** Whether [view]'s context chain reaches the thread [activity] itself. */
+    private static boolean inActivityContext(View view, Activity activity) {
+        Context context = view.getContext();
+        while (context != null) {
+            if (context == activity) return true;
+            if (!(context instanceof ContextWrapper)) return false;
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return false;
     }
 
     private static void collectRecyclerViews(View view, List<View> out) {
