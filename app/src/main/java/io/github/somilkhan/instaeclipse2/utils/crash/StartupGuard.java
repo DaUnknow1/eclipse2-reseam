@@ -146,6 +146,30 @@ public final class StartupGuard {
         return initialized ? policy.describe() : List.of();
     }
 
+    /** True when something is paused right now (safe mode or a quarantined segment). */
+    public static boolean hasPausedWork() {
+        return initialized && !policy.describe().isEmpty();
+    }
+
+    /**
+     * User-initiated reset from the in-Instagram menu: clears every strike, quarantine
+     * and safe mode for the current build and persists that, so the next start retries
+     * the paused work. Runs in this process — the menu is reachable in safe mode
+     * because the lifecycle hooks install before the guard is ever consulted.
+     */
+    public static synchronized void resetAll() {
+        try {
+            policy.resetAll();
+            activeSegment = "";
+            File d = dir;
+            if (d != null) write(new File(d, INFLIGHT_FILE), "");
+            persist();
+            ModuleLog.line("(InstaEclipse | StartupGuard): user reset all pauses (strikes, quarantine, safe mode)");
+        } catch (Throwable t) {
+            ModuleLog.line("(InstaEclipse | StartupGuard): reset failed: " + t);
+        }
+    }
+
     /** Why this package's previous process ended (API 30+), e.g. "crash-native" or "user"; null if unknown. */
     private static String lastExitReason(Context context) {
         if (android.os.Build.VERSION.SDK_INT < 30) return null;

@@ -220,6 +220,10 @@
     <string name="ig_dialog_section_clear_cache">Clear Hooks Cache</string>
     <string name="ig_dialog_clear_cache_message">⚠️ This will force Eclipse 2 to re-scan Instagram on next launch. The app will restart.</string>
     <string name="ig_dialog_clear_cache_now">Clear Cache &amp; Restart</string>
+    <string name="ig_dialog_safety_pause">Reset Paused Features</string>
+    <string name="ig_dialog_section_safety_pause">Reset Paused Features</string>
+    <string name="ig_dialog_safety_pause_message">Eclipse 2 paused part of its startup after repeated crashes on this Instagram version, to keep Instagram opening normally. Resetting clears the pause; Instagram will restart and retry. Updating Instagram or Eclipse 2 also clears the pause automatically.</string>
+    <string name="ig_dialog_safety_pause_now">Reset &amp; Restart</string>
     <string name="ig_dialog_unable_open_ui">Unable to open Eclipse 2 UI.</string>
     <string name="ig_dialog_instagram_not_ready">Instagram is not open or ready.</string>
     <string name="ig_dialog_mc_overrides_not_found">mc_overrides.json not found.</string>
@@ -769,6 +773,7 @@ Stay on this screen until it finishes.</string>
     <string name="menu_desc_app">Accounts, notifications and pacing</string>
     <string name="menu_desc_dev">Instagram developer and test options</string>
     <string name="menu_desc_restart">Restart Instagram to apply changes</string>
+    <string name="menu_desc_safety_pause">Retry features paused after startup crashes</string>
     <string name="menu_desc_clear_cache">Free space used by Instagram\'s cache</string>
     <string name="menu_desc_auto_clear_cache">Clear the cache when it grows too big</string>
 

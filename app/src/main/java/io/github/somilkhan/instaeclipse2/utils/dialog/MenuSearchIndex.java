@@ -29,6 +29,7 @@ final class MenuSearchIndex {
         {"showProfilesOptions", R.drawable.ic_ui_at, R.string.menu_profiles},
         {"showReelsOptions", R.drawable.ic_movie, R.string.menu_reels},
         {"showRestartSection", R.drawable.ic_restart, R.string.ig_dialog_menu_restart},
+        {"showSafetyPauseSection", R.drawable.ic_shield, R.string.ig_dialog_safety_pause},
         {"showStoriesOptions", R.drawable.ic_story_ring, R.string.menu_stories},
         {"showThemeOptions", R.drawable.ic_palette, R.string.ig_dialog_menu_theme},
     };

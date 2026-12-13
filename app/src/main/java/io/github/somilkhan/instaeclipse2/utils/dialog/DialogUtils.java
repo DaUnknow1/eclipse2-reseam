@@ -772,6 +772,7 @@ public class DialogUtils {
             case "showRestartSection": return "restart";
             case "showClearCacheSection": return "clear_cache";
             case "showAutoClearCacheSection": return "auto_clear_cache";
+            case "showSafetyPauseSection": return "safety_pause";
             case "showDevOptions": return "dev";
             default: return null;
         }
@@ -801,6 +802,7 @@ public class DialogUtils {
             case "showProfilesOptions": showProfilesOptions(context); break;
             case "showReelsOptions": showReelsOptions(context); break;
             case "showRestartSection": showRestartSection(context); break;
+            case "showSafetyPauseSection": showSafetyPauseSection(context); break;
             case "showStoriesOptions": showStoriesOptions(context); break;
             case "showThemeOptions": showThemeOptions(context); break;
             default: ModuleLog.line("(InstaEclipse | Menu): unknown section " + name);
@@ -869,6 +871,12 @@ public class DialogUtils {
         eclipse.addView(createMenuRow(context, R.drawable.ic_restart, I18n.t(context, R.string.ig_dialog_menu_restart), A_TOOLS, () -> showRestartSection(context), null, "restart"));
         eclipse.addView(createMenuRow(context, R.drawable.ic_delete, I18n.t(context, R.string.ig_dialog_clear_cache), A_TOOLS, () -> showClearCacheSection(context), null, "clear_cache"));
         eclipse.addView(createMenuRow(context, R.drawable.ic_timer, I18n.t(context, R.string.ig_dialog_section_auto_clear_cache), A_TOOLS, () -> showAutoClearCacheSection(context), null, "auto_clear_cache"));
+        // Only while the startup guard has something paused: the row is the user's
+        // way back (reset + retry), and it stays reachable in safe mode because the
+        // menu itself is installed from the attach-time lifecycle hooks.
+        if (io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.hasPausedWork()) {
+            eclipse.addView(createMenuRow(context, R.drawable.ic_shield, I18n.t(context, R.string.ig_dialog_safety_pause), A_TOOLS, () -> showSafetyPauseSection(context), null, "safety_pause"));
+        }
         mainLayout.addView(eclipse);
 
         // Footer: prototype .ig-foot credit line, then the centered .ig-close text button.
@@ -4301,6 +4309,38 @@ public class DialogUtils {
         }));
 
         showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_clear_cache), layout, () -> {});
+    }
+
+    /**
+     * Startup-guard pause — shown only while a segment is quarantined or safe mode is on.
+     * Names what is paused and why (the same lines the diagnostics report carries), then
+     * offers the one-tap way back: reset the guard for this build and restart, which
+     * retries the paused sweep. An Instagram or module update resets it automatically
+     * without this row ever appearing.
+     */
+    private static void showSafetyPauseSection(Context context) {
+        LinearLayout layout = new LinearLayout(context);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(context, 60), dp(context, 40), dp(context, 60), dp(context, 40));
+        layout.setGravity(Gravity.CENTER_HORIZONTAL);
+
+        TextView message = new TextView(context);
+        StringBuilder text = new StringBuilder(I18n.t(context, R.string.ig_dialog_safety_pause_message));
+        for (String line : io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.describe())
+            text.append("\n\n").append(line);
+        message.setText(text.toString());
+        message.setTextColor(Color.WHITE);
+        message.setTextSize(ROW_TITLE_SP);
+        message.setGravity(Gravity.CENTER);
+        message.setPadding(0, 0, 0, dp(context, 30));
+
+        layout.addView(message);
+        layout.addView(createActionRow(context, R.drawable.ic_shield, I18n.t(context, R.string.ig_dialog_safety_pause_now), A_MEDIA, v -> {
+            io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.resetAll();
+            restartApp(context);
+        }));
+
+        showSectionDialog(context, I18n.t(context, R.string.ig_dialog_section_safety_pause), layout, () -> {});
     }
 
     /**

@@ -156,6 +156,20 @@ public final class HookGuardPolicy {
         quarantined.clear();
     }
 
+    /**
+     * User-initiated full reset (the menu's "Reset paused features"): every strike,
+     * quarantine and the safe-mode flag are forgiven for the current build, so the
+     * paused segment retries on the next process start. The build key is kept, so a
+     * later start on the same build does not resurrect anything.
+     */
+    public synchronized void resetAll() {
+        strikes.clear();
+        quarantined.clear();
+        safeMode = false;
+        earlyCrashes = 0;
+        inFlight = "";
+    }
+
     public synchronized void exitSafeMode() {
         safeMode = false;
         earlyCrashes = 0;

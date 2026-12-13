@@ -216,6 +216,24 @@ public class HookGuardPolicyTest {
         assertNull(p.onCrashInSegment(null, 5_000));
     }
 
+    @Test public void manualResetUnpausesSegmentAndExitsSafeModeForSameBuild() {
+        HookGuardPolicy p = processDyingDuringSegment(new HookGuardPolicy(), "457|27|abc");
+        p = processDyingDuringSegment(p, "457|27|abc");
+        p = processDyingDuringSegment(p, "457|27|abc");
+        p.onProcessStart("457|27|abc");
+        assertTrue(p.isSafeMode());
+        assertTrue(p.shouldSkip(SEGMENT, false));
+        p.resetAll();
+        assertFalse(p.isSafeMode());
+        assertFalse(p.shouldSkip(SEGMENT, false));
+        assertEquals(0, p.strikes(SEGMENT));
+        assertTrue(p.quarantined().isEmpty());
+        // Same build, next process: nothing resurrects, the segment just retries.
+        HookGuardPolicy next = HookGuardPolicy.parse(p.serialize());
+        assertFalse(next.onProcessStart("457|27|abc"));
+        assertFalse(next.shouldSkip(SEGMENT, false));
+    }
+
     @Test public void killsAreNotCrashesButCrashesAndUnknownReasonsAre() {
         org.junit.Assert.assertFalse(HookGuardPolicy.isCrashExit(HookGuardPolicy.exitName(10))); // user swipe / force stop
         org.junit.Assert.assertFalse(HookGuardPolicy.isCrashExit(HookGuardPolicy.exitName(2)));  // kill -9 (root restart)
