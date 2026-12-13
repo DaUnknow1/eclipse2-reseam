@@ -3943,22 +3943,22 @@
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;glass_v6_privacy_count&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;glass_v6_privacy_count&quot;>%1$d of 4&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        message="&quot;home_patch_no_root_title&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
+        errorLine1="    &lt;string name=&quot;home_patch_no_root_title&quot;>No root?&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_home.xml"
-            line="69"
+            line="59"
             column="13"/>
     </issue>
     <issue
         id="MissingTranslation"
-        message="&quot;glass_v6_privacy_on&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
-        errorLine1="    &lt;string name=&quot;glass_v6_privacy_on&quot;>Privacy on&lt;/string>"
-        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        message="&quot;home_patch_no_root_sub&quot; is not translated in &quot;de&quot; (German), &quot;ru&quot; (Russian), &quot;sv&quot; (Swedish), &quot;pt&quot; (Portuguese), &quot;el&quot; (Greek), &quot;it&quot; (Italian), &quot;fr&quot; (French), &quot;es&quot; (Spanish), &quot;iw&quot; (Hebrew), &quot;zh&quot; (Chinese), &quot;ar&quot; (Arabic), &quot;vi&quot; (Vietnamese), &quot;az&quot; (Azerbaijani), &quot;id&quot; (Indonesian), &quot;pl&quot; (Polish), &quot;he&quot; (Hebrew), &quot;tr&quot; (Turkish)"
+        errorLine1="    &lt;string name=&quot;home_patch_no_root_sub&quot;>Patch Instagram&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings_home.xml"
-            line="70"
+            line="60"
             column="13"/>
     </issue>
     <issue

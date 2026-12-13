@@ -3,7 +3,6 @@ package io.github.somilkhan.instaeclipse2.fragments;
 import io.github.somilkhan.instaeclipse2.ui.glass.AppearanceActivity;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDashboardTheme;
 import io.github.somilkhan.instaeclipse2.ui.glass.GlassDialogs;
-import io.github.somilkhan.instaeclipse2.ui.glass.GlassRingView;
 
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
@@ -186,7 +185,7 @@ public class HomeFragment extends Fragment {
     // The v4/v5 Glass dashboard (status card, Module pill, two-tiles panel,
     // Launch/Get APK row, moon-circle header) is replaced in Glass mode by
     // the friend-design dashboard: palette-gradient background, white
-    // Instagram card, privacy ring + Updates cards, four toggles,
+    // Instagram card, non-root patch + Updates cards, four toggles,
     // Backup/Restart pills. The old views stay inflated (hidden) so their
     // existing binds keep running without null checks.
     private View v6Root;
@@ -196,12 +195,10 @@ public class HomeFragment extends Fragment {
     private TextView v6CheckedOn;
     private View v6ProgressFill;
     private View v6ProgressSpacer;
-    private GlassRingView v6Ring;
-    private TextView v6PrivacyCount;
     private View v6OpenButton;
     private View v6RestartButton;
     private TextView v6ModuleStatus;
-    /** Re-equalizes the Updates card to the Privacy card; re-run from onResume. */
+    /** Re-equalizes the Updates card to the non-root patch card; re-run from onResume. */
     private Runnable v6EqualizeUpdatesCard;
     private ViewTreeObserver.OnGlobalLayoutListener v6EqualizeGlobalListener;
     private View v6EqualizeRow;
@@ -387,6 +384,12 @@ public class HomeFragment extends Fragment {
             } catch (Throwable ignored) {}
         });
 
+        View patchRow = view.findViewById(R.id.home_patch_row);
+        if (patchRow != null) {
+            markAsButton(patchRow);
+            patchRow.setOnClickListener(v -> openPatcher());
+        }
+
         View backupRow = view.findViewById(R.id.home_backup_row);
         if (backupRow != null) backupRow.setOnClickListener(v -> {
             if (getActivity() instanceof io.github.somilkhan.instaeclipse2.MainActivity) {
@@ -417,6 +420,14 @@ public class HomeFragment extends Fragment {
         });
 
         return view;
+    }
+
+    /** Non-root patcher: the same destination as Help's LSPatch row. */
+    private void openPatcher() {
+        try {
+            startActivity(new Intent(requireContext(),
+                    io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.class));
+        } catch (Throwable ignored) {}
     }
 
     @Override
@@ -478,8 +489,6 @@ public class HomeFragment extends Fragment {
         v6CheckedOn = null;
         v6ProgressFill = null;
         v6ProgressSpacer = null;
-        v6Ring = null;
-        v6PrivacyCount = null;
         v6OpenButton = null;
         v6RestartButton = null;
         v6ModuleStatus = null;
@@ -960,8 +969,6 @@ public class HomeFragment extends Fragment {
         v6CheckedOn = v6Root.findViewById(R.id.glass_v6_checked_on);
         v6ProgressFill = v6Root.findViewById(R.id.glass_v6_progress_fill);
         v6ProgressSpacer = v6Root.findViewById(R.id.glass_v6_progress_spacer);
-        v6Ring = v6Root.findViewById(R.id.glass_v6_ring);
-        v6PrivacyCount = v6Root.findViewById(R.id.glass_v6_privacy_count);
         v6OpenButton = v6Root.findViewById(R.id.glass_v6_open);
         v6RestartButton = v6Root.findViewById(R.id.glass_v6_restart);
         v6ModuleStatus = v6Root.findViewById(R.id.glass_v6_module_status);
@@ -996,12 +1003,6 @@ public class HomeFragment extends Fragment {
         fill.setCornerRadius(progressRadius);
         if (v6ProgressFill != null) v6ProgressFill.setBackground(fill);
 
-        // Privacy ring: palette-accent arc on a grey track.
-        if (v6Ring != null) {
-            v6Ring.setColors(GlassDashboardTheme.trackOnDark(requireContext()),
-                    GlassDashboardTheme.color(requireContext(), R.attr.iePrimary));
-        }
-
         // "Eclipse v1.0" — the app version, not a hardcoded string.
         TextView updatesVersion = v6Root.findViewById(R.id.glass_v6_updates_version);
         if (updatesVersion != null) {
@@ -1010,16 +1011,16 @@ public class HomeFragment extends Fragment {
         }
 
         // Equal-height row: inside the wrap_content row, fill_vertical
-        // alone does not stretch the Updates card to the Privacy card's
+        // alone does not stretch the Updates card to the patch card's
         // measured height (the accent card ended higher, gradient
-        // showing below it). Privacy stays the reference: Updates takes
-        // its exact height — never below its own intrinsic height, so a
-        // wrapped version line cannot clip — and its weighted spacer
+        // showing below it). The patch card stays the reference: Updates
+        // takes its exact height — never below its own intrinsic height,
+        // so a wrapped version line cannot clip — and its weighted spacer
         // then pushes the Check pill to the card's bottom.
         //
-        // The privacy layout-change listener alone lost the flush on
+        // The patch card's layout-change listener alone lost the flush on
         // navigate-back (Features -> Home): the kept/recreated view can
-        // pass through a layout where the Privacy bounds do not change
+        // pass through a layout where the patch card bounds do not change
         // (so OnLayoutChangeListener never fires) while the Updates
         // height is back at its wrap-content value. So equalize is also
         // driven by a global-layout listener on the row container (it
@@ -1028,14 +1029,18 @@ public class HomeFragment extends Fragment {
         // setLayoutParams is called only when the height actually
         // changes, so the extra layout pass the change itself causes
         // re-runs equalize as a no-op instead of looping.
-        View privacyCard = v6Root.findViewById(R.id.glass_v6_privacy_card);
+        View patchCard = v6Root.findViewById(R.id.glass_v6_patch_card);
         View updatesCard = v6Root.findViewById(R.id.glass_v6_updates_card);
-        if (privacyCard != null && updatesCard != null) {
+        if (patchCard != null) {
+            markAsButton(patchCard);
+            patchCard.setOnClickListener(v -> openPatcher());
+        }
+        if (patchCard != null && updatesCard != null) {
             v6UpdatesMinHeightPx = 0;
             Runnable equalize = () -> {
                 if (!updatesCard.isAttachedToWindow()) return;
-                int privacyHeight = privacyCard.getMeasuredHeight();
-                if (privacyHeight <= 0) return;
+                int patchHeight = patchCard.getMeasuredHeight();
+                if (patchHeight <= 0) return;
                 ViewGroup.LayoutParams lp = updatesCard.getLayoutParams();
                 if (lp == null) return;
                 if (v6UpdatesMinHeightPx == 0) {
@@ -1047,18 +1052,18 @@ public class HomeFragment extends Fragment {
                     int intrinsic = updatesCard.getMeasuredHeight();
                     if (intrinsic > 0) v6UpdatesMinHeightPx = intrinsic;
                 }
-                int target = Math.max(privacyHeight, v6UpdatesMinHeightPx);
+                int target = Math.max(patchHeight, v6UpdatesMinHeightPx);
                 if (target > 0 && lp.height != target) {
                     lp.height = target;
                     updatesCard.setLayoutParams(lp);
                 }
             };
             v6EqualizeUpdatesCard = equalize;
-            privacyCard.addOnLayoutChangeListener(
+            patchCard.addOnLayoutChangeListener(
                     (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
                             equalize.run());
-            View row = privacyCard.getParent() instanceof View
-                    ? (View) privacyCard.getParent() : v6Root;
+            View row = patchCard.getParent() instanceof View
+                    ? (View) patchCard.getParent() : v6Root;
             v6EqualizeRow = row;
             v6EqualizeGlobalListener = () -> equalize.run();
             row.getViewTreeObserver().addOnGlobalLayoutListener(v6EqualizeGlobalListener);
@@ -1239,16 +1244,10 @@ public class HomeFragment extends Fragment {
             v6ProgressFill.setLayoutParams(fillLp);
             v6ProgressSpacer.setLayoutParams(spacerLp);
         }
-        // Privacy ring + count: how many of the four toggles are on.
-        int on = 0;
+        // The four toggles: rebind each circle/state from its pref.
         for (int i = 0; i < V6_TOGGLE_KEYS.length; i++) {
-            if (isFeatureEnabled(V6_TOGGLE_KEYS[i])) on++;
             bindV6Toggle(i);
         }
-        if (v6PrivacyCount != null) {
-            v6PrivacyCount.setText(getString(R.string.glass_v6_privacy_count, on));
-        }
-        if (v6Ring != null) v6Ring.setProgress(on / 4f);
         // Open / Restart are only usable with an install.
         setActionEnabled(v6OpenButton, installed);
         setActionEnabled(v6RestartButton, installed);

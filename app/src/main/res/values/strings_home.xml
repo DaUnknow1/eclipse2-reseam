@@ -56,8 +56,8 @@
     <string name="glass_v6_ig_plain">Instagram</string>
     <string name="glass_v6_contributors_note">Maintained by @somilkhan · Original by @reso7200</string>
     <string name="glass_v6_checked_on">Checked on %1$s</string>
-    <string name="glass_v6_privacy_count">%1$d of 4</string>
-    <string name="glass_v6_privacy_on">Privacy on</string>
+    <string name="home_patch_no_root_title">No root?</string>
+    <string name="home_patch_no_root_sub">Patch Instagram</string>
     <string name="glass_v6_updates_version">Eclipse v%1$s</string>
     <string name="glass_v6_restart">Restart Instagram</string>
     <string name="glass_v7_detected_apps">Detected Instagram apps \u203a</string>

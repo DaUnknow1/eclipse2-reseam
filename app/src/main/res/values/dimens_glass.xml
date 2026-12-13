@@ -160,9 +160,6 @@
     <dimen name="glass_v6_pill_padding_h">18dp</dimen>
     <dimen name="glass_v6_pill_padding_v">10dp</dimen>
     <dimen name="glass_v6_action_pill_height">56dp</dimen>
-    <dimen name="glass_v6_ring_size">88dp</dimen>
-    <dimen name="glass_v6_ring_stroke">10dp</dimen>
-    <dimen name="glass_v6_privacy_count_text_size">28sp</dimen>
     <dimen name="glass_v6_privacy_label_text_size">15sp</dimen>
     <dimen name="glass_v6_updates_title_text_size">20sp</dimen>
     <dimen name="glass_v6_updates_version_text_size">16sp</dimen>

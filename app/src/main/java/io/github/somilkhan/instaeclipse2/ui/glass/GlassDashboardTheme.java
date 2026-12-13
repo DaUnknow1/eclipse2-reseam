@@ -129,14 +129,4 @@ public final class GlassDashboardTheme {
         return ColorUtils.setAlphaComponent(
                 color(context, R.attr.ieSurface), 31);
     }
-
-    /**
-     * Grey track for the privacy ring on dark cards: {@code ieOnSurface}
-     * at ~16% alpha.
-     */
-    @ColorInt
-    public static int trackOnDark(Context context) {
-        return ColorUtils.setAlphaComponent(
-                color(context, R.attr.ieOnSurface), 41);
-    }
 }

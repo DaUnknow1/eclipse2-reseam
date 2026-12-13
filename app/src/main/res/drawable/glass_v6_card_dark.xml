@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- v6 Glass dashboard: flat dark card (privacy ring card, toggles card).
+<!-- v6 Glass dashboard: flat dark card (non-root patch card, toggles card).
      Solid is the palette's ieSurfaceContainer, resolved against the dark
      palette variant the v6 layout is inflated with — never a hardcoded hex. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
