@@ -58,7 +58,7 @@ public class HiddenThreads {
         HiddenThreadStore current = store();
         if (current == null) return new HiddenThreadStore.Result(false, false, "Application storage is unavailable.");
         HiddenThreadStore.Result result = current.setHidden(account, thread, title, hidden);
-        if (!result.success) ModuleLog.line("(IE|HiddenThreads) persistence failed; original state preserved");
+        if (!result.success) ModuleLog.line("(Eclipse2|HiddenThreads) persistence failed; original state preserved");
         return result;
     }
 

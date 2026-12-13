@@ -54,7 +54,7 @@ public class UnsentThreadButtonHook {
                     activity.runOnUiThread(() -> registerListener(activity));
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(IE|UnsentBtn) ⚠️ hook " + act + ": " + t);
+                ModuleLog.line("(Eclipse2|UnsentBtn) ⚠️ hook " + act + ": " + t);
             }
         }
         // Thread opened as a fragment inside the main activity fires no activity onResume.
@@ -62,7 +62,7 @@ public class UnsentThreadButtonHook {
         CurrentThreadTracker.addListener((activity, threadId) -> {
             if (FeatureFlags.keepUnsentMessages) registerListener(activity);
         });
-        ModuleLog.line("(IE|UnsentBtn) ✅ installed");
+        ModuleLog.line("(Eclipse2|UnsentBtn) ✅ installed");
     }
 
     @SuppressLint("DiscouragedApi")
@@ -137,7 +137,7 @@ public class UnsentThreadButtonHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(IE|UnsentBtn) ⚠️ register: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|UnsentBtn) ⚠️ register: " + t.getMessage());
         }
     }
 
@@ -184,7 +184,7 @@ public class UnsentThreadButtonHook {
             ChatExportHook.inject(activity);
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|UnsentBtn) ⚠️ inject: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|UnsentBtn) ⚠️ inject: " + t.getMessage());
             return false;
         }
     }
@@ -258,7 +258,7 @@ public class UnsentThreadButtonHook {
                 if (tagKeyId != 0) {
                     Object t = v.getTag(tagKeyId);
                     if (t != null) {
-                        ModuleLog.line("(IE|UnsentBtn|PROBE) tagKey on " + v.getClass().getSimpleName()
+                        ModuleLog.line("(Eclipse2|UnsentBtn|PROBE) tagKey on " + v.getClass().getSimpleName()
                                 + " = " + t.getClass().getName());
                         String id = threadIdFromAny(t);
                         if (id != null && found == null) found = id;

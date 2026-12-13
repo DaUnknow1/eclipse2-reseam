@@ -83,9 +83,9 @@ public class IGNetworkInterceptor {
                 XposedBridge.hookMethod(m, dropHook);
                 n++;
             }
-            ModuleLog.line("(InstaEclipse | Interceptor): chain-entry hooks: " + n);
+            ModuleLog.line("(Eclipse 2 | Interceptor): chain-entry hooks: " + n);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Interceptor): ⚠️ chain-entry hook: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | Interceptor): ⚠️ chain-entry hook: " + t.getMessage());
         }
     }
 
@@ -290,11 +290,11 @@ public class IGNetworkInterceptor {
                 if (FeatureFlags.showFollowerToast || FeatureFlags.profileFollowsYouLabel) FeatureStatusTracker.setHooked("FollowerToast");
                 hookChainEntry(classLoader, random_param_1, random_param_2, random_param_3, dropHook);
             } else {
-                ModuleLog.line("(InstaEclipse | Interceptor): Could not resolve required classes or fields.");
+                ModuleLog.line("(Eclipse 2 | Interceptor): Could not resolve required classes or fields.");
             }
 
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse | Interceptor): ❌ " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | Interceptor): ❌ " + e.getMessage());
         }
     }
 }

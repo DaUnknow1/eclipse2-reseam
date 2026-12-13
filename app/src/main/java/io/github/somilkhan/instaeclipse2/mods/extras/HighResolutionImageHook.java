@@ -25,7 +25,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class HighResolutionImageHook {
 
-    private static final String TAG = "(InstaEclipse | HighResImages): ";
+    private static final String TAG = "(Eclipse 2 | HighResImages): ";
     private static final String CACHE = "Extras_HighResImage";
     /** Picker return type: ExtendedImageUrl up to IG 452; IG 457 has one shared generic picker
      *  X.03kB.A02(Integer, List, int) returning the ImageUrl interface (callers cast it back). */

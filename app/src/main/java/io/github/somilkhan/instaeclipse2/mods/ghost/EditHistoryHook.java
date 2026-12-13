@@ -41,7 +41,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class EditHistoryHook {
 
-    private static final String TAG = "(IE|EditHistory) ";
+    private static final String TAG = "(Eclipse2|EditHistory) ";
     private static final String HISTORY = "com.instagram.direct.model.json.DirectMessageEditHistory";
     private static final Map<Object, List<Object[]>> RECORDED = Collections.synchronizedMap(new WeakHashMap<>());
     private static final ThreadLocal<Map<Field, String>> BEFORE = new ThreadLocal<>();

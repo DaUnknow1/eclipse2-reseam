@@ -46,7 +46,7 @@ public class GhostDMSeenHook {
             Method cached = DexKitCache.loadMethod("GhostSeen", Module.hostClassLoader);
             if (cached != null) {
                 XposedBridge.hookMethod(cached, hook);
-                ModuleLog.line("(InstaEclipse | GhostModeSeen): ✅ Hooked: " + cached.getDeclaringClass().getName() + "." + cached.getName());
+                ModuleLog.line("(Eclipse 2 | GhostModeSeen): ✅ Hooked: " + cached.getDeclaringClass().getName() + "." + cached.getName());
                 FeatureStatusTracker.setHooked("GhostSeen");
                 return;
             }
@@ -58,7 +58,7 @@ public class GhostDMSeenHook {
                     .matcher(MethodMatcher.create().usingStrings("mark_thread_seen-")));
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(InstaEclipse | GhostModeSeen): ❌ No methods found using 'mark_thread_seen-'");
+                ModuleLog.line("(Eclipse 2 | GhostModeSeen): ❌ No methods found using 'mark_thread_seen-'");
                 return;
             }
 
@@ -84,19 +84,19 @@ public class GhostDMSeenHook {
                         DexKitCache.saveMethod("GhostSeen", reflectMethod);
                         XposedBridge.hookMethod(reflectMethod, hook);
 
-                        ModuleLog.line("(InstaEclipse | GhostModeSeen): ✅ Hooked: " +
+                        ModuleLog.line("(Eclipse 2 | GhostModeSeen): ✅ Hooked: " +
                                 method.getClassName() + "." + method.getName());
                         FeatureStatusTracker.setHooked("GhostSeen");
                         return;
 
                     } catch (Throwable e) {
-                        ModuleLog.line("(InstaEclipse | GhostModeSeen): ❌ Hook error: " + e.getMessage());
+                        ModuleLog.line("(Eclipse 2 | GhostModeSeen): ❌ Hook error: " + e.getMessage());
                     }
                 }
             }
 
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | GhostModeSeen): ❌ DexKit exception: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | GhostModeSeen): ❌ DexKit exception: " + e.getMessage());
         }
     }
 

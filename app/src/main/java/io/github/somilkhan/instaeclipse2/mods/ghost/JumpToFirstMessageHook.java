@@ -157,13 +157,13 @@ public class JumpToFirstMessageHook {
                 public void run() {
                     if (inject(activity)) return;
                     if (++tries[0] < 15) MAIN.postDelayed(this, 300);
-                    else ModuleLog.line("(IE|JumpFirst) ⚠️ gave up: header=" + (threadHeaderId != 0 && activity.findViewById(threadHeaderId) != null)
+                    else ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ gave up: header=" + (threadHeaderId != 0 && activity.findViewById(threadHeaderId) != null)
                             + " unsentBtn=" + (activity.getWindow().getDecorView().findViewWithTag("ie_unsent_btn") != null)
                             + " endBtns=" + (actionBarEndId != 0 && activity.findViewById(actionBarEndId) != null));
                 }
             }, 300);
         });
-        ModuleLog.line("(IE|JumpFirst) ✅ installed");
+        ModuleLog.line("(Eclipse2|JumpFirst) ✅ installed");
     }
 
     @SuppressLint("DiscouragedApi")
@@ -180,7 +180,7 @@ public class JumpToFirstMessageHook {
             if (header == null && !ThreadHeaderMenu.has(a, "jump")) {
                 if (ThreadHeaderMenu.add(a, "jump", I18n.t(a, R.string.ig_jump_first_message), () -> toggle(a))) {
                     FeatureStatusTracker.setHooked("JumpToFirstMessage");
-                    ModuleLog.line("(IE|JumpFirst) ✅ added to the thread menu (fallback)");
+                    ModuleLog.line("(Eclipse2|JumpFirst) ✅ added to the thread menu (fallback)");
                 }
                 return true;
             }
@@ -190,11 +190,11 @@ public class JumpToFirstMessageHook {
             }
             if (ThreadHeaderMenu.add(a, "jump", I18n.t(a, R.string.ig_jump_first_message), () -> toggle(a))) {
                 FeatureStatusTracker.setHooked("JumpToFirstMessage");
-                ModuleLog.line("(IE|JumpFirst) ✅ added to the thread menu");
+                ModuleLog.line("(Eclipse2|JumpFirst) ✅ added to the thread menu");
             }
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|JumpFirst) ⚠️ inject: " + t);
+            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ inject: " + t);
             return true;
         }
     }
@@ -209,11 +209,11 @@ public class JumpToFirstMessageHook {
         if (running != null) {
             MAIN.removeCallbacks(running);
             running = null;
-            ModuleLog.line("(IE|JumpFirst) jump stopped (tap again)");
+            ModuleLog.line("(Eclipse2|JumpFirst) jump stopped (tap again)");
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(a, I18n.t(a, R.string.ig_jump_first_stopped), Toast.LENGTH_SHORT).show();
             return;
         }
-        ModuleLog.line("(IE|JumpFirst) jump start requested (tap) hasCallback=" + (onDone != null));
+        ModuleLog.line("(Eclipse2|JumpFirst) jump start requested (tap) hasCallback=" + (onDone != null));
         final View decor = a.getWindow().getDecorView();
         PagerRun pager = new PagerRun(a, decor, onDone);
         running = pager;
@@ -307,15 +307,15 @@ public class JumpToFirstMessageHook {
         @Override
         public void run() {
             if (done) {
-                ModuleLog.line("(IE|JumpFirst) tick ignored: jump already finished");
+                ModuleLog.line("(Eclipse2|JumpFirst) tick ignored: jump already finished");
                 return;
             }
             if (running != this) {
-                ModuleLog.line("(IE|JumpFirst) tick ignored: jump stopped or superseded");
+                ModuleLog.line("(Eclipse2|JumpFirst) tick ignored: jump stopped or superseded");
                 return;
             }
             if (System.currentTimeMillis() - startedAt > CAP_MS) {
-                ModuleLog.line("(IE|JumpFirst) ⚠️ jump timed out: ticks=" + tickNo
+                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ jump timed out: ticks=" + tickNo
                         + " count=" + lastCount + " stalls=" + stalls
                         + " reversed=" + reversedLabel(lastReversedKnown, lastReversed)
                         + " reverseSource=" + lastReverseSource
@@ -338,7 +338,7 @@ public class JumpToFirstMessageHook {
                 hasList = false;
                 listWaitTicks++;
                 if (listWaitTicks == 1 || listWaitTicks % LIST_LOG_TICKS == 0) {
-                    ModuleLog.line("(IE|JumpFirst) waiting for message list: tick=" + tickNo
+                    ModuleLog.line("(Eclipse2|JumpFirst) waiting for message list: tick=" + tickNo
                             + " waitedTicks=" + listWaitTicks + " " + describeSearch());
                 }
                 if (listWaitTicks >= LIST_WAIT_TICKS) {
@@ -359,7 +359,7 @@ public class JumpToFirstMessageHook {
             if (!hasList) {
                 hasList = true;
                 listWaitTicks = 0;
-                ModuleLog.line("(IE|JumpFirst) message list found: class="
+                ModuleLog.line("(Eclipse2|JumpFirst) message list found: class="
                         + list.getClass().getName() + " count=" + snap.count
                         + " countSource=" + snap.countSource + " countFree=" + snap.countFree
                         + " compose=" + snap.composeSource
@@ -380,7 +380,7 @@ public class JumpToFirstMessageHook {
             }
             boolean isCounted = snap.count > 0;
             if (isCounted != counted) {
-                ModuleLog.line("(IE|JumpFirst) list mode changed: counted=" + isCounted
+                ModuleLog.line("(Eclipse2|JumpFirst) list mode changed: counted=" + isCounted
                         + " count=" + snap.count + " countSource=" + snap.countSource
                         + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
                         + " reverseSource=" + snap.reverseSource
@@ -393,7 +393,7 @@ public class JumpToFirstMessageHook {
                 int prevCount = lastCount;
                 if (snap.count != lastCount || olderPage) {
                     if (prevCount >= 0 && snap.count != prevCount) {
-                        ModuleLog.line("(IE|JumpFirst) paging progress: tick=" + tickNo
+                        ModuleLog.line("(Eclipse2|JumpFirst) paging progress: tick=" + tickNo
                                 + " count=" + prevCount + "->" + snap.count
                                 + " oldestPos=" + snap.oldestPos + " olderPage=" + olderPage);
                     }
@@ -415,7 +415,7 @@ public class JumpToFirstMessageHook {
                     }
                 }
                 if (tickNo % LIST_LOG_TICKS == 0 && snap.count == prevCount) {
-                    ModuleLog.line("(IE|JumpFirst) paging: tick=" + tickNo + " count=" + snap.count
+                    ModuleLog.line("(Eclipse2|JumpFirst) paging: tick=" + tickNo + " count=" + snap.count
                             + " stalls=" + stalls + " waits=" + waits + " end=" + lastEnd);
                 }
             } else if (snap.composeState != null) {
@@ -448,7 +448,7 @@ public class JumpToFirstMessageHook {
             int target = targetIndexFor(snap);
             if (!countFreeAnnounced) {
                 countFreeAnnounced = true;
-                ModuleLog.line("(IE|JumpFirst) count-free fallback engaged: no count source"
+                ModuleLog.line("(Eclipse2|JumpFirst) count-free fallback engaged: no count source"
                         + " reports rows, driving the layout manager to its old end and judging"
                         + " progress by bound-view stamps reversed="
                         + reversedLabel(snap.reversedKnown, snap.reversed)
@@ -465,7 +465,7 @@ public class JumpToFirstMessageHook {
             if (snap.boundView != null) lastBoundView = snap.boundView;
             if (snap.boundStamp > 0) lastBoundStamp = snap.boundStamp;
             if (progressed) {
-                ModuleLog.line("(IE|JumpFirst) count-free progress: tick=" + tickNo
+                ModuleLog.line("(Eclipse2|JumpFirst) count-free progress: tick=" + tickNo
                         + " firstVisible=" + snap.firstVisiblePos
                         + " boundStamp=" + snap.boundStamp);
                 stalls = 0;
@@ -486,7 +486,7 @@ public class JumpToFirstMessageHook {
                 }
             }
             if (tickNo % LIST_LOG_TICKS == 0) {
-                ModuleLog.line("(IE|JumpFirst) count-free paging: tick=" + tickNo
+                ModuleLog.line("(Eclipse2|JumpFirst) count-free paging: tick=" + tickNo
                         + " firstVisible=" + snap.firstVisiblePos
                         + " lastVisible=" + snap.lastVisiblePos
                         + " bound=" + (snap.boundView == null ? "none"
@@ -541,7 +541,7 @@ public class JumpToFirstMessageHook {
             }
             if (!composeAnnounced) {
                 composeAnnounced = true;
-                ModuleLog.line("(IE|JumpFirst) compose list engaged: source=" + snap.composeSource
+                ModuleLog.line("(Eclipse2|JumpFirst) compose list engaged: source=" + snap.composeSource
                         + " state=" + snap.composeState.getClass().getName()
                         + " view=" + (composeView == null ? "none" : composeView.getClass().getName())
                         + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
@@ -560,7 +560,7 @@ public class JumpToFirstMessageHook {
             if (!composeScrollDisabled && snap.composeMeasured) {
                 driveComposeToFirst(snap, target);
             } else if (!composeScrollDisabled && tickNo % LIST_LOG_TICKS == 0) {
-                ModuleLog.line("(IE|JumpFirst) compose scroll skipped: state not measured yet"
+                ModuleLog.line("(Eclipse2|JumpFirst) compose scroll skipped: state not measured yet"
                         + " firstVisible=" + snap.composeFirstVisible
                         + " visible=" + snap.composeVisibleCount
                         + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
@@ -578,7 +578,7 @@ public class JumpToFirstMessageHook {
                 composeBaselineSet = true;
                 stalls = 0;
             } else if (progressed) {
-                ModuleLog.line("(IE|JumpFirst) compose progress: tick=" + tickNo
+                ModuleLog.line("(Eclipse2|JumpFirst) compose progress: tick=" + tickNo
                         + " firstVisible=" + snap.composeFirstVisible
                         + " minIndex=" + snap.composeMinIndex
                         + " firstKey=" + snap.composeFirstKey
@@ -597,7 +597,7 @@ public class JumpToFirstMessageHook {
                 stalls++;
             }
             if (tickNo % LIST_LOG_TICKS == 0) {
-                ModuleLog.line("(IE|JumpFirst) compose paging: tick=" + tickNo
+                ModuleLog.line("(Eclipse2|JumpFirst) compose paging: tick=" + tickNo
                         + " firstVisible=" + snap.composeFirstVisible
                         + " firstOffset=" + snap.composeFirstOffset
                         + " minIndex=" + snap.composeMinIndex + " maxIndex=" + snap.composeMaxIndex
@@ -644,18 +644,18 @@ public class JumpToFirstMessageHook {
             if (out.suspended) {
                 composeScrollSuspended = true;
                 composeScrollDisabled = true;
-                ModuleLog.line("(IE|JumpFirst) ⚠️ compose scrollToItem(" + targetIndex
+                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ compose scrollToItem(" + targetIndex
                         + ") suspended async: "
                         + outcome + " — not retrying this run, landing judged by state reads only");
                 composeLastScrollLog = outcome;
             } else if (out.failed) {
                 composeScrollDisabled = true;
-                ModuleLog.line("(IE|JumpFirst) ⚠️ compose scrollToItem(" + targetIndex
+                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ compose scrollToItem(" + targetIndex
                         + ") failed: " + outcome
                         + " — compose scrolling disabled this run");
                 composeLastScrollLog = outcome;
             } else if (!outcome.equals(composeLastScrollLog)) {
-                ModuleLog.line("(IE|JumpFirst) compose scrollToItem(" + targetIndex + "): " + outcome);
+                ModuleLog.line("(Eclipse2|JumpFirst) compose scrollToItem(" + targetIndex + "): " + outcome);
                 composeLastScrollLog = outcome;
             }
         }
@@ -668,7 +668,7 @@ public class JumpToFirstMessageHook {
         private void attachCompose(Snapshot snap) {
             if (composeState != null && composeView != null
                     && !composeView.isAttachedToWindow()) {
-                ModuleLog.line("(IE|JumpFirst) compose list detached, re-searching: view="
+                ModuleLog.line("(Eclipse2|JumpFirst) compose list detached, re-searching: view="
                         + composeView.getClass().getName());
                 composeState = null;
                 composeView = null;
@@ -711,7 +711,7 @@ public class JumpToFirstMessageHook {
             if (lastSearch.list == null) {
                 if (lastSearch.biggest == null || layoutManagerOf(lastSearch.biggest) == null) {
                     if (hasList) {
-                        ModuleLog.line("(IE|JumpFirst) message list lost, re-searching: "
+                        ModuleLog.line("(Eclipse2|JumpFirst) message list lost, re-searching: "
                                 + lastSearch.describe());
                         list = null;
                     }
@@ -732,14 +732,14 @@ public class JumpToFirstMessageHook {
         /** Terminal exit when no usable list appeared: logged, callback runs, thread untouched. */
         private void abortNotFound(String reason) {
             if (done) {
-                ModuleLog.line("(IE|JumpFirst) abort ignored: jump already finished");
+                ModuleLog.line("(Eclipse2|JumpFirst) abort ignored: jump already finished");
                 return;
             }
             done = true;
             list = null;
             hasList = false;
             if (running == this) running = null;
-            ModuleLog.line("(IE|JumpFirst) ⚠️ message list not found — not jumping (" + reason
+            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ message list not found — not jumping (" + reason
                     + ", waitedTicks=" + listWaitTicks
                     + ", reversed=" + reversedLabel(lastReversedKnown, lastReversed)
                     + " reverseSource=" + lastReverseSource
@@ -755,7 +755,7 @@ public class JumpToFirstMessageHook {
 
         private void finish(Snapshot snap, boolean stoppedShort) {
             if (done) {
-                ModuleLog.line("(IE|JumpFirst) finish ignored: jump already finished");
+                ModuleLog.line("(Eclipse2|JumpFirst) finish ignored: jump already finished");
                 return;
             }
             done = true;
@@ -768,7 +768,7 @@ public class JumpToFirstMessageHook {
                 landing = "countedStampMin";
                 boolean scrolled = jumpToPosition(position);
                 alignTop(position, snap.messageRows);
-                ModuleLog.line("(IE|JumpFirst) jump landed: position=" + position
+                ModuleLog.line("(Eclipse2|JumpFirst) jump landed: position=" + position
                         + " scrolled=" + scrolled
                         + " reversed=" + reversedLabel(snap.reversedKnown, snap.reversed)
                         + " reverseSource=" + snap.reverseSource
@@ -792,7 +792,7 @@ public class JumpToFirstMessageHook {
                 }
                 if (composeLandingProof(snap)) {
                     landing = "proof";
-                    ModuleLog.line("(IE|JumpFirst) compose landing proof: state="
+                    ModuleLog.line("(Eclipse2|JumpFirst) compose landing proof: state="
                             + snap.composeState.getClass().getName()
                             + " source=" + snap.composeSource
                             + " firstVisible=" + snap.composeFirstVisible
@@ -813,7 +813,7 @@ public class JumpToFirstMessageHook {
                             + " scrollMethod=" + composeScrollMethod);
                 } else if (composeAlreadyAtTop(snap)) {
                     landing = "alreadyTopNoTravel";
-                    ModuleLog.line("(IE|JumpFirst) compose already at first message"
+                    ModuleLog.line("(Eclipse2|JumpFirst) compose already at first message"
                             + " (no travel needed): state="
                             + snap.composeState.getClass().getName()
                             + " source=" + snap.composeSource
@@ -835,7 +835,7 @@ public class JumpToFirstMessageHook {
                             + " scrollMethod=" + composeScrollMethod
                             + " (not a landing proof)");
                 } else {
-                    ModuleLog.line("(IE|JumpFirst) ⚠️ compose finish without landing proof:"
+                    ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ compose finish without landing proof:"
                             + " firstVisible=" + snap.composeFirstVisible
                             + " minIndex=" + snap.composeMinIndex
                             + " visible=" + snap.composeVisibleCount
@@ -863,7 +863,7 @@ public class JumpToFirstMessageHook {
                     int alignPos = snap.reversedKnown && snap.reversed
                             ? snap.lastVisiblePos : 0;
                     if (alignPos >= 0) alignTop(alignPos, snap.messageRows);
-                    ModuleLog.line("(IE|JumpFirst) count-free landing proof: bound top view="
+                    ModuleLog.line("(Eclipse2|JumpFirst) count-free landing proof: bound top view="
                             + topView.getClass().getSimpleName()
                             + " top=" + topView.getTop()
                             + " stamp=" + topStamp
@@ -876,7 +876,7 @@ public class JumpToFirstMessageHook {
                             + " scrollInvoked=" + countFreeScrollInvoked
                             + " firstVisible=" + snap.firstVisiblePos);
                 } else {
-                    ModuleLog.line("(IE|JumpFirst) ⚠️ count-free finish without stamp landing"
+                    ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ count-free finish without stamp landing"
                             + " proof: topView=" + (topView == null ? "none"
                                     : topView.getClass().getSimpleName())
                             + " topStamp=" + topStamp
@@ -891,7 +891,7 @@ public class JumpToFirstMessageHook {
                             + " (no landing proof)");
                 }
             }
-            ModuleLog.line("(IE|JumpFirst) jump finished: count=" + snap.count
+            ModuleLog.line("(Eclipse2|JumpFirst) jump finished: count=" + snap.count
                     + " firstPos=" + snap.oldestPos + " stoppedShort=" + stoppedShort
                     + " countSource=" + snap.countSource + " countFree=" + snap.countFree
                     + " landing=" + landing
@@ -1151,7 +1151,7 @@ public class JumpToFirstMessageHook {
             try {
                 int end = oldEndPos(snap);
                 if (end < 0) {
-                    ModuleLog.line("(IE|JumpFirst) ⚠️ toOldest skipped: no old end (count=" + snap.count + ")");
+                    ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ toOldest skipped: no old end (count=" + snap.count + ")");
                     return;
                 }
                 int toward = end == 0 ? -ASK_STEP : ASK_STEP;
@@ -1159,7 +1159,7 @@ public class JumpToFirstMessageHook {
                 list.scrollBy(0, toward);
                 jumpToPosition(end);
             } catch (Throwable t) {
-                ModuleLog.line("(IE|JumpFirst) ⚠️ toOldest: " + t);
+                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ toOldest: " + t);
             }
         }
 
@@ -1167,13 +1167,13 @@ public class JumpToFirstMessageHook {
             try {
                 Object manager = layoutManager();
                 if (manager == null) {
-                    ModuleLog.line("(IE|JumpFirst) ⚠️ scrollToPosition skipped: no layout manager");
+                    ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ scrollToPosition skipped: no layout manager");
                     return false;
                 }
                 manager.getClass().getMethod("scrollToPosition", int.class).invoke(manager, position);
                 return true;
             } catch (Throwable t) {
-                ModuleLog.line("(IE|JumpFirst) ⚠️ scrollToPosition: " + t);
+                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ scrollToPosition: " + t);
                 return false;
             }
         }
@@ -1191,7 +1191,7 @@ public class JumpToFirstMessageHook {
                 public void run() {
                     boolean aligned = alignTopOnce(position, messageRows);
                     if (!aligned && --tries > 0) MAIN.post(this);
-                    else if (!aligned) ModuleLog.line("(IE|JumpFirst) ⚠️ align top gave up: position=" + position);
+                    else if (!aligned) ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ align top gave up: position=" + position);
                 }
             });
         }
@@ -1200,7 +1200,7 @@ public class JumpToFirstMessageHook {
             try {
                 Object manager = layoutManager();
                 if (manager == null) {
-                    ModuleLog.line("(IE|JumpFirst) ⚠️ align top skipped: no layout manager");
+                    ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ align top skipped: no layout manager");
                     return true;
                 }
                 Method find = manager.getClass().getMethod("findViewByPosition", int.class);
@@ -1226,7 +1226,7 @@ public class JumpToFirstMessageHook {
                 int by = top.getTop() - list.getPaddingTop();
                 if (by != 0) list.scrollBy(0, by);
             } catch (Throwable t) {
-                ModuleLog.line("(IE|JumpFirst) ⚠️ align top: " + t);
+                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ align top: " + t);
             }
             return true;
         }
@@ -1316,7 +1316,7 @@ public class JumpToFirstMessageHook {
             }
         } catch (Throwable t) {
             // What was found so far stands.
-            ModuleLog.line("(IE|JumpFirst) ⚠️ readSnapshot: " + t);
+            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ readSnapshot: " + t);
         }
         return snap;
     }
@@ -1354,7 +1354,7 @@ public class JumpToFirstMessageHook {
             snap.boundLastStamp = snap.boundLastView == null || snap.boundLastView == snap.boundView
                     ? snap.boundStamp : stampOfBoundView(list, snap.boundLastView);
         } catch (Throwable t) {
-            ModuleLog.line("(IE|JumpFirst) ⚠️ readCountFreeSnapshot: " + t);
+            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ readCountFreeSnapshot: " + t);
         }
         return snap;
     }
@@ -1454,13 +1454,13 @@ public class JumpToFirstMessageHook {
                 missedAtTick.put(view, tickNo);
             }
             if (tickNo == 1 || tickNo % LIST_LOG_TICKS == 0) {
-                ModuleLog.line("(IE|JumpFirst) compose list search miss: composeViews="
+                ModuleLog.line("(Eclipse2|JumpFirst) compose list search miss: composeViews="
                         + views.size() + " tried=" + tried
                         + " fadingParent=" + (fading == null ? "none" : classNameOf(fading.getParent())));
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|JumpFirst) ⚠️ findComposeList: " + t);
+            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ findComposeList: " + t);
             return null;
         }
     }
@@ -1497,7 +1497,7 @@ public class JumpToFirstMessageHook {
                     hit.state = state;
                     hit.source = "tag:" + tag.getClass().getName()
                             + " siblingAfterRv=" + isSiblingAfter(view, fading);
-                    ModuleLog.line("(IE|JumpFirst) compose list found via tag: view="
+                    ModuleLog.line("(Eclipse2|JumpFirst) compose list found via tag: view="
                             + view.getClass().getName() + " tag=" + tag.getClass().getName()
                             + " state=" + state.getClass().getName()
                             + " siblingAfterRv=" + isSiblingAfter(view, fading)
@@ -1511,7 +1511,7 @@ public class JumpToFirstMessageHook {
                 hit.view = view;
                 hit.state = state;
                 hit.source = "graph siblingAfterRv=" + isSiblingAfter(view, fading);
-                ModuleLog.line("(IE|JumpFirst) compose list found via graph: view="
+                ModuleLog.line("(Eclipse2|JumpFirst) compose list found via graph: view="
                         + view.getClass().getName() + " state=" + state.getClass().getName()
                         + " siblingAfterRv=" + isSiblingAfter(view, fading)
                         + " area=" + ((long) view.getWidth() * view.getHeight()));
@@ -1519,7 +1519,7 @@ public class JumpToFirstMessageHook {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|JumpFirst) ⚠️ hitOnComposeView: " + t);
+            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ hitOnComposeView: " + t);
             return null;
         }
     }
@@ -1583,7 +1583,7 @@ public class JumpToFirstMessageHook {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|JumpFirst) ⚠️ compose graph search: " + t);
+            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ compose graph search: " + t);
             return null;
         }
     }
@@ -1682,7 +1682,7 @@ public class JumpToFirstMessageHook {
                 info.firstVisibleSource = "visibleList";
             }
         } catch (Throwable t) {
-            ModuleLog.line("(IE|JumpFirst) ⚠️ readComposeInfo: " + t);
+            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ readComposeInfo: " + t);
         }
         return info;
     }
@@ -1927,7 +1927,7 @@ public class JumpToFirstMessageHook {
             if ("getContext".equals(name)) return emptyContext();
             if ("resumeWith".equals(name)) {
                 Object result = args == null || args.length == 0 ? null : args[0];
-                ModuleLog.line("(IE|JumpFirst) compose continuation resumed: result="
+                ModuleLog.line("(Eclipse2|JumpFirst) compose continuation resumed: result="
                         + (result == null ? "null" : result.getClass().getName()));
                 return null;
             }
@@ -1967,7 +1967,7 @@ public class JumpToFirstMessageHook {
             }
             if (!emptyContextLogged) {
                 emptyContextLogged = true;
-                ModuleLog.line("(IE|JumpFirst) ⚠️ compose dummy continuation: no empty"
+                ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ compose dummy continuation: no empty"
                         + " coroutine context found, getContext() returns null");
             }
             return null;
@@ -2491,7 +2491,7 @@ public class JumpToFirstMessageHook {
             ViewAnimator row = endRow(list);
             return row == null ? END_NONE : row.getDisplayedChild();
         } catch (Throwable t) {
-            ModuleLog.line("(IE|JumpFirst) ⚠️ endState: " + t);
+            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ endState: " + t);
             return END_NONE;
         }
     }
@@ -2503,10 +2503,10 @@ public class JumpToFirstMessageHook {
             View shown = row == null ? null : row.getCurrentView();
             View tappable = shown == null ? null : firstListened(shown);
             if (tappable == null) return false;
-            ModuleLog.line("(IE|JumpFirst) tapping Instagram's old-end row (child " + row.getDisplayedChild() + ")");
+            ModuleLog.line("(Eclipse2|JumpFirst) tapping Instagram's old-end row (child " + row.getDisplayedChild() + ")");
             return tappable.performClick();
         } catch (Throwable t) {
-            ModuleLog.line("(IE|JumpFirst) ⚠️ pressEnd: " + t);
+            ModuleLog.line("(Eclipse2|JumpFirst) ⚠️ pressEnd: " + t);
             return false;
         }
     }

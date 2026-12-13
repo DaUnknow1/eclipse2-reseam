@@ -30,8 +30,8 @@ public final class XposedBridge {
         }
         return api;
     }
-    public static void log(String text) { android.util.Log.i("InstaEclipse", text); }
-    public static void log(Throwable t) { android.util.Log.e("InstaEclipse", String.valueOf(t)); }
+    public static void log(String text) { android.util.Log.i("Eclipse2", text); }
+    public static void log(Throwable t) { android.util.Log.e("Eclipse2", String.valueOf(t)); }
 
     public static XC_MethodHook.Unhook hookMethod(Member member, XC_MethodHook callback) {
         if (!(member instanceof Executable)) throw new IllegalArgumentException("Not executable: " + member);
@@ -123,7 +123,7 @@ public final class XposedBridge {
     private static void logCallbackFailure(String phase, XC_MethodHook.MethodHookParam p, Throwable t) {
         try {
             String where = p.method == null ? "?" : p.method.getDeclaringClass().getName() + "#" + p.method.getName();
-            android.util.Log.e("InstaEclipse", "hook " + phase + "-callback threw in " + where + ": " + t);
+            android.util.Log.e("Eclipse2", "hook " + phase + "-callback threw in " + where + ": " + t);
         } catch (Throwable ignored) {
             // Logging must never affect the host call (android.util.Log is a stub in JVM tests).
         }

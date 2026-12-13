@@ -52,7 +52,7 @@ public final class IeToast {
             try {
                 showNow();
             } catch (Throwable t) {
-                ModuleLog.line("(IE|Toast) fallback: " + t);
+                ModuleLog.line("(Eclipse2|Toast) fallback: " + t);
                 try { Toast.makeText(ctx, text, duration).show(); } catch (Throwable ignored) {}
             }
         };

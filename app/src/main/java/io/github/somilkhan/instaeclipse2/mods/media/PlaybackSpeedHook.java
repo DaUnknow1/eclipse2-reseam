@@ -55,7 +55,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class PlaybackSpeedHook {
 
-    private static final String TAG = "(InstaEclipse | PlaybackSpeed): ";
+    private static final String TAG = "(Eclipse 2 | PlaybackSpeed): ";
     static final float[] SPEEDS = {0.5f, 1f, 1.25f, 1.5f, 2f, 3f};
     private static volatile float speed = 1f;
     private static volatile WeakReference<Object> lastPlayer;

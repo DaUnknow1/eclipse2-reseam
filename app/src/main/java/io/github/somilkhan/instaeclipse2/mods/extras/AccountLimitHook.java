@@ -35,6 +35,6 @@ public class AccountLimitHook {
             }
         });
         FeatureStatusTracker.setHooked("unlimitedAccounts");
-        ModuleLog.line("(InstaEclipse | UnlimitedAccounts): ✅ hooked " + check.getDeclaringClass().getName() + "." + check.getName());
+        ModuleLog.line("(Eclipse 2 | UnlimitedAccounts): ✅ hooked " + check.getDeclaringClass().getName() + "." + check.getName());
     }
 }

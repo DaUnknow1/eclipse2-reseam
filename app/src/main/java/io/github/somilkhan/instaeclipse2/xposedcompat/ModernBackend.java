@@ -17,7 +17,7 @@ import io.github.libxposed.api.XposedInterface;
  */
 public final class ModernBackend implements HookBackend {
 
-    private static final String TAG = "InstaEclipse";
+    private static final String TAG = "Eclipse2";
     /** Shared attach-wait deadline: one 8s budget across all hooks, not per hook. */
     private static volatile long attachDeadlineNanos;
     private final XposedInterface xposed;

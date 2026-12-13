@@ -35,7 +35,7 @@ final class LegacyMediaSave {
         } catch (DownloadEngine.Failure failure) {
             String alternate = alternateMime(requestedMime, failure.status);
             if (alternate == null) throw failure;
-            ModuleLog.line("(IE|DL) legacy fetch refused as " + requestedMime + ", retrying as " + alternate);
+            ModuleLog.line("(Eclipse2|DL) legacy fetch refused as " + requestedMime + ", retrying as " + alternate);
             return DownloadEngine.fetch(ctx, url, dest, alternate, null, null);
         }
     }
@@ -60,7 +60,7 @@ final class LegacyMediaSave {
                         owner, FeatureFlags.downloaderUsernameFolder, null);
                 return;
             } catch (Exception e) {
-                ModuleLog.line("(IE|DL) SAF save failed, falling back to MediaStore: " + e.getClass().getSimpleName());
+                ModuleLog.line("(Eclipse2|DL) SAF save failed, falling back to MediaStore: " + e.getClass().getSimpleName());
             }
         }
         DownloadPublisher.save(ctx, source, filename, mime, owner, null);

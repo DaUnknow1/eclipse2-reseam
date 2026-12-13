@@ -44,7 +44,7 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  */
 public final class PostCountSpoof {
 
-    private static final String TAG = "(IE|PostCounts) ";
+    private static final String TAG = "(Eclipse2|PostCounts) ";
     public static final String FILE = "ie_post_counts.json";
     static final String[] FIELDS = {"likes", "comments", "reposts", "shares"};
     private static final String[][] KEYS = {

@@ -86,10 +86,10 @@ public final class CompanionSync {
             FeatureManager.refreshFeatureStatus();
             // Airplane mode stops / restarts the live connection right away, as in the menu.
             if (airplaneChanged) io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook.apply();
-            ModuleLog.line("(InstaEclipse) Sync: applied " + applied + " setting(s) changed in the companion app");
+            ModuleLog.line("(Eclipse 2) Sync: applied " + applied + " setting(s) changed in the companion app");
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse) Sync: companion pull failed: " + t);
+            ModuleLog.line("(Eclipse 2) Sync: companion pull failed: " + t);
             return false;
         }
     }
@@ -145,7 +145,7 @@ public final class CompanionSync {
             for (String k : r.keySet()) raw.put(k, r.get(k));
             return filterCompanion(raw);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse) Sync: companion pull via provider unavailable: " + t.getClass().getSimpleName());
+            ModuleLog.line("(Eclipse 2) Sync: companion pull via provider unavailable: " + t.getClass().getSimpleName());
             return null;
         }
     }
@@ -191,11 +191,11 @@ public final class CompanionSync {
             android.os.Bundle r = context.getContentResolver()
                     .call(PrefsSyncProvider.URI, PrefsSyncProvider.METHOD_PUSH, null, b);
             int n = r != null ? r.getInt(PrefsSyncProvider.RESULT_UPDATED, 0) : 0;
-            if (n > 0) ModuleLog.line("(InstaEclipse) Sync: updated " + n + " setting(s) in the companion app");
+            if (n > 0) ModuleLog.line("(Eclipse 2) Sync: updated " + n + " setting(s) in the companion app");
         } catch (Throwable t) {
             // Companion not installed / too old (no provider): the ACTION_REQUEST_PREFS reply
             // still syncs when the companion is opened while Instagram is running.
-            ModuleLog.line("(InstaEclipse) Sync: companion push failed: " + t);
+            ModuleLog.line("(Eclipse 2) Sync: companion push failed: " + t);
         }
     }
 

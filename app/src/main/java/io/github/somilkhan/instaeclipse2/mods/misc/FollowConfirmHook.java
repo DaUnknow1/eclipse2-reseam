@@ -50,7 +50,7 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  */
 public class FollowConfirmHook {
 
-    private static final String TAG = "(InstaEclipse | FollowConfirm): ";
+    private static final String TAG = "(Eclipse 2 | FollowConfirm): ";
     private static final String SENDER_KEY = "FollowManagerSender";
     private static final String SETTER_KEY = "FollowManagerSetStatus";
     private static final ThreadLocal<Boolean> REPLAYING = new ThreadLocal<>();

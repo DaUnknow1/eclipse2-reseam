@@ -31,7 +31,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class FollowingOnlyFeedHook {
 
-    private static final String TAG = "(InstaEclipse | FollowingFeed): ";
+    private static final String TAG = "(Eclipse 2 | FollowingFeed): ";
     private static final String KEY = "pagination_source";
     private static final String VALUE = "following";
 
@@ -111,7 +111,7 @@ public class FollowingOnlyFeedHook {
                 try {
                     st.paramAdder.setAccessible(true);
                     st.paramAdder.invoke(st.builder, KEY, VALUE);
-                    ModuleLog.probe("(IE|FollowingFeed) pagination_source appended");
+                    ModuleLog.probe("(Eclipse2|FollowingFeed) pagination_source appended");
                 } catch (Throwable t) {
                     ModuleLog.line(TAG + "append failed: " + t);
                 }
@@ -127,7 +127,7 @@ public class FollowingOnlyFeedHook {
                 if (KEY.equals(key)) {
                     st.paramSeen = true;
                     param.args[1] = VALUE;
-                    ModuleLog.probe("(IE|FollowingFeed) pagination_source forced");
+                    ModuleLog.probe("(Eclipse2|FollowingFeed) pagination_source forced");
                 } else if (st.paramAdder == null && isParamKey(key)) {
                     // Headers are "X-IG-…"-style; body/query params are lower_snake_case.
                     st.paramAdder = (Method) param.method;

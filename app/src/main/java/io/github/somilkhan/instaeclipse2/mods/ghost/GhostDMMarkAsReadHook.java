@@ -52,7 +52,7 @@ public class GhostDMMarkAsReadHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse): Ghost hook failed: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2): Ghost hook failed: " + t.getMessage());
         }
     }
 
@@ -128,7 +128,7 @@ public class GhostDMMarkAsReadHook {
                 }, 300);
             }
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse): mark as read failed: " + e);
+            ModuleLog.line("(Eclipse 2): mark as read failed: " + e);
         }
     }
 

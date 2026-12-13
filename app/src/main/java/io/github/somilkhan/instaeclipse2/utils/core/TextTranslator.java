@@ -47,7 +47,7 @@ public final class TextTranslator {
         } catch (ActivityNotFoundException e) {
             return false;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Translate) ⚠️ " + t);
+            ModuleLog.line("(Eclipse2|Translate) ⚠️ " + t);
             return false;
         }
     }

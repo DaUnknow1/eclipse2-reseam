@@ -40,7 +40,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class ProfileFollowsYouHook {
 
-    private static final String TAG = "(InstaEclipse | FollowsYou): ";
+    private static final String TAG = "(Eclipse 2 | FollowsYou): ";
     private static final String FRAGMENT = "com.instagram.profile.fragment.UserDetailFragment";
     private static final String VIEW_MODEL = "com.instagram.profile.fragment.UserDetailViewModel";
     private static final String MARK = " · "; // separator our span starts with

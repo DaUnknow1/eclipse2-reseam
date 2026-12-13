@@ -52,7 +52,7 @@ import io.github.somilkhan.instaeclipse2.utils.toast.IeToast;
  */
 public final class DataBackup {
 
-    private static final String TAG = "(IE|DataBackup) ";
+    private static final String TAG = "(Eclipse2|DataBackup) ";
     public static final String ACTION_RESTORE = "io.github.somilkhan.instaeclipse2.ACTION_RESTORE_DATA";
     private static final String MANIFEST = "instaeclipse_data.json";
     private static final String UNSENT = "ie_unsent_log.json";

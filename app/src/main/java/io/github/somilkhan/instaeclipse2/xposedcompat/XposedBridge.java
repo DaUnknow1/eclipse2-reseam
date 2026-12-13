@@ -74,12 +74,12 @@ public final class XposedBridge {
     public static void log(String text) {
         HookBackend b = backend;
         if (b != null) b.log(text, null);
-        else android.util.Log.i("InstaEclipse", text);
+        else android.util.Log.i("Eclipse2", text);
     }
 
     public static void log(Throwable t) {
         HookBackend b = backend;
         if (b != null) b.log(String.valueOf(t), t);
-        else android.util.Log.e("InstaEclipse", String.valueOf(t), t);
+        else android.util.Log.e("Eclipse2", String.valueOf(t), t);
     }
 }

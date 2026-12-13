@@ -54,7 +54,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
                 SelectedMediaAdapter restored = restore(loader);
                 if (restored != null) {
                     installed = restored;
-                    ModuleLog.line("(IE|MediaAdapter) restored from cache bindings=" + restored.bindings.size()
+                    ModuleLog.line("(Eclipse2|MediaAdapter) restored from cache bindings=" + restored.bindings.size()
                             + " story=" + (restored.reelItemMedia != null));
                     return;
                 }
@@ -111,7 +111,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
             }
             installed = adapter;
             persist(adapter);
-            ModuleLog.line("(IE|MediaAdapter) resolved properties=" + adapter.bindings.size()
+            ModuleLog.line("(Eclipse2|MediaAdapter) resolved properties=" + adapter.bindings.size()
                     + " manifest=" + adapter.bindings.containsKey("video_dash_manifest")
                     + " direct=" + adapter.bindings.containsKey("video_versions")
                     + " story=" + (adapter.reelItemMedia != null)
@@ -120,7 +120,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
                     + " in " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms");
         } catch (Throwable ignored) {
             installed = null;
-            ModuleLog.line("(IE|MediaAdapter) installation unavailable");
+            ModuleLog.line("(Eclipse2|MediaAdapter) installation unavailable");
         }
     }
 
@@ -140,7 +140,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
             DexKitCache.saveString(CACHE_STORY_METHOD,
                     adapter.reelItemMedia == null ? "" : DexKitCache.encodeMethod(adapter.reelItemMedia));
         } catch (Throwable t) {
-            ModuleLog.line("(IE|MediaAdapter) cache save failed: " + t);
+            ModuleLog.line("(Eclipse2|MediaAdapter) cache save failed: " + t);
         }
     }
 
@@ -170,7 +170,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
             if (storyMethod != null && !storyMethod.isEmpty()) adapter.reelItemMedia = DexKitCache.decodeMethod(storyMethod, loader);
             return adapter;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|MediaAdapter) cache restore failed: " + t);
+            ModuleLog.line("(Eclipse2|MediaAdapter) cache restore failed: " + t);
             return null;
         }
     }
@@ -217,7 +217,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
         ForceReelQualityHook.RAW.set(Boolean.TRUE);
         try { result = SelectedMediaSnapshot.capture(media, access); }
         finally { if (previous == null) ForceReelQualityHook.RAW.remove(); else ForceReelQualityHook.RAW.set(previous); }
-        ModuleLog.line("(IE|MediaAdapter) snapshot video=" + result.video + " manifest="
+        ModuleLog.line("(Eclipse2|MediaAdapter) snapshot video=" + result.video + " manifest="
                 + (result.manifest != null) + " direct=" + result.renditions.size()
                 + " carousel=" + result.children.size());
         return result;
@@ -470,7 +470,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
             if (!io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.isCacheValid()) return;
             String keys = io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.loadString(CACHE_KEYS);
             if (keys == null || keys.isEmpty()) {
-                ModuleLog.line("(IE|MediaAdapter) no cached bindings yet");
+                ModuleLog.line("(Eclipse2|MediaAdapter) no cached bindings yet");
                 return;
             }
             int restored = 0;
@@ -494,13 +494,13 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
                     stale.add("story_item");
                 }
             }
-            ModuleLog.line("(IE|MediaAdapter) bindings from cache keys=" + restored
+            ModuleLog.line("(Eclipse2|MediaAdapter) bindings from cache keys=" + restored
                     + (stale.isEmpty() ? "" : " stale=" + stale));
         } catch (Throwable t) {
             bindings.clear();
             reelItemClass = null;
             reelItemMedia = null;
-            ModuleLog.line("(IE|MediaAdapter) cached bindings unusable: " + t);
+            ModuleLog.line("(Eclipse2|MediaAdapter) cached bindings unusable: " + t);
         }
     }
 

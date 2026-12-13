@@ -143,9 +143,9 @@ public final class DeviceSpoofHook {
                 XposedHelpers.findAndHookMethod(pm, "hasSystemFeature", String.class, int.class, feature);
             }
             io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("SpoofDevice");
-            ModuleLog.line("(InstaEclipse | DeviceSpoof): ✅ " + p.manufacturer + " " + p.model);
+            ModuleLog.line("(Eclipse 2 | DeviceSpoof): ✅ " + p.manufacturer + " " + p.model);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | DeviceSpoof): ❌ " + t);
+            ModuleLog.line("(Eclipse 2 | DeviceSpoof): ❌ " + t);
         }
     }
 
@@ -199,9 +199,9 @@ public final class DeviceSpoofHook {
             if (on) io.github.somilkhan.instaeclipse2.utils.core.AtomicFiles.write(marker, "1");
             else //noinspection ResultOfMethodCallIgnored
                 marker.delete();
-            ModuleLog.line("(InstaEclipse | DeviceSpoof): HDR developer options " + (on ? "added" : "removed"));
+            ModuleLog.line("(Eclipse 2 | DeviceSpoof): HDR developer options " + (on ? "added" : "removed"));
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | DeviceSpoof): ❌ overrides: " + t);
+            ModuleLog.line("(Eclipse 2 | DeviceSpoof): ❌ overrides: " + t);
         }
     }
 

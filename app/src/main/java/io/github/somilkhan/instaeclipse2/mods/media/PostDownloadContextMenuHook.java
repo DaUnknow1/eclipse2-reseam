@@ -133,11 +133,11 @@ public class PostDownloadContextMenuHook {
                 if (v == null) continue;
             }
             if (downloadOptionValue == null)
-                ModuleLog.line("(IE|Post) ❌ DOWNLOAD enum value not found");
+                ModuleLog.line("(Eclipse2|Post) ❌ DOWNLOAD enum value not found");
             if (copyLinkOptionValue == null)
-                ModuleLog.line("(IE|Post) ❌ COPY_LINK enum value not found");
+                ModuleLog.line("(Eclipse2|Post) ❌ COPY_LINK enum value not found");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Post) ❌ loadMediaOptionEnum: " + t);
+            ModuleLog.line("(Eclipse2|Post) ❌ loadMediaOptionEnum: " + t);
         }
     }
 
@@ -197,7 +197,7 @@ public class PostDownloadContextMenuHook {
                             .usingStrings("MediaOptionsOverflowMenuCreator")));
 
             if (pass1.isEmpty()) {
-                ModuleLog.line("(IE|Post) ❌ MediaOptionsOverflowMenuCreator class not found");
+                ModuleLog.line("(Eclipse2|Post) ❌ MediaOptionsOverflowMenuCreator class not found");
                 return;
             }
 
@@ -246,7 +246,7 @@ public class PostDownloadContextMenuHook {
             }
 
             if (addButtonMethod == null) {
-                ModuleLog.line("(IE|Post) ❌ addButtonMethod not found in " + creatorClassName);
+                ModuleLog.line("(Eclipse2|Post) ❌ addButtonMethod not found in " + creatorClassName);
                 return;
             }
             DexKitCache.saveMethod("PostDownload_addButton", addButtonMethod);
@@ -271,7 +271,7 @@ public class PostDownloadContextMenuHook {
             if (enumNormalValue == null) enumNormalValue = firstVal;
 
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Post) ❌ findCreatorClassAndAddButtonMethod: " + t);
+            ModuleLog.line("(Eclipse2|Post) ❌ findCreatorClassAndAddButtonMethod: " + t);
         }
     }
 
@@ -280,7 +280,7 @@ public class PostDownloadContextMenuHook {
     private static void installAddButtonHook() {
         if (addButtonMethod == null || enumNormalValue == null
                 || (downloadOptionValue == null && copyLinkOptionValue == null)) {
-            ModuleLog.line("(IE|Post) ❌ Cannot install addButton hook — prerequisites missing");
+            ModuleLog.line("(Eclipse2|Post) ❌ Cannot install addButton hook — prerequisites missing");
             return;
         }
 
@@ -296,7 +296,7 @@ public class PostDownloadContextMenuHook {
                     firstForCreator = creator != null && observedCreators.add(creator);
                 }
                 if (firstForCreator || opt == downloadOptionValue) {
-                    ModuleLog.line("(IE|Post) menu builder fired method=" + param.method
+                    ModuleLog.line("(Eclipse2|Post) menu builder fired method=" + param.method
                             + " option=" + enumName(opt)
                             + " flags=post:" + FeatureFlags.enablePostDownload
                             + ",reel:" + FeatureFlags.enableReelDownload
@@ -359,7 +359,7 @@ public class PostDownloadContextMenuHook {
 
         if (downloadOptionValue != null) FeatureStatusTracker.setHooked("PostDownload");
         if (copyLinkOptionValue != null) FeatureStatusTracker.setHooked("CopyMediaLink");
-        ModuleLog.line("(IE|Post) ✅ Post menu inject hook installed");
+        ModuleLog.line("(Eclipse2|Post) ✅ Post menu inject hook installed");
     }
 
     /** Adds one button (Download / Copy Media Link) to the menu currently being built. */
@@ -370,7 +370,7 @@ public class PostDownloadContextMenuHook {
         callArgs[idxOption] = optionValue;
         String label = I18n.t(AndroidAppHelper.currentApplication(), labelResId);
         if (label == null || label.trim().isEmpty()) {
-            ModuleLog.line("(IE|Post) ❌ refusing blank injected label resId=" + labelResId);
+            ModuleLog.line("(Eclipse2|Post) ❌ refusing blank injected label resId=" + labelResId);
             return;
         }
         callArgs[idxText]   = label;
@@ -378,9 +378,9 @@ public class PostDownloadContextMenuHook {
         sAddingDownload.set(true);
         try {
             addButtonMethod.invoke(null, callArgs);
-            ModuleLog.line("(IE|Post) ✅ injected menu row label=\"" + label + "\" option=" + optionValue);
+            ModuleLog.line("(Eclipse2|Post) ✅ injected menu row label=\"" + label + "\" option=" + optionValue);
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Post) ❌ addButton invoke failed: " + t);
+            ModuleLog.line("(Eclipse2|Post) ❌ addButton invoke failed: " + t);
         } finally {
             sAddingDownload.set(false);
         }
@@ -408,7 +408,7 @@ public class PostDownloadContextMenuHook {
             }
             if (methods.size() == 1) reelClickDispatcher = methods.iterator().next();
         } catch (Throwable ignored) { }
-        ModuleLog.line("(IE|Post) selected Reel dispatcher bound=" + (reelClickDispatcher != null));
+        ModuleLog.line("(Eclipse2|Post) selected Reel dispatcher bound=" + (reelClickDispatcher != null));
     }
 
     private static void installClickHandlerHook(DexKitBridge bridge, ClassLoader classLoader) {
@@ -472,18 +472,18 @@ public class PostDownloadContextMenuHook {
                     XposedBridge.hookMethod(m, clickHook);
                     hooked.add(m);
                 } catch (Throwable t) {
-                    ModuleLog.line("(IE|Post) ❌ Failed to hook click candidate: " + t);
+                    ModuleLog.line("(Eclipse2|Post) ❌ Failed to hook click candidate: " + t);
                 }
             }
 
             if (hooked.isEmpty()) {
-                ModuleLog.line("(IE|Post) ❌ No click handler methods could be hooked");
+                ModuleLog.line("(Eclipse2|Post) ❌ No click handler methods could be hooked");
             } else {
                 DexKitCache.saveMethods("PostDownload_click_v3", hooked);
             }
 
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Post) ❌ installClickHandlerHook: " + t);
+            ModuleLog.line("(Eclipse2|Post) ❌ installClickHandlerHook: " + t);
         }
     }
 
@@ -532,7 +532,7 @@ public class PostDownloadContextMenuHook {
                     if (addExternal) patched.add(externalOptionValue);
                     param.setResult(patched);
                 } catch (Throwable t) {
-                    ModuleLog.line("(IE|Post) ❌ allowlist patch failed: " + t);
+                    ModuleLog.line("(Eclipse2|Post) ❌ allowlist patch failed: " + t);
                 }
             }
         };
@@ -559,7 +559,7 @@ public class PostDownloadContextMenuHook {
                             .addUsingField(prefix + "GEN_AI_INFO:" + typeDesc)));
 
             if (results.isEmpty()) {
-                ModuleLog.line("(IE|Post) ⚠️ Allowlist method not found (menu may not be filtered on this build)");
+                ModuleLog.line("(Eclipse2|Post) ⚠️ Allowlist method not found (menu may not be filtered on this build)");
                 return;
             }
 
@@ -567,11 +567,11 @@ public class PostDownloadContextMenuHook {
             target.setAccessible(true);
             XposedBridge.hookMethod(target, allowlistHook);
             DexKitCache.saveMethod("PostDownload_allowlist", target);
-            ModuleLog.line("(IE|Post) ✅ Allowlist patch hooked: " +
+            ModuleLog.line("(Eclipse2|Post) ✅ Allowlist patch hooked: " +
                     target.getDeclaringClass().getName() + "." + target.getName());
 
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Post) ❌ installAllowlistPatchHook: " + t);
+            ModuleLog.line("(Eclipse2|Post) ❌ installAllowlistPatchHook: " + t);
         }
     }
 
@@ -622,7 +622,7 @@ public class PostDownloadContextMenuHook {
 
             Context ctx = findContext(thisObj);
             if (ctx == null) {
-                ModuleLog.line("(IE|Post) ❌ Context not found in click handler");
+                ModuleLog.line("(Eclipse2|Post) ❌ Context not found in click handler");
                 return;
             }
 
@@ -639,7 +639,7 @@ public class PostDownloadContextMenuHook {
                 // the deep findMedia() walk stays off here because it can reach other posts.
                 if (media == null) {
                     media = findMediaViaMenuCreator(thisObj);
-                    if (media != null) ModuleLog.line("(IE|Post) download: strict media lookup missed, used menu creator ("
+                    if (media != null) ModuleLog.line("(Eclipse2|Post) download: strict media lookup missed, used menu creator ("
                             + SelectedMediaAdapter.describeMiss(thisObj, menuCreatorClass) + ")");
                 }
             } else {
@@ -648,7 +648,7 @@ public class PostDownloadContextMenuHook {
                 if (media == null) media = findMedia(thisObj);
             }
             if (media == null) {
-                ModuleLog.line("(IE|Post) ❌ Media not found in click handler ("
+                ModuleLog.line("(Eclipse2|Post) ❌ Media not found in click handler ("
                         + (isDownload ? SelectedMediaAdapter.describeMiss(thisObj, menuCreatorClass) + ", " : "")
                         + "handler=" + thisObj.getClass().getName() + ")");
                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_no_media_for_post), Toast.LENGTH_SHORT).show();
@@ -660,7 +660,7 @@ public class PostDownloadContextMenuHook {
             else if (isCopyImage) triggerCopyImage(ctx, media, thisObj);
             else                  triggerDownload(ctx, media, thisObj);
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Post) ❌ onOptionClicked: " + t);
+            ModuleLog.line("(Eclipse2|Post) ❌ onOptionClicked: " + t);
         }
     }
 

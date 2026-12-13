@@ -35,7 +35,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class MaxUploadQualityHook {
 
-    private static final String TAG = "(IE|MaxUploadQuality) ";
+    private static final String TAG = "(Eclipse2|MaxUploadQuality) ";
     private static final String PREF_KEY = "high_quality_media_upload";
 
     public void install(DexKitBridge bridge, ClassLoader classLoader) {

@@ -24,7 +24,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class AirplaneModeHook {
 
-    private static final String TAG = "(InstaEclipse | Airplane): ";
+    private static final String TAG = "(Eclipse 2 | Airplane): ";
     private static final String MANAGER = "com.instagram.realtimeclient.RealtimeClientManager";
     private static final List<WeakReference<Object>> MANAGERS = new ArrayList<>();
 

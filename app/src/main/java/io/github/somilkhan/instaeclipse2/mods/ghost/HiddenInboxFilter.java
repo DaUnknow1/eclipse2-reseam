@@ -50,7 +50,7 @@ final class HiddenInboxFilter {
                     if (validMethod(method)) methods.add(method);
                 }
                 DexKitCache.saveMethods(CACHE, methods);
-            } catch (Throwable failure) { ModuleLog.line("(IE|HideChats) inbox discovery failed"); }
+            } catch (Throwable failure) { ModuleLog.line("(Eclipse2|HideChats) inbox discovery failed"); }
         }
         int hooked = 0;
         for (Method method : methods) {
@@ -61,14 +61,14 @@ final class HiddenInboxFilter {
                         rememberInboxStore(param.thisObject);
                         String requestAccount = CurrentConversation.accountIdOf(param.thisObject);
                         Integer request = requestAccount == null ? null : pendingRefresh.remove(requestAccount);
-                        if (request != null) ModuleLog.line("(IE|HideChats) local inbox rebuild observed, request=" + request);
-                        if (!observed) { observed = true; ModuleLog.line("(IE|HideChats) inbox builder executed"); }
+                        if (request != null) ModuleLog.line("(Eclipse2|HideChats) local inbox rebuild observed, request=" + request);
+                        if (!observed) { observed = true; ModuleLog.line("(Eclipse2|HideChats) inbox builder executed"); }
                         if (!FeatureFlags.hideSpecificChats || !(param.getResult() instanceof List<?> list) || list.isEmpty()) return;
                         try {
                             // Scope from THIS store, never the foreground account or last seen session.
                             String account = CurrentConversation.accountIdOf(param.thisObject);
                             if (account == null) {
-                                if (!unknownAccount) { unknownAccount = true; ModuleLog.line("(IE|HideChats) store account unresolved; no rows changed"); }
+                                if (!unknownAccount) { unknownAccount = true; ModuleLog.line("(Eclipse2|HideChats) store account unresolved; no rows changed"); }
                                 return;
                             }
                             if (HiddenThreads.all(account).isEmpty()) return;
@@ -76,22 +76,22 @@ final class HiddenInboxFilter {
                                 String id = threadIdOfRow(row);
                                 if (id == null && !unknownRow) {
                                     unknownRow = true;
-                                    ModuleLog.line("(IE|HideChats) row identity unresolved; row retained");
+                                    ModuleLog.line("(Eclipse2|HideChats) row identity unresolved; row retained");
                                 }
                                 return id != null && HiddenThreads.isHidden(account, id);
                             });
                             if (replacement != list) {
                                 param.setResult(replacement);
-                                if (!filtered) { filtered = true; ModuleLog.line("(IE|HideChats) account-scoped inbox result filtered"); }
+                                if (!filtered) { filtered = true; ModuleLog.line("(Eclipse2|HideChats) account-scoped inbox result filtered"); }
                             }
-                        } catch (Throwable failure) { ModuleLog.line("(IE|HideChats) filter declined incompatible data"); }
+                        } catch (Throwable failure) { ModuleLog.line("(Eclipse2|HideChats) filter declined incompatible data"); }
                     }
                 });
                 hooked++;
             } catch (Throwable ignored) {}
         }
         if (hooked > 0) FeatureStatusTracker.setHooked("HideSpecificChats");
-        ModuleLog.line("(IE|HideChats) inbox methods resolved=" + hooked + "; execution requires a real inbox");
+        ModuleLog.line("(Eclipse2|HideChats) inbox methods resolved=" + hooked + "; execution requires a real inbox");
     }
     private static void installRefresh(DexKitBridge bridge, ClassLoader loader) {
         try {
@@ -119,8 +119,8 @@ final class HiddenInboxFilter {
                     if (!param.hasThrowable()) rememberInboxStore(param.thisObject);
                 }
             });
-            ModuleLog.line("(IE|HideChats) local inbox refresh method resolved");
-        } catch (Throwable failure) { ModuleLog.line("(IE|HideChats) local refresh unavailable"); }
+            ModuleLog.line("(Eclipse2|HideChats) local inbox refresh method resolved");
+        } catch (Throwable failure) { ModuleLog.line("(Eclipse2|HideChats) local refresh unavailable"); }
     }
     private static void rememberInboxStore(Object store) {
         if (store == null || inboxStoreClass == null) return;
@@ -152,11 +152,11 @@ final class HiddenInboxFilter {
         pendingRefresh.put(account, request);
         try {
             for (Object folder : method.getParameterTypes()[0].getEnumConstants()) method.invoke(store, folder);
-            ModuleLog.line("(IE|HideChats) local inbox refresh scheduled, request=" + request);
+            ModuleLog.line("(Eclipse2|HideChats) local inbox refresh scheduled, request=" + request);
             return true;
         } catch (Throwable failure) {
             pendingRefresh.remove(account);
-            ModuleLog.line("(IE|HideChats) local inbox refresh failed");
+            ModuleLog.line("(Eclipse2|HideChats) local inbox refresh failed");
             return false;
         }
     }

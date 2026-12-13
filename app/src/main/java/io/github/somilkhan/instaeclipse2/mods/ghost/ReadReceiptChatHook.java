@@ -40,7 +40,7 @@ public class ReadReceiptChatHook {
                     if (FeatureFlags.readReceiptChats) a.runOnUiThread(() -> register(a));
                 });
             } catch (Throwable t) {
-                ModuleLog.line("(IE|ReadReceiptChat) ⚠️ hook " + act + ": " + t);
+                ModuleLog.line("(Eclipse2|ReadReceiptChat) ⚠️ hook " + act + ": " + t);
             }
         }
         CurrentThreadTracker.install(classLoader);
@@ -48,7 +48,7 @@ public class ReadReceiptChatHook {
             if (FeatureFlags.readReceiptChats) register(a);
         });
         FeatureStatusTracker.setHooked("ReadReceiptChats");
-        ModuleLog.line("(IE|ReadReceiptChat) ✅ installed");
+        ModuleLog.line("(Eclipse2|ReadReceiptChat) ✅ installed");
     }
 
     @SuppressLint("DiscouragedApi")
@@ -71,7 +71,7 @@ public class ReadReceiptChatHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ReadReceiptChat) ⚠️ register: " + t);
+            ModuleLog.line("(Eclipse2|ReadReceiptChat) ⚠️ register: " + t);
         }
     }
 

@@ -65,7 +65,7 @@ import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
  */
 public class CommentSearchHook {
 
-    private static final String TAG = "(IE|CommentSearch) ";
+    private static final String TAG = "(Eclipse2|CommentSearch) ";
     /** {username, text, comment id, parent comment id ("" = top level), likes, reply count, created (s), media id};
      *  the post caption row has no ids (its user = the post author) */
     private static volatile List<String[]> latest = new ArrayList<>();

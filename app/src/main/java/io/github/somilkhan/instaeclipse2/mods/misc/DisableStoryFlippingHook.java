@@ -31,14 +31,14 @@ public class DisableStoryFlippingHook {
             if (cached != null) {
                 XposedBridge.hookMethod(cached, HOOK);
                 io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("DisableStoryFlipping");
-                ModuleLog.line("(InstaEclipse | StoryFlipping): ✅ Hooked (dynamic check): " + cached.getDeclaringClass().getName() + "." + cached.getName());
+                ModuleLog.line("(Eclipse 2 | StoryFlipping): ✅ Hooked (dynamic check): " + cached.getDeclaringClass().getName() + "." + cached.getName());
                 return;
             }
         }
         try {
             findAndHookMethod(bridge);
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse | StoryFlipping): ❌ Error handling Story Flipping hook: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | StoryFlipping): ❌ Error handling Story Flipping hook: " + e.getMessage());
         }
     }
 
@@ -82,14 +82,14 @@ public class DisableStoryFlippingHook {
                         )
                 );
                 if (methods.size() > 1) {
-                    ModuleLog.line("(InstaEclipse | StoryFlipping): ⚠️ " + methods.size()
+                    ModuleLog.line("(Eclipse 2 | StoryFlipping): ⚠️ " + methods.size()
                             + " story-advance candidates, not guessing");
                     return;
                 }
             }
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(InstaEclipse | StoryFlipping): ❌ story-advance method not found (end_scene / userSession / comment).");
+                ModuleLog.line("(Eclipse 2 | StoryFlipping): ❌ story-advance method not found (end_scene / userSession / comment).");
                 io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setBroken("DisableStoryFlipping", "story-advance method not found");
                 return;
             }
@@ -102,16 +102,16 @@ public class DisableStoryFlippingHook {
                     XposedBridge.hookMethod(targetMethod, HOOK);
                     io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setHooked("DisableStoryFlipping");
 
-                    ModuleLog.line("(InstaEclipse | StoryFlipping): ✅ Hooked (dynamic check): " +
+                    ModuleLog.line("(Eclipse 2 | StoryFlipping): ✅ Hooked (dynamic check): " +
                             method.getClassName() + "." + method.getName());
                     return;
 
                 } catch (Exception e) {
-                    ModuleLog.line("(InstaEclipse | StoryFlipping): ❌ Error hooking method: " + e.getMessage());
+                    ModuleLog.line("(Eclipse 2 | StoryFlipping): ❌ Error hooking method: " + e.getMessage());
                 }
             }
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse | StoryFlipping): ❌ Error during dynamic method discovery: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | StoryFlipping): ❌ Error during dynamic method discovery: " + e.getMessage());
         }
     }
 }

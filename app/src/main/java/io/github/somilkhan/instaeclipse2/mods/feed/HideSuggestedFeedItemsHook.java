@@ -430,7 +430,7 @@ public class HideSuggestedFeedItemsHook {
                     markHookedForEnabledFlags();
                     return;
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | HideSuggested): ⚠️ Cache hook failed: " + t.getMessage());
+                    ModuleLog.line("(Eclipse 2 | HideSuggested): ⚠️ Cache hook failed: " + t.getMessage());
                 }
             }
         }
@@ -456,7 +456,7 @@ public class HideSuggestedFeedItemsHook {
             }
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(InstaEclipse | HideSuggested): ❌ FeedItem parser not found.");
+                ModuleLog.line("(Eclipse 2 | HideSuggested): ❌ FeedItem parser not found.");
                 return;
             }
 
@@ -468,17 +468,17 @@ public class HideSuggestedFeedItemsHook {
                 }
             }
             if (targetClass == null) {
-                ModuleLog.line("(InstaEclipse | HideSuggested): ❌ FeedItem parser not found ("
+                ModuleLog.line("(Eclipse 2 | HideSuggested): ❌ FeedItem parser not found ("
                         + methods.size() + " candidates without a parser bridge).");
                 return;
             }
             DexKitCache.saveString(CACHE_KEY_PARSER, targetClass);
             hookBridgeMethod(targetClass, classLoader, filterHook);
             markHookedForEnabledFlags();
-            ModuleLog.line("(InstaEclipse | HideSuggested): ✅ Hooked: " + targetClass);
+            ModuleLog.line("(Eclipse 2 | HideSuggested): ✅ Hooked: " + targetClass);
 
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | HideSuggested): ❌ Exception: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | HideSuggested): ❌ Exception: " + t.getMessage());
         }
     }
 
@@ -504,21 +504,21 @@ public class HideSuggestedFeedItemsHook {
                 m.setAccessible(true);
                 hasLikedGetter = m;
                 DexKitCache.saveMethod(CACHE_KEY_HAS_LIKED, m);
-                ModuleLog.line("(InstaEclipse | HideLiked): ✅ has_liked getter " + owner + "." + m.getName());
+                ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked getter " + owner + "." + m.getName());
                 return;
             }
             try {
                 Class<?> media = IgModels.mediaClass(classLoader);
                 if (media != null && IgModels.accessor(media) != null) {
                     hashedMediaClass = media;
-                    ModuleLog.line("(InstaEclipse | HideLiked): ✅ has_liked via " + IgModels.accessor(media).getName() + "(hash)");
+                    ModuleLog.line("(Eclipse 2 | HideLiked): ✅ has_liked via " + IgModels.accessor(media).getName() + "(hash)");
                     return;
                 }
             } catch (Throwable ignored) {
             }
-            ModuleLog.line("(InstaEclipse | HideLiked): ❌ has_liked getter not found");
+            ModuleLog.line("(Eclipse 2 | HideLiked): ❌ has_liked getter not found");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | HideLiked): ❌ " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | HideLiked): ❌ " + t.getMessage());
         }
     }
 

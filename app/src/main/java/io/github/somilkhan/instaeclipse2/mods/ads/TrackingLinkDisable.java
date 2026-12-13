@@ -31,7 +31,7 @@ public class TrackingLinkDisable {
                         if (clipData == null || clipData.getItemCount() == 0) return;
                         ClipData.Item item = clipData.getItemAt(0);
                         if (item == null || item.getText() == null) return;
-                        io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.probe("(IE|Track) setPrimaryClip intercepted");
+                        io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.probe("(Eclipse2|Track) setPrimaryClip intercepted");
                         String cleaned = rewrite(item.getText().toString());
                         if (cleaned != null) param.args[0] = withCleanedText(clipData, cleaned);
                     }
@@ -46,7 +46,7 @@ public class TrackingLinkDisable {
                 protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     if (!active()) return;
                     if (param.args[0] == null) return;
-                    io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.probe("(IE|Track) setText intercepted");
+                    io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.probe("(Eclipse2|Track) setText intercepted");
                     String cleaned = rewrite(param.args[0].toString());
                     if (cleaned != null) param.args[0] = cleaned;
                 }
@@ -60,7 +60,7 @@ public class TrackingLinkDisable {
                 if (!active()) return;
                 if (!(param.args[0] instanceof String) || param.args[1] == null) return;
                 if (!Intent.EXTRA_TEXT.equals(param.args[0])) return;
-                io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.probe("(IE|Track) EXTRA_TEXT intercepted");
+                io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.probe("(Eclipse2|Track) EXTRA_TEXT intercepted");
                 String cleaned = rewrite(param.args[1].toString());
                 if (cleaned != null) param.args[1] = cleaned;
             }
@@ -100,7 +100,7 @@ public class TrackingLinkDisable {
         try {
             CharSequence text = target.getCharSequenceExtra(Intent.EXTRA_TEXT);
             if (text != null) {
-                io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.probe("(IE|Track) chooser EXTRA_TEXT intercepted");
+                io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.probe("(Eclipse2|Track) chooser EXTRA_TEXT intercepted");
                 String cleaned = rewrite(text.toString());
                 if (cleaned != null) target.putExtra(Intent.EXTRA_TEXT, cleaned);
             }

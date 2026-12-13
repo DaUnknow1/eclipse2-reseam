@@ -56,7 +56,7 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  */
 public final class ProfileSpoofHook {
 
-    private static final String TAG = "(IE|ProfileSpoof) ";
+    private static final String TAG = "(Eclipse2|ProfileSpoof) ";
     private static final String TOKEN = "IgSessionManager.SESSION_TOKEN_KEY";
 
     private static volatile String selfId;

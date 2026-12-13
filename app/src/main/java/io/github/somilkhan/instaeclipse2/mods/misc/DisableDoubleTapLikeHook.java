@@ -61,7 +61,7 @@ public class DisableDoubleTapLikeHook {
                 if ("onDoubleTap".equals(methodName) || "onDoubleTapEvent".equals(methodName)
                         || className.contains("GestureActionHandler")
                         || methodName.contains("DoubleTap")) {
-                    ModuleLog.line("(InstaEclipse | DoubleTapLike): blocked via " + className + "." + methodName);
+                    ModuleLog.line("(Eclipse 2 | DoubleTapLike): blocked via " + className + "." + methodName);
                     block(param);
                     return;
                 }
@@ -77,7 +77,7 @@ public class DisableDoubleTapLikeHook {
         protected void beforeHookedMethod(MethodHookParam param) throws Throwable { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
             if (!FeatureFlags.disableDoubleTapLike) return;
             if (!isFeedMediaContext(param.thisObject)) return;
-            ModuleLog.line("(InstaEclipse | DoubleTapLike): feed gesture blocked at "
+            ModuleLog.line("(Eclipse 2 | DoubleTapLike): feed gesture blocked at "
                     + param.method.getDeclaringClass().getName() + "." + param.method.getName());
             param.setResult(true);
         }
@@ -145,7 +145,7 @@ public class DisableDoubleTapLikeHook {
                 cachedReelsHooked = hookMethods(reelsGestureCached, REELS_GESTURE_HOOK) > 0;
 
             if (cachedFeedHooked && cachedReelsHooked && sFeedGestureHooked) {
-                ModuleLog.line("(InstaEclipse | DoubleTapLike): Hooked (cached)");
+                ModuleLog.line("(Eclipse 2 | DoubleTapLike): Hooked (cached)");
                 FeatureStatusTracker.setHooked("DisableDoubleTapLike");
                 return;
             }
@@ -153,7 +153,7 @@ public class DisableDoubleTapLikeHook {
         try {
             findAndHook(bridge, classLoader, cachedFeedHooked, cachedReelsHooked);
         } catch (Exception e) {
-            ModuleLog.line("(InstaEclipse | DoubleTapLike): " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | DoubleTapLike): " + e.getMessage());
             if (FeatureFlags.disableDoubleTapLike) FeatureStatusTracker.setBroken("DisableDoubleTapLike");
         }
     }
@@ -193,17 +193,17 @@ public class DisableDoubleTapLikeHook {
                     if (!splitAnchors) DexKitCache.saveMethod("DoubleTapLike", method);
                     if (hookMethod(method, HOOK)) {
                         feedHooked = true;
-                        ModuleLog.line("(InstaEclipse | DoubleTapLike): Feed hooked on " + md.getClassName() + "." + md.getMethodName());
+                        ModuleLog.line("(Eclipse 2 | DoubleTapLike): Feed hooked on " + md.getClassName() + "." + md.getMethodName());
                         if (!splitAnchors) break;
                         splitHooked.add(method);
                     }
                 } catch (Exception e) {
-                    ModuleLog.line("(InstaEclipse | DoubleTapLike): Feed: " + e.getMessage());
+                    ModuleLog.line("(Eclipse 2 | DoubleTapLike): Feed: " + e.getMessage());
                 }
             }
             if (!splitHooked.isEmpty()) DexKitCache.saveMethods(CACHE_FEED_SPLIT, splitHooked);
             if (feedMethods.isEmpty()) {
-                ModuleLog.line("(InstaEclipse | DoubleTapLike): Feed method not found");
+                ModuleLog.line("(Eclipse 2 | DoubleTapLike): Feed method not found");
             }
         }
 
@@ -215,7 +215,7 @@ public class DisableDoubleTapLikeHook {
                     Method m = md.getMethodInstance(classLoader);
                     if (hookMethod(m, HOOK)) {
                         reelLike.add(m);
-                        ModuleLog.line("(InstaEclipse | DoubleTapLike): Reels like action hooked on " + md.getClassName() + "." + md.getMethodName());
+                        ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels like action hooked on " + md.getClassName() + "." + md.getMethodName());
                     }
                 }
                 if (!reelLike.isEmpty()) {
@@ -223,7 +223,7 @@ public class DisableDoubleTapLikeHook {
                     reelsHooked = true;
                 }
             } catch (Throwable e) {
-                ModuleLog.line("(InstaEclipse | DoubleTapLike): Reels like action: " + e.getMessage());
+                ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels like action: " + e.getMessage());
             }
         }
 
@@ -237,13 +237,13 @@ public class DisableDoubleTapLikeHook {
                     DexKitCache.saveMethods("DoubleTapLikeGesturesV2", feedGestures);
                     sFeedGestureHooked = true;
                     feedHooked = true;
-                    ModuleLog.line("(InstaEclipse | DoubleTapLike): Feed gesture callbacks hooked: " + feedGestures.size());
+                    ModuleLog.line("(Eclipse 2 | DoubleTapLike): Feed gesture callbacks hooked: " + feedGestures.size());
                 } else {
                     DexKitCache.saveString("DoubleTapLikeGesturesV2", "absent");
                     sFeedGestureHooked = true;
                 }
             } catch (Throwable e) {
-                ModuleLog.line("(InstaEclipse | DoubleTapLike): Feed gesture search: " + e.getMessage());
+                ModuleLog.line("(Eclipse 2 | DoubleTapLike): Feed gesture search: " + e.getMessage());
             }
         }
 
@@ -252,7 +252,7 @@ public class DisableDoubleTapLikeHook {
             if (hookMethods(reelsGestureMethods, REELS_GESTURE_HOOK) > 0) {
                 DexKitCache.saveMethods("DoubleTapLikeReelsGestures", reelsGestureMethods);
                 reelsHooked = true;
-                ModuleLog.line("(InstaEclipse | DoubleTapLike): Reels gesture callbacks hooked: " + reelsGestureMethods.size());
+                ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels gesture callbacks hooked: " + reelsGestureMethods.size());
             }
         }
 
@@ -275,16 +275,16 @@ public class DisableDoubleTapLikeHook {
                         if (hookMethod(method, HOOK)) {
                             DexKitCache.saveMethod("DoubleTapLikeReels", method);
                             reelsHooked = true;
-                            ModuleLog.line("(InstaEclipse | DoubleTapLike): Reels legacy hooked on " + cd.getName() + "." + md.getMethodName());
+                            ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels legacy hooked on " + cd.getName() + "." + md.getMethodName());
                         }
                     } catch (Exception e) {
-                        ModuleLog.line("(InstaEclipse | DoubleTapLike): Reels: " + e.getMessage());
+                        ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels: " + e.getMessage());
                     }
                 }
             }
         }
         if (!reelsHooked) {
-            ModuleLog.line("(InstaEclipse | DoubleTapLike): Reels entry not found");
+            ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels entry not found");
         }
         if (feedHooked && reelsHooked) {
             FeatureStatusTracker.setHooked("DisableDoubleTapLike");
@@ -358,10 +358,10 @@ public class DisableDoubleTapLikeHook {
             }
             hookedMethods.add(signature(setter));
             hookedMethods.add(signature(action));
-            ModuleLog.line("(InstaEclipse | DoubleTapLike): Reels like action bound");
+            ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels like action bound");
             return true;
         } catch (Throwable ignored) {
-            ModuleLog.line("(InstaEclipse | DoubleTapLike): Scoped Reels action unavailable");
+            ModuleLog.line("(Eclipse 2 | DoubleTapLike): Scoped Reels action unavailable");
             return false;
         }
     }
@@ -450,11 +450,11 @@ public class DisableDoubleTapLikeHook {
                     .returnType("boolean")))) {
                 try { out.add(md.getMethodInstance(classLoader)); }
                 catch (Throwable e) {
-                    ModuleLog.line("(InstaEclipse | DoubleTapLike): Gesture candidate skipped: " + e.getMessage());
+                    ModuleLog.line("(Eclipse 2 | DoubleTapLike): Gesture candidate skipped: " + e.getMessage());
                 }
             }
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | DoubleTapLike): Gesture search failed: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | DoubleTapLike): Gesture search failed: " + e.getMessage());
         }
         return out;
     }
@@ -476,11 +476,11 @@ public class DisableDoubleTapLikeHook {
                         methods.add(method);
                     }
                 } catch (Throwable e) {
-                    ModuleLog.line("(InstaEclipse | DoubleTapLike): Reels gesture candidate skipped: " + e.getMessage());
+                    ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels gesture candidate skipped: " + e.getMessage());
                 }
             }
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | DoubleTapLike): Reels gesture search failed: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | DoubleTapLike): Reels gesture search failed: " + e.getMessage());
         }
         return methods;
     }
@@ -495,7 +495,7 @@ public class DisableDoubleTapLikeHook {
             hookedMethods.add(key);
             return true;
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | DoubleTapLike): Hook failed: " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | DoubleTapLike): Hook failed: " + e.getMessage());
             return false;
         }
     }

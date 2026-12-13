@@ -30,7 +30,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class HideCommunityNotesHook {
 
-    private static final String TAG = "(InstaEclipse | CommunityNotes): ";
+    private static final String TAG = "(Eclipse 2 | CommunityNotes): ";
     private static final String CACHE_KEY = "CommunityNotesGetter";
     private static final String PANDO = "com.instagram.api.schemas.ImmutablePandoMediaOverlayPayloadSchema";
     private static final String MUTABLE = "com.instagram.api.schemas.MediaOverlayPayloadSchema";

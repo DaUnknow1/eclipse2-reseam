@@ -67,7 +67,7 @@ public class IgThemeHook {
         // devices (Android 13 / SM-G780G) that makes ART's JIT crash IG, so they are only installed
         // when the custom theme is on (turning it on later applies after an Instagram restart).
         if (!FeatureFlags.customThemeEnabled) {
-            ModuleLog.line("(InstaEclipse | Theme): off -> hooks not installed");
+            ModuleLog.line("(Eclipse 2 | Theme): off -> hooks not installed");
             return;
         }
         try {
@@ -80,9 +80,9 @@ public class IgThemeHook {
             hookPhoneWindowColors(classLoader);
             installed = true;
             FeatureStatusTracker.setHooked("CustomTheme");
-            ModuleLog.line("(InstaEclipse | Theme): hooks installed enabled=" + FeatureFlags.customThemeEnabled);
+            ModuleLog.line("(Eclipse 2 | Theme): hooks installed enabled=" + FeatureFlags.customThemeEnabled);
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | Theme): hook failed", t);
+            ModuleLog.line("(Eclipse 2 | Theme): hook failed", t);
         }
     }
 
@@ -289,7 +289,7 @@ public class IgThemeHook {
         try {
             XposedHelpers.findAndHookMethod("com.android.internal.policy.PhoneWindow", cl, "setStatusBarColor", int.class, statusHook);
             XposedHelpers.findAndHookMethod("com.android.internal.policy.PhoneWindow", cl, "setNavigationBarColor", int.class, navHook);
-            ModuleLog.line("(InstaEclipse | Theme): PhoneWindow color hooks installed");
+            ModuleLog.line("(Eclipse 2 | Theme): PhoneWindow color hooks installed");
             return true;
         } catch (Throwable ignored) {
             return false;

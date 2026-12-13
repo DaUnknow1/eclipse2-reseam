@@ -49,7 +49,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class LikeUndoHook {
 
-    private static final String TAG = "(InstaEclipse | LikeUndo): ";
+    private static final String TAG = "(Eclipse 2 | LikeUndo): ";
     private static final String CACHE_KEY = "LikeUndoSender";
     private static final long DELAY_MS = 4000;
     private static final float BAR_TEXT_SP = 15f; // undo bar text size

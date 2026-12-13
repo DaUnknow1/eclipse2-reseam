@@ -36,7 +36,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class EmployeeConfigOverride {
 
-    private static final String TAG = "(InstaEclipse | DevOptionsConfig): ";
+    private static final String TAG = "(Eclipse 2 | DevOptionsConfig): ";
     static final String MC_CLASS = "com.facebook.mobileconfig.factory.MobileConfigUnsafeContext";
     static final String CACHE_KEY = "DevOptionsEmployeeConfigId";
 

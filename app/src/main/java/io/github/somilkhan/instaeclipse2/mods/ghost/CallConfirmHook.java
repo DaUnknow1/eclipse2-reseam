@@ -29,7 +29,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class CallConfirmHook {
 
-    private static final String TAG = "(IE|CallConfirm) ";
+    private static final String TAG = "(Eclipse2|CallConfirm) ";
     private static final int KIND_TAG = 0x7e1e0277;
     private static final String NONE = "";
 

@@ -65,10 +65,10 @@ public class StoryLinksHook {
             Class<?> mediaClass = IgModels.mediaClass(classLoader);
             hashed = mediaClass != null && IgModels.accessor(mediaClass) != null;
             if (!hashed) {
-                ModuleLog.line("(IE|StoryLinks) ❌ link getters not found");
+                ModuleLog.line("(Eclipse2|StoryLinks) ❌ link getters not found");
                 return;
             }
-            ModuleLog.line("(IE|StoryLinks) ✅ link stickers via hashed accessor");
+            ModuleLog.line("(Eclipse2|StoryLinks) ✅ link stickers via hashed accessor");
         }
         installButtonHook(bridge, classLoader);
         installClickHook(bridge, classLoader);
@@ -102,7 +102,7 @@ public class StoryLinksHook {
                     break;
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(IE|StoryLinks) getter " + key + ": " + t);
+                ModuleLog.line("(Eclipse2|StoryLinks) getter " + key + ": " + t);
             }
         }
         if (!getters.isEmpty()) DexKitCache.saveMethods("StoryLinkGetters", getters);
@@ -120,11 +120,11 @@ public class StoryLinksHook {
                 builders = new ArrayList<>(
                         io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyOptionBuilders(methods, classLoader));
             } catch (Throwable t) {
-                ModuleLog.line("(IE|StoryLinks) ❌ builder DexKit: " + t);
+                ModuleLog.line("(Eclipse2|StoryLinks) ❌ builder DexKit: " + t);
             }
         }
         if (builders == null || builders.isEmpty()) {
-            ModuleLog.line("(IE|StoryLinks) ❌ builder not found");
+            ModuleLog.line("(Eclipse2|StoryLinks) ❌ builder not found");
             return;
         }
 
@@ -145,7 +145,7 @@ public class StoryLinksHook {
                     extended[original.length] = label;
                     param.setResult(extended);
                 } catch (Throwable t) {
-                    ModuleLog.line("(IE|StoryLinks) builder: " + t);
+                    ModuleLog.line("(Eclipse2|StoryLinks) builder: " + t);
                 }
             }
         };
@@ -153,7 +153,7 @@ public class StoryLinksHook {
         for (Method m : builders) {
             try { XposedBridge.hookMethod(m, hook); hooked++; } catch (Throwable ignored) {}
         }
-        ModuleLog.line("(IE|StoryLinks) ✅ button hook on " + hooked + " builder(s)");
+        ModuleLog.line("(Eclipse2|StoryLinks) ✅ button hook on " + hooked + " builder(s)");
     }
 
     // ── Hook 2: handle the tap ───────────────────────────────────────────────
@@ -161,7 +161,7 @@ public class StoryLinksHook {
     private void installClickHook(DexKitBridge bridge, ClassLoader classLoader) {
         List<Method> dispatchers = io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyClickDispatchers(bridge, classLoader);
         if (dispatchers.isEmpty()) {
-            ModuleLog.line("(IE|StoryLinks) ❌ click handler not found");
+            ModuleLog.line("(Eclipse2|StoryLinks) ❌ click handler not found");
             return;
         }
         try {
@@ -194,14 +194,14 @@ public class StoryLinksHook {
                             else showLinks(c, links);
                         });
                     } catch (Throwable t) {
-                        ModuleLog.line("(IE|StoryLinks) click: " + t);
+                        ModuleLog.line("(Eclipse2|StoryLinks) click: " + t);
                     }
                 }
             };
             for (Method m : dispatchers) XposedBridge.hookMethod(m, clickHook);
-            ModuleLog.line("(IE|StoryLinks) ✅ click hook installed");
+            ModuleLog.line("(Eclipse2|StoryLinks) ✅ click hook installed");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|StoryLinks) ❌ click hook: " + t);
+            ModuleLog.line("(Eclipse2|StoryLinks) ❌ click hook: " + t);
         }
     }
 
@@ -346,7 +346,7 @@ public class StoryLinksHook {
                     () -> copy(ctx, String.join("\n", links), I18n.t(ctx, R.string.ig_toast_links_copied)));
             dlg.show();
         } catch (Throwable t) {
-            ModuleLog.line("(IE|StoryLinks) dialog: " + t);
+            ModuleLog.line("(Eclipse2|StoryLinks) dialog: " + t);
         }
     }
 }

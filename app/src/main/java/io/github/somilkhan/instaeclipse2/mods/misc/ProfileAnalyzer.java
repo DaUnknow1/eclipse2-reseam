@@ -54,7 +54,7 @@ import io.github.somilkhan.instaeclipse2.utils.users.WatchlistStore;
  */
 public final class ProfileAnalyzer {
 
-    private static final String TAG = "(IE|ProfileAnalyzer) ";
+    private static final String TAG = "(Eclipse2|ProfileAnalyzer) ";
     private static final String PILL_TAG = "ie_profile_analyze";
     private static final int GREEN = 0xFF34C759, RED = 0xFFFF453A;
     private static final Handler H = new Handler(Looper.getMainLooper());

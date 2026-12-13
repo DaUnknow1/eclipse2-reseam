@@ -15,8 +15,8 @@ public class LogRedactTest {
                     + "?stp=dst-jpg&_nc_ht=x&oh=00_SECRETSIG&oe=6750ABCD";
 
     @Test public void signedCdnUrlLosesQueryAndFilename() {
-        String r = LogRedact.text("(IE|Reel) media tag hit, url=" + CDN + " done");
-        assertEquals("(IE|Reel) media tag hit, url=https://scontent-bom1-1.cdninstagram.com/v/… done", r);
+        String r = LogRedact.text("(Eclipse2|Reel) media tag hit, url=" + CDN + " done");
+        assertEquals("(Eclipse2|Reel) media tag hit, url=https://scontent-bom1-1.cdninstagram.com/v/… done", r);
         assertFalse(r.contains("SECRETSIG"));
         assertFalse(r.contains("oe="));
         assertFalse(r.contains("123456789"));

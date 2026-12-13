@@ -81,7 +81,7 @@ public class InstantUploadHook {
             Class<?> vm = XposedHelpers.findClass(VM_CLASS, cl);
             SwapBinding binding = SwapBinding.resolve(vm, android.content.Context.class, Bitmap.class);
             if (binding == null) {
-                ModuleLog.line("(IE|InstantUpload) photo handoff unresolved or ambiguous");
+                ModuleLog.line("(Eclipse2|InstantUpload) photo handoff unresolved or ambiguous");
                 if (FeatureFlags.uploadInstants) FeatureStatusTracker.setBroken("UploadInstants");
                 return;
             }
@@ -105,19 +105,19 @@ public class InstantUploadHook {
                             if (!binding.replace(p.args, selected, secondary)) return;
                             if (pendingBitmap == selected) pendingBitmap = null;
                             FeedVideoDownloadHook.mainHandler.post(InstantUploadHook::removeChip);
-                            ModuleLog.line("(IE|InstantUpload) ✅ swapped in gallery bitmap");
+                            ModuleLog.line("(Eclipse2|InstantUpload) ✅ swapped in gallery bitmap");
                         }
                     } catch (Throwable t) {
-                        ModuleLog.line("(IE|InstantUpload) ❌ swap: " + t);
+                        ModuleLog.line("(Eclipse2|InstantUpload) ❌ swap: " + t);
                     }
                 }
             };
             binding.method.setAccessible(true);
             XposedBridge.hookMethod(binding.method, swap);
             FeatureStatusTracker.setHooked("UploadInstants");
-            ModuleLog.line("(IE|InstantUpload) ✅ capture handler hooked");
+            ModuleLog.line("(Eclipse2|InstantUpload) ✅ capture handler hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|InstantUpload) ⚠️ swap install: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|InstantUpload) ⚠️ swap install: " + t.getMessage());
             if (FeatureFlags.uploadInstants) FeatureStatusTracker.setBroken("UploadInstants");
         }
     }
@@ -236,9 +236,9 @@ public class InstantUploadHook {
                 if (m.isSynthetic() || m.isBridge()) continue;
                 try { XposedBridge.hookMethod(m, onActive); n++; } catch (Throwable ignored) {}
             }
-            ModuleLog.line("(IE|InstantUpload) ✅ camera-open hooked (" + n + " VM methods)");
+            ModuleLog.line("(Eclipse2|InstantUpload) ✅ camera-open hooked (" + n + " VM methods)");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|InstantUpload) ⚠️ camera-open: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|InstantUpload) ⚠️ camera-open: " + t.getMessage());
         }
     }
 
@@ -258,7 +258,7 @@ public class InstantUploadHook {
                     io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper.currentApplication();
             if (app == null) {
                 if (attempt < 30) FeedVideoDownloadHook.mainHandler.postDelayed(() -> registerLifecycle(attempt + 1), 1000);
-                else ModuleLog.line("(IE|InstantUpload) ⚠️ no Application; chip lifecycle not registered");
+                else ModuleLog.line("(Eclipse2|InstantUpload) ⚠️ no Application; chip lifecycle not registered");
                 return;
             }
             app.registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
@@ -284,9 +284,9 @@ public class InstantUploadHook {
                 @Override public void onActivitySaveInstanceState(Activity a, android.os.Bundle b) {}
             });
             lifecycleRegistered = true;
-            ModuleLog.line("(IE|InstantUpload) ✅ lifecycle registered");
+            ModuleLog.line("(Eclipse2|InstantUpload) ✅ lifecycle registered");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|InstantUpload) ❌ lifecycle: " + t);
+            ModuleLog.line("(Eclipse2|InstantUpload) ❌ lifecycle: " + t);
         }
     }
 
@@ -542,9 +542,9 @@ public class InstantUploadHook {
             chipHost = act;
             applyChipState(act, null);
             watchCamera();
-            ModuleLog.line("(IE|InstantUpload) ✅ gallery chip injected");
+            ModuleLog.line("(Eclipse2|InstantUpload) ✅ gallery chip injected");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|InstantUpload) ❌ chip: " + t);
+            ModuleLog.line("(Eclipse2|InstantUpload) ❌ chip: " + t);
         }
     }
 
@@ -679,13 +679,13 @@ public class InstantUploadHook {
                                 io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(act, I18n.t(act, R.string.ig_instant_upload_ready),
                                         Toast.LENGTH_LONG).show();
                             } catch (Throwable t) {
-                                ModuleLog.line("(IE|InstantUpload) ❌ result: " + t);
+                                ModuleLog.line("(Eclipse2|InstantUpload) ❌ result: " + t);
                             }
                         }
                     });
-            ModuleLog.line("(IE|InstantUpload) ✅ picker-result hooked");
+            ModuleLog.line("(Eclipse2|InstantUpload) ✅ picker-result hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|InstantUpload) ⚠️ picker-result: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|InstantUpload) ⚠️ picker-result: " + t.getMessage());
         }
     }
 
@@ -716,7 +716,7 @@ public class InstantUploadHook {
             }
             return bmp;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|InstantUpload) ❌ decode: " + t);
+            ModuleLog.line("(Eclipse2|InstantUpload) ❌ decode: " + t);
             return null;
         }
     }

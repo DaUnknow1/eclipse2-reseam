@@ -49,7 +49,7 @@ import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
  */
 public class StoryViewerSearchHook {
 
-    private static final String TAG = "(IE|ViewerSearch) ";
+    private static final String TAG = "(Eclipse2|ViewerSearch) ";
     private static final Map<Object, String> QUERIES = new WeakHashMap<>();
     private static final Map<Object, Boolean> INJECTED = new WeakHashMap<>();
     private static Method rebuild;

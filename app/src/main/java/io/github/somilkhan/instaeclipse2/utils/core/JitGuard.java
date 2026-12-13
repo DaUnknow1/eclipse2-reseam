@@ -47,7 +47,7 @@ public final class JitGuard {
             scan();
         } catch (Throwable t) {
             broken = true;
-            ModuleLog.line("(IE|JitGuard) disabled: " + t);
+            ModuleLog.line("(Eclipse2|JitGuard) disabled: " + t);
         }
     }
 
@@ -83,7 +83,7 @@ public final class JitGuard {
                 }
             }
             if (done.size() <= 3 || done.size() % 25 == 0)
-                ModuleLog.line("(IE|JitGuard) stubs protected: " + done.size() + " (last: " + n + " of "
+                ModuleLog.line("(Eclipse2|JitGuard) stubs protected: " + done.size() + " (last: " + n + " of "
                         + java.util.Arrays.toString(c.getDeclaredMethods()) + ")");
         }
     }
