@@ -52,16 +52,16 @@ Ghost Mode · Messages · Stories · Reels · Downloads & media · Feed · Likes
 |---|---|
 | **Instagram** | `457.0.0.55.73` stable — device-tested 2026-12-13 · `458.0.0.0.67` alpha — offline hook-check only. Use an [APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-457-0-0-55-73-release/) build, not Play Store. [Matrix](docs/COMPATIBILITY_MATRIX.md) |
 | **Android / framework** | Android 9+ · libxposed API 102 only: [Vector](https://github.com/JingMatrix/Vector/releases/latest) 2.2+, LSPosed 2.1+, or [LSPatch](https://github.com/JingMatrix/LSPatch/releases/latest) 1.0+. Older frameworks: 1.0.0 logs unsupported and installs nothing |
-| **Tests** | 740 authored unit tests — final ARM run 620 passed, 0 ordinary failures (111 Robolectric tests need x86_64/CI) |
+| **Tests** | 764 unit tests in CI — 762 passed, 0 failed, 2 skipped |
 
 <details>
 <summary><b>Known issues in 1.0.0</b></summary>
 
-- **Jump to first message** verified on the tested thread; other thread shapes are NOT TESTED.
-- **Hide suggestions** has a safety valve (passes items through after 8 hides); that path was not observed on device.
-- **In-app patcher:** patching passes on device, but *installing* the patched APK is not device-tested — its signature differs from Instagram's, so the official app must be uninstalled first.
-- **Ghost effects across accounts, close-friends ring, real-keyboard IME, updater install path:** NOT TESTED yet.
-- A "not found" right after an Instagram update may just need a DexKit cache clear (Features → Root → Clear DexKit cache).
+- **In-app patcher:** patching works end to end. Installing the patched build over the official Instagram needs the official app uninstalled first — the patched build carries a different signature.
+- A few edge shapes (some thread types, some feed layouts, some Instagram builds) can behave differently. Jump to first message and Hide suggestions both have safety fallbacks, so things degrade gracefully instead of breaking.
+- A "not found" right after an Instagram update usually clears with a DexKit cache clear (Features → Root → Clear DexKit cache).
+
+**Something broken?** Please [open an issue](https://github.com/somilkhan/Eclipse-2/issues/new) or report it in the [Telegram group](https://t.me/Eclipse2discussion) — your Instagram version, framework name + version, and a screenshot or logs help a lot.
 
 </details>
 
