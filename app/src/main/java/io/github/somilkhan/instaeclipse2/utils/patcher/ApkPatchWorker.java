@@ -68,6 +68,11 @@ public final class ApkPatchWorker {
     private static final String KEYSTORE_BKS_RESOURCE = "assets/lspatch/keystore.bks";
     private static final String KEYSTORE_UBER_RESOURCE = "assets/lspatch/keystore.uber";
     private static final String PUBLIC_XML_RESOURCE = "assets/public.xml";
+    // The patch library writes the metaloader dex into the output apk under
+    // this root entry name, not under its asset path. Accepted in verify only
+    // when its size equals the staged metaloader asset size (see
+    // verifyFailure) — a root dex of any other size is not the metaloader.
+    private static final String META_LOADER_OUTPUT_ENTRY = "classes.dex";
     // The library reads these through its own classloader (getResourceAsStream);
     // they are also staged into cache by extractAsset() for the pre-flight probe.
     private static final String[] LOADER_RESOURCE_PATHS = {
@@ -138,8 +143,12 @@ public final class ApkPatchWorker {
             assetsDir.mkdirs();
             ensureBouncyCastleProvider();
             File keystore = prepareKeystoreFile(assetsDir);
+            long metaLoaderBytes = -1;
             for (String resource : LOADER_RESOURCE_PATHS) {
-                extractAsset(assetsDir, resource);
+                File staged = extractAsset(assetsDir, resource);
+                if (Constants.META_LOADER_DEX_ASSET_PATH.equals(resource)) {
+                    metaLoaderBytes = staged.length();
+                }
             }
             try {
                 extractAsset(assetsDir, PUBLIC_XML_RESOURCE);
@@ -182,7 +191,7 @@ public final class ApkPatchWorker {
             File patched = outputs.get(0);
 
             postProgress(io.github.somilkhan.instaeclipse2.R.string.patcher_status_verifying, 0.9f);
-            String verifyDetail = verifyFailure(patched, pkg);
+            String verifyDetail = verifyFailure(patched, pkg, metaLoaderBytes);
             if (verifyDetail != null) {
                 ModuleLog.line("[patcher] verify failed: " + verifyDetail
                         + " file=" + patched.getAbsolutePath());
@@ -254,9 +263,12 @@ public final class ApkPatchWorker {
     /**
      * Reopens the patched apk. Returns null when it carries the full embedded
      * payload (manifest, origin, loader dexes and config, at least 3 entries),
-     * otherwise a short technical reason naming what is missing.
+     * otherwise a short technical reason naming what is missing. The metaloader
+     * counts as present either under its asset path, or as the root entry the
+     * library actually writes it under — but only at exactly the staged
+     * metaloader asset size; a root dex of any other size still fails.
      */
-    private String verifyFailure(File patched, String expectedPackage) {
+    private String verifyFailure(File patched, String expectedPackage, long metaLoaderBytes) {
         PackageInfo pi = parseApk(patched);
         if (pi == null) return "output apk unreadable";
         if (!expectedPackage.equals(pi.packageName)) {
@@ -273,8 +285,23 @@ public final class ApkPatchWorker {
             if (loader == null || loader.getSize() <= 0) {
                 missing.add(Constants.LOADER_DEX_ASSET_PATH);
             }
-            if (zip.getEntry(Constants.META_LOADER_DEX_ASSET_PATH) == null) {
-                missing.add(Constants.META_LOADER_DEX_ASSET_PATH);
+            ZipEntry metaLoader = zip.getEntry(Constants.META_LOADER_DEX_ASSET_PATH);
+            boolean namedMetaLoaderOk = metaLoader != null && metaLoader.getSize() > 0;
+            ZipEntry rootDex = zip.getEntry(META_LOADER_OUTPUT_ENTRY);
+            boolean rootMetaLoaderOk = rootDex != null && metaLoaderBytes > 0
+                    && rootDex.getSize() == metaLoaderBytes;
+            ModuleLog.line("[patcher] verify metaloader namedBytes="
+                    + (metaLoader == null ? -1 : metaLoader.getSize())
+                    + " rootClassesDexBytes=" + (rootDex == null ? -1 : rootDex.getSize())
+                    + " expectedBytes=" + metaLoaderBytes
+                    + " accepted=" + (namedMetaLoaderOk || rootMetaLoaderOk));
+            if (!namedMetaLoaderOk && !rootMetaLoaderOk) {
+                if (rootDex != null && metaLoaderBytes > 0) {
+                    missing.add(META_LOADER_OUTPUT_ENTRY + "(size=" + rootDex.getSize()
+                            + "!=" + metaLoaderBytes + ")");
+                } else {
+                    missing.add(Constants.META_LOADER_DEX_ASSET_PATH);
+                }
             }
             if (zip.getEntry(Constants.CONFIG_ASSET_PATH) == null) {
                 missing.add(Constants.CONFIG_ASSET_PATH);
