@@ -32,6 +32,11 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  *
  * No obfuscated class OR field name is hardcoded: the two hooked classes are literal-named, the
  * Media is found by field type and the long-press callback by constructor-argument order.
+ *
+ * Keep-viewed (#62): when FeatureFlags.keepViewedInstants is on, the bind hook above ALSO queues
+ * the bind-time media for a silent local save (same downloader as the long-press save), deduped by
+ * media id. Scope is deliberately local-only: the file lands on this phone and can be opened from
+ * there later, but the Instant does NOT become reopenable inside Instagram (server-side seen gate).
  */
 public class InstantSaveHook {
 
@@ -68,12 +73,19 @@ public class InstantSaveHook {
                 XposedBridge.hookMethod(c, new XC_MethodHook() {
                     @Override protected void afterHookedMethod(MethodHookParam p) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(p.method);
                         try {
+                            // Bind-time media from the ctor args: this (not a later read of the
+                            // volatile currentMedia) is the instance the viewer is showing, so a
+                            // preload race swapping currentMedia cannot cache the wrong Instant.
                             Object media = findInstantMedia(p.args);
-                            if (media != null) currentMedia = media;
+                            if (media != null) {
+                                currentMedia = media;
+                                autoCacheInstant(media);
+                            }
                         } catch (Throwable ignored) {}
                     }
                 });
             }
+            FeatureStatusTracker.setHooked("KeepViewedInstants");
             ModuleLog.line("(IE|InstantSave) ✅ viewer cache hooked: " + lambda.getName());
         } catch (Throwable t) {
             ModuleLog.line("(IE|InstantSave) ⚠️ viewer cache: " + t.getMessage());
@@ -229,39 +241,103 @@ public class InstantSaveHook {
         return null;
     }
 
-    /** Saves the cached current Instant's media via the module's downloader. */
+    // #62 keep-viewed: media ids already auto-cached this process, so rebinds/preloads of the
+    // same Instant don't save it twice. Process-lifetime only (a restart may re-cache once).
+    private static final java.util.Set<String> autoCachedIds =
+            java.util.concurrent.ConcurrentHashMap.newKeySet();
+    static final int AUTO_CACHE_SEEN_CAP = 512;
+
+    /**
+     * Gate for the keep-viewed auto-save: flag on, a usable media id, and the id not cached yet.
+     * Marks the id seen when it passes. The seen set is size-capped (cleared wholesale at the cap)
+     * so a long viewing session can't grow it forever.
+     */
+    static boolean shouldAutoCache(boolean keepViewedOn, String mediaId, java.util.Set<String> seen) {
+        if (!keepViewedOn || mediaId == null || mediaId.isEmpty() || seen == null) return false;
+        synchronized (seen) {
+            if (seen.size() >= AUTO_CACHE_SEEN_CAP) seen.clear();
+            return seen.add(mediaId);
+        }
+    }
+
+    /** The Media's id via its public getId() ("" when unavailable — callers treat that as no-id). */
+    static String instantMediaId(Object media) {
+        if (media == null) return "";
+        try {
+            Object id = media.getClass().getMethod("getId").invoke(media);
+            return id instanceof String s ? s.trim() : "";
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    /**
+     * #62: silently save a just-viewed Instant locally. Runs on the bind path, so it only does the
+     * cheap gate here and hands the download to the downloader's executor; any failure is logged
+     * and skipped — this path must never break the viewer.
+     */
+    private static void autoCacheInstant(Object media) {
+        try {
+            String id = instantMediaId(media);
+            if (!shouldAutoCache(FeatureFlags.keepViewedInstants, id, autoCachedIds)) {
+                if (FeatureFlags.keepViewedInstants && id.isEmpty()) {
+                    ModuleLog.line("(IE|InstantSave) keep-viewed: media without id, skipped");
+                }
+                return;
+            }
+            downloadInstantMedia(media, false);
+            ModuleLog.line("(IE|InstantSave) keep-viewed: queued instant " + id);
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|InstantSave) keep-viewed: skipped (" + t + ")");
+        }
+    }
+
+    /** Saves the cached current Instant's media via the module's downloader (long-press path). */
     private static void saveCurrent() {
-        final Object media = currentMedia;
+        downloadInstantMedia(currentMedia, true);
+    }
+
+    /**
+     * The one download path for a received Instant's media. {@code announce} shows the toasts the
+     * user-initiated long-press save expects; the keep-viewed auto-save passes false (silent, log
+     * only) so viewing Instants doesn't toast per item.
+     */
+    private static void downloadInstantMedia(final Object media, final boolean announce) {
         final Context ctx = AndroidAppHelper.currentApplication();
         if (ctx == null) return;
         if (media == null) {
-            FeedVideoDownloadHook.mainHandler.post(() ->
-                    io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_instant_save_none), Toast.LENGTH_SHORT).show());
+            if (announce) {
+                FeedVideoDownloadHook.mainHandler.post(() ->
+                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_instant_save_none), Toast.LENGTH_SHORT).show());
+            }
             return;
         }
         FeedVideoDownloadHook.executor.submit(() -> {
             try {
                 List<String> urls = FeedVideoDownloadHook.extractAllUrlsFromMedia(ctx, media);
                 if (urls == null || urls.isEmpty()) {
-                    FeedVideoDownloadHook.mainHandler.post(() ->
-                            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_instant_save_none), Toast.LENGTH_SHORT).show());
+                    if (announce) {
+                        FeedVideoDownloadHook.mainHandler.post(() ->
+                                io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_instant_save_none), Toast.LENGTH_SHORT).show());
+                    } else {
+                        ModuleLog.line("(IE|InstantSave) keep-viewed: no media url, skipped");
+                    }
                     return;
                 }
                 String url = urls.get(0);
                 boolean isVid = FeedVideoDownloadHook.isVideoUrl(url);
                 String username = FeedVideoDownloadHook.extractUsernameFromMediaObject(media);
                 if (username == null) username = "instant";
-                String mediaId = "0";
-                try {
-                    Object id = media.getClass().getMethod("getId").invoke(media);
-                    if (id instanceof String s && !s.isEmpty()) mediaId = s;
-                } catch (Throwable ignored) {}
+                String mediaId = instantMediaId(media);
+                if (mediaId.isEmpty()) mediaId = "0";
                 String fn = FeedVideoDownloadHook.buildFilename(username, "instant", mediaId, isVid);
                 final String fUser = username;
-                FeedVideoDownloadHook.mainHandler.post(() ->
-                        io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_instant_saving), Toast.LENGTH_SHORT).show());
+                if (announce) {
+                    FeedVideoDownloadHook.mainHandler.post(() ->
+                            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_instant_saving), Toast.LENGTH_SHORT).show());
+                }
                 boolean delegated = FeedVideoDownloadHook.downloadAndSave(ctx, url, fn, isVid, fUser);
-                if (!delegated) {
+                if (!delegated && announce) {
                     FeedVideoDownloadHook.mainHandler.post(() ->
                             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_instant_saved), Toast.LENGTH_SHORT).show());
                 }

@@ -241,6 +241,12 @@ public class FeatureManager {
             FeatureStatusTracker.setDisabled("SaveInstants");
         }
 
+        if (FeatureFlags.keepViewedInstants) {
+            FeatureStatusTracker.setEnabled("KeepViewedInstants", R.string.ig_keep_viewed_instants_title);
+        } else {
+            FeatureStatusTracker.setDisabled("KeepViewedInstants");
+        }
+
         if (FeatureFlags.uploadInstants) {
             FeatureStatusTracker.setEnabled("UploadInstants", R.string.ig_instant_upload_title);
         } else {
