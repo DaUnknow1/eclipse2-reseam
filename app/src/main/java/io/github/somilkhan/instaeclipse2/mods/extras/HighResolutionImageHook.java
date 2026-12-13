@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.extras;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -38,7 +39,7 @@ public final class HighResolutionImageHook {
         if (pickers == null || pickers.isEmpty()) {
             pickers = new ArrayList<>();
             for (String rt : RESULT_TYPES) {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .returnType(rt).paramTypes("java.lang.Integer", "java.util.List", "int")))) {
                     try {
                         java.lang.reflect.Method m = md.getMethodInstance(cl);

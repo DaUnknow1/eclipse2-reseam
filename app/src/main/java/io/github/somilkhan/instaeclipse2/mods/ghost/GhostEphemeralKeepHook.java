@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -71,7 +72,7 @@ public class GhostEphemeralKeepHook {
         }
         try {
             List<Method> found = new java.util.ArrayList<>();
-            for (MethodData md : bridge.findMethod(FindMethod.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("Unexpected null timestamp for disappearing message, removed message")
                             .paramTypes("boolean")
@@ -89,7 +90,7 @@ public class GhostEphemeralKeepHook {
                     // removes entries from the message list while iterating it.
                     shh = null;
                     int purging = 0;
-                    for (MethodData c : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    for (MethodData c : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                             .declaredClass(expired.getDeclaringClass().getName())
                             .paramCount(0).returnType("boolean")
                             .addInvoke("Ljava/util/Iterator;->remove()V")))) {
@@ -131,7 +132,7 @@ public class GhostEphemeralKeepHook {
         }
 
         try {
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("igThreadIgid")
                             .paramTypes("com.instagram.model.direct.DirectThreadKey", "boolean")
@@ -169,7 +170,7 @@ public class GhostEphemeralKeepHook {
         }
 
         try {
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("mark_ephemeral_item_ranges_viewed")));
 
@@ -222,7 +223,7 @@ public class GhostEphemeralKeepHook {
         }
 
         try {
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("message_expiration_timestamp_ms")));
 

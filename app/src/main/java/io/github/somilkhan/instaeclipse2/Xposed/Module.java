@@ -12,8 +12,18 @@ import androidx.core.content.ContextCompat;
 
 import org.luckypray.dexkit.DexKitBridge;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 import io.github.somilkhan.instaeclipse2.xposedcompat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
@@ -140,10 +150,13 @@ public class Module {
             // Earliest point: catches crashes during our own hook setup too. (Eclipse2 crash pipeline)
             io.github.somilkhan.instaeclipse2.utils.crash.CrashReporter.install(lpparam.packageName);
             ModuleLog.line("(InstaEclipse): Xposed backend: " + io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.backend().name());
+            // The LSPatch embedding makes a few IG classes fail runtime verification on some
+            // launches; those linkage errors are contained instead of killing the process.
+            io.github.somilkhan.instaeclipse2.utils.crash.LinkageShield.install();
             try {
                 if (dexKitBridge == null) {
                     // Load the .so file from your module (if not already loaded)
-                    System.load(moduleLibDir + "/libdexkit.so");
+                    loadDexKit(lpparam.appInfo);
                     // ModuleLog.line("libdexkit.so loaded successfully.");
 
                     // Initialize DexKitBridge with the target app's APK
@@ -172,6 +185,126 @@ public class Module {
     /** ...by this module build: a new build can bring new lookups, so its first launch is a cold
      *  one too (the old "1" marker predates DexKitQueryCache, whose entries that launch fills). */
     private static final String CACHE_COMPLETE_VALUE = String.valueOf(io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE);
+
+    /**
+     * Loads DexKit's native library whichever way this module was installed.
+     *
+     * Under a normal Xposed install the module APK is on disk and the platform has extracted its
+     * libraries to {@code <app>/lib/<shortAbi>/}, which is what {@link #moduleLibDir} points at.
+     * Under LSPatch the module is a copied APK with the libraries still inside it
+     * ({@code …apk!/lib/<abi>/}), so the extracted path does not exist. Try the framework's own
+     * library lookup first, then copy the library out of the module APK and load that.
+     */
+    private static void loadDexKit(android.content.pm.ApplicationInfo appInfo) {
+        File extracted = moduleLibDir != null ? new File(moduleLibDir, "libdexkit.so") : null;
+        if (extracted != null && extracted.isFile()) {
+            System.load(extracted.getAbsolutePath());
+            return;
+        }
+
+        try {
+            System.loadLibrary("dexkit");
+            return;
+        } catch (Throwable ignored) {
+            // The module classloader of some loaders does not map the APK's libraries.
+        }
+
+        Set<String> packaged = packagedDexKitAbis();
+        // A directory install (or an unreadable module APK) gives no packaged-ABI list here.
+        // Try every process-compatible device ABI so the extraction attempt reports the real
+        // missing path instead of a vague "no candidate" error.
+        Set<String> available = packaged.isEmpty()
+                ? new LinkedHashSet<>(java.util.Arrays.asList(Build.SUPPORTED_ABIS))
+                : packaged;
+        List<String> candidates = DexKitAbi.candidates(
+                Build.SUPPORTED_ABIS, available, android.os.Process.is64Bit());
+        if (candidates.isEmpty()) {
+            throw new UnsatisfiedLinkError("no compatible libdexkit.so in " + moduleSourceDir
+                    + " (device ABIs " + java.util.Arrays.toString(Build.SUPPORTED_ABIS)
+                    + ", packaged " + packaged + ")");
+        }
+
+        List<String> failures = new ArrayList<>();
+        for (String abi : candidates) {
+            try {
+                File library = extractDexKit(abi, appInfo);
+                library.setReadable(true, true);
+                library.setExecutable(true, true);
+                System.load(library.getAbsolutePath());
+                ModuleLog.line("(InstaEclipse) libdexkit.so loaded for " + abi
+                        + " (pageSize=" + pageSizeBytes() + ") from " + library);
+                return;
+            } catch (Throwable failure) {
+                // A foreign-bitness or unreadable variant can fail; try the next packaged ABI
+                // the process supports before giving up.
+                failures.add(abi + ": " + failure);
+            }
+        }
+        throw new UnsatisfiedLinkError(
+                "libdexkit.so could not be loaded from " + moduleSourceDir
+                        + " (pageSize=" + pageSizeBytes() + "); tried " + failures);
+    }
+
+    /** Page size for the 16 KB compatibility diagnostics; -1 when the platform call is unavailable. */
+    private static long pageSizeBytes() {
+        try {
+            return android.system.Os.sysconf(android.system.OsConstants._SC_PAGESIZE);
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+
+    /** ABI directories inside this module APK that carry DexKit's native library. */
+    private static Set<String> packagedDexKitAbis() {
+        Set<String> abis = new LinkedHashSet<>();
+        if (moduleSourceDir == null) return abis;
+        try (ZipFile apk = new ZipFile(moduleSourceDir)) {
+            Enumeration<? extends ZipEntry> entries = apk.entries();
+            while (entries.hasMoreElements()) {
+                String name = entries.nextElement().getName();
+                if (!name.startsWith("lib/") || !name.endsWith("/libdexkit.so")) continue;
+                String[] parts = name.split("/");
+                if (parts.length == 3) abis.add(parts[1]);
+            }
+        } catch (Throwable ignored) {
+            // Not a zip (directory install) or unreadable: the caller reports the mismatch.
+        }
+        return abis;
+    }
+
+    /** Copies the requested ABI's library out of the module APK (idempotent). */
+    private static File extractDexKit(String abi, android.content.pm.ApplicationInfo appInfo) throws java.io.IOException {
+        File dir = new File(appInfo.dataDir, "code_cache/eclipse2");
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            throw new java.io.IOException("cannot create " + dir);
+        }
+        try (ZipFile apk = new ZipFile(moduleSourceDir)) {
+            ZipEntry entry = apk.getEntry("lib/" + abi + "/libdexkit.so");
+            if (entry == null) {
+                throw new java.io.FileNotFoundException("lib/" + abi + "/libdexkit.so in " + moduleSourceDir);
+            }
+            // Include the entry CRC in the extracted name: a module update must not keep loading
+            // a lib copied from the previous APK. In particular, a pre-16 KB lib cached here
+            // would keep failing on a 16 KB-page device even after the bundle was fixed.
+            File library = new File(dir,
+                    "libdexkit-" + abi + "-" + Long.toHexString(entry.getCrc()) + ".so");
+            if (!library.isFile() || library.length() == 0) {
+                File temp = new File(dir, library.getName() + ".tmp");
+                try (InputStream in = apk.getInputStream(entry);
+                        OutputStream out = new FileOutputStream(temp)) {
+                    byte[] buffer = new byte[64 * 1024];
+                    for (int read = in.read(buffer); read != -1; read = in.read(buffer)) {
+                        out.write(buffer, 0, read);
+                    }
+                }
+                if (!temp.renameTo(library)) {
+                    java.nio.file.Files.move(
+                            temp.toPath(), library.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+            return library;
+        }
+    }
 
     private static java.util.Set<String> skipped;
 
@@ -224,6 +357,13 @@ public class Module {
                                 context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
                         long vc = pi.getLongVersionCode();
                         DexKitCache.init(context, String.valueOf(vc), CACHE_COMPLETE_VALUE);
+                        // Seed-test switch: adb shell setprop debug.instaeclipse.clearcache 1
+                        // wipes the runtime cache first, so the bundled seed is exercised exactly
+                        // like a fresh install. Never runs unless the property is set.
+                        if ("1".equals(debugProp("debug.instaeclipse.clearcache"))) {
+                            DexKitCache.clearCache();
+                            DexKitCache.init(context, String.valueOf(vc), CACHE_COMPLETE_VALUE);
+                        }
                     } catch (Throwable e) {
                         ModuleLog.line("(DexKitCache) ❌ init failed: " + e.getMessage());
                     }
@@ -234,6 +374,11 @@ public class Module {
 
                     // Setup context, preferences
                     Context context = (Context) param.args[0];
+                    // Register the protected companion bridge before any optional sync, cache, or
+                    // DexKit work. A startup failure must not make diagnostics and settings IPC
+                    // silently unavailable.
+                    registerSyncReceiver(context);
+                    io.github.somilkhan.instaeclipse2.utils.i18n.ResourceDiagnostics.runOnce(context);
                     SettingsManager.init(context);
                     // Settings changed in the companion while Instagram wasn't running.
                     io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.pull(context);
@@ -281,8 +426,6 @@ public class Module {
 
                     FeatureManager.refreshFeatureStatus(); // Update internal feature states
 
-                    // Activate the sync bridge to listen to FeaturesFragment updates
-                    registerSyncReceiver(context);
 
                     try {
                         UIHookManager.registerConfigImportReceiver(context);
@@ -360,7 +503,6 @@ public class Module {
                     } catch (Throwable ignored) {
                         ModuleLog.line("(InstaEclipse | GhostStorySeen): ❌ Failed to hook");
                     }
-
                     try {
                         io.github.somilkhan.instaeclipse2.utils.ghost.CurrentConversation.install(dexKitBridge, lpparam.classLoader);
                     } catch (Throwable ignored) {
@@ -903,6 +1045,28 @@ public class Module {
 
                     // Every lookup is cached now: later launches install inline.
                     DexKitCache.saveString(CACHE_COMPLETE_KEY, CACHE_COMPLETE_VALUE);
+                    // apply() is asynchronous; flush before the process can be killed so the
+                    // warm path is not lost after a completed sweep.
+                    DexKitCache.flush();
+                    // One-off seed generation: adb shell setprop debug.instaeclipse.exportcache 1
+                    // before launch, then pull files/eclipse2_dexkit_seed.json from the host's
+                    // external files dir. Never runs unless the property is set.
+                    if ("1".equals(debugProp("debug.instaeclipse.exportcache"))) {
+                        try {
+                            File dir = context.getExternalFilesDir(null);
+                            if (dir != null) DexKitCache.exportTo(new File(dir, "eclipse2_dexkit_seed.json"));
+                            String json = DexKitCache.exportJson();
+                            if (json != null) {
+                                for (int i = 0; i < json.length(); i += 1500) {
+                                    ModuleLog.line("(DexKitCache) seedchunk " + i + " "
+                                            + json.substring(i, Math.min(json.length(), i + 1500)));
+                                }
+                                ModuleLog.line("(DexKitCache) seedchunkend " + json.length());
+                            }
+                        } catch (Throwable th) {
+                            ModuleLog.line("(DexKitCache) seed export trigger failed: " + th);
+                        }
+                    }
                     };
 
                     if (DexKitCache.isCacheValid() && CACHE_COMPLETE_VALUE.equals(DexKitCache.loadString(CACHE_COMPLETE_KEY))) {

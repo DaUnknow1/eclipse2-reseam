@@ -12,12 +12,20 @@ public class RestartRequiredTest {
 
     @Test
     public void installTimeFeaturesAreListed() {
-        for (String k : new String[] {"customThemeEnabled", "customFontEnabled", "customEmojiEnabled",
+        // The custom theme is not restart-required any more: ThemeRefresh recreates the current
+        // activity when a theme key arrives from the companion.
+        for (String k : new String[] {"customFontEnabled", "customEmojiEnabled",
                 "disableVideoAutoPlay", "customStoryRingSize"}) {
             assertTrue(k, RestartRequired.isRestartRequired(k));
         }
         assertFalse(RestartRequired.isRestartRequired("enableGhostMode"));
         assertFalse(RestartRequired.isRestartRequired(null));
+    }
+
+    @Test
+    public void customThemeAppliesWithoutARestart() {
+        String label = "Custom theme";
+        assertEquals(label, RestartRequired.withNote(label, "customThemeEnabled", NOTE));
     }
 
     @Test

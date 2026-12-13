@@ -60,7 +60,10 @@ public final class DexKitQueryCache {
             if (hit != null) return hit;
         }
         MethodDataList result = bridge.findMethod(query);
-        if (key != null) DexKitCache.saveString(key, joinMethods(result));
+        // An empty result is never cached: "found nothing" cannot be told apart from a
+        // failed search, and a permanent negative would leave the hook uninstalled (see
+        // DexKitCache.saveMethods' negative TTL for the method-descriptor cache).
+        if (key != null && result != null && !result.isEmpty()) DexKitCache.saveString(key, joinMethods(result));
         return result;
     }
 
@@ -73,7 +76,7 @@ public final class DexKitQueryCache {
             if (hit != null) return hit;
         }
         ClassDataList result = bridge.findClass(query);
-        if (key != null) {
+        if (key != null && result != null && !result.isEmpty()) {
             StringBuilder sb = new StringBuilder();
             for (ClassData c : result) {
                 if (sb.length() > 0) sb.append('\n');
@@ -93,7 +96,7 @@ public final class DexKitQueryCache {
             if (hit != null) return hit;
         }
         MethodDataList result = method.getCallers();
-        DexKitCache.saveString(key, joinMethods(result));
+        if (result != null && !result.isEmpty()) DexKitCache.saveString(key, joinMethods(result));
         return result;
     }
 

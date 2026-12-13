@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import android.app.Activity;
 import android.content.Context;
@@ -62,7 +63,7 @@ public class ReelDownloadHook {
         }
 
         try {
-            var methods = bridge.findMethod(FindMethod.create()
+            var methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("ClipsOrganicMediaItemViewMoreOptionsController")));
 
@@ -224,7 +225,7 @@ public class ReelDownloadHook {
             }
 
             String optionDesc = "Lcom/instagram/feed/media/mediaoption/MediaOption$Option;";
-            var methods = bridge.findMethod(FindMethod.create()
+            var methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .returnType("java.util.ArrayList")
                             .addUsingField(optionDesc + "->PLAYBACK_CONTROLS:" + optionDesc)
@@ -280,13 +281,13 @@ public class ReelDownloadHook {
         try {
             for (Class<?> ctrl : candidates) {
                 String ctrlName = ctrl.getName();
-                var builders = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                var builders = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(ctrlName)
                         .returnType("void")
                         .addUsingField(opt + "->SHARE:" + opt)
                         .addUsingField(opt + "->DOWNLOAD:" + opt)));
                 if (builders.isEmpty()) continue;
-                var adders = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                var adders = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(ctrlName)
                         .returnType("void")
                         .paramTypes(MEDIA_OPTION, null)));
@@ -491,7 +492,7 @@ public class ReelDownloadHook {
             Method gate = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("ReelDownloadGate_457", cl) : null;
             if (gate == null) {
                 java.util.Set<String> utilGates = new java.util.HashSet<>();
-                for (var md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (var md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings("ClipsDownloadUtil.saveVideoToLocalStorage")))) {
                     var cd = bridge.getClassData(md.getClassName());
                     if (cd == null) continue;
@@ -600,7 +601,7 @@ public class ReelDownloadHook {
         }
 
         try {
-            var methods = bridge.findMethod(FindMethod.create()
+            var methods = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .paramTypes(param1Type, param2Type)
                             .returnType("boolean")

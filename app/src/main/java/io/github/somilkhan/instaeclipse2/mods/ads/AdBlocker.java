@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ads;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -45,8 +46,7 @@ public class AdBlocker {
 
         try {
             for (String marker : INSERT_ITEM_MARKERS) {
-                List<MethodData> methods = bridge.findMethod(
-                        FindMethod.create().matcher(
+                List<MethodData> methods = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(
                                 MethodMatcher.create().usingStrings(marker)
                         )
                 );

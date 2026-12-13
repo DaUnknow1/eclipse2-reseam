@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -43,7 +44,7 @@ final class HiddenInboxFilter {
         if (methods == null || methods.isEmpty() || methods.stream().anyMatch(m -> !validMethod(m))) {
             methods = new ArrayList<>();
             try {
-                for (MethodData data : bridge.findMethod(FindMethod.create()
+                for (MethodData data : DexKitQueryCache.findMethod(bridge, FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings(ANCHOR)))) {
                     Method method = data.getMethodInstance(loader);
                     if (validMethod(method)) methods.add(method);
@@ -95,7 +96,7 @@ final class HiddenInboxFilter {
     private static void installRefresh(DexKitBridge bridge, ClassLoader loader) {
         try {
             Set<Class<?>> classes = new LinkedHashSet<>();
-            for (MethodData data : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData data : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("DirectThreadStoreImpl.notifyFolderChange"))))
                 classes.add(data.getMethodInstance(loader).getDeclaringClass());
             if (classes.size() != 1) return;

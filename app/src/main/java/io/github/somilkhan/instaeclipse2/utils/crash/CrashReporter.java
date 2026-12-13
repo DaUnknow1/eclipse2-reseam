@@ -102,7 +102,8 @@ public final class CrashReporter {
 
     // ── Java crashes ─────────────────────────────────────────────────────────
 
-    private static void onUncaught(Thread thread, Throwable error) {
+    /** Package-private: {@link LinkageShield} reports the linkage errors it contains. */
+    static void onUncaught(Thread thread, Throwable error) {
         if (!REPORTING.compareAndSet(false, true)) return; // first crash only
         // Everything runs on a helper thread with a bounded wait: the crashing thread may hold
         // locks (even the log's), and the companion may need a moment to start.

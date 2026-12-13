@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.feed;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -71,7 +72,7 @@ public class ExpandCaptionsHook {
 
     private static List<Method> find(DexKitBridge bridge) {
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings(" [...]").paramCount(7)))) {
                 Method b = md.getMethodInstance(Module.hostClassLoader);
                 if (!Modifier.isStatic(b.getModifiers()) || b.getReturnType() == void.class) continue;

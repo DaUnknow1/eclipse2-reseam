@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ui;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import android.content.Context;
 import android.text.SpannableStringBuilder;
@@ -52,9 +53,9 @@ public class ProfileFollowsYouHook {
             Method updated = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("FollowsYou_onUserUpdated", cl) : null;
             followedByGetter = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("FollowsYou_followedBy", cl) : null;
             if (updated == null || followedByGetter == null) {
-                List<MethodData> u = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> u = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(FRAGMENT).usingStrings("UserDetailFragment.onUserUpdated")));
-                List<MethodData> f = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> f = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(IgModels.userClassName()).paramCount(0).returnType("java.lang.Boolean")
                         .usingEqStrings(java.util.List.of("followed_by"))));
                 // IG 458+: typed getter is gone; read "followed_by" through the User accessor.

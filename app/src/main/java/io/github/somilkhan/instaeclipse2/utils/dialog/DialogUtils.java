@@ -3628,6 +3628,9 @@ public class DialogUtils {
             FeatureFlags.customThemeEnabled = isChecked;
             SettingsManager.saveAllFlags();
             io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.invalidate();
+            // The hooks are not installed when the theme was off at startup. Install them now
+            // instead of making the user restart Instagram.
+            if (isChecked) io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.ensureInstalled();
             io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
         });
 
@@ -3707,6 +3710,7 @@ public class DialogUtils {
                         currentDialog = null;
                     }
                     io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.invalidate();
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.ensureInstalled();
                     io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
                 })
                 .show();
@@ -3731,6 +3735,7 @@ public class DialogUtils {
                         currentDialog = null;
                     }
                     io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeEngine.invalidate();
+                    io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.ensureInstalled();
                     io.github.somilkhan.instaeclipse2.mods.ui.theme.IgThemeHook.refreshCurrentActivity();
                 })
                 .show();

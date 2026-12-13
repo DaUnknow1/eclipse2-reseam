@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.extras;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -35,7 +36,7 @@ public final class OnboardingPromptHook {
         List<Method> launchers = DexKitCache.isCacheValid() ? DexKitCache.loadMethods(CACHE, cl) : null;
         if (launchers == null || launchers.isEmpty()) {
             launchers = new ArrayList<>();
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("BKDataFetcher.fetch")
                     .paramTypes("android.content.Context", "com.instagram.bloks.hosting.IgBloksScreenConfig")
                     .returnType("void")))) {

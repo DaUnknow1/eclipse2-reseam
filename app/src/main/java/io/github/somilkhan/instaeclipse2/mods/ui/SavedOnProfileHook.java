@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ui;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -57,7 +58,7 @@ public class SavedOnProfileHook {
         try {
             java.util.List<MethodData> handlerMethods = new java.util.ArrayList<>();
             for (String handler : HANDLERS) {
-                handlerMethods.addAll(bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                handlerMethods.addAll(DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(handler).paramCount(3))));
                 if (!handlerMethods.isEmpty()) break;
             }

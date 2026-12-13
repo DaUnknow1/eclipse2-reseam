@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.feed;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -491,7 +492,7 @@ public class HideSuggestedFeedItemsHook {
                     "com.instagram.feed.media.LiveTreeMediaDict"}) {
                 List<MethodData> found;
                 try {
-                    found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    found = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                             .declaredClass(owner)
                             .usingEqStrings(java.util.List.of("has_liked"))
                             .returnType("java.lang.Boolean")

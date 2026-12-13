@@ -3,9 +3,20 @@ package io.github.somilkhan.instaeclipse2.utils.core;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 
 import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
@@ -16,6 +27,8 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * first run (or after an IG / module update), DexKit runs as normal and saves
  * each resolved {@link Method} descriptor. On every subsequent launch of the
  * same pair, the saved descriptor is used via reflection — skipping DexKit.
+ * A fresh install may instead start from the descriptor snapshot baked into
+ * the module APK (see {@link #seedFromAsset}).
  *
  * <h3>Usage pattern (single method)</h3>
  * <pre>
@@ -41,6 +54,18 @@ public class DexKitCache {
     private static final String KEY_VER    = "_v";
     private static final String KEY_MOD    = "_mod";
     private static final char   SEP        = '\u0000';
+    /** Baked descriptor snapshot generated once from a completed phone sweep (see seed export). */
+    private static final String SEED_ASSET = "eclipse2_dexkit_seed.json";
+    /**
+     * Bump when a DexKit query/matcher (or the descriptor encoding) changes.
+     */
+    public static final int CACHE_SCHEMA = 4;
+    /**
+     * How long a cached "found nothing" is trusted before the discovery runs again. One
+     * failed search (empty result from a swallowed error) must not disable a hook forever,
+     * while a genuinely absent feature only pays one DexKit query per day.
+     */
+    private static final long NEGATIVE_TTL_MS = 24L * 60 * 60 * 1000;
 
     private static SharedPreferences prefs;
     private static boolean cacheValid = false;
@@ -103,6 +128,14 @@ public class DexKitCache {
         SharedPreferences.Editor ed = prefs.edit().clear().putString(KEY_VER, igVersion);
         if (!mod.isEmpty()) ed.putString(KEY_MOD, mod);
         ed.apply();
+        // Start from the descriptors baked into the module when the seed was made for this
+        // Instagram build + schema; an IG update still fails the seed's key check and starts cold.
+        if (seedFromAsset(context, igVersion, mod)) {
+            cacheValid = true;
+            rescanReason = RescanReason.NONE;
+            ModuleLog.line("(DexKitCache) Seeded from " + SEED_ASSET + " for IG " + igVersion);
+            return;
+        }
         ModuleLog.line("(DexKitCache) IG " + storedIg + "→" + igVersion
                 + " module " + storedMod + "→" + mod
                 + ", cache cleared (" + rescanReason + ")");
@@ -160,10 +193,21 @@ public class DexKitCache {
     public static void saveMethods(String key, List<Method> methods) {
         if (prefs == null || methods == null) return;
         SharedPreferences.Editor ed = prefs.edit();
+        if (methods.isEmpty()) {
+            // Negative result — never permanent. "Found nothing" is indistinguishable from
+            // "the search failed" (a DexKit hiccup, an unreadable dex, a resolver that swallows
+            // its error into an empty list), so the negative is stamped and expires after
+            // NEGATIVE_TTL_MS; a later launch then re-runs the discovery and re-caches whatever
+            // it finds. Without this, one failed search would leave the hook uninstalled for
+            // the whole life of the cache.
+            ed.putInt("mc_" + key, 0).putLong("mn_" + key, System.currentTimeMillis()).apply();
+            return;
+        }
         ed.putInt("mc_" + key, methods.size());
         for (int i = 0; i < methods.size(); i++) {
             ed.putString("m_" + key + "_" + i, encode(methods.get(i)));
         }
+        ed.remove("mn_" + key);
         ed.apply();
     }
 
@@ -175,6 +219,10 @@ public class DexKitCache {
         if (prefs == null) return null;
         int count = prefs.getInt("mc_" + key, -1);
         if (count < 0) return null;
+        // A cached empty list is a negative result. Trust it only while it is fresh: an
+        // expired negative reads as a miss, so the discovery runs again instead of
+        // installing nothing for the rest of the cache's life.
+        if (count == 0 && negativeExpired(key)) return null;
         List<Method> result = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             String val = prefs.getString("m_" + key + "_" + i, null);
@@ -196,6 +244,213 @@ public class DexKitCache {
     public static String loadString(String key) {
         if (prefs == null) return null;
         return prefs.getString("s_" + key, null);
+    }
+
+    /**
+     * Waits until the queued {@link android.content.SharedPreferences.Editor#apply()} writes hit
+     * disk. Call once when a sweep completes so an immediate process kill cannot lose the cache.
+     */
+    public static void flush() {
+        if (prefs != null) prefs.edit().commit();
+    }
+
+    // ── Baked seed (precomputed on one device, shipped in the module) ────────
+
+    /**
+     * Restores the descriptor snapshot shipped as {@code assets/eclipse2_dexkit_seed.json}.
+     * Only used when the host has no cache yet and the snapshot was made for this exact IG
+     * version + schema, so a different Instagram build can never receive stale descriptors.
+     */
+    /**
+     * The Instagram-build + schema part of a runtime cache key ({@code ig|s<schema>|m<module>}),
+     * which is what a shipped seed is written for.
+     */
+    static String seedKey(String buildKey) {
+        if (buildKey == null) return "";
+        int module = buildKey.indexOf("|m");
+        return module < 0 ? buildKey : buildKey.substring(0, module);
+    }
+
+    private static boolean seedFromAsset(Context context, String igVersion, String moduleVersion) {
+        try {
+            String seed = readSeed(context);
+            if (seed == null) return false;
+            JSONObject root = new JSONObject(seed);
+            // The seed is written for an Instagram build + schema, never for one module build: it
+            // is regenerated when a query changes, and tying it to a commit would make every
+            // module update start cold. The module part of the runtime key is therefore ignored
+            // here and stamped onto the imported entries below. Callers pass either a plain
+            // Instagram version code (schema appended here) or a full "ig|s<schema>|m<module>"
+            // build key (module part dropped by seedKey).
+            String checkKey = igVersion.contains("|s") ? igVersion : igVersion + "|s" + CACHE_SCHEMA;
+            if (!seedKey(checkKey).equals(root.optString("key"))) return false;
+            JSONObject entries = root.optJSONObject("entries");
+            if (entries == null || entries.length() == 0) return false;
+            SharedPreferences.Editor editor = prefs.edit();
+            int n = 0;
+            for (Iterator<String> it = entries.keys(); it.hasNext(); ) {
+                String key = it.next();
+                Object value = entries.opt(key);
+                if (value instanceof String) editor.putString(key, (String) value);
+                else if (value instanceof Integer) editor.putInt(key, (Integer) value);
+                else if (value instanceof Long) editor.putLong(key, (Long) value);
+                else if (value instanceof Boolean) editor.putBoolean(key, (Boolean) value);
+                else continue;
+                n++;
+            }
+            // Adopt the seed under THIS module build's key: the entries came from a seed, but the
+            // running build is the one that must find them valid next launch. Without this the
+            // stored key would stay the seed's and every launch would clear + reseed.
+            editor.putString(KEY_VER, igVersion);
+            if (moduleVersion != null && !moduleVersion.isEmpty()) {
+                editor.putString(KEY_MOD, moduleVersion);
+            }
+            if (!editor.commit()) return false;
+            ModuleLog.line("(DexKitCache) seed entries=" + n + " for " + igVersion);
+            return true;
+        } catch (Throwable t) {
+            ModuleLog.line("(DexKitCache) seed failed: " + t);
+            return false;
+        }
+    }
+
+    /**
+     * Reads the seed from the module APK itself. The host context's assets are Instagram's, not
+     * the module's, so {@code context.getAssets()} cannot see it under LSPatch.
+     */
+    private static String readSeed(Context context) {
+        String source = io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir;
+        if (source != null) {
+            try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(source)) {
+                java.util.zip.ZipEntry entry = zip.getEntry("assets/" + SEED_ASSET);
+                if (entry != null) try (InputStream in = zip.getInputStream(entry)) {
+                    return readAll(in);
+                }
+            } catch (Throwable ignored) {
+                // Not a zip (directory install); fall through to the host assets.
+            }
+        }
+        try (InputStream in = context.getAssets().open(SEED_ASSET)) {
+            return readAll(in);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** Writes every stored descriptor as JSON, for the one-off seed generation build. */
+    public static boolean exportTo(File out) {
+        try {
+            String json = exportJson();
+            if (json == null) return false;
+            File parent = out.getParentFile();
+            if (parent != null && !parent.isDirectory()) parent.mkdirs();
+            try (Writer writer = new OutputStreamWriter(new FileOutputStream(out), StandardCharsets.UTF_8)) {
+                writer.write(json);
+            }
+            ModuleLog.line("(DexKitCache) exported -> " + out);
+            return true;
+        } catch (Throwable t) {
+            ModuleLog.line("(DexKitCache) export failed: " + t);
+            return false;
+        }
+    }
+
+    /** The full descriptor snapshot as JSON, or null when there is no cache. */
+    public static String exportJson() {
+        if (prefs == null) return null;
+        try {
+            JSONObject entries = new JSONObject();
+            for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
+                Object value = entry.getValue();
+                if (value instanceof String || value instanceof Integer
+                        || value instanceof Long || value instanceof Boolean) {
+                    entries.put(entry.getKey(), value);
+                }
+            }
+            JSONObject root = new JSONObject();
+            // Export the seed's own key shape (Instagram + schema), not the runtime key: a seed
+            // tied to one module build could never be shipped, and check-dex-seed.py requires it.
+            root.put("key", seedKey(prefs.getString(KEY_VER, "")));
+            root.put("entries", entries);
+            ModuleLog.line("(DexKitCache) export entries=" + entries.length());
+            return root.toString();
+        } catch (Throwable t) {
+            ModuleLog.line("(DexKitCache) export failed: " + t);
+            return null;
+        }
+    }
+
+    /**
+     * Cached list-of-methods query. A non-empty cached list is a permanent hit. A cached empty
+     * list is a *negative*: trusted for {@link #NEGATIVE_TTL_MS}, then the discovery runs
+     * again - a hook whose search failed must not stay uninstalled forever (resolvers turn
+     * their own errors into empty lists, so "failed" and "genuinely absent" look alike).
+     */
+    public static List<Method> methods(String key, ClassLoader loader, Supplier<List<Method>> resolver) {
+        if (isCacheValid()) {
+            List<Method> cached = loadMethods(key, loader);
+            if (cached != null) return cached;
+        }
+        List<Method> found;
+        try {
+            found = resolver.get();
+        } catch (Throwable t) {
+            ModuleLog.line("(DexKitCache) " + key + " resolve failed: " + t);
+            return new ArrayList<>();
+        }
+        if (found == null) {
+            // The resolver gave up (its own failure path); cache nothing so the next launch
+            // retries the discovery instead of remembering an empty result.
+            return new ArrayList<>();
+        }
+        saveMethods(key, found);
+        return found;
+    }
+
+    /** True when a cached "found nothing" is old enough to no longer be trusted. */
+    private static boolean negativeExpired(String key) {
+        long saved = prefs.getLong("mn_" + key, 0L);
+        // No timestamp (a seed import or a pre-fix build): keep the old behavior and trust it,
+        // so an existing warm cache and the shipped seed keep working unchanged.
+        return saved > 0L && System.currentTimeMillis() - saved > NEGATIVE_TTL_MS;
+    }
+
+    /** Stable descriptor for a resolved method; safe to store and re-resolve later. */
+    public static String encodeMethod(Method method) {
+        return encode(method);
+    }
+
+    /** Resolves {@link #encodeMethod} output against the current host class loader. */
+    public static Method decodeMethod(String encoded, ClassLoader loader) {
+        return decode(encoded, loader);
+    }
+
+    /** Stable descriptor for a resolved field; safe to store and re-resolve later. */
+    public static String encodeField(java.lang.reflect.Field field) {
+        return field.getDeclaringClass().getName() + SEP + field.getName() + SEP + descriptor(field.getType());
+    }
+
+    /** Resolves {@link #encodeField} output against the current host class loader. */
+    public static java.lang.reflect.Field decodeField(String encoded, ClassLoader loader) {
+        try {
+            int i1 = encoded.indexOf(SEP);
+            int i2 = encoded.indexOf(SEP, i1 + 1);
+            if (i1 < 0 || i2 < 0) return null;
+            Class<?> clazz = Class.forName(encoded.substring(0, i1), false, loader);
+            java.lang.reflect.Field field = clazz.getDeclaredField(encoded.substring(i1 + 1, i2));
+            if (!descriptor(field.getType()).equals(encoded.substring(i2 + 1))) return null;
+            field.setAccessible(true);
+            return field;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static String readAll(InputStream in) throws java.io.IOException {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buffer = new byte[16 * 1024];
+        for (int read = in.read(buffer); read != -1; read = in.read(buffer)) out.write(buffer, 0, read);
+        return out.toString(StandardCharsets.UTF_8.name());
     }
 
     // ── Encoding / Decoding ──────────────────────────────────────────────────
@@ -221,6 +476,12 @@ public class DexKitCache {
             }
         } catch (Throwable ignored) {}
         return null;
+    }
+
+    private static String descriptor(Class<?> type) {
+        StringBuilder sb = new StringBuilder();
+        typeDesc(sb, type);
+        return sb.toString();
     }
 
     /** Builds a JVM method descriptor string, e.g. {@code (Ljava/lang/String;I)V}. */

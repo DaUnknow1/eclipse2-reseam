@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import android.app.Activity;
 import android.graphics.Color;
@@ -73,14 +74,14 @@ public class LikeUndoHook {
         if (target == null) {
             try {
                 // 452 and older: the builder itself logs "source_of_like" + "fetchLikeCount".
-                List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> found = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings("source_of_like", "fetchLikeCount")
                         .returnType("void")));
                 target = firstTakingMedia(found);
                 if (target == null) {
                     // 457+: "source_of_like" moved into a params helper and "fetchLikeCount" into a
                     // GraphQL builder; the sender still formats "media/%s/%s/" with "like"/"unlike".
-                    List<MethodData> alt = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    List<MethodData> alt = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                             .usingStrings(LIKE_PATH_STRINGS)
                             .returnType("void")));
                     found = alt;

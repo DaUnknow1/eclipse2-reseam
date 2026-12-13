@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.extras;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -54,7 +55,7 @@ final class ExtrasLookup {
      */
     static List<MethodData> byStrings(DexKitBridge bridge, String... strings) {
         List<MethodData> direct = StringTables.withoutTables(
-                bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create().usingStrings(strings))));
+                DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create().usingStrings(strings))));
         if (direct.isEmpty()) return StringTables.findMethodUsingStrings(bridge, null, strings);
         if (strings.length != 1) return direct;
         // 457 keeps some inline copies of a string and routes others through the shared table
