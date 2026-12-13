@@ -24,6 +24,8 @@ Long-press the Explore (search) tab in Instagram and the Eclipse 2 menu slides u
 
 **[Download the latest APK](https://github.com/somilkhan/Eclipse-2/releases/latest)** · [Telegram community](https://t.me/Eclipse2discussion) · If Eclipse 2 is useful to you, a star on this repo helps other people find it.
 
+
+It finds what it needs inside Instagram at runtime with [DexKit](https://github.com/LuckyPray/DexKit), so most features keep working after Instagram updates without a new module release.
 > Eclipse 2 was called InstaEclipse 2 until version 0.8.4. It continues [InstaEclipse](https://github.com/Xposed-Modules-Repo/ps.reso.instaeclipse) by [ReSo7200](https://github.com/ReSo7200) and keeps its full history — see [MAINTAINERS.md](MAINTAINERS.md) and [NOTICE](NOTICE). It has its own package name (`io.github.somilkhan.instaeclipse2`), so it installs next to the original; settings do not carry over, so back them up in the old app and restore them here.
 
 ## Screenshots
@@ -45,48 +47,7 @@ Long-press the Explore (search) tab in Instagram and the Eclipse 2 menu slides u
 
 <sub>Screenshots from the app's own screenshot tests, not a phone — sample data, and glass blur is stronger on a real device than the test renderer draws.</sub>
 
-## Features
-
-Everything is a switch in the in-Instagram menu (and most are in the companion app too). Full per-feature list: [feature registry](docs/features/REGISTRY_REPORT.md).
-
-- **Ghost Mode** — hide DM seen / typing / story views / live presence, screenshot bypass, view-once unlock, last-seen spoof, airplane mode, ghost icon
-- **Messages** — chat export, jump to first message, unsent-message log, edit history, voice downloads, keep disappearing messages, hide chats/notes/call buttons, per-chat read receipts
-- **Stories** — story info (times, music, location, poll results, mentions), copy story links, viewer search, whole-highlight download, custom ring size and ring color (including the home tray), hide tray items
-- **Reels** — force quality, playback speed, slow-motion hold, seek bar, auto-scroll, scrolling lock, disable repost, resume position
-- **Downloads & media** — posts, reels, stories, profile pictures, whole profiles, audio-only, media info, copy image/link, share-to-download, story cache, max upload quality, per-account download folders
-- **Feed** — following-only feed, hide suggestions (with a safety valve), hide liked/Threads promos, exact dates, full captions, photo zoom, disable autoplay, hide post buttons
-- **Profiles & social** — confirm follow/unfollow/like, comment search and export, copy comments/captions, GIF/image saving, followers export and history, profile spoofing + analyzer with watchlist, lock Saved collections
-- **Navigation & privacy** — hide/reorder tabs, startup tab, app and DM locks, block ads and tracking, strip tracking links, remove Meta AI, location spoofing, device spoofing
-- **Appearance** — eight themes (light and dark) or your own colors, custom font and emoji, themed menus
-- **Focus** — turn off Stories/Feed/Reels/Explore/Comments, Extreme mode, timed Focus Lock
-- **Tools** — developer options panel, backup/restore, crash reports, auto cache clear, unlimited accounts, external downloader
-- **Companion app** — home status, feature search, built-in updater (checksum + signature verified), live logs, in-app non-root patcher, 18 languages
-
-How it survives Instagram updates: Eclipse 2 uses [DexKit](https://github.com/LuckyPray/DexKit) to find what it needs at runtime instead of relying on class names that change every build, so most features keep working after an Instagram update without a new module release.
-
-## Compatibility
-
-| | |
-|---|---|
-| **Instagram** | `457.0.0.55.73` (stable) — device-tested 2026-12-13 · `458.0.0.0.67` (alpha) — checked offline only. Get a checked build on [APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-457-0-0-55-73-release/) rather than the Play Store build. Full history: [COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) |
-| **Android** | 9 and newer |
-| **Framework** | libxposed API 102 only: [Vector](https://github.com/JingMatrix/Vector/releases/latest) 2.2+, official LSPosed 2.1+, or [LSPatch](https://github.com/JingMatrix/LSPatch/releases/latest) 1.0+. On an older (legacy) framework, 1.0.0 logs one unsupported message and installs nothing — updating the framework is the fix |
-| **Tests** | 740 authored unit tests (733 runnable locally; final ARM run: 620 passed, 0 ordinary failures, 111 blocked by the Robolectric native helper on ARM, 2 skipped — a full-pass claim needs an x86_64/CI machine) |
-
-"Checked offline" means every hook lookup was run against that exact APK with the [hook checker](tools/hook-verify/README.md); it does not mean the feature was used on a phone. The in-Instagram menu shows a Runtime / Installed / Pending / Failed pill — tap it to see which hooks could not attach.
-
-### Known issues in 1.0.0
-
-Honest list — the items below are **not** claimed as working:
-
-- **Jump to first message** works on the tested thread (Compose list, landing proof in the log). One scrolled-start shape could not be reproduced for re-proof, and normal-mode threads were not available on the test account — those shapes are NOT TESTED.
-- **Hide suggestions** needs a positive marker match, with a safety valve that passes items through again after 8 consecutive hides, so the feed can never end up empty from this switch. The marker-absent pass-through path was not observed on device (NOT TESTED).
-- **In-app patcher install step is not device-tested.** Patching a clean Instagram APK inside the app completes and passes verification on device, but installing the result over the official Instagram was deliberately not done in validation: the patched APK carries the patcher's built-in signature, so the official app must be uninstalled first (signature mismatch).
-- **Ghost effects across accounts are NOT TESTED.** Seen hiding is inconclusive (the observer app showed no seen update in either mode on the disappearing-mode thread), typing indicators cannot be observed across two accounts on one screen, and no observer story segment appeared.
-- **Not yet exercised on device:** the close-friends story ring, real-keyboard IME behavior in the menu, motion capture (animations are reduced-motion gated in code), the updater's full download/install path, and any legacy-framework runtime (unsupported by design in 1.0.0). The companion's Home status count (switches on) and the in-Instagram pill (hooks by evidence state) count different things by definition, so small differences between them are expected.
-- A transient empty DexKit lookup is persisted until an Instagram version change or a manual cache clear (Features → Root → Clear DexKit cache) forces a fresh lookup — a "not found" right after an update may need a cache clear before it needs a code change.
-
-If something breaks right after an Instagram update, check the [Telegram group](https://t.me/Eclipse2discussion) first.
+---
 
 ## Installation
 
@@ -119,11 +80,62 @@ Needs a framework with libxposed API 102: [Vector](https://github.com/JingMatrix
 
 Open the companion app → **Help → About → Check for updates** (it also checks automatically, at most once every 6 hours). You see the version, release notes and progress before anything downloads. Before Android's install prompt, the app verifies the download's SHA-256 against the published checksum, that it is Eclipse 2, newer than yours, and signed with the same key — anything failing is deleted. Nothing installs without your tap; **Later** snoozes for 3 days. The [Releases page](https://github.com/somilkhan/Eclipse-2/releases/latest) button is always there as a manual fallback.
 
+---
+
 ## Using it
 
 - **Menu:** long-press the Explore (search) tab. Search at the top jumps straight to a setting; sections show how many of their switches are on, and Back steps back one page at a time.
 - **Chat tools:** open any chat and tap the Eclipse 2 button next to the back arrow (export, jump to first message, and more).
 - **Story tools:** open a story and tap its ⋯ menu for Story Info, links, mentions and results.
+
+---
+
+## Features
+
+Everything is a switch in the in-Instagram menu (and most are in the companion app too). Full per-feature list: [feature registry](docs/features/REGISTRY_REPORT.md).
+
+- **Ghost Mode** — hide DM seen / typing / story views / live presence, screenshot bypass, view-once unlock, last-seen spoof, airplane mode, ghost icon
+- **Messages** — chat export, jump to first message, unsent-message log, edit history, voice downloads, keep disappearing messages, hide chats/notes/call buttons, per-chat read receipts
+- **Stories** — story info (times, music, location, poll results, mentions), copy story links, viewer search, whole-highlight download, custom ring size and ring color (including the home tray), hide tray items
+- **Reels** — force quality, playback speed, slow-motion hold, seek bar, auto-scroll, scrolling lock, disable repost, resume position
+- **Downloads & media** — posts, reels, stories, profile pictures, whole profiles, audio-only, media info, copy image/link, share-to-download, story cache, max upload quality, per-account download folders
+- **Feed** — following-only feed, hide suggestions (with a safety valve), hide liked/Threads promos, exact dates, full captions, photo zoom, disable autoplay, hide post buttons
+- **Profiles & social** — confirm follow/unfollow/like, comment search and export, copy comments/captions, GIF/image saving, followers export and history, profile spoofing + analyzer with watchlist, lock Saved collections
+- **Navigation & privacy** — hide/reorder tabs, startup tab, app and DM locks, block ads and tracking, strip tracking links, remove Meta AI, location spoofing, device spoofing
+- **Appearance** — eight themes (light and dark) or your own colors, custom font and emoji, themed menus
+- **Focus** — turn off Stories/Feed/Reels/Explore/Comments, Extreme mode, timed Focus Lock
+- **Tools** — developer options panel, backup/restore, crash reports, auto cache clear, unlimited accounts, external downloader
+- **Companion app** — home status, feature search, built-in updater (checksum + signature verified), live logs, in-app non-root patcher, 18 languages
+
+How it survives Instagram updates: Eclipse 2 uses [DexKit](https://github.com/LuckyPray/DexKit) to find what it needs at runtime instead of relying on class names that change every build, so most features keep working after an Instagram update without a new module release.
+
+---
+
+## Compatibility
+
+| | |
+|---|---|
+| **Instagram** | `457.0.0.55.73` (stable) — device-tested 2026-12-13 · `458.0.0.0.67` (alpha) — checked offline only. Get a checked build on [APKMirror](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-457-0-0-55-73-release/) rather than the Play Store build. Full history: [COMPATIBILITY_MATRIX.md](docs/COMPATIBILITY_MATRIX.md) |
+| **Android** | 9 and newer |
+| **Framework** | libxposed API 102 only: [Vector](https://github.com/JingMatrix/Vector/releases/latest) 2.2+, official LSPosed 2.1+, or [LSPatch](https://github.com/JingMatrix/LSPatch/releases/latest) 1.0+. On an older (legacy) framework, 1.0.0 logs one unsupported message and installs nothing — updating the framework is the fix |
+| **Tests** | 740 authored unit tests (733 runnable locally; final ARM run: 620 passed, 0 ordinary failures, 111 blocked by the Robolectric native helper on ARM, 2 skipped — a full-pass claim needs an x86_64/CI machine) |
+
+"Checked offline" means every hook lookup was run against that exact APK with the [hook checker](tools/hook-verify/README.md); it does not mean the feature was used on a phone. The in-Instagram menu shows a Runtime / Installed / Pending / Failed pill — tap it to see which hooks could not attach.
+
+### Known issues in 1.0.0
+
+Honest list — the items below are **not** claimed as working:
+
+- **Jump to first message** works on the tested thread (Compose list, landing proof in the log). One scrolled-start shape could not be reproduced for re-proof, and normal-mode threads were not available on the test account — those shapes are NOT TESTED.
+- **Hide suggestions** needs a positive marker match, with a safety valve that passes items through again after 8 consecutive hides, so the feed can never end up empty from this switch. The marker-absent pass-through path was not observed on device (NOT TESTED).
+- **In-app patcher install step is not device-tested.** Patching a clean Instagram APK inside the app completes and passes verification on device, but installing the result over the official Instagram was deliberately not done in validation: the patched APK carries the patcher's built-in signature, so the official app must be uninstalled first (signature mismatch).
+- **Ghost effects across accounts are NOT TESTED.** Seen hiding is inconclusive (the observer app showed no seen update in either mode on the disappearing-mode thread), typing indicators cannot be observed across two accounts on one screen, and no observer story segment appeared.
+- **Not yet exercised on device:** the close-friends story ring, real-keyboard IME behavior in the menu, motion capture (animations are reduced-motion gated in code), the updater's full download/install path, and any legacy-framework runtime (unsupported by design in 1.0.0). The companion's Home status count (switches on) and the in-Instagram pill (hooks by evidence state) count different things by definition, so small differences between them are expected.
+- A transient empty DexKit lookup is persisted until an Instagram version change or a manual cache clear (Features → Root → Clear DexKit cache) forces a fresh lookup — a "not found" right after an update may need a cache clear before it needs a code change.
+
+If something breaks right after an Instagram update, check the [Telegram group](https://t.me/Eclipse2discussion) first.
+
+---
 
 ## FAQ
 
@@ -147,6 +159,8 @@ Install a checked build from APKMirror instead (links under [Compatibility](#com
 
 **Still stuck?** Ask in the [Telegram group](https://t.me/Eclipse2discussion).
 
+---
+
 ## Building from source
 
 Needs **JDK 21** and the Android SDK (the bundled patcher jar is Java 21 bytecode).
@@ -160,11 +174,15 @@ python3 tools/menu/gen_menu_index.py --check           # in-Instagram menu searc
 
 CI runs all of these on every pull request, then scans the APK for legacy Xposed references and checks 16 KB native-library alignment. Hook-maintenance rules (one-line own-try installs, bridge choice, hot-path discipline) are in [CONTRIBUTING.md](CONTRIBUTING.md); per-hook verification is `tools/hook-verify/run.sh` plus a cooled device pass for behaviour claims. Gesture behaviour has no `GestureHooks` class — see [docs/GESTURE_HOOKS_MAPPING.md](docs/GESTURE_HOOKS_MAPPING.md).
 
+---
+
 ## Credits
 
 Created by [ReSo7200](https://github.com/ReSo7200), who built InstaEclipse and led it through 0.8.x. Maintained by [somilkhan](https://github.com/somilkhan). Thank you to everyone who has pitched in — [contributors](https://github.com/somilkhan/Eclipse-2/graphs/contributors), translators, and the community on Telegram.
 
 Built with [libxposed API](https://github.com/libxposed/api) · [Vector](https://github.com/JingMatrix/Vector) · [LSPatch](https://github.com/JingMatrix/LSPatch) · [DexKit](https://github.com/LuckyPray/DexKit)
+
+---
 
 ## License
 
