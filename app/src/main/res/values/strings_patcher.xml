@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="patcher_title">Patch Instagram (no root)</string>
+    <string name="patcher_intro">No root needed: Eclipse 2 is baked into a copy of Instagram right here, so the patched app works on its own. Pick a single Instagram apk (not a split bundle), leave the folder alone or choose one, then tap Patch.</string>
+    <string name="patcher_source_label">Instagram apk</string>
+    <string name="patcher_source_none">No apk picked yet</string>
+    <string name="patcher_source_picked">Picked: %1$s</string>
+    <string name="patcher_pick_source">Pick Instagram apk</string>
+    <string name="patcher_output_label">Save patched apk to</string>
+    <string name="patcher_output_default">App storage (install from here)</string>
+    <string name="patcher_output_picked">Folder: %1$s</string>
+    <string name="patcher_pick_output">Choose folder</string>
+    <string name="patcher_signing_note">The patched apk is signed with the patcher\'s built-in key, not Meta\'s. That is how non-root patching works: Android will ask you to remove the official app first, and later official updates will not install over the patched one until it is removed. Your settings carry over after you approve the patched app below.</string>
+    <string name="patcher_patch">Patch</string>
+    <string name="patcher_cancel">Cancel</string>
+    <string name="patcher_install">Install patched Instagram</string>
+    <string name="patcher_trust">Approve patched app for settings sync</string>
+    <string name="patcher_trust_done">Approved for settings sync</string>
+    <string name="patcher_trust_failed">Could not approve this app yet. Install the patched app first, then try again.</string>
+    <string name="patcher_status_copying">Copying the apk…</string>
+    <string name="patcher_status_patching">Patching…</string>
+    <string name="patcher_status_verifying">Checking the patched apk…</string>
+    <string name="patcher_status_ready">Patched and checked: Instagram %1$s. Tap Install to continue.</string>
+    <string name="patcher_status_ready_hint">A patched apk from earlier is ready. Tap Install, or patch again.</string>
+    <string name="patcher_status_cancelled">Patching cancelled. Nothing was installed.</string>
+    <string name="patcher_status_cancelling">Cancelling…</string>
+    <string name="patcher_status_failed">Patching failed. Pick a clean, single Instagram apk and try again.</string>
+    <string name="patcher_status_module_missing">Eclipse 2 could not find its own apk to embed. Reinstall Eclipse 2 and try again.</string>
+    <string name="patcher_stage_reading">Reading Instagram…</string>
+    <string name="patcher_stage_signing">Signing the patched apk…</string>
+    <string name="patcher_stage_rewriting">Rewriting the app manifest…</string>
+    <string name="patcher_stage_injecting">Adding the loader…</string>
+    <string name="patcher_stage_embedding">Embedding Eclipse 2…</string>
+    <string name="patcher_stage_writing">Writing the patched apk…</string>
+    <string name="patcher_stage_packing">Packing split…</string>
+    <string name="patcher_stage_done">Finishing…</string>
+    <string name="patcher_err_not_apk">That is not an apk file. Pick the single Instagram apk.</string>
+    <string name="patcher_err_split">That file is a split bundle. Download the single apk (not .apkm or .xapk) and pick that instead.</string>
+    <string name="patcher_err_package">This apk is not a supported Instagram package, so it cannot be patched here.</string>
+    <string name="patcher_err_unreadable">This apk could not be read. Pick a clean Instagram apk and try again.</string>
+    <string name="patcher_err_no_output">No patched apk yet. Run Patch first.</string>
+    <string name="patcher_err_install_failed">Could not open the installer for the patched apk.</string>
+    <string name="patcher_status_verify_failed">The patched apk did not pass its check, so it was not offered for install.</string>
+</resources>

@@ -122,6 +122,23 @@
                 android:resource="@xml/update_paths" />
         </provider>
 
+        <!-- Non-root patcher: patched APKs are shared with the system installer only,
+             through this non-exported FileProvider (cache/patcher/ only). -->
+        <activity
+            android:name=".utils.patcher.PatcherActivity"
+            android:exported="false"
+            android:label="@string/patcher_title"
+            android:theme="@style/Theme.InstaEclipse" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.patched"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/patcher_paths" />
+        </provider>
+
         <activity android:name=".mods.media.VideoFramePickerActivity" android:exported="false" android:theme="@style/Theme.InstaEclipse" />
         <!-- Profile spoofer: picks your spoofed profile picture for Instagram's in-app menu. -->
         <activity

@@ -45,7 +45,6 @@ public class HelpFragment extends Fragment {
     private View aboutBlobView;
 
     private static final String LSPOSED_URL = "https://github.com/JingMatrix/LSPosed/releases/latest";
-    private static final String LSPATCH_URL = "https://github.com/JingMatrix/LSPatch/releases/latest";
     private static final String LSPATCH_GUIDE_URL = "https://t.me/Eclipse2discussion";
 
     // Appearance is its own page; returning with a change re-themes MainActivity.
@@ -61,7 +60,7 @@ public class HelpFragment extends Fragment {
     private static final int[] FAQ_STRINGS = {
             R.string.faq_1, R.string.faq_2, R.string.faq_3,
             R.string.faq_4, R.string.faq_5, R.string.faq_6,
-            R.string.faq_7, R.string.faq_8, R.string.faq_9
+            R.string.faq_7, R.string.faq_8, R.string.faq_9, R.string.faq_10
     };
 
     private static final String STATE_FAQ_EXPANDED = "faq_expanded";
@@ -105,9 +104,11 @@ public class HelpFragment extends Fragment {
                                 ? R.string.appearance_style_material
                                 : R.string.appearance_style_glass));
 
-        // Troubleshooting: JingMatrix's LSPosed (rooted) / LSPatch (not rooted) + the LSPatch guide.
+        // Troubleshooting: JingMatrix's LSPosed (rooted) / the in-app non-root patcher.
         view.findViewById(R.id.lsposed_row).setOnClickListener(v -> openUrl(LSPOSED_URL));
-        view.findViewById(R.id.lspatch_row).setOnClickListener(v -> openUrl(LSPATCH_URL));
+        view.findViewById(R.id.lspatch_row).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(),
+                        io.github.somilkhan.instaeclipse2.utils.patcher.PatcherActivity.class)));
         view.findViewById(R.id.lspatch_guide_button).setOnClickListener(v -> openUrl(LSPATCH_GUIDE_URL));
 
         // Community buttons keep their text; only the icon becomes a blob badge.

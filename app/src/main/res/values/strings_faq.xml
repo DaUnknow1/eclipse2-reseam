@@ -3,4 +3,5 @@
     <string name="faq_7"><b>7. Text not showing?</b>\n- Disable HMA (HideMyApplist) for Instagram. Eclipse 2 reads its text from its own app, and HMA hides it.</string>
     <string name="faq_8"><b>8. Some features still won\'t work even when enabled?</b>\n- Instagram\'s own config can block them. Use Developer Options → Restore Default Config.</string>
     <string name="faq_9"><b>9. Still stuck?</b>\n- Ask in the Telegram group (https://t.me/Eclipse2discussion).</string>
+    <string name="faq_10"><b>10. No root? Patch Instagram right here</b>\n- Open Help → LSPatch row above (or Features → Patch). Pick a single Instagram apk, tap Patch, install the patched app, approve it for settings sync, then long-press the Instagram icon/menu to open Eclipse 2. The patched app is signed with the patcher\'s built-in key, so remove the official app first if Android asks.</string>
 </resources>

@@ -144,6 +144,12 @@ dependencies {
     // Liquid Glass (MIT, View system): lens refraction tab bar, scroll-edge blur, glass buttons (API 33+).
     implementation libs.liquidglass
 
+    // Non-root patcher (GPLv3, same license as this project): official LSPatch v1.2-487
+    // release jar with gson classes stripped (already provided by libs.gson above), so
+    // the embedded loader/keystore assets ride along as classpath resources. No Maven or
+    // JitPack module exists for the patch library; see docs/PATCHER_DESIGN.md.
+    implementation files('libs/lspatch-v1.2-487-patcher.jar')
+
     // External library for shared preferences
     implementation libs.fileprefs
     // Testing dependencies

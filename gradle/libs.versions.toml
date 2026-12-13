@@ -16,6 +16,11 @@ liquidglass = "v2.0.11"
 activity = "1.8.0"
 constraintlayout = "2.2.0"
 osmdroid = "6.1.20"
+# LSPatch patcher v1.2 (JingMatrix/LSPatch, GPLv3): no Maven/JitPack module is published
+# for the patch library, so the official GitHub release fat jar is vendored as a file
+# dependency (app/libs/lspatch-v1.2-487-patcher.jar, gson classes stripped to avoid
+# duplicating the gson dependency above). Provenance + hashes: docs/PATCHER_DESIGN.md.
+lspatch = "v1.2-487"
 
 [libraries]
 osmdroid = { module = "org.osmdroid:osmdroid-android", version.ref = "osmdroid" }
