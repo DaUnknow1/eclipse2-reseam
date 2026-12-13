@@ -66,15 +66,17 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * parent, and the messages are that ComposeView's LazyColumn. When the shell binds no row
  * at all, the pager therefore reaches the Compose lazy list state behind that ComposeView
  * (keyed tag first, then a bounded field-graph search) and drives it to the old-end item
- * (last item on a reversed layout, item 0 otherwise) whenever that item is not already
- * proven landed, judging progress by the visible item keys changing. The counted
+ * (last item on a reversed layout, item 0 otherwise) on every measured tick, judging
+ * progress by the visible item keys changing. The counted
  * (adapter) path above is unchanged and always wins when rows are counted. Compose
- * landing proof is movement-based: a scroll-to-item must have completed (or
- * suspended) this run and the bound top item's identity must have changed from
- * the initial capture, the new top sitting at the top of the visible range at
- * the oldest row/stamp seen this run. A host row number (window-relative on
- * IG 457: a loaded window's top row reads row 0 at either end) or a
- * first-visible index on its own never proves landing.
+ * landing proof is judged at finish only and is movement-based (see
+ * [composeLandingProof]): a scroll-to-item must have completed (or suspended) this
+ * run, the bound top item's identity must have changed from the initial capture in
+ * a snapshot taken after such a call, its host row must have moved toward the old
+ * end from the initial row, and it must sit at the top of the visible range; when
+ * a bound stamp is readable it must also be the oldest bound stamp seen. A host
+ * row number (window-relative on IG 457: a loaded window's top row reads row 0 at
+ * either end) or a first-visible index on its own never proves landing.
  */
 public class JumpToFirstMessageHook {
 
@@ -260,7 +262,9 @@ public class JumpToFirstMessageHook {
         private String lastComposeFirstKey;
         /** Oldest bound-view stamp seen this run (0 = none read yet); landing compares to it. */
         private long oldestBoundStampSeen;
-        /** Host row number of the first Compose top item seen, and the smallest seen since. */
+        /** Host row number of the first Compose top item seen, and the smallest seen since.
+         *  The smallest-seen row is diagnostics and the already-at-top check only, never
+         *  a landing-proof leg (on a reversed list it latches at the starting row). */
         private int initialComposeRow = -1;
         private int oldestComposeRowSeen = -1;
         /** Initial bound-top capture on the first Compose tick: full key identity,
@@ -277,6 +281,9 @@ public class JumpToFirstMessageHook {
          *  bound top item's identity changed in a snapshot taken after such a call. */
         private boolean composeScrollInvoked;
         private boolean composeBoundChangedAfterScroll;
+        /** The bound top row moved toward the old end from [initialComposeRow] in a
+         *  snapshot taken after such a call (up on a reversed layout, down otherwise). */
+        private boolean composeBoundRowProgressedAfterScroll;
         /** Count-free layout scroll-to-position succeeded at least once this run. */
         private boolean countFreeScrollInvoked;
         /** Last tick's reversed/target/bound-stamp reading, for terminal lines without a snapshot. */
@@ -313,6 +320,8 @@ public class JumpToFirstMessageHook {
                         + " initialRow=" + initialComposeRow
                         + " boundRow=" + parseRowFromKey(lastComposeFirstKey)
                         + " scrollInvoked=" + (composeScrollInvoked || countFreeScrollInvoked)
+                        + " boundChangedAfterScroll=" + composeBoundChangedAfterScroll
+                        + " boundRowProgressedAfterScroll=" + composeBoundRowProgressedAfterScroll
                         + " " + describeSearch());
                 if (hasList && list != null) {
                     Snapshot timedOut = acquireSnapshot();
@@ -496,16 +505,17 @@ public class JumpToFirstMessageHook {
         /**
          * One Compose-list tick: the fading-edge RecyclerView binds no row because the
          * messages are the sibling ComposeView's LazyColumn, so the lazy list state is
-         * driven to its old-end item whenever landing is not already proven. The old-end
+         * driven to its old-end item on every measured tick. The old-end
          * item is the last index on a reversed layout and index 0 otherwise (see
          * [targetIndexFor]); with no total known, a reversed tick drives to the farthest
          * visible index it has, stepping toward the end as older pages load. Progress is
          * judged by the visible item keys changing (an older page changes the top item's
-         * key). Landing proof is movement-based (see [composeLandingProof]): this run
-         * must have invoked scroll-to-item and the bound top item must have changed
-         * from the initial capture, so a run that never travels can never prove
-         * landing. Instagram's own older-page loading keys off that same scroll
-         * position, so no synthetic input is needed.
+         * key). Landing proof is movement-based and judged at finish only (see
+         * [composeLandingProof]), never as a per-tick drive gate: the four proof
+         * signals can all hold mid-drive as soon as the first older page lands, while
+         * stepping to the farthest visible index must continue until the stall check
+         * has seen no newer page for a while. Instagram's own older-page loading keys
+         * off that same scroll position, so no synthetic input is needed.
          */
         private void composeTick(Snapshot snap) {
             int target = targetIndexFor(snap);
@@ -519,9 +529,12 @@ public class JumpToFirstMessageHook {
             }
             captureInitialCompose(snap, target, boundRow);
             // Movement is only credited to a scroll invoked on an earlier tick:
-            // this tick's own drive call happens below, after the proof check.
+            // this tick's own drive call happens below, after these latches.
             if (composeScrollInvoked && boundIdentityChanged(snap)) {
                 composeBoundChangedAfterScroll = true;
+            }
+            if (composeScrollInvoked && boundRowProgressedTowardOldEnd(snap)) {
+                composeBoundRowProgressedAfterScroll = true;
             }
             if (!composeAnnounced) {
                 composeAnnounced = true;
@@ -541,10 +554,9 @@ public class JumpToFirstMessageHook {
                         + " scrollInvoked=" + composeScrollInvoked
                         + " boundView=none (" + describeSearch() + ")");
             }
-            boolean landed = composeLandingProof(snap);
-            if (!landed && !composeScrollDisabled && snap.composeMeasured) {
+            if (!composeScrollDisabled && snap.composeMeasured) {
                 driveComposeToFirst(snap, target);
-            } else if (!landed && !composeScrollDisabled && tickNo % LIST_LOG_TICKS == 0) {
+            } else if (!composeScrollDisabled && tickNo % LIST_LOG_TICKS == 0) {
                 ModuleLog.line("(IE|JumpFirst) compose scroll skipped: state not measured yet"
                         + " firstVisible=" + snap.composeFirstVisible
                         + " visible=" + snap.composeVisibleCount
@@ -572,7 +584,8 @@ public class JumpToFirstMessageHook {
                         + " boundRow=" + boundRow + " oldestRowSeen=" + oldestComposeRowSeen
                         + " initialRow=" + initialComposeRow
                         + " scrollInvoked=" + composeScrollInvoked
-                        + " boundChangedAfterScroll=" + composeBoundChangedAfterScroll);
+                        + " boundChangedAfterScroll=" + composeBoundChangedAfterScroll
+                        + " boundRowProgressedAfterScroll=" + composeBoundRowProgressedAfterScroll);
                 stalls = 0;
                 waits = 0;
                 taps = 0;
@@ -595,6 +608,7 @@ public class JumpToFirstMessageHook {
                         + " initialKey=" + initialComposeKey
                         + " scrollInvoked=" + composeScrollInvoked
                         + " boundChangedAfterScroll=" + composeBoundChangedAfterScroll
+                        + " boundRowProgressedAfterScroll=" + composeBoundRowProgressedAfterScroll
                         + " scrollMethod=" + composeScrollMethod
                         + " scrollDisabled=" + composeScrollDisabled
                         + " scrollSuspended=" + composeScrollSuspended
@@ -730,6 +744,8 @@ public class JumpToFirstMessageHook {
                     + " initialRow=" + initialComposeRow
                     + " boundRow=" + parseRowFromKey(lastComposeFirstKey)
                     + " scrollInvoked=" + (composeScrollInvoked || countFreeScrollInvoked)
+                    + " boundChangedAfterScroll=" + composeBoundChangedAfterScroll
+                    + " boundRowProgressedAfterScroll=" + composeBoundRowProgressedAfterScroll
                     + ", " + describeSearch() + ")");
             if (onDone != null) onDone.run();
         }
@@ -757,6 +773,8 @@ public class JumpToFirstMessageHook {
                         + " initialRow=" + initialComposeRow
                         + " boundRow=" + snap.composeBoundRow
                         + " scrollInvoked=" + (composeScrollInvoked || countFreeScrollInvoked)
+                        + " boundChangedAfterScroll=" + composeBoundChangedAfterScroll
+                        + " boundRowProgressedAfterScroll=" + composeBoundRowProgressedAfterScroll
                         + " oldestStamp=" + snap.oldestStamp);
             } else if (snap.composeState != null) {
                 int boundRow = parseRowFromKey(snap.composeFirstKey);
@@ -765,6 +783,9 @@ public class JumpToFirstMessageHook {
                 captureInitialCompose(snap, target, boundRow);
                 if (composeScrollInvoked && boundIdentityChanged(snap)) {
                     composeBoundChangedAfterScroll = true;
+                }
+                if (composeScrollInvoked && boundRowProgressedTowardOldEnd(snap)) {
+                    composeBoundRowProgressedAfterScroll = true;
                 }
                 if (composeLandingProof(snap)) {
                     landing = "proof";
@@ -785,6 +806,7 @@ public class JumpToFirstMessageHook {
                             + " initialFirstVisible=" + initialComposeFirstVisible
                             + " scrollInvoked=" + composeScrollInvoked
                             + " boundChangedAfterScroll=" + composeBoundChangedAfterScroll
+                            + " boundRowProgressedAfterScroll=" + composeBoundRowProgressedAfterScroll
                             + " scrollMethod=" + composeScrollMethod);
                 } else if (composeAlreadyAtTop(snap)) {
                     landing = "alreadyTopNoTravel";
@@ -806,6 +828,7 @@ public class JumpToFirstMessageHook {
                             + " initialFirstVisible=" + initialComposeFirstVisible
                             + " scrollInvoked=" + composeScrollInvoked
                             + " boundChangedAfterScroll=" + composeBoundChangedAfterScroll
+                            + " boundRowProgressedAfterScroll=" + composeBoundRowProgressedAfterScroll
                             + " scrollMethod=" + composeScrollMethod
                             + " (not a landing proof)");
                 } else {
@@ -826,6 +849,7 @@ public class JumpToFirstMessageHook {
                             + " initialFirstVisible=" + initialComposeFirstVisible
                             + " scrollInvoked=" + composeScrollInvoked
                             + " boundChangedAfterScroll=" + composeBoundChangedAfterScroll
+                            + " boundRowProgressedAfterScroll=" + composeBoundRowProgressedAfterScroll
                             + " source=" + snap.composeSource + " (no landing proof)");
                 }
             } else if (snap.countFree) {
@@ -880,6 +904,7 @@ public class JumpToFirstMessageHook {
                     + " initialFirstVisible=" + initialComposeFirstVisible
                     + " scrollInvoked=" + (composeScrollInvoked || countFreeScrollInvoked)
                     + " boundChangedAfterScroll=" + composeBoundChangedAfterScroll
+                    + " boundRowProgressedAfterScroll=" + composeBoundRowProgressedAfterScroll
                     + " composeFirstVisible=" + snap.composeFirstVisible
                     + " composeSource=" + snap.composeSource
                     + " " + describeSearch());
@@ -963,21 +988,49 @@ public class JumpToFirstMessageHook {
         }
 
         /**
-         * Compose landing proof, movement-based. All of these must hold:
-         * the bound top item is at the oldest row seen this run (and, when a bound
-         * stamp is readable, carries the oldest bound stamp seen this run);
+         * Whether this snapshot's bound top row has moved toward the old end from
+         * the initial capture: up on a reversed layout (the oldest rows carry the
+         * highest row numbers there), down on a normal one. Unreadable rows, or a
+         * layout direction that cannot be read, never count as progress.
+         */
+        private boolean boundRowProgressedTowardOldEnd(Snapshot snap) {
+            int row = parseRowFromKey(snap.composeFirstKey);
+            if (row < 0 || initialComposeRow < 0) return false;
+            boolean known = snap.reversedKnown;
+            boolean reversed = snap.reversed;
+            if (!known) {
+                ReverseInfo info = reverseInfoOf(layoutManagerOf(list));
+                known = info.known;
+                reversed = info.reversed;
+            }
+            if (!known) return false;
+            return reversed ? row > initialComposeRow : row < initialComposeRow;
+        }
+
+        /**
+         * Compose landing proof, judged at finish only. All four legs must hold:
          * a scroll-to-item was invoked this run (completed sync or suspended);
-         * the bound top item's identity changed from the initial capture after
-         * such an invocation; and that item is the top of the visible range.
-         * No row number and no first-visible index proves landing on its own:
-         * host row numbers are window-relative on IG 457, so the top row of a
-         * newest-end window reads the same as the top row of an oldest-end one.
+         * the bound top item's identity changed from the initial capture in a
+         * snapshot taken after such an invocation, and the top item in this
+         * snapshot is still that changed item; its host row moved toward the old
+         * end from the initial row (see [boundRowProgressedTowardOldEnd]); and
+         * that item is the top of the visible range. When a bound stamp is
+         * readable on both sides it must additionally be the oldest bound stamp
+         * seen this run; an unreadable stamp (0) never blocks proof. The
+         * smallest row seen this run is deliberately not a leg: on a reversed
+         * list rows grow toward the oldest end, so the minimum latches at the
+         * starting newest-end row and can never equal a landed row. The first
+         * item's pixel offset is not a leg either: on device it read 0 at the
+         * newest end and hundreds of pixels at the landed oldest end, so it
+         * cannot separate the two ends. No row number and no first-visible
+         * index proves landing on its own.
          */
         private boolean composeLandingProof(Snapshot snap) {
-            int row = parseRowFromKey(snap.composeFirstKey);
-            if (row < 0 || oldestComposeRowSeen < 0 || row != oldestComposeRowSeen) return false;
             if (!composeScrollInvoked) return false;
-            if (!composeBoundChangedAfterScroll && !boundIdentityChanged(snap)) return false;
+            if (!initialCaptured || !composeBoundChangedAfterScroll
+                    || !boundIdentityChanged(snap)) return false;
+            if (!composeBoundRowProgressedAfterScroll
+                    || !boundRowProgressedTowardOldEnd(snap)) return false;
             if (snap.composeVisibleCount <= 0 || snap.composeMinIndex < 0
                     || snap.composeFirstVisible != snap.composeMinIndex) return false;
             long stamp = boundStampOfSnapshot(snap);
