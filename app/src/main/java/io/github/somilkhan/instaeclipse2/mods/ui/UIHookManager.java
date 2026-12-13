@@ -42,6 +42,9 @@ public class UIHookManager {
 
     @SuppressLint("StaticFieldLeak")
     private static Activity currentActivity;
+    /** Set once installLifecycleHooks has run (attach-time early call, then the sweep's
+     *  mainActivity call is a no-op for this half). */
+    private static volatile boolean lifecycleInstalled;
     public static Activity getCurrentActivity() {
         return currentActivity;
     }
@@ -171,7 +174,8 @@ public class UIHookManager {
 
     }
 
-    /** Installs every main-activity hook, including the DexKit-resolved bottom sheet. */
+    /** Sweep-time entry: the lifecycle half is normally already installed from
+     *  Application.attach (guarded no-op here); the DexKit bottom-sheet half runs now. */
     public void mainActivity(ClassLoader classLoader) {
         installLifecycleHooks(classLoader);
         installBottomSheetHook(Module.dexKitBridge);
@@ -183,6 +187,11 @@ public class UIHookManager {
      * instead of after the background DexKit discovery sweep (minutes on a cold cache).
      */
     public void installLifecycleHooks(ClassLoader classLoader) {
+        if (lifecycleInstalled) return;
+        synchronized (UIHookManager.class) {
+            if (lifecycleInstalled) return;
+            lifecycleInstalled = true;
+        }
         // Hook onCreate / onResume of Instagram Main.
         // IG 448+ no longer declares these overrides on InstagramMainActivity (they live in the
         // shared base com.instagram.base.activity.IgFragmentActivity, and the activity only has
@@ -227,8 +236,9 @@ public class UIHookManager {
             ModuleLog.line("(InstaEclipse): ❌ main onDestroy hook failed: " + t);
         }
 
-        // Hook getBottomSheetNavigator - Instagram Main
-        BottomSheetHookUtil.hookBottomSheetNavigator(Module.dexKitBridge);
+        // The getBottomSheetNavigator DexKit lookup stays out of this early path: a cold
+        // query here would scan the dex on the attach thread. installBottomSheetHook runs
+        // it from the background sweep (see mainActivity).
 
 
         // Hook View.performLongClick — inbox long-press override.

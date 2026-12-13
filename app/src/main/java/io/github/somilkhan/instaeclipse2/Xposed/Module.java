@@ -367,6 +367,18 @@ public class Module {
                     } catch (Throwable e) {
                         ModuleLog.line("(DexKitCache) ❌ init failed: " + e.getMessage());
                     }
+
+                    // Settings entry (long-press the search pill) lives on the main activity's
+                    // onCreate/onResume. Install those reflection-only hooks NOW: the background
+                    // DexKit sweep can take minutes on a cold cache, and until it reached the
+                    // sweep the entry would not exist at all. Only the DexKit bottom-sheet half
+                    // waits for the sweep (UIHookManager.mainActivity); the lifecycle half is
+                    // guarded inside UIHookManager, so the sweep call later is a no-op.
+                    try {
+                        if (!skip("instagramUI")) new UIHookManager().installLifecycleHooks(lpparam.classLoader);
+                    } catch (Throwable th) {
+                        ModuleLog.line("(InstaEclipse | InstagramUI early): ❌ Failed to hook: " + th);
+                    }
                 }
 
                 @Override
@@ -1243,6 +1255,7 @@ public class Module {
                     io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
                     if ("airplaneMode".equals(key)) io.github.somilkhan.instaeclipse2.mods.extras.AirplaneModeHook.apply();
                     FeatureManager.refreshFeatureStatus();
+                    IgThemeHook.ensureInstalled();
                     IgThemeEngine.invalidate();
                     IgThemeHook.refreshCurrentActivity();
 
@@ -1258,6 +1271,7 @@ public class Module {
 
                     SettingsManager.loadAllFlags(ctx);
                     io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
+                    IgThemeHook.ensureInstalled();
                     IgThemeEngine.invalidate();
                     IgThemeHook.refreshCurrentActivity();
 
@@ -1274,6 +1288,7 @@ public class Module {
                     SettingsManager.loadAllFlags(ctx);
                     io.github.somilkhan.instaeclipse2.mods.ui.ProfileMenuHook.refreshAllBars();
                     FeatureManager.refreshFeatureStatus();
+                    IgThemeHook.ensureInstalled();
                     IgThemeEngine.invalidate();
                     IgThemeHook.refreshCurrentActivity();
 
