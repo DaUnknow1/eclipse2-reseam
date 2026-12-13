@@ -4,16 +4,16 @@
 
 ## 1.0.0 (versionCode 27) — for Instagram 457.0.0.55.73
 
-First stable release. Built on the modern libxposed API 102 framework.
+First stable release, built on libxposed API 102.
 
 ### Highlights
 
-- **Modern Xposed framework:** migrated to libxposed API 102. Requires an LSPosed build with API 102 support.
-- **Redesigned Eclipse menu:** full-page layout, search, List/Grid view, section descriptions and counts, plus pinned Backup, About and Advanced actions.
-- **More control over Instagram:** new privacy, feed, profile, messaging and gesture options. All new switches are off by default.
-- **Companion app updater:** check releases from Help → About, read release notes before downloading, choose stable or pre-release updates, and track or cancel downloads. Downloads are checked for integrity, package, version and signing certificate before Android's install confirmation.
-- **Home shortcut:** a "No root?" card on Home opens the in-app patcher directly (Glass and Material homes).
-- **Community links:** quick access to the GitHub repository and Telegram group from Help.
+- **Xposed framework:** moved to libxposed API 102. You need an LSPosed build with API 102 support.
+- **Eclipse menu:** now full-page, with search, List/Grid view, section descriptions and counts, plus pinned Backup, About and Advanced actions.
+- **New options:** privacy, feed, profile, messaging and gesture switches. All new switches are off by default.
+- **Companion app updater:** you can check releases from Help → About, read release notes before downloading, choose stable or pre-release updates, and track or cancel downloads. The app checks integrity, package, version and signing certificate before Android asks you to confirm the install.
+- **Home shortcut:** a "No root?" card on Home opens the in-app patcher (Glass and Material homes).
+- **Community links:** GitHub repository and Telegram group links from Help.
 
 ### Compatibility
 
@@ -23,9 +23,9 @@ First stable release. Built on the modern libxposed API 102 framework.
 
 ### Good to know
 
-- **No-root patcher:** patching inside the app works end to end. Installing the patched build over the official Instagram needs the official app uninstalled first, because the patched build carries a different signature.
-- A few edge shapes (some thread types, some feed layouts) can behave differently across Instagram builds. If something looks broken, please report it — see below.
-- A feature showing "not found" right after an Instagram update usually clears with a DexKit cache clear (Features → Root → Clear DexKit cache).
+- **No-root patcher:** patching inside the app works. Installing the patched build over the official Instagram needs the official app uninstalled first, because the patched build carries a different signature.
+- A few edge shapes (some thread types, some feed layouts) can behave differently across Instagram builds. If something looks broken, please report it.
+- A feature showing "not found" right after an Instagram update usually goes away after you clear the DexKit cache (Features → Root → Clear DexKit cache).
 
 ### Report a problem
 
