@@ -300,6 +300,13 @@ public final class StoryTrayHook {
     // colours (the stops list holds floating point numbers). Node, brush, spec and colour
     // fields are all resolved by these shapes at install/first use, and every shape counts
     // must be a single hit, otherwise this layer stays inert with one log line.
+    //
+    // The draw passes the brush to the node's draw lambda, which draws each arc through
+    // the brush; on a shader-cache miss the brush base calls its Shader(long) create step,
+    // which reads the spec's colour list. That create step is hooked as a second entry to
+    // the same rewrite (see installComposeShaderHook), so a shader rebuilt for any reason
+    // is built from the rewritten spec. Every skip on either entry logs one first-hit
+    // diagnostic (compose ring node diag ...) instead of passing silently.
 
     private static final String NODE_CLASS = "com.instagram.compose.ui.gradientspinner.GradientSpinnerNode";
     /** Packed "unspecified" size the brush caches use between builds; resetting to it forces a rebuild. */
@@ -309,6 +316,9 @@ public final class StoryTrayHook {
     private static volatile boolean nodeAppliedLogged;
     private static volatile boolean nodeRestoreLogged;
     private static volatile boolean nodeShapeLogged;
+    /** One diagnostic line per skip reason per process, so a device retest shows why the node path was skipped instead of passing silently. */
+    private static final Set<String> nodeDiagSeen = Collections.synchronizedSet(new HashSet<String>());
+    private static volatile Class<?> nodeBrushClass;
     private static volatile Field nodeBrushField;
     private static volatile Field brushSpecField;
     private static volatile Field specColorsField;
@@ -373,6 +383,7 @@ public final class StoryTrayHook {
             }
             brushField.setAccessible(true);
             specField.setAccessible(true);
+            nodeBrushClass = brushField.getType();
             nodeBrushField = brushField;
             brushSpecField = specField;
             final Method drawMethod = draw;
@@ -389,6 +400,7 @@ public final class StoryTrayHook {
             FeatureStatusTracker.setHooked("StoryRingColor");
             ModuleLog.line(TAG + "compose ring node draw hook=1 ("
                     + nodeClass.getSimpleName() + "." + drawMethod.getName() + ")");
+            installComposeShaderHook(brushField.getType());
         } catch (Throwable t) {
             ModuleLog.line(TAG + "compose ring node: " + t);
         }
@@ -399,6 +411,31 @@ public final class StoryTrayHook {
             nodeFailureLogged = true;
             ModuleLog.line(TAG + "compose ring node skipped: " + t);
         }
+    }
+
+    /** First-hit diagnostic per skip reason: a device retest must show why the node path was passed over, not stay silent. */
+    private static void logNodeDiag(String reason, String detail) {
+        if (nodeDiagSeen.add(reason)) {
+            ModuleLog.line(TAG + "compose ring node diag " + reason + " " + detail);
+        }
+    }
+
+    /** Shapes of a spec's list-typed fields, for {@code colors-field} diagnostics. */
+    private static String listShapesOf(Object spec) {
+        StringBuilder sb = new StringBuilder();
+        for (Field f : SafeReflect.fields(spec.getClass())) {
+            if (Modifier.isStatic(f.getModifiers()) || !List.class.isAssignableFrom(f.getType())) continue;
+            Object value;
+            try {
+                f.setAccessible(true);
+                value = f.get(spec);
+            } catch (Throwable t) {
+                value = null;
+            }
+            if (sb.length() > 0) sb.append(',');
+            sb.append(f.getName()).append('=').append(shapeOf(value));
+        }
+        return sb.toString();
     }
 
     private static boolean hasShaderField(Class<?> type) {
@@ -459,33 +496,140 @@ public final class StoryTrayHook {
     }
 
     /**
-     * Runs before every node draw: rewrites the spec's colour elements to the user's
-     * colours (keeping each element's low bits) and clears the brush's cached shader, so
-     * the draw that follows rebuilds its shader from the rewritten spec. Already-applied
-     * specs, Close Friends greens and specs already carrying the user colours are left
-     * alone; with no user colours, elements rewritten earlier are restored to their saved
-     * originals. Any failure leaves the draw untouched.
+     * Hooks the brush's shader-create method (the {@code Shader(long)} step the brush base
+     * runs on a cache miss, which reads the spec's colour list to build the gradient).
+     * This is the layer that actually consumes the spec on every rebuild, so rewriting
+     * colours there applies even when a shader was already cached before the draw hook
+     * above was installed. Resolved by shape on the brush class hierarchy (nearest
+     * declaring class); inert with one log line when no such method exists.
      */
-    private static void applyNodeColors(Object node) {
-        Field brushField = nodeBrushField;
+    private static void installComposeShaderHook(Class<?> brushClass) {
+        try {
+            Method create = null;
+            for (Class<?> c = brushClass; c != null && c != Object.class && create == null; c = c.getSuperclass()) {
+                for (Method m : SafeReflect.methods(c)) {
+                    if (Modifier.isStatic(m.getModifiers()) || m.isSynthetic()) continue;
+                    if (m.getReturnType() != android.graphics.Shader.class) continue;
+                    Class<?>[] p = m.getParameterTypes();
+                    if (p.length != 1 || p[0] != long.class) continue;
+                    create = m;
+                    break;
+                }
+            }
+            if (create == null) {
+                ModuleLog.line(TAG + "compose ring node shader hook=0 inert (no Shader(long) create method on brush hierarchy)");
+                return;
+            }
+            create.setAccessible(true);
+            XposedBridge.hookMethod(create, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                    try {
+                        applyBrushFromShaderHook(param.thisObject);
+                    } catch (Throwable t) {
+                        logNodeFailure(t);
+                    }
+                }
+            });
+            ModuleLog.line(TAG + "compose ring node shader hook=1 ("
+                    + create.getDeclaringClass().getSimpleName() + "." + create.getName() + ")");
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "compose ring node shader hook: " + t);
+        }
+    }
+
+    /** Shader-create entry: same spec rewriting as the draw hook, but no cache clearing — the create step itself is about to rebuild and store the shader. */
+    private static void applyBrushFromShaderHook(Object brush) {
+        logNodeDiag("shader-entry", "brush=" + (brush == null ? "null" : brush.getClass().getSimpleName()));
         Field specField = brushSpecField;
-        if (node == null || brushField == null || specField == null) return;
-        Object brush;
+        Class<?> brushClass = nodeBrushClass;
+        if (brush == null || specField == null || brushClass == null) {
+            logNodeDiag("shader-unresolved", "brush=" + (brush != null)
+                    + " specField=" + (specField != null) + " brushClass=" + (brushClass != null));
+            return;
+        }
+        if (brush.getClass() != brushClass) {
+            logNodeDiag("shader-other-brush", "brush=" + brush.getClass().getSimpleName()
+                    + " want=" + brushClass.getSimpleName());
+            return;
+        }
         Object spec;
         try {
-            brush = brushField.get(node);
-            if (brush == null) return;
             spec = specField.get(brush);
         } catch (Throwable t) {
             specColorsField = null;
             logNodeFailure(t);
             return;
         }
-        if (spec == null) return;
+        if (spec == null) {
+            logNodeDiag("shader-spec-null", "brush=" + brush.getClass().getSimpleName());
+            return;
+        }
+        applyBrushColors(brush, spec, false);
+    }
+
+    /**
+     * Runs before every node draw: rewrites the spec's colour elements to the user's
+     * colours (keeping each element's low bits) and clears the brush's cached shader, so
+     * the draw that follows rebuilds its shader from the rewritten spec. Already-applied
+     * specs, Close Friends greens and specs already carrying the user colours are left
+     * alone; with no user colours, elements rewritten earlier are restored to their saved
+     * originals. Any failure leaves the draw untouched. Every skip on this path logs one
+     * first-hit {@code compose ring node diag ...} line so a device retest shows the reason.
+     */
+    private static void applyNodeColors(Object node) {
+        logNodeDiag("avb-entry", "node=" + (node == null ? "null" : node.getClass().getSimpleName()));
+        Field brushField = nodeBrushField;
+        Field specField = brushSpecField;
+        if (node == null || brushField == null || specField == null) {
+            logNodeDiag("unresolved", "node=" + (node != null)
+                    + " brushField=" + (brushField != null) + " specField=" + (specField != null));
+            return;
+        }
+        Object brush;
+        Object spec;
+        try {
+            brush = brushField.get(node);
+        } catch (Throwable t) {
+            specColorsField = null;
+            logNodeFailure(t);
+            return;
+        }
+        if (brush == null) {
+            logNodeDiag("brush-null", "node=" + node.getClass().getSimpleName());
+            return;
+        }
+        try {
+            spec = specField.get(brush);
+        } catch (Throwable t) {
+            specColorsField = null;
+            logNodeFailure(t);
+            return;
+        }
+        if (spec == null) {
+            logNodeDiag("spec-null", "brush=" + brush.getClass().getSimpleName());
+            return;
+        }
+        logNodeDiag("entry", "brush=" + brush.getClass().getSimpleName()
+                + " spec=" + spec.getClass().getSimpleName());
+        applyBrushColors(brush, spec, true);
+    }
+
+    /**
+     * Rewrites one brush spec's colour elements in place (shared by the draw hook, which
+     * then clears the brush's shader caches, and the shader-create hook, which must not —
+     * the create step rebuilds the shader itself). Close Friends greens are judged on the
+     * saved effective originals, never on already-rewritten values.
+     */
+    private static void applyBrushColors(Object brush, Object spec, boolean invalidateCaches) {
         Field colorsField = specColorsField;
         if (colorsField == null) {
             colorsField = resolveSpecColorsField(spec);
-            if (colorsField == null) return;
+            if (colorsField == null) {
+                logNodeDiag("colors-field", "spec=" + spec.getClass().getSimpleName()
+                        + " lists=" + listShapesOf(spec));
+                return;
+            }
         }
         Object colorsValue;
         try {
@@ -495,10 +639,14 @@ public final class StoryTrayHook {
             logNodeFailure(t);
             return;
         }
-        if (!(colorsValue instanceof List<?> colors) || colors.isEmpty()) return;
+        if (!(colorsValue instanceof List<?> colors) || colors.isEmpty()) {
+            logNodeDiag("colors-value", "value=" + shapeOf(colorsValue));
+            return;
+        }
         int[] custom = customColors();
         if (custom == null) {
-            restoreNodeColors(brush, colors);
+            logNodeDiag("custom-null", "count=" + colors.size());
+            restoreNodeColors(brush, colors, invalidateCaches);
             return;
         }
         nodeRestoreLogged = false;
@@ -535,7 +683,14 @@ public final class StoryTrayHook {
             wanted[i] = (((long) spreadCustom[i]) << 32) | (original & 0xFFFF_FFFFL);
             if (current != wanted[i]) same = false;
         }
-        if (isCloseFriends(originalArgb) || same) return;
+        if (isCloseFriends(originalArgb)) {
+            logNodeDiag("close-friends", "count=" + count);
+            return;
+        }
+        if (same) {
+            logNodeDiag("already-custom", "count=" + count);
+            return;
+        }
         for (int i = 0; i < count; i++) {
             Object element = colors.get(i);
             if (!nodeOriginals.containsKey(element)) nodeOriginals.put(element, originals[i]);
@@ -546,15 +701,15 @@ public final class StoryTrayHook {
                 return;
             }
         }
-        invalidateBrushCaches(brush);
+        if (invalidateCaches) invalidateBrushCaches(brush);
         if (!nodeAppliedLogged) {
             nodeAppliedLogged = true;
             ModuleLog.line(TAG + "compose ring node colours applied count=" + count);
         }
     }
 
-    /** Puts elements rewritten by {@link #applyNodeColors} back to their saved originals. */
-    private static void restoreNodeColors(Object brush, List<?> colors) {
+    /** Puts elements rewritten by {@link #applyBrushColors} back to their saved originals. */
+    private static void restoreNodeColors(Object brush, List<?> colors, boolean invalidateCaches) {
         boolean restored = false;
         int count = 0;
         for (Object element : colors) {
@@ -571,7 +726,7 @@ public final class StoryTrayHook {
             }
         }
         if (restored) {
-            invalidateBrushCaches(brush);
+            if (invalidateCaches) invalidateBrushCaches(brush);
             if (!nodeRestoreLogged) {
                 nodeRestoreLogged = true;
                 ModuleLog.line(TAG + "compose ring node colours restored count=" + count);
