@@ -109,6 +109,9 @@ public final class CrashReporter {
         // locks (even the log's), and the companion may need a moment to start.
         Thread helper = new Thread(() -> {
             try {
+                // Blame first, while the process may still be alive to persist it: the
+                // startup guard strikes the in-flight segment (or the mods frame).
+                StartupGuard.onJavaCrash(error);
                 Context ctx = app != null ? app : AndroidAppHelper.currentApplication();
                 if (ctx == null) return;
                 String name = fileName(ctx, "java");
