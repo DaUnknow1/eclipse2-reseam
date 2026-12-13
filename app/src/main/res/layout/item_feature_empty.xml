@@ -5,15 +5,15 @@
     android:minHeight="180dp"
     android:orientation="vertical"
     android:gravity="center"
-    android:paddingStart="32dp"
-    android:paddingEnd="32dp"
-    android:paddingTop="24dp"
-    android:paddingBottom="24dp">
+    android:paddingStart="@dimen/space_32"
+    android:paddingEnd="@dimen/space_32"
+    android:paddingTop="@dimen/space_24"
+    android:paddingBottom="@dimen/space_24">
 
     <ImageView
         android:layout_width="72dp"
         android:layout_height="72dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginBottom="@dimen/space_12"
         android:contentDescription="@null"
         android:src="@drawable/sticker_search_empty" />
 
@@ -29,7 +29,7 @@
         android:id="@+id/empty_body"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="@dimen/space_8"
         android:gravity="center"
         android:textAppearance="?attr/textAppearanceBodySmall"
         android:textColor="?attr/colorOnSurfaceVariant" />

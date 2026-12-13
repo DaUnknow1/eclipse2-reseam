@@ -8,23 +8,23 @@
     android:layout_height="wrap_content"
     android:gravity="top"
     android:orientation="horizontal"
-    android:paddingStart="10dp"
-    android:paddingTop="6dp"
-    android:paddingEnd="12dp"
-    android:paddingBottom="6dp">
+    android:paddingStart="@dimen/space_10"
+    android:paddingTop="@dimen/space_6"
+    android:paddingEnd="@dimen/space_12"
+    android:paddingBottom="@dimen/space_6">
 
     <LinearLayout
         android:id="@+id/log_level_pill"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="1dp"
+        android:layout_marginTop="@dimen/space_1"
         android:gravity="start|center_vertical"
         android:minWidth="72dp"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="4dp">
+        android:paddingStart="@dimen/space_8"
+        android:paddingTop="@dimen/space_4"
+        android:paddingEnd="@dimen/space_8"
+        android:paddingBottom="@dimen/space_4">
 
         <ImageView
             android:id="@+id/log_level_dot"
@@ -37,7 +37,7 @@
             android:id="@+id/log_level_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="@dimen/space_6"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:letterSpacing="0.06"
@@ -49,7 +49,7 @@
         android:id="@+id/log_text"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="@dimen/space_10"
         android:layout_weight="1"
         android:fontFamily="monospace"
         android:lineSpacingMultiplier="1.15"

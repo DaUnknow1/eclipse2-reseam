@@ -6,13 +6,23 @@
     <!-- Spacing scale (B8 8.0, inert until the 8.1 layout migration): every
          value is a current layout literal (occurrence counts from
          tools/audit/recount_literals.py baseline review, layouts only). -->
+    <dimen name="space_1">1dp</dimen>
+    <dimen name="space_2">2dp</dimen>
     <dimen name="space_4">4dp</dimen>
+    <dimen name="space_6">6dp</dimen>
     <dimen name="space_8">8dp</dimen>
+    <dimen name="space_10">10dp</dimen>
     <dimen name="space_12">12dp</dimen>
+    <dimen name="space_14">14dp</dimen>
     <dimen name="space_16">16dp</dimen>
     <dimen name="space_20">20dp</dimen>
     <dimen name="space_24">24dp</dimen>
+    <dimen name="space_28">28dp</dimen>
     <dimen name="space_32">32dp</dimen>
+    <!-- Chrome clearance below the floating top bars (ThemeCustomizer
+         content top, UpdateManager content top), kept as scale steps. -->
+    <dimen name="space_56">56dp</dimen>
+    <dimen name="space_64">64dp</dimen>
 
     <!-- Screen gutter: most-attested side padding in layouts (16dp; source
          site fragment_help.xml:16-18). fragment_home.xml:22-24 still uses
