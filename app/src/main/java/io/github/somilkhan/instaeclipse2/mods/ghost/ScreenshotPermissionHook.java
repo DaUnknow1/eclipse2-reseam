@@ -85,17 +85,17 @@ public class ScreenshotPermissionHook {
                                     param.args[0] = false;
                                 }
                             });
-                    ModuleLog.line("(InstaEclipse | ScreenshotPermission): SurfaceHolder.setSecure forced off");
+                    ModuleLog.line("(Eclipse 2 | ScreenshotPermission): SurfaceHolder.setSecure forced off");
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | ScreenshotPermission): setSecure hook: " + t.getMessage());
+                ModuleLog.line("(Eclipse 2 | ScreenshotPermission): setSecure hook: " + t.getMessage());
             }
 
-            ModuleLog.line("(InstaEclipse | ScreenshotPermission): ✅ Hooked Window.setFlags + addFlags");
+            ModuleLog.line("(Eclipse 2 | ScreenshotPermission): ✅ Hooked Window.setFlags + addFlags");
             FeatureStatusTracker.setHooked("AllowScreenshots");
 
         } catch (Throwable e) {
-            ModuleLog.line("(InstaEclipse | ScreenshotPermission): ❌ " + e.getMessage());
+            ModuleLog.line("(Eclipse 2 | ScreenshotPermission): ❌ " + e.getMessage());
         }
     }
 

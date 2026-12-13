@@ -41,9 +41,9 @@ public class ExternalBrowserHook {
                 }
             }).size();
             FeatureStatusTracker.setHooked("OpenLinksExternally");
-            ModuleLog.line("(IE|ExtBrowser) ✅ hooked execStartActivity x" + n);
+            ModuleLog.line("(Eclipse2|ExtBrowser) ✅ hooked execStartActivity x" + n);
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ExtBrowser) ❌ install: " + t);
+            ModuleLog.line("(Eclipse2|ExtBrowser) ❌ install: " + t);
         }
     }
 
@@ -64,9 +64,9 @@ public class ExternalBrowserHook {
             intent.replaceExtras((android.os.Bundle) null);
             intent.addCategory(Intent.CATEGORY_BROWSABLE);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            ModuleLog.probe("(IE|ExtBrowser) opening externally: " + target.getHost());
+            ModuleLog.probe("(Eclipse2|ExtBrowser) opening externally: " + target.getHost());
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ExtBrowser) ⚠️ redirect: " + t);
+            ModuleLog.line("(Eclipse2|ExtBrowser) ⚠️ redirect: " + t);
         }
     }
 

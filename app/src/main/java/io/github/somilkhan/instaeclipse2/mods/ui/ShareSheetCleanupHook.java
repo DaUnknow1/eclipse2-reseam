@@ -64,7 +64,7 @@ public class ShareSheetCleanupHook {
                     });
             hooked++;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ShareSheet) ⚠️ onViewCreated: " + t);
+            ModuleLog.line("(Eclipse2|ShareSheet) ⚠️ onViewCreated: " + t);
         }
 
         XC_MethodHook inflate = new XC_MethodHook() {
@@ -92,11 +92,11 @@ public class ShareSheetCleanupHook {
                     int.class, ViewGroup.class, boolean.class, inflate);
             hooked++;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ShareSheet) ⚠️ inflate: " + t);
+            ModuleLog.line("(Eclipse2|ShareSheet) ⚠️ inflate: " + t);
         }
 
         if (hooked > 0) FeatureStatusTracker.setHooked("HideShareCreateGroup");
-        ModuleLog.line("(IE|ShareSheet) ✅ installed (" + hooked + " hooks)");
+        ModuleLog.line("(Eclipse2|ShareSheet) ✅ installed (" + hooked + " hooks)");
     }
 
     private static void watch(View root) {

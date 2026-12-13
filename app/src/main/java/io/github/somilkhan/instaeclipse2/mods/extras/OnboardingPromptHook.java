@@ -27,7 +27,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class OnboardingPromptHook {
 
-    private static final String TAG = "(InstaEclipse | Onboarding): ";
+    private static final String TAG = "(Eclipse 2 | Onboarding): ";
     private static final String CACHE = "Extras_OnboardingPrompt";
     private static final String CONTACTS = "com.bloks.www.bloks.ig.ndx.ci.entry.screen";
     private static final String LOCATION = "com.bloks.www.bloks.ig.ndx.ls.entry.screen";

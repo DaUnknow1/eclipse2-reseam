@@ -65,7 +65,7 @@ public final class StartupGuard {
                 if (exit == null || HookGuardPolicy.isCrashExit(exit)) {
                     p.beginInstall(inflight); // replayed into onProcessStart below
                 } else {
-                    ModuleLog.line("(InstaEclipse | StartupGuard): previous process ended (" + exit
+                    ModuleLog.line("(Eclipse 2 | StartupGuard): previous process ended (" + exit
                             + ") during " + inflight + "; not counted as a crash");
                 }
             }
@@ -74,8 +74,8 @@ public final class StartupGuard {
             write(new File(d, INFLIGHT_FILE), "");
             persist();
             initialized = true;
-            if (p.isSafeMode()) ModuleLog.line("(InstaEclipse | StartupGuard): safe mode is on, only core hooks install");
-            for (String q : p.describe()) ModuleLog.line("(InstaEclipse | StartupGuard): " + q);
+            if (p.isSafeMode()) ModuleLog.line("(Eclipse 2 | StartupGuard): safe mode is on, only core hooks install");
+            for (String q : p.describe()) ModuleLog.line("(Eclipse 2 | StartupGuard): " + q);
             try {
                 new Handler(Looper.getMainLooper()).postDelayed(() -> {
                     policy.onSurvivedEarlyWindow();
@@ -85,7 +85,7 @@ public final class StartupGuard {
                 // No main looper here: the early-crash count simply is not forgiven early.
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | StartupGuard): init failed: " + t);
+            ModuleLog.line("(Eclipse 2 | StartupGuard): init failed: " + t);
         }
     }
 
@@ -125,7 +125,7 @@ public final class StartupGuard {
                 }
                 blamed = policy.onCrash(classes, uptimeMs);
             }
-            if (blamed != null) ModuleLog.line("(InstaEclipse | StartupGuard): crash blamed on " + blamed);
+            if (blamed != null) ModuleLog.line("(Eclipse 2 | StartupGuard): crash blamed on " + blamed);
             persist();
         } catch (Throwable ignored) { }
     }
@@ -164,9 +164,9 @@ public final class StartupGuard {
             File d = dir;
             if (d != null) write(new File(d, INFLIGHT_FILE), "");
             persist();
-            ModuleLog.line("(InstaEclipse | StartupGuard): user reset all pauses (strikes, quarantine, safe mode)");
+            ModuleLog.line("(Eclipse 2 | StartupGuard): user reset all pauses (strikes, quarantine, safe mode)");
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | StartupGuard): reset failed: " + t);
+            ModuleLog.line("(Eclipse 2 | StartupGuard): reset failed: " + t);
         }
     }
 

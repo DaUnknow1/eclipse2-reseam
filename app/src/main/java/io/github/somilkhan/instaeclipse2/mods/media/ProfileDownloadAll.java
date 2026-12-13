@@ -33,7 +33,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public final class ProfileDownloadAll {
 
-    private static final String TAG = "(IE|ProfileDL) ";
+    private static final String TAG = "(Eclipse2|ProfileDL) ";
     private static final String MEDIA = "com.instagram.feed.media.Media";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     /** Single thread: gathers/captures never overlap, so {@code known} stays confined to it. */

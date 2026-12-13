@@ -36,7 +36,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class ExactTimestampHook {
 
-    private static final String TAG = "(InstaEclipse | ExactTime): ";
+    private static final String TAG = "(Eclipse 2 | ExactTime): ";
     private static final String CACHE_KEY = "ExactTimestampFormatter";
 
     public void install(DexKitBridge bridge) {

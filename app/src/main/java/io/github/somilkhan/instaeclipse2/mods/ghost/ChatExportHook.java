@@ -75,7 +75,7 @@ import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
  */
 public class ChatExportHook {
 
-    private static final String TAG = "(IE|ChatExport) ";
+    private static final String TAG = "(Eclipse2|ChatExport) ";
     private static final String BTN_TAG = "ie_chat_export_btn";
     private static final String SESSION = "com.instagram.common.session.UserSession";
     /** the viewer's user id, found next to the participants (set by {@link #participants}) */

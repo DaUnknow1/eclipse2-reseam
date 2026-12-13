@@ -52,7 +52,7 @@ public class FeedPhotoZoomHook {
         try {
             ViewBinding binding = ViewBinding.resolve(classLoader, VIEW_CLASSES);
             if (binding == null) {
-                ModuleLog.line("(IE|PhotoZoom) compatible image wrapper not found");
+                ModuleLog.line("(Eclipse2|PhotoZoom) compatible image wrapper not found");
                 if (FeatureFlags.enablePhotoZoom) FeatureStatusTracker.setBroken("PhotoZoom");
                 return;
             }
@@ -86,20 +86,20 @@ public class FeedPhotoZoomHook {
                                 showZoomOverlay(v.getContext(), snapshot);
                                 return true;
                             } catch (Throwable t) {
-                                ModuleLog.line("(IE|PhotoZoom) ❌ long-press: " + t);
+                                ModuleLog.line("(Eclipse2|PhotoZoom) ❌ long-press: " + t);
                                 return false;
                             }
                         });
                     } catch (Throwable t) {
-                        ModuleLog.line("(IE|PhotoZoom) ❌ attach hook: " + t);
+                        ModuleLog.line("(Eclipse2|PhotoZoom) ❌ attach hook: " + t);
                     }
                 }
             });
 
             FeatureStatusTracker.setHooked("PhotoZoom");
-            ModuleLog.line("(IE|PhotoZoom) ✅ hook installed on " + binding.attach.getDeclaringClass().getName());
+            ModuleLog.line("(Eclipse2|PhotoZoom) ✅ hook installed on " + binding.attach.getDeclaringClass().getName());
         } catch (Throwable t) {
-            ModuleLog.line("(IE|PhotoZoom) ❌ install: " + t);
+            ModuleLog.line("(Eclipse2|PhotoZoom) ❌ install: " + t);
             if (FeatureFlags.enablePhotoZoom) FeatureStatusTracker.setBroken("PhotoZoom");
         }
     }
@@ -186,7 +186,7 @@ public class FeedPhotoZoomHook {
                 }
                 dialog.show();
             } catch (Throwable t) {
-                ModuleLog.line("(IE|PhotoZoom) ❌ overlay: " + t);
+                ModuleLog.line("(Eclipse2|PhotoZoom) ❌ overlay: " + t);
             }
         });
     }

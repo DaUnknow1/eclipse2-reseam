@@ -74,7 +74,7 @@ public class RemoveMetaAIHook {
                 if (id != 0) targetLayoutIds.add(id);
             }
             idsResolved = true;
-            ModuleLog.line("(IE|RemoveMetaAI) resolved " + targetLayoutIds.size() + " Meta AI layouts");
+            ModuleLog.line("(Eclipse2|RemoveMetaAI) resolved " + targetLayoutIds.size() + " Meta AI layouts");
         } catch (Throwable ignored) {}
     }
 
@@ -93,7 +93,7 @@ public class RemoveMetaAIHook {
                     try {
                         String rn = result.getResources().getResourceEntryName(resource);
                         if (rn != null && (rn.contains("meta") || rn.contains("_ai_") || rn.endsWith("_ai")))
-                            ModuleLog.line("(IE|RemoveMetaAI|PROBE) inflated: " + rn);
+                            ModuleLog.line("(Eclipse2|RemoveMetaAI|PROBE) inflated: " + rn);
                     } catch (Throwable ignored) {}
                     ensureIds(result);
                     if (targetLayoutIds.isEmpty() || !targetLayoutIds.contains(resource)) return;
@@ -117,16 +117,16 @@ public class RemoveMetaAIHook {
             XposedHelpers.findAndHookMethod(LayoutInflater.class, "inflate",
                     int.class, ViewGroup.class, boolean.class, inflateHook);
         } catch (Throwable t) {
-            ModuleLog.line("(IE|RemoveMetaAI) ⚠️ inflate(3) hook: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|RemoveMetaAI) ⚠️ inflate(3) hook: " + t.getMessage());
         }
         try {
             XposedHelpers.findAndHookMethod(LayoutInflater.class, "inflate",
                     int.class, ViewGroup.class, inflateHook);
         } catch (Throwable t) {
-            ModuleLog.line("(IE|RemoveMetaAI) ⚠️ inflate(2) hook: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|RemoveMetaAI) ⚠️ inflate(2) hook: " + t.getMessage());
         }
         FeatureStatusTracker.setHooked("RemoveMetaAI");
-        ModuleLog.line("(IE|RemoveMetaAI) ✅ installed");
+        ModuleLog.line("(Eclipse2|RemoveMetaAI) ✅ installed");
     }
 
     /**
@@ -184,7 +184,7 @@ public class RemoveMetaAIHook {
                     }
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ sheet-row filter: " + t.getMessage());
+                ModuleLog.line("(Eclipse2|RemoveMetaAI) ⚠️ sheet-row filter: " + t.getMessage());
             }
             return out;
         });
@@ -192,7 +192,7 @@ public class RemoveMetaAIHook {
         for (Method m : methods) {
             try { XposedBridge.hookMethod(m, skipMetaAi); n++; } catch (Throwable ignored) {}
         }
-        ModuleLog.line("(IE|RemoveMetaAI) sheet-row filter: " + n + " method(s)");
+        ModuleLog.line("(Eclipse2|RemoveMetaAI) sheet-row filter: " + n + " method(s)");
     }
 
     /**
@@ -277,7 +277,7 @@ public class RemoveMetaAIHook {
                     try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
+                ModuleLog.line("(Eclipse2|RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
             }
             return out;
         });
@@ -285,7 +285,7 @@ public class RemoveMetaAIHook {
         for (Method m : methods) {
             try { XposedBridge.hookMethod(m, hook); n++; } catch (Throwable ignored) {}
         }
-        ModuleLog.line("(IE|RemoveMetaAI) " + label + ": " + n + " method(s)");
+        ModuleLog.line("(Eclipse2|RemoveMetaAI) " + label + ": " + n + " method(s)");
     }
 
     /**
@@ -305,7 +305,7 @@ public class RemoveMetaAIHook {
                     if (r instanceof java.util.Collection) { ((java.util.Collection<?>) r).clear(); }
                     else if (r instanceof java.util.Map) { ((java.util.Map<?, ?>) r).clear(); }
                     else if (r instanceof Object[]) { p.setResult(java.util.Arrays.copyOf((Object[]) r, 0)); }
-                    else { ModuleLog.probe("(IE|RemoveMetaAI) serp-hcm result type=" + r.getClass().getName()); }
+                    else { ModuleLog.probe("(Eclipse2|RemoveMetaAI) serp-hcm result type=" + r.getClass().getName()); }
                 } catch (Throwable ignored) {}
             }
         };
@@ -317,7 +317,7 @@ public class RemoveMetaAIHook {
                     try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ search-serp-hcm: " + t.getMessage());
+                ModuleLog.line("(Eclipse2|RemoveMetaAI) ⚠️ search-serp-hcm: " + t.getMessage());
             }
             return out;
         });
@@ -325,7 +325,7 @@ public class RemoveMetaAIHook {
         for (Method m : methods) {
             try { XposedBridge.hookMethod(m, neuter); n++; } catch (Throwable ignored) {}
         }
-        ModuleLog.line("(IE|RemoveMetaAI) search-serp-hcm: " + n + " method(s)");
+        ModuleLog.line("(Eclipse2|RemoveMetaAI) search-serp-hcm: " + n + " method(s)");
     }
 
     /**
@@ -358,7 +358,7 @@ public class RemoveMetaAIHook {
                         try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                     }
                 } catch (Throwable t) {
-                    ModuleLog.line("(IE|RemoveMetaAI) ⚠️ reels-card anchor " + a + ": " + t.getMessage());
+                    ModuleLog.line("(Eclipse2|RemoveMetaAI) ⚠️ reels-card anchor " + a + ": " + t.getMessage());
                 }
             }
             return out;
@@ -367,7 +367,7 @@ public class RemoveMetaAIHook {
         for (Method m : methods) {
             try { XposedBridge.hookMethod(m, skip); n++; } catch (Throwable ignored) {}
         }
-        ModuleLog.line("(IE|RemoveMetaAI) reels-card eligibility: " + n + " method(s)");
+        ModuleLog.line("(Eclipse2|RemoveMetaAI) reels-card eligibility: " + n + " method(s)");
     }
 
     /**
@@ -401,7 +401,7 @@ public class RemoveMetaAIHook {
                     try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ video-attribution: " + t.getMessage());
+                ModuleLog.line("(Eclipse2|RemoveMetaAI) ⚠️ video-attribution: " + t.getMessage());
             }
             return out;
         });
@@ -409,7 +409,7 @@ public class RemoveMetaAIHook {
         for (Method m : methods) {
             try { XposedBridge.hookMethod(m, blank); n++; } catch (Throwable ignored) {}
         }
-        ModuleLog.line("(IE|RemoveMetaAI) video-attribution: " + n + " method(s)");
+        ModuleLog.line("(Eclipse2|RemoveMetaAI) video-attribution: " + n + " method(s)");
     }
 
     // Meta-AI-reels-entrypoint eligibility gate. The reel more-options "blue circle" Meta AI
@@ -439,7 +439,7 @@ public class RemoveMetaAIHook {
         if (n == 0) n = hookGate(bridge, classLoader, forceFalse, new Number[]{META_AI_GATE_ID_1, META_AI_GATE_ID_2});
         if (n == 0) n = hookGate(bridge, classLoader, forceFalse, new Number[]{META_AI_GATE_ID_1});
         if (n == 0) n = hookGate(bridge, classLoader, forceFalse, new Number[]{META_AI_GATE_ID_2});
-        ModuleLog.line("(IE|RemoveMetaAI) reels-overflow gate: " + n + " method(s)");
+        ModuleLog.line("(Eclipse2|RemoveMetaAI) reels-overflow gate: " + n + " method(s)");
     }
 
     private int hookGate(DexKitBridge bridge, ClassLoader cl, XC_MethodHook hook, Number[] ids) {
@@ -454,7 +454,7 @@ public class RemoveMetaAIHook {
                     try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ overflow gate: " + t.getMessage());
+                ModuleLog.line("(Eclipse2|RemoveMetaAI) ⚠️ overflow gate: " + t.getMessage());
             }
             return out;
         });
@@ -485,7 +485,7 @@ public class RemoveMetaAIHook {
                         lastMenuLog = now;
                         StringBuilder sb = new StringBuilder();
                         for (Object o : src) sb.append(o).append(",");
-                        ModuleLog.line("(IE|RemoveMetaAI|PROBE) menu opts=[" + sb + "]");
+                        ModuleLog.line("(Eclipse2|RemoveMetaAI|PROBE) menu opts=[" + sb + "]");
                     }
                     List<Object> keep = new java.util.ArrayList<>(src.size());
                     boolean changed = false;
@@ -530,7 +530,7 @@ public class RemoveMetaAIHook {
                     try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
+                ModuleLog.line("(Eclipse2|RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
             }
             return out;
         });
@@ -538,7 +538,7 @@ public class RemoveMetaAIHook {
         for (Method method : methods) {
             try { XposedBridge.hookMethod(method, hook); n++; } catch (Throwable ignored) {}
         }
-        ModuleLog.line("(IE|RemoveMetaAI) " + label + " filter: " + n + " method(s)");
+        ModuleLog.line("(Eclipse2|RemoveMetaAI) " + label + " filter: " + n + " method(s)");
     }
 
     static boolean isMetaAiOption(String name) {

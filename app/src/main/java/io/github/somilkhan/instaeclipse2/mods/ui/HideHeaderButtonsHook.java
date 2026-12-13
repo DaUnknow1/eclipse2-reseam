@@ -25,7 +25,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * activity's window re-hides them whenever Instagram rebuilds the header.
  */
 public class HideHeaderButtonsHook {
-    private static final String TAG = "(IE|HideButtons) ";
+    private static final String TAG = "(Eclipse2|HideButtons) ";
     private static final Set<View> watched = Collections.newSetFromMap(new WeakHashMap<>());
     private static int profileBarId, dmHeaderId;
     private static boolean threadsReported, dmReported;

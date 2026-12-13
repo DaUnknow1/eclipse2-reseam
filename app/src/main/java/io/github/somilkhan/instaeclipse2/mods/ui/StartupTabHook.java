@@ -20,7 +20,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class StartupTabHook {
 
-    private static final String TAG = "(InstaEclipse | StartupTab): ";
+    private static final String TAG = "(Eclipse 2 | StartupTab): ";
 
     /** Tab enum names offered in the settings, in bottom-bar order ("" = Instagram's default). */
     public static final String[] TABS = {"", "FEED", "CLIPS", "DIRECT", "SEARCH", "PROFILE", "NEWS"};

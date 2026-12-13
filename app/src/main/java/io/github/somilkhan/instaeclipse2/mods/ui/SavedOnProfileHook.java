@@ -37,7 +37,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * that method's invokes. The own profile is the one whose action bar has the create (+) button.
  */
 public class SavedOnProfileHook {
-    private static final String TAG = "(IE|SavedProfile) ";
+    private static final String TAG = "(Eclipse2|SavedProfile) ";
     // IG 457 moved the handler into com.instagram.save.*; older builds keep the first name.
     private static final String[] HANDLERS = {
             "com.instagram.save.urlhandlers.saved.SavedUrlHandlerActivity",

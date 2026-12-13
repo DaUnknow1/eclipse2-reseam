@@ -19,7 +19,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class SwipeToCameraHook {
 
-    private static final String TAG = "(InstaEclipse | SwipeCamera): ";
+    private static final String TAG = "(Eclipse 2 | SwipeCamera): ";
     private static final String PKG = "com.instagram.ui.swipenavigation.container.";
 
     public void install(ClassLoader cl) {

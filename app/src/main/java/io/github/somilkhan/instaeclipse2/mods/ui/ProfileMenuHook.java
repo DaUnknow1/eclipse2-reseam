@@ -53,7 +53,7 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
  */
 public final class ProfileMenuHook {
 
-    private static final String TAG = "(IE|ProfileMenu) ";
+    private static final String TAG = "(Eclipse2|ProfileMenu) ";
     private static final String ROW_TAG = "ie_profile_menu_row";
     private static Method bioGetter;
 

@@ -70,7 +70,7 @@ public class GhostPermanentViewHook {
                             .paramCount(1)));
 
             if (methods.isEmpty()) {
-                ModuleLog.line("(IE|ViewOnceMedia) ❌ unsafeParseFromJson not found");
+                ModuleLog.line("(Eclipse2|ViewOnceMedia) ❌ unsafeParseFromJson not found");
                 return;
             }
 
@@ -91,22 +91,22 @@ public class GhostPermanentViewHook {
                 try {
                     target = methods.get(0).getMethodInstance(classLoader);
                 } catch (Throwable t) {
-                    ModuleLog.line("(IE|ViewOnceMedia) ❌ Could not resolve method: " + t);
+                    ModuleLog.line("(Eclipse2|ViewOnceMedia) ❌ Could not resolve method: " + t);
                     return;
                 }
             }
 
-            ModuleLog.line("(IE|ViewOnceMedia) ✅ hooking "
+            ModuleLog.line("(Eclipse2|ViewOnceMedia) ✅ hooking "
                     + target.getDeclaringClass().getName() + "." + target.getName());
 
             DexKitCache.saveMethod("ViewOnceMedia", target);
             XposedBridge.hookMethod(target, buildHook());
 
             FeatureStatusTracker.setHooked("PermanentViewMode");
-            ModuleLog.line("(IE|ViewOnceMedia) ✅ hooked");
+            ModuleLog.line("(Eclipse2|ViewOnceMedia) ✅ hooked");
 
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ViewOnceMedia) ❌ " + t);
+            ModuleLog.line("(Eclipse2|ViewOnceMedia) ❌ " + t);
         }
     }
 
@@ -124,7 +124,7 @@ public class GhostPermanentViewHook {
                 Class<?> cls = result.getClass();
                 PermanentViewModel.SeenCount sc = PermanentViewModel.resolveSeenCount(cls);
                 if (sc.field == null && LOGGED_UNRESOLVED.add(cls)) {
-                    ModuleLog.line("(IE|ViewOnceMedia) seen_count unresolved on " + cls.getName()
+                    ModuleLog.line("(Eclipse2|ViewOnceMedia) seen_count unresolved on " + cls.getName()
                             + " (" + sc.unresolvedReason + "); converting without the seen gate");
                 }
                 int seenCount = PermanentViewModel.readSeenCount(result, sc);
@@ -145,7 +145,7 @@ public class GhostPermanentViewHook {
                 // re-viewable media; stash the original once/twice type by each key for the render side.
                 if (PermanentViewModel.rewriteViewModes(result, PERMANENT) > 0) {
                     for (Long k : keys) ORIGINAL_BY_KEY.put(k, original);
-                    ModuleLog.line("(IE|ViewOnceMedia) mode=" + original + " seen=" + seenCount + " keys=" + keys);
+                    ModuleLog.line("(Eclipse2|ViewOnceMedia) mode=" + original + " seen=" + seenCount + " keys=" + keys);
                 }
             }
         };

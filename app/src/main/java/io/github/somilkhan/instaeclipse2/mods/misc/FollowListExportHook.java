@@ -70,7 +70,7 @@ import io.github.somilkhan.instaeclipse2.utils.users.UserUtils;
  */
 public class FollowListExportHook {
 
-    private static final String TAG = "(IE|FollowExport) ";
+    private static final String TAG = "(Eclipse2|FollowExport) ";
     private static Method fullNameGetter;
     private static volatile boolean loading;
 

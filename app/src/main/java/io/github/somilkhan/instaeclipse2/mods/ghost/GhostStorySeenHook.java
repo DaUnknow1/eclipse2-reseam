@@ -48,17 +48,17 @@ public class GhostStorySeenHook {
                 try {
                     Class<?> storeClass = Class.forName(storeName, false, Module.hostClassLoader);
                     int n = hookStoreSendersScopedTo(storeClass);
-                    ModuleLog.line("(InstaEclipse | StoryBlock): ✅ Hooked (cached) " + n + " sender(s) on " + storeName);
+                    ModuleLog.line("(Eclipse 2 | StoryBlock): ✅ Hooked (cached) " + n + " sender(s) on " + storeName);
                     FeatureStatusTracker.setHooked("GhostStories");
                     return;
                 } catch (Throwable t) {
-                    ModuleLog.line("(InstaEclipse | StoryBlock): ⚠️ Cached modern resolve failed: " + t.getMessage());
+                    ModuleLog.line("(Eclipse 2 | StoryBlock): ⚠️ Cached modern resolve failed: " + t.getMessage());
                 }
             }
             Method legacy = DexKitCache.loadMethod(CACHE_KEY_LEGACY, Module.hostClassLoader);
             if (legacy != null) {
                 XposedBridge.hookMethod(legacy, legacyHook());
-                ModuleLog.line("(InstaEclipse | StoryBlock): ✅ Hooked (cached legacy): "
+                ModuleLog.line("(Eclipse 2 | StoryBlock): ✅ Hooked (cached legacy): "
                         + legacy.getDeclaringClass().getName() + "." + legacy.getName());
                 FeatureStatusTracker.setHooked("GhostStories");
                 return;
@@ -68,7 +68,7 @@ public class GhostStorySeenHook {
         // Modern first (447), then legacy (436) — keep the old path for older versions.
         if (tryModernBatchBlock(bridge)) return;
         if (tryLegacyBlock(bridge)) return;
-        ModuleLog.line("(InstaEclipse | StoryBlock): ❌ Story-seen sender not resolved on any path");
+        ModuleLog.line("(Eclipse 2 | StoryBlock): ❌ Story-seen sender not resolved on any path");
     }
 
     /** IG 442+/447: block the reel-seen store's inserts + immediate sender. */
@@ -101,12 +101,12 @@ public class GhostStorySeenHook {
             if (n == 0) return false;
 
             DexKitCache.saveString(CACHE_KEY, storeClassName);
-            ModuleLog.line("(InstaEclipse | StoryBlock): ✅ Hooked " + n + " sender(s) on store " + storeClassName
+            ModuleLog.line("(Eclipse 2 | StoryBlock): ✅ Hooked " + n + " sender(s) on store " + storeClassName
                     + " (item builder: " + itemClassName + "." + builder.getName() + ")");
             FeatureStatusTracker.setHooked("GhostStories");
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | StoryBlock): ⚠️ modern path error: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | StoryBlock): ⚠️ modern path error: " + t.getMessage());
             return false;
         }
     }
@@ -172,12 +172,12 @@ public class GhostStorySeenHook {
                 XposedBridge.invokeOriginalMethod((java.lang.reflect.Member) e[0], e[1], (Object[]) e[2]);
                 n++;
             } catch (Throwable t) {
-                ModuleLog.line("(InstaEclipse | StoryBlock): ⚠️ mark-seen replay: " + t);
+                ModuleLog.line("(Eclipse 2 | StoryBlock): ⚠️ mark-seen replay: " + t);
             } finally {
                 REPLAYING.remove();
             }
         }
-        ModuleLog.line("(InstaEclipse | StoryBlock): mark-seen " + mediaId + " -> replayed " + n);
+        ModuleLog.line("(Eclipse 2 | StoryBlock): mark-seen " + mediaId + " -> replayed " + n);
         return n;
     }
 
@@ -194,14 +194,14 @@ public class GhostStorySeenHook {
                 if (Modifier.isFinal(mod) && m.getReturnType() == void.class && m.getParameterCount() == 0) {
                     DexKitCache.saveMethod(CACHE_KEY_LEGACY, m);
                     XposedBridge.hookMethod(m, legacyHook());
-                    ModuleLog.line("(InstaEclipse | StoryBlock): ✅ Hooked (legacy): "
+                    ModuleLog.line("(Eclipse 2 | StoryBlock): ✅ Hooked (legacy): "
                             + method.getClassName() + "." + method.getName());
                     FeatureStatusTracker.setHooked("GhostStories");
                     return true;
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | StoryBlock): ⚠️ legacy path error: " + t.getMessage());
+            ModuleLog.line("(Eclipse 2 | StoryBlock): ⚠️ legacy path error: " + t.getMessage());
         }
         return false;
     }
@@ -249,7 +249,7 @@ public class GhostStorySeenHook {
                 boolean bulk    = p.length == 1 && Map.class.isAssignableFrom(p[0]);
                 if (!perItem && !bulk) continue;
                 try { m.setAccessible(true); XposedBridge.hookMethod(m, gate); hooked++; found = true; }
-                catch (Throwable t) { ModuleLog.line("(InstaEclipse | StoryBlock): ⚠️ insert hook failed: " + t.getMessage()); }
+                catch (Throwable t) { ModuleLog.line("(Eclipse 2 | StoryBlock): ⚠️ insert hook failed: " + t.getMessage()); }
             }
             if (found) break; // inserts all live on the same base level
         }
@@ -264,7 +264,7 @@ public class GhostStorySeenHook {
             if (pt.isPrimitive() || pt == String.class || Map.class.isAssignableFrom(pt)
                     || java.util.Collection.class.isAssignableFrom(pt)) continue;
             try { m.setAccessible(true); XposedBridge.hookMethod(m, gate); hooked++; }
-            catch (Throwable t) { ModuleLog.line("(InstaEclipse | StoryBlock): ⚠️ immediate-sender hook failed: " + t.getMessage()); }
+            catch (Throwable t) { ModuleLog.line("(Eclipse 2 | StoryBlock): ⚠️ immediate-sender hook failed: " + t.getMessage()); }
         }
 
         return hooked;

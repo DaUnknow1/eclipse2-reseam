@@ -187,7 +187,7 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
                 String filename = DownloadFiles.segment(base, 180) + "_frame_" + saved.timeUs / 1000 + "ms.png";
                 DownloadPublisher.saveFrame(this, png, filename, request.owner, cancellation);
                 boolean cleaned = cleanup();
-                ModuleLog.line("(IE|Frame) PNG published width=" + saved.width + " height=" + saved.height
+                ModuleLog.line("(Eclipse2|Frame) PNG published width=" + saved.width + " height=" + saved.height
                         + " timeUs=" + saved.timeUs + " temporaryCleanup=" + cleaned);
                 Logging.flush();
                 main.post(() -> {
@@ -205,7 +205,7 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
         boolean cleaned = cleanup();
         String code = failure instanceof VideoFrameExtractor.FrameFailure
                 ? ((VideoFrameExtractor.FrameFailure) failure).code : "PREPARE_OR_SAVE";
-        ModuleLog.line("(IE|Frame) failed cause=" + code + " temporaryCleanup=" + cleaned);
+        ModuleLog.line("(Eclipse2|Frame) failed cause=" + code + " temporaryCleanup=" + cleaned);
         Logging.flush();
         main.post(() -> {
             if (!alive()) return;
@@ -252,7 +252,7 @@ public final class VideoFramePickerActivity extends AppCompatActivity {
         if (pendingPreview != null) main.removeCallbacks(pendingPreview);
         preview.setImageDrawable(null);
         if (shownBitmap != null) { shownBitmap.recycle(); shownBitmap = null; }
-        worker.execute(() -> { if (!cleanup()) ModuleLog.line("(IE|Frame) temporary cleanup pending"); Logging.flush(); });
+        worker.execute(() -> { if (!cleanup()) ModuleLog.line("(Eclipse2|Frame) temporary cleanup pending"); Logging.flush(); });
         worker.shutdown();
         super.onDestroy();
     }

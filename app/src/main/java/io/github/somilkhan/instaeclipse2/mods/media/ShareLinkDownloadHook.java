@@ -32,7 +32,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * module to make authenticated API calls of its own.)
  */
 public class ShareLinkDownloadHook {
-    private static final String TAG = "(IE|ShareDL) ";
+    private static final String TAG = "(Eclipse2|ShareDL) ";
     private static final Pattern SHORTCODE = Pattern.compile("/(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)");
     private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     private static final long TIMEOUT_MS = 25_000, STEP_MS = 500;

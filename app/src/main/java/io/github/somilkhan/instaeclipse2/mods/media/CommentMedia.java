@@ -72,7 +72,7 @@ public final class CommentMedia {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(IE|CommentMedia) ⚠️ " + t);
+            ModuleLog.line("(Eclipse2|CommentMedia) ⚠️ " + t);
         }
         return out;
     }
@@ -146,13 +146,13 @@ public final class CommentMedia {
                         Object m = firstOfType(p.thisObject, MEDIA, 3, null);
                         sheetMedia = new java.lang.ref.WeakReference<>(m);
                         sheetMediaId = mediaIdFromArgs(p.thisObject);
-                        ModuleLog.line("(IE|CommentMedia) sheet media=" + (m != null) + " id=" + sheetMediaId);
+                        ModuleLog.line("(Eclipse2|CommentMedia) sheet media=" + (m != null) + " id=" + sheetMediaId);
                     }
                 });
                 return;
             }
         } catch (Throwable t) {
-            ModuleLog.line("(IE|CommentMedia) sheet hook: " + t);
+            ModuleLog.line("(Eclipse2|CommentMedia) sheet hook: " + t);
         }
     }
 
@@ -182,9 +182,9 @@ public final class CommentMedia {
                 if (m != null) author = FeedVideoDownloadHook.extractUsernameFromMediaObject(m);
             }
             if (author == null && sheetMedia.get() != null) author = FeedVideoDownloadHook.extractUsernameFromMediaObject(sheetMedia.get());
-            if (author == null) ModuleLog.line("(IE|CommentMedia) post author not found for " + mediaId + " session=" + (session != null));
+            if (author == null) ModuleLog.line("(Eclipse2|CommentMedia) post author not found for " + mediaId + " session=" + (session != null));
         } catch (Throwable t) {
-            ModuleLog.line("(IE|CommentMedia) names: " + t);
+            ModuleLog.line("(Eclipse2|CommentMedia) names: " + t);
         }
         return new String[]{commenter, author};
     }
@@ -243,7 +243,7 @@ public final class CommentMedia {
                     android.widget.Toast.LENGTH_SHORT).show();
             new Thread(() -> {
                 try { FeedVideoDownloadHook.downloadAndSave(ctx, url, fn, false, "comment"); }
-                catch (Throwable t) { ModuleLog.line("(IE|CommentMedia) download: " + t); }
+                catch (Throwable t) { ModuleLog.line("(Eclipse2|CommentMedia) download: " + t); }
             }).start();
             return;
         }

@@ -30,7 +30,7 @@ import io.github.somilkhan.instaeclipse2.utils.ui.ViewPager2Input;
  */
 public class ReelsControlsHook {
 
-    private static final String TAG = "(InstaEclipse | Reels): ";
+    private static final String TAG = "(Eclipse 2 | Reels): ";
 
     public void install(DexKitBridge bridge, ClassLoader cl) {
         installAutoScroll(bridge, cl);

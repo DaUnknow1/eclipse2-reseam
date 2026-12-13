@@ -23,7 +23,7 @@ import android.util.Log;
  * surface stays on the fallback for the rest of the process.
  */
 public final class LiquidSupport {
-    private static final String TAG = "IE-Glass";
+    private static final String TAG = "Eclipse2-Glass";
     private static Boolean libOk;
     private static volatile boolean broken;
 

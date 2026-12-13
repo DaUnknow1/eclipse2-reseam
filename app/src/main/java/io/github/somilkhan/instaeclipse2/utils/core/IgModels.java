@@ -157,9 +157,9 @@ public final class IgModels {
                 if (found != null) {
                     userClass = found;
                     DexKitCache.saveString(CACHE_KEY_USER, found);
-                    ModuleLog.line("(IE|Models) ✅ User model = " + found);
+                    ModuleLog.line("(Eclipse2|Models) ✅ User model = " + found);
                 } else {
-                    ModuleLog.line("(IE|Models) ❌ User model not found (XDTUserDict)");
+                    ModuleLog.line("(Eclipse2|Models) ❌ User model not found (XDTUserDict)");
                 }
             }
             if (mediaClass == null) {
@@ -167,9 +167,9 @@ public final class IgModels {
                 if (found != null) {
                     mediaClass = found;
                     DexKitCache.saveString(CACHE_KEY_MEDIA, found);
-                    ModuleLog.line("(IE|Models) ✅ Media model = " + found);
+                    ModuleLog.line("(Eclipse2|Models) ✅ Media model = " + found);
                 } else {
-                    ModuleLog.line("(IE|Models) ❌ Media model not found (XDTMediaDict)");
+                    ModuleLog.line("(Eclipse2|Models) ❌ Media model not found (XDTMediaDict)");
                 }
             }
             resolved = true;
@@ -209,14 +209,14 @@ public final class IgModels {
                     if (loads(cls, cl)) { found = cls; break; }
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(IE|Models) ⚠️ UserCache lookup: " + t.getMessage());
+                ModuleLog.line("(Eclipse2|Models) ⚠️ UserCache lookup: " + t.getMessage());
             }
             if (found != null) {
                 userCacheClass = found;
                 DexKitCache.saveString(CACHE_KEY_USER_CACHE, found);
-                ModuleLog.line("(IE|Models) ✅ UserCache = " + found);
+                ModuleLog.line("(Eclipse2|Models) ✅ UserCache = " + found);
             } else {
-                ModuleLog.line("(IE|Models) ❌ UserCache not found");
+                ModuleLog.line("(Eclipse2|Models) ❌ UserCache not found");
             }
             userCacheResolved = true;
         }
@@ -255,7 +255,7 @@ public final class IgModels {
             }
             if (best != null) return best;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Models) ⚠️ findByTypeName " + typeName + ": " + t.getMessage());
+            ModuleLog.line("(Eclipse2|Models) ⚠️ findByTypeName " + typeName + ": " + t.getMessage());
         }
         return null;
     }

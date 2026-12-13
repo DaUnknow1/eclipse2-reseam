@@ -92,9 +92,9 @@ public final class CurrentThreadTracker {
                 }
             });
             sInstalled = true;
-            ModuleLog.line("(IE|ThreadTracker) ✅ Fragment onResume/onPause hooked");
+            ModuleLog.line("(Eclipse2|ThreadTracker) ✅ Fragment onResume/onPause hooked");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ThreadTracker) ❌ install: " + t);
+            ModuleLog.line("(Eclipse2|ThreadTracker) ❌ install: " + t);
         }
     }
 

@@ -36,7 +36,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class LocationSpoofHook {
 
-    private static final String TAG = "(InstaEclipse | SpoofLocation): ";
+    private static final String TAG = "(Eclipse 2 | SpoofLocation): ";
     private static volatile boolean sHooked = false;
     private static final Random RANDOM = new Random();
 

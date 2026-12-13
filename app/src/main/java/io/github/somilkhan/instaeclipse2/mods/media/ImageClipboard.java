@@ -65,7 +65,7 @@ final class ImageClipboard {
     }
 
     private static void fail(Context ctx, Throwable t) {
-        ModuleLog.line("(IE|CopyImage) ❌ " + t);
+        ModuleLog.line("(Eclipse2|CopyImage) ❌ " + t);
         io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_download_failed, String.valueOf(t.getMessage())),
                 Toast.LENGTH_SHORT).show();
     }
@@ -84,7 +84,7 @@ final class ImageClipboard {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(IE|CopyImage) provider lookup: " + t);
+            ModuleLog.line("(Eclipse2|CopyImage) provider lookup: " + t);
         }
         return null;
     }

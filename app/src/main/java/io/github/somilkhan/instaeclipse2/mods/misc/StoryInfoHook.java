@@ -83,12 +83,12 @@ public class StoryInfoHook {
                 hashed = mediaClass != null && IgModels.accessor(mediaClass) != null;
             } catch (Throwable ignored) {}
             if (!hashed) {
-                ModuleLog.line("(IE|StoryInfo) ❌ no Media getters found");
+                ModuleLog.line("(Eclipse2|StoryInfo) ❌ no Media getters found");
                 return;
             }
-            ModuleLog.line("(IE|StoryInfo) ✅ Media fields via hashed accessor");
+            ModuleLog.line("(Eclipse2|StoryInfo) ✅ Media fields via hashed accessor");
         } else {
-            ModuleLog.line("(IE|StoryInfo) getters: " + getters.keySet());
+            ModuleLog.line("(Eclipse2|StoryInfo) getters: " + getters.keySet());
         }
         installButtonHook(bridge, classLoader);
         installClickHook(bridge, classLoader);
@@ -130,7 +130,7 @@ public class StoryInfoHook {
                     break;
                 }
             } catch (Throwable t) {
-                ModuleLog.line("(IE|StoryInfo) getter " + key + ": " + t);
+                ModuleLog.line("(Eclipse2|StoryInfo) getter " + key + ": " + t);
             }
         }
         DexKitCache.saveString("StoryInfoKeys", keys.toString());
@@ -149,7 +149,7 @@ public class StoryInfoHook {
                 builders = new ArrayList<>(
                         io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyOptionBuilders(methods, classLoader));
             } catch (Throwable t) {
-                ModuleLog.line("(IE|StoryInfo) ❌ builder DexKit: " + t);
+                ModuleLog.line("(Eclipse2|StoryInfo) ❌ builder DexKit: " + t);
             }
         }
         if (builders == null || builders.isEmpty()) return;
@@ -178,7 +178,7 @@ public class StoryInfoHook {
                     for (int i = 0; i < add.size(); i++) extended[original.length + i] = add.get(i);
                     param.setResult(extended);
                 } catch (Throwable t) {
-                    ModuleLog.line("(IE|StoryInfo) builder: " + t);
+                    ModuleLog.line("(Eclipse2|StoryInfo) builder: " + t);
                 }
             }
         };
@@ -186,13 +186,13 @@ public class StoryInfoHook {
         for (Method m : builders) {
             try { XposedBridge.hookMethod(m, hook); hooked++; } catch (Throwable ignored) {}
         }
-        ModuleLog.line("(IE|StoryInfo) ✅ button hook on " + hooked + " builder(s)");
+        ModuleLog.line("(Eclipse2|StoryInfo) ✅ button hook on " + hooked + " builder(s)");
     }
 
     private void installClickHook(DexKitBridge bridge, ClassLoader classLoader) {
         List<Method> dispatchers = io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyClickDispatchers(bridge, classLoader);
         if (dispatchers.isEmpty()) {
-            ModuleLog.line("(IE|StoryInfo) ❌ click handler not found");
+            ModuleLog.line("(Eclipse2|StoryInfo) ❌ click handler not found");
             return;
         }
         try {
@@ -219,7 +219,7 @@ public class StoryInfoHook {
                         for (Object a : param.args) if (ctx == null) ctx = StoryMentionHook.findContext(a);
                         if (ctx == null) ctx = io.github.somilkhan.instaeclipse2.mods.ui.UIHookManager.getCurrentActivity();
                         if (media == null || ctx == null) {
-                            ModuleLog.line("(IE|StoryInfo) ❌ media/context not found");
+                            ModuleLog.line("(Eclipse2|StoryInfo) ❌ media/context not found");
                             return;
                         }
                         Context c = ctx;
@@ -230,18 +230,18 @@ public class StoryInfoHook {
                                 else if (which == 2) showPolls(c, media);
                                 else showSliders(c, media);
                             } catch (Throwable e) {
-                                ModuleLog.line("(IE|StoryInfo) dialog: " + e);
+                                ModuleLog.line("(Eclipse2|StoryInfo) dialog: " + e);
                             }
                         });
                     } catch (Throwable e) {
-                        ModuleLog.line("(IE|StoryInfo) click: " + e);
+                        ModuleLog.line("(Eclipse2|StoryInfo) click: " + e);
                     }
                 }
             };
             for (Method m : dispatchers) XposedBridge.hookMethod(m, clickHook);
-            ModuleLog.line("(IE|StoryInfo) ✅ click hook installed");
+            ModuleLog.line("(Eclipse2|StoryInfo) ✅ click hook installed");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|StoryInfo) ❌ click hook: " + t);
+            ModuleLog.line("(Eclipse2|StoryInfo) ❌ click hook: " + t);
         }
     }
 

@@ -16,7 +16,7 @@ import android.util.Log;
  */
 public final class ModuleLog {
 
-    private static final String TAG = "InstaEclipse";
+    private static final String TAG = "Eclipse2";
 
     /** Verbose/debug logging. Off by default so per-event PROBE/DEBUG chatter and the stack-walk
      *  they trigger don't ship in release. Normal status lines (line()) always log. */

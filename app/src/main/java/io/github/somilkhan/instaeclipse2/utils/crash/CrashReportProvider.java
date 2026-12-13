@@ -138,7 +138,7 @@ public class CrashReportProvider extends ContentProvider {
     }
 
     private static void warn(String msg, @Nullable Throwable t) {
-        android.util.Log.w("InstaEclipse", "[CrashReports] " + msg, t);
+        android.util.Log.w("Eclipse2", "[CrashReports] " + msg, t);
         try {
             io.github.somilkhan.instaeclipse2.utils.log.ModuleLog.line("(CrashReports) " + msg, t);
         } catch (Throwable ignored) {

@@ -97,7 +97,7 @@ public class ProfilePicDownloadHook {
                 }
             });
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ProfileDL) ⚠️ profile tracking: " + t);
+            ModuleLog.line("(Eclipse2|ProfileDL) ⚠️ profile tracking: " + t);
         }
         install();
     }
@@ -116,10 +116,10 @@ public class ProfilePicDownloadHook {
                     Class<?> user = IgModels.userClass(cl);
                     if (found.isEmpty() && user != null && IgModels.accessor(user) != null) {
                         hdHashed = true;
-                        ModuleLog.line("(IE|ProfileDL) ✅ HD url via " + user.getName() + " hash(hd_profile_pic_url_info)");
+                        ModuleLog.line("(Eclipse2|ProfileDL) ✅ HD url via " + user.getName() + " hash(hd_profile_pic_url_info)");
                         return;
                     }
-                    ModuleLog.line("(IE|ProfileDL) ⚠️ hd_profile_pic_url_info getter: " + found.size() + " matches");
+                    ModuleLog.line("(Eclipse2|ProfileDL) ⚠️ hd_profile_pic_url_info getter: " + found.size() + " matches");
                     return;
                 }
                 m = found.get(0).getMethodInstance(cl);
@@ -127,9 +127,9 @@ public class ProfilePicDownloadHook {
             }
             m.setAccessible(true);
             hdGetter = m;
-            ModuleLog.line("(IE|ProfileDL) ✅ HD getter User." + m.getName());
+            ModuleLog.line("(Eclipse2|ProfileDL) ✅ HD getter User." + m.getName());
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ProfileDL) ⚠️ HD getter: " + t);
+            ModuleLog.line("(Eclipse2|ProfileDL) ⚠️ HD getter: " + t);
         }
     }
 
@@ -158,11 +158,11 @@ public class ProfilePicDownloadHook {
                 otherProfile = true;
             }
             if (otherProfile) {
-                ModuleLog.line("(IE|ProfileDL) HD picture belongs to another profile, keeping the displayed one");
+                ModuleLog.line("(Eclipse2|ProfileDL) HD picture belongs to another profile, keeping the displayed one");
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ProfileDL) ⚠️ HD url: " + t);
+            ModuleLog.line("(Eclipse2|ProfileDL) ⚠️ HD url: " + t);
             return null;
         }
     }
@@ -263,18 +263,18 @@ public class ProfilePicDownloadHook {
                 String url = extractUrl(v);
                 if (url == null) {
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx, I18n.t(ctx, R.string.ig_toast_profile_pic_url_not_found), Toast.LENGTH_SHORT).show();
-                    ModuleLog.line("(IE|ProfileDL) ❌ URL extraction failed");
+                    ModuleLog.line("(Eclipse2|ProfileDL) ❌ URL extraction failed");
                     return true;
                 }
                 String username = activity != null ? extractUsername(activity) : null;
                 String hd = hdUrl(url);
-                ModuleLog.line("(IE|ProfileDL) viewer: " + (hd != null ? "HD original" : "displayed copy"));
+                ModuleLog.line("(Eclipse2|ProfileDL) viewer: " + (hd != null ? "HD original" : "displayed copy"));
                 showViewer(ctx, hd != null ? hd : url, username);
                 return true;
             });
 
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ProfileDL) ❌ injectLongPress: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|ProfileDL) ❌ injectLongPress: " + t.getMessage());
         }
     }
 
@@ -340,7 +340,7 @@ public class ProfilePicDownloadHook {
                 byte[] bytes = buf.toByteArray();
                 bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
             } catch (Throwable t) {
-                ModuleLog.line("(IE|ProfileDL) ⚠️ viewer load: " + t);
+                ModuleLog.line("(Eclipse2|ProfileDL) ⚠️ viewer load: " + t);
             }
             final Bitmap b = bmp;
             mainHandler.post(() -> {
@@ -366,7 +366,7 @@ public class ProfilePicDownloadHook {
                             I18n.t(ctx, R.string.ig_toast_profile_pic_saved), Toast.LENGTH_SHORT).show());
                 }
             } catch (Throwable e) {
-                ModuleLog.line("(IE|ProfileDL) ❌ download: " + e.getMessage());
+                ModuleLog.line("(Eclipse2|ProfileDL) ❌ download: " + e.getMessage());
                 mainHandler.post(() -> io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(ctx,
                         I18n.t(ctx, R.string.ig_toast_download_failed, e.getMessage()), Toast.LENGTH_SHORT).show());
             }
@@ -404,7 +404,7 @@ public class ProfilePicDownloadHook {
             if (tag instanceof String s && s.startsWith("http")) return s;
         } catch (Throwable ignored) {}
 
-        ModuleLog.line("(IE|ProfileDL) ❌ all URL strategies failed for " + view.getClass().getName());
+        ModuleLog.line("(Eclipse2|ProfileDL) ❌ all URL strategies failed for " + view.getClass().getName());
         return null;
     }
 

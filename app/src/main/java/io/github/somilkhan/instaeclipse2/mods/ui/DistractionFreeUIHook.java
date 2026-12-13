@@ -103,9 +103,9 @@ public class DistractionFreeUIHook {
             } else if (FeatureFlags.hideStoriesTray) {
                 io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker.setBroken("hideStoriesTray");
             }
-            ModuleLog.line("(IE|DistractUI) resolved: tray=" + (trayId != 0 ? trayId : "not found") + " clipsTab=" + clipsTabId);
+            ModuleLog.line("(Eclipse2|DistractUI) resolved: tray=" + (trayId != 0 ? trayId : "not found") + " clipsTab=" + clipsTabId);
         } catch (Throwable t) {
-            ModuleLog.line("(IE|DistractUI) ⚠️ view id lookup failed: " + t);
+            ModuleLog.line("(Eclipse2|DistractUI) ⚠️ view id lookup failed: " + t);
         }
     }
 
@@ -199,7 +199,7 @@ public class DistractionFreeUIHook {
         for (int k = 0; k < wanted.size(); k++) bar.addView(wanted.get(k), Math.min(slots.get(k), bar.getChildCount()));
         if (!orderLogged) {
             orderLogged = true;
-            ModuleLog.line("(IE|DistractUI) nav tabs reordered: " + FeatureFlags.navTabOrder);
+            ModuleLog.line("(Eclipse2|DistractUI) nav tabs reordered: " + FeatureFlags.navTabOrder);
         }
     }
 
@@ -240,7 +240,7 @@ public class DistractionFreeUIHook {
             } catch (Throwable ignored) {}
         }
         if (n > 0) pagerTouchHooked = true; // only mark done once a hook actually attached
-        ModuleLog.line("(IE|DistractUI) main tab pager touch gate on " + inner.getName() + ": " + n);
+        ModuleLog.line("(Eclipse2|DistractUI) main tab pager touch gate on " + inner.getName() + ": " + n);
     }
 
     // Swipe between Home and Messages while Reels is off (Reels sits between them in IG's pager):
@@ -295,7 +295,7 @@ public class DistractionFreeUIHook {
                         f.setBoolean(v, false);
                         if (!swipeLogged) { // IG turns it back on every few seconds; we keep switching it off
                             swipeLogged = true;
-                            ModuleLog.line("(IE|DistractUI) main tab swipe disabled (Reels off) via " + f.getName());
+                            ModuleLog.line("(Eclipse2|DistractUI) main tab swipe disabled (Reels off) via " + f.getName());
                         }
                     }
                 } catch (Throwable ignored) {}

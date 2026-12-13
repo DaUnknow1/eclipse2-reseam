@@ -27,7 +27,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class HideNotesTrayHook {
 
-    private static final String TAG = "(InstaEclipse | NotesTray): ";
+    private static final String TAG = "(Eclipse 2 | NotesTray): ";
 
     public void install(DexKitBridge bridge) {
         // IG 451/452: the inbox is Jetpack Compose. The tray is the list-item composable

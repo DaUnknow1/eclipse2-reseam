@@ -63,7 +63,7 @@ final class ThreadHeaderMenu {
             m.put(key, new Entry(label, action));
             return true;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ThreadMenu) ⚠️ add " + key + ": " + t);
+            ModuleLog.line("(Eclipse2|ThreadMenu) ⚠️ add " + key + ": " + t);
             return false;
         }
     }
@@ -114,9 +114,9 @@ final class ThreadHeaderMenu {
                             }
                         }
                     });
-            ModuleLog.line("(IE|ThreadMenu) header long-press fallback installed");
+            ModuleLog.line("(Eclipse2|ThreadMenu) header long-press fallback installed");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ThreadMenu) ⚠️ long-press install: " + t);
+            ModuleLog.line("(Eclipse2|ThreadMenu) ⚠️ long-press install: " + t);
         }
     }
 
@@ -131,7 +131,7 @@ final class ThreadHeaderMenu {
                 .title(I18n.t(ctx, R.string.ig_thread_menu))
                 .choices(labels, -1, which -> {
                     try { list.get(which).action().run(); }
-                    catch (Throwable t) { ModuleLog.line("(IE|ThreadMenu) ⚠️ action: " + t); }
+                    catch (Throwable t) { ModuleLog.line("(Eclipse2|ThreadMenu) ⚠️ action: " + t); }
                 })
                 .show();
     }
@@ -173,7 +173,7 @@ final class ThreadHeaderMenu {
         btn.setOnClickListener(v -> show(v));
         try { target.addView(btn, Math.min(insertAt, target.getChildCount())); }
         catch (Throwable t) { target.addView(btn); }
-        ModuleLog.line("(IE|ThreadMenu) ✅ button injected in " + target.getClass().getSimpleName());
+        ModuleLog.line("(Eclipse2|ThreadMenu) ✅ button injected in " + target.getClass().getSimpleName());
         return btn;
     }
 
@@ -190,7 +190,7 @@ final class ThreadHeaderMenu {
                 .title(I18n.t(btn.getContext(), R.string.ig_thread_menu))
                 .choices(labels, -1, which -> {
                     try { list.get(which).action().run(); }
-                    catch (Throwable t) { ModuleLog.line("(IE|ThreadMenu) ⚠️ action: " + t); }
+                    catch (Throwable t) { ModuleLog.line("(Eclipse2|ThreadMenu) ⚠️ action: " + t); }
                 })
                 .show();
     }

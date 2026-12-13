@@ -159,7 +159,7 @@ public final class Logging {
                     try { pfd.close(); } catch (Throwable ignored) {}
                 }
             } catch (Throwable t) {
-                Log.w("InstaEclipse", "[Logging] log mirror unavailable (" + t.getClass().getSimpleName() + ")");
+                Log.w("Eclipse2", "[Logging] log mirror unavailable (" + t.getClass().getSimpleName() + ")");
             }
             closeMirror();
             if (fresh != null) {

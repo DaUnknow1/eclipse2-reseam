@@ -104,13 +104,13 @@ public class GhostEphemeralKeepHook {
                     if (purging == 1) candidates = 1;
                 }
                 if (candidates == 1) found.add(shh);
-                else ModuleLog.line("(IE|Ephemeral) ⚠️ vanish-mode purge ambiguous (" + candidates + " ()Z methods)");
+                else ModuleLog.line("(Eclipse2|Ephemeral) ⚠️ vanish-mode purge ambiguous (" + candidates + " ()Z methods)");
                 break;
             }
             if (!found.isEmpty()) {
                 for (Method m : found) {
                     XposedBridge.hookMethod(m, keep);
-                    ModuleLog.line("(IE|Ephemeral) ✅ local purge hook → "
+                    ModuleLog.line("(Eclipse2|Ephemeral) ✅ local purge hook → "
                             + m.getDeclaringClass().getName() + "." + m.getName());
                 }
                 DexKitCache.saveMethods("Ephemeral_vanish_v2", found);
@@ -118,7 +118,7 @@ public class GhostEphemeralKeepHook {
                 return;
             }
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Ephemeral) ⚠️ local purge lookup: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|Ephemeral) ⚠️ local purge lookup: " + t.getMessage());
         }
 
         // Legacy (<=447): the orchestrating (DirectThreadKey, boolean) method.
@@ -143,15 +143,15 @@ public class GhostEphemeralKeepHook {
                     Method m = md.getMethodInstance(classLoader);
                     DexKitCache.saveMethod("Ephemeral_vanish", m);
                     XposedBridge.hookMethod(m, hook);
-                    ModuleLog.line("(IE|Ephemeral) ✅ vanish-local-delete hook → "
+                    ModuleLog.line("(Eclipse2|Ephemeral) ✅ vanish-local-delete hook → "
                             + md.getClassName() + "." + md.getName());
                     FeatureStatusTracker.setHooked("KeepEphemeralMessages");
                     return;
                 } catch (Throwable ignored) {}
             }
-            ModuleLog.line("(IE|Ephemeral) ❌ vanish-local-delete method not found");
+            ModuleLog.line("(Eclipse2|Ephemeral) ❌ vanish-local-delete method not found");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Ephemeral) ❌ hookVanishLocalDelete: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|Ephemeral) ❌ hookVanishLocalDelete: " + t.getMessage());
         }
     }
 
@@ -185,13 +185,13 @@ public class GhostEphemeralKeepHook {
 
                 DexKitCache.saveMethod("Ephemeral_ping", method);
                 XposedBridge.hookMethod(method, hook);
-                ModuleLog.line("(IE|Ephemeral) ✅ server-ping hook → "
+                ModuleLog.line("(Eclipse2|Ephemeral) ✅ server-ping hook → "
                         + md.getClassName() + "." + md.getName());
                 return;
             }
-            ModuleLog.line("(IE|Ephemeral) ❌ server-ping method not found");
+            ModuleLog.line("(Eclipse2|Ephemeral) ❌ server-ping method not found");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Ephemeral) ❌ hookServerPing: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|Ephemeral) ❌ hookServerPing: " + t.getMessage());
         }
     }
 
@@ -251,17 +251,17 @@ public class GhostEphemeralKeepHook {
                 try {
                     XposedBridge.hookMethod(m, hook);
                     hooked.add(m);
-                    ModuleLog.line("(IE|Ephemeral) ✅ expiry-parser hook → "
+                    ModuleLog.line("(Eclipse2|Ephemeral) ✅ expiry-parser hook → "
                             + m.getDeclaringClass().getName() + "." + m.getName());
                 } catch (Throwable ignored) {}
             }
             if (hooked.isEmpty()) {
-                ModuleLog.line("(IE|Ephemeral) ❌ no expiry-parser methods hooked");
+                ModuleLog.line("(Eclipse2|Ephemeral) ❌ no expiry-parser methods hooked");
             } else {
                 DexKitCache.saveMethods("Ephemeral_expiry_v2", hooked);
             }
         } catch (Throwable t) {
-            ModuleLog.line("(IE|Ephemeral) ❌ hookExpiryParser: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|Ephemeral) ❌ hookExpiryParser: " + t.getMessage());
         }
     }
 

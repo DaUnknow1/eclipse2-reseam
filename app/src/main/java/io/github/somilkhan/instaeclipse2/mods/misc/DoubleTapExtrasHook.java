@@ -34,7 +34,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class DoubleTapExtrasHook {
 
-    private static final String TAG = "(InstaEclipse | DoubleTapLike): ";
+    private static final String TAG = "(Eclipse 2 | DoubleTapLike): ";
 
     private static final XC_MethodHook CONSUME = new XC_MethodHook() {
         @Override

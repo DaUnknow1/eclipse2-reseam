@@ -47,7 +47,7 @@ public final class AtomicFiles {
             try {
                 write(target, content);
             } catch (Throwable t) {
-                ModuleLog.line("(IE|Store) save " + target.getName() + " failed: " + t.getMessage());
+                ModuleLog.line("(Eclipse2|Store) save " + target.getName() + " failed: " + t.getMessage());
             }
         });
     }

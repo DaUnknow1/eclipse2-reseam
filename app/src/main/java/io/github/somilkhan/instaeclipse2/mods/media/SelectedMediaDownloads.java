@@ -280,7 +280,7 @@ final class SelectedMediaDownloads {
                 DownloadPublisher.save(app, result.file, request.filename, result.mime, request.owner, cancel);
                 toast(ctx, I18n.t(ctx, result.lowerFallback ? R.string.ie_download_fallback_used
                         : R.string.ie_download_verified, result.summary));
-                ModuleLog.line("(IE|Download) published " + result.summary);
+                ModuleLog.line("(Eclipse2|Download) published " + result.summary);
             } catch (DownloadEngine.Failure failure) {
                 progress.close();
                 if (cancel.isCancelled()) toast(ctx, I18n.t(ctx, R.string.ie_download_cancelled));
@@ -385,7 +385,7 @@ final class SelectedMediaDownloads {
     }
 
     static void unavailable(Context ctx, Throwable error) {
-        ModuleLog.line("(IE|MediaAdapter) capture unavailable"
+        ModuleLog.line("(Eclipse2|MediaAdapter) capture unavailable"
                 + (error == null ? "" : " (" + error.getClass().getSimpleName()
                 + (error.getMessage() == null ? "" : ": " + error.getMessage()) + ")"));
         toast(ctx, I18n.t(ctx, R.string.ie_download_unavailable));

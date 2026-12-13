@@ -956,7 +956,7 @@ public class LoggingFragment extends Fragment {
             out.flush();
             return true;
         } catch (Throwable t) {
-            android.util.Log.w("InstaEclipse", "[Logs] save to storage failed", t);
+            android.util.Log.w("Eclipse2", "[Logs] save to storage failed", t);
             return false;
         }
     }

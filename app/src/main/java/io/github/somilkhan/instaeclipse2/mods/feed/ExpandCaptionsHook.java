@@ -33,7 +33,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  */
 public class ExpandCaptionsHook {
 
-    private static final String TAG = "(InstaEclipse | ExpandCaptions): ";
+    private static final String TAG = "(Eclipse 2 | ExpandCaptions): ";
     private static final String CACHE_KEY = "ExpandCaptions_builder_helper";
     private static final ThreadLocal<Integer> IN_BUILDER = new ThreadLocal<>();
 

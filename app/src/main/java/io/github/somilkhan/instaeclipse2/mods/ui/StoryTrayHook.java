@@ -50,7 +50,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 public final class StoryTrayHook {
 
     private static final String SPINNER = "com.instagram.ui.widget.gradientspinner.GradientSpinner";
-    private static final String TAG = "(IE|StoryTray) ";
+    private static final String TAG = "(Eclipse2|StoryTray) ";
     /** Precompiled colour shape for {@link #parseColors}; {@code String.matches} recompiles per call. */
     private static final Pattern COLOR_VALUE = Pattern.compile("#?[0-9A-Fa-f]{6}");
     /** Tag on the tray list: its height before scaling. */

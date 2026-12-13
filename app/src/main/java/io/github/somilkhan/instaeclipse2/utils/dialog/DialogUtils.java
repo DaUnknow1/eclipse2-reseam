@@ -805,7 +805,7 @@ public class DialogUtils {
             case "showSafetyPauseSection": showSafetyPauseSection(context); break;
             case "showStoriesOptions": showStoriesOptions(context); break;
             case "showThemeOptions": showThemeOptions(context); break;
-            default: ModuleLog.line("(InstaEclipse | Menu): unknown section " + name);
+            default: ModuleLog.line("(Eclipse 2 | Menu): unknown section " + name);
         }
     }
 
@@ -1743,7 +1743,7 @@ public class DialogUtils {
             }
         } catch (Exception e) {
             String packageName = context.getPackageName();
-            ModuleLog.line("InstaEclipse: Restart failed for " + packageName + " - " + e.getMessage());
+            ModuleLog.line("Eclipse 2: Restart failed for " + packageName + " - " + e.getMessage());
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_dialog_restart_failed, e.getMessage()), Toast.LENGTH_LONG).show();
         }
     }
@@ -1758,12 +1758,12 @@ public class DialogUtils {
             File cacheDir = context.getCacheDir();
             if (cacheDir != null && cacheDir.isDirectory()) {
                 deleteRecursive(cacheDir);
-                ModuleLog.line("InstaEclipse: Cache cleared for " + context.getPackageName());
+                ModuleLog.line("Eclipse 2: Cache cleared for " + context.getPackageName());
             } else {
-                ModuleLog.line("InstaEclipse: Cache directory not found for " + context.getPackageName());
+                ModuleLog.line("Eclipse 2: Cache directory not found for " + context.getPackageName());
             }
         } catch (Exception e) {
-            ModuleLog.line("InstaEclipse: Failed to clear cache for " + context.getPackageName() + " - " + e.getMessage());
+            ModuleLog.line("Eclipse 2: Failed to clear cache for " + context.getPackageName() + " - " + e.getMessage());
         }
     }
 
@@ -1806,7 +1806,7 @@ public class DialogUtils {
             i.setPackage(activity.getPackageName());
             activity.startActivity(i);
         } catch (Throwable t) {
-            ModuleLog.line("InstaEclipse | ❌ Failed to open Instagram developer options: " + t);
+            ModuleLog.line("Eclipse 2 | ❌ Failed to open Instagram developer options: " + t);
             showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_unable_open_ui));
         }
     }
@@ -1840,7 +1840,7 @@ public class DialogUtils {
                 try {
                     io.github.somilkhan.instaeclipse2.utils.ipc.CompanionBridge.launchActivity(instagramActivity, importIntent);
                 } catch (Exception e) {
-                    ModuleLog.line("InstaEclipse | ❌ Failed to start JsonImportActivity: " + e.getMessage());
+                    ModuleLog.line("Eclipse 2 | ❌ Failed to start JsonImportActivity: " + e.getMessage());
                     showSimpleDialog(context, I18n.t(context, R.string.ig_dialog_error), I18n.t(context, R.string.ig_dialog_unable_open_ui));
                 }
             } else {
@@ -2080,7 +2080,7 @@ public class DialogUtils {
             }
             return null;
         } catch (Throwable t) {
-            ModuleLog.line("(IE|UnsentExport) ❌ " + t.getMessage());
+            ModuleLog.line("(Eclipse2|UnsentExport) ❌ " + t.getMessage());
             return null;
         }
     }
@@ -4994,7 +4994,7 @@ public class DialogUtils {
             } catch (Throwable second) {
                 if (!iconFailureLogged) {
                     iconFailureLogged = true;
-                    ModuleLog.line("(InstaEclipse | Menu): module icons unavailable: " + first
+                    ModuleLog.line("(Eclipse 2 | Menu): module icons unavailable: " + first
                             + " / " + second);
                 }
             }

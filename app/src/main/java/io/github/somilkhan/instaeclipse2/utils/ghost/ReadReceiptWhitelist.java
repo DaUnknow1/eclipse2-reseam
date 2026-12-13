@@ -53,7 +53,7 @@ public class ReadReceiptWhitelist {
                 map.put(k, o.optString(k, ""));
             }
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ReadReceipts) load failed: " + t);
+            ModuleLog.line("(Eclipse2|ReadReceipts) load failed: " + t);
         }
     }
 
@@ -66,7 +66,7 @@ public class ReadReceiptWhitelist {
             // temp file + rename: a crash mid-write keeps the previous version intact
             io.github.somilkhan.instaeclipse2.utils.core.AtomicFiles.write(f, o.toString());
         } catch (Throwable t) {
-            ModuleLog.line("(IE|ReadReceipts) save failed: " + t);
+            ModuleLog.line("(Eclipse2|ReadReceipts) save failed: " + t);
         }
     }
 

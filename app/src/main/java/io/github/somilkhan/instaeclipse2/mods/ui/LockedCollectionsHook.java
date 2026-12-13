@@ -35,7 +35,7 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * or the SavedCollection parcelable. Locked ids are the "lockedCollections" pref.
  */
 public class LockedCollectionsHook {
-    private static final String TAG = "(IE|LockedColl) ";
+    private static final String TAG = "(Eclipse2|LockedColl) ";
     private static final String BTN_TAG = "ie_lock_collection_btn";
     private static final String ARG_PREFIX = "SaveFragment.ARGUMENT_SAVED_";
     private static boolean prompting;

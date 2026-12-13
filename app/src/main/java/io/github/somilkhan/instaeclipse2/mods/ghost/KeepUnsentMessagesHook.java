@@ -91,7 +91,7 @@ public class KeepUnsentMessagesHook {
         CurrentConversation.install(bridge, classLoader);
         ownership = UnsentMessageResolver.resolve(bridge, classLoader);
         if (ownership != null) retentionReady = hookReconcile(bridge, classLoader);
-        ModuleLog.line("(IE|KeepUnsent) sender binding=" + (ownership != null)
+        ModuleLog.line("(Eclipse2|KeepUnsent) sender binding=" + (ownership != null)
                 + "; optional in-chat binding=" + retentionReady);
         resolveEntryClass(bridge, classLoader);
         hookRemovePrimitive(bridge, classLoader);
@@ -133,9 +133,9 @@ public class KeepUnsentMessagesHook {
                 try { XposedBridge.hookMethod(md.getMethodInstance(classLoader), hook); n++; }
                 catch (Throwable ignored) {}
             }
-            ModuleLog.line("(IE|KeepUnsent) current-thread tracker hooked " + n + " method(s)");
+            ModuleLog.line("(Eclipse2|KeepUnsent) current-thread tracker hooked " + n + " method(s)");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|KeepUnsent) ⚠️ current-thread tracker: " + t.getMessage());
+            ModuleLog.line("(Eclipse2|KeepUnsent) ⚠️ current-thread tracker: " + t.getMessage());
         }
     }
 
@@ -265,7 +265,7 @@ public class KeepUnsentMessagesHook {
             if (cached != null && !cached.isEmpty()) {
                 for (Method m : cached) XposedBridge.hookMethod(m, hook);
                 FeatureStatusTracker.setHooked("KeepUnsentMessages");
-                ModuleLog.line("(IE|KeepUnsent) ✅ remove hooked (cached) " + cached.size());
+                ModuleLog.line("(Eclipse2|KeepUnsent) ✅ remove hooked (cached) " + cached.size());
                 return;
             }
         }
@@ -294,16 +294,16 @@ public class KeepUnsentMessagesHook {
                         m.setAccessible(true);
                         XposedBridge.hookMethod(m, hook);
                         hooked.add(m);
-                        ModuleLog.line("(IE|KeepUnsent) ✅ remove hook → " + store.getName() + "." + m.getName() + " (" + p.length + "-arg)");
-                    } catch (Throwable t) { ModuleLog.line("(IE|KeepUnsent) ⚠️ " + t.getMessage()); }
+                        ModuleLog.line("(Eclipse2|KeepUnsent) ✅ remove hook → " + store.getName() + "." + m.getName() + " (" + p.length + "-arg)");
+                    } catch (Throwable t) { ModuleLog.line("(Eclipse2|KeepUnsent) ⚠️ " + t.getMessage()); }
                 }
                 if (!hooked.isEmpty()) break;
             }
-            if (hooked.isEmpty()) { ModuleLog.line("(IE|KeepUnsent) ❌ remove primitive not found"); return; }
+            if (hooked.isEmpty()) { ModuleLog.line("(Eclipse2|KeepUnsent) ❌ remove primitive not found"); return; }
             DexKitCache.saveMethods(CACHE_KEY, hooked);
             FeatureStatusTracker.setHooked("KeepUnsentMessages");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|KeepUnsent) ❌ remove: " + t);
+            ModuleLog.line("(Eclipse2|KeepUnsent) ❌ remove: " + t);
         }
     }
 
@@ -354,13 +354,13 @@ public class KeepUnsentMessagesHook {
                             });
                         }
                     } catch (Throwable failure) {
-                        ModuleLog.line("(IE|KeepUnsent) optional reconcile declined incompatible data");
+                        ModuleLog.line("(Eclipse2|KeepUnsent) optional reconcile declined incompatible data");
                     }
                 }
             });
             return true;
         } catch (Throwable failure) {
-            ModuleLog.line("(IE|KeepUnsent) optional reconcile binding unavailable");
+            ModuleLog.line("(Eclipse2|KeepUnsent) optional reconcile binding unavailable");
             return false;
         }
     }
@@ -393,12 +393,12 @@ public class KeepUnsentMessagesHook {
             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings(RECONCILE_ANCHOR)))) {
                 entryClass = md.getMethodInstance(classLoader).getDeclaringClass();
-                ModuleLog.line("(IE|KeepUnsent) ✅ thread entry → " + entryClass.getName());
+                ModuleLog.line("(Eclipse2|KeepUnsent) ✅ thread entry → " + entryClass.getName());
                 return;
             }
-            ModuleLog.line("(IE|KeepUnsent) ❌ thread entry not found");
+            ModuleLog.line("(Eclipse2|KeepUnsent) ❌ thread entry not found");
         } catch (Throwable t) {
-            ModuleLog.line("(IE|KeepUnsent) ❌ thread entry: " + t);
+            ModuleLog.line("(Eclipse2|KeepUnsent) ❌ thread entry: " + t);
         }
     }
 
@@ -441,7 +441,7 @@ public class KeepUnsentMessagesHook {
                 }
             }
         } catch (Throwable t) {
-            ModuleLog.line("(IE|KeepUnsent) local history lookup unavailable");
+            ModuleLog.line("(Eclipse2|KeepUnsent) local history lookup unavailable");
         }
     }
 
@@ -451,7 +451,7 @@ public class KeepUnsentMessagesHook {
         if (body == null) return;
         loggedIds.add(identity);
         io.github.somilkhan.instaeclipse2.utils.ghost.UnsentLog.add(threadId, ThreadNames.resolve(threadId), body);
-        ModuleLog.line("(IE|KeepUnsent) saved local history entry; thread resolved=" + (threadId != null));
+        ModuleLog.line("(Eclipse2|KeepUnsent) saved local history entry; thread resolved=" + (threadId != null));
     }
 
     /** The longest human-looking String in the message's object graph (its text). */
