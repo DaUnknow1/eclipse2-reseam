@@ -246,7 +246,7 @@ public class LockDirectMessagesHook {
         code.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         code.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
         code.setSingleLine(true);
-        code.setHint("Passcode");
+        code.setHint(I18n.t(a, R.string.ig_lock_passcode_hint));
         code.setTextColor(Color.WHITE);
         code.setHintTextColor(Color.parseColor("#8E8E93"));
         code.setGravity(Gravity.CENTER);
@@ -356,13 +356,13 @@ public class LockDirectMessagesHook {
     @android.annotation.SuppressLint("MissingPermission") // runs in Instagram, which holds USE_BIOMETRIC
     static void promptBiometric(Activity a, Runnable onSuccess) {
         try {
-            // Use plain literals — our module's R.string ids aren't in Instagram's resource table,
-            // so a.getString(R.string...) throws Resources.NotFoundException in IG's process.
+            // Strings via I18n.t (module resources) — a.getString(R.string...) would miss our
+            // resource table in IG's process. English fallbacks live in I18n.fallbackLabel.
             android.hardware.biometrics.BiometricPrompt prompt =
                     new android.hardware.biometrics.BiometricPrompt.Builder(a)
-                            .setTitle("Unlock Instagram")
-                            .setDescription("Unlock with your fingerprint")
-                            .setNegativeButton("Use passcode", a.getMainExecutor(), (d, w) -> {})
+                            .setTitle(I18n.t(a, R.string.ig_lock_biometric_title))
+                            .setDescription(I18n.t(a, R.string.ig_lock_biometric_description))
+                            .setNegativeButton(I18n.t(a, R.string.ig_lock_biometric_negative), a.getMainExecutor(), (d, w) -> {})
                             .build();
             prompt.authenticate(new android.os.CancellationSignal(), a.getMainExecutor(),
                     new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {

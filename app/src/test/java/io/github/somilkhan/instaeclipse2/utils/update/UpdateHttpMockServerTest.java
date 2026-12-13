@@ -46,6 +46,9 @@ public class UpdateHttpMockServerTest {
             case "/loop": h.append("HTTP/1.1 302 Found\r\nLocation: /loop\r\n"); break;
             case "/big": body = new byte[64 * 1024]; h.append("HTTP/1.1 200 OK\r\n"); break;
             case "/limited": h.append("HTTP/1.1 403 Forbidden\r\nX-RateLimit-Remaining: 0\r\nX-RateLimit-Reset: 1999999999\r\n"); break;
+            // Secondary rate limit: remaining is not 0, the error body names the limit.
+            case "/limited-body": body = "{\"message\":\"You have exceeded a secondary rate limit\"}".getBytes(StandardCharsets.UTF_8); h.append("HTTP/1.1 403 Forbidden\r\nX-RateLimit-Remaining: 59\r\nX-RateLimit-Reset: 1999999999\r\n"); break;
+            case "/forbidden": body = "Forbidden".getBytes(StandardCharsets.UTF_8); h.append("HTTP/1.1 403 Forbidden\r\n"); break;
             default: h.append("HTTP/1.1 404 Not Found\r\n");
         }
         h.append("Content-Length: ").append(body.length).append("\r\nConnection: close\r\n\r\n");
@@ -101,6 +104,19 @@ public class UpdateHttpMockServerTest {
         UpdateHttp.Response r = UpdateHttp.get(base + "/limited", null, null, 1024);
         assertTrue(r.rateLimited);
         assertEquals(1999999999L, r.rateLimitResetSec);
+    }
+
+    @Test public void rateLimitDetectedFromErrorBody() throws IOException {
+        UpdateHttp.Response r = UpdateHttp.get(base + "/limited-body", null, null, 1024);
+        assertEquals(403, r.code);
+        assertTrue(r.rateLimited);
+        assertEquals(1999999999L, r.rateLimitResetSec);
+    }
+
+    @Test public void plainForbiddenIsNotRateLimited() throws IOException {
+        UpdateHttp.Response r = UpdateHttp.get(base + "/forbidden", null, null, 1024);
+        assertEquals(403, r.code);
+        assertFalse(r.rateLimited);
     }
 
     @Test(expected = UpdateHttp.BlockedRedirect.class)

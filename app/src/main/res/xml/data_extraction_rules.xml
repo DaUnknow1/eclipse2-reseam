@@ -11,6 +11,9 @@
         <exclude domain="sharedpref" path="eclipse2_crash.xml" />
         <!-- "Use root" is an explicit choice on each device (RootAccess). -->
         <exclude domain="sharedpref" path="eclipse2_root.xml" />
+        <!-- Holds the DM/app lock passcode hash + salt (SettingsManager.PREF_NAME):
+             never back up or transfer it (see backup_rules.xml). -->
+        <exclude domain="sharedpref" path="eclipse2_prefs.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="ig_logs/" />
@@ -22,5 +25,8 @@
         <exclude domain="sharedpref" path="eclipse2_crash.xml" />
         <!-- "Use root" is an explicit choice on each device (RootAccess). -->
         <exclude domain="sharedpref" path="eclipse2_root.xml" />
+        <!-- Holds the DM/app lock passcode hash + salt (SettingsManager.PREF_NAME):
+             never back up or transfer it (see backup_rules.xml). -->
+        <exclude domain="sharedpref" path="eclipse2_prefs.xml" />
     </device-transfer>
 </data-extraction-rules>
