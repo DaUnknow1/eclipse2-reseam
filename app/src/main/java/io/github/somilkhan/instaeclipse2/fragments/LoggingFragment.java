@@ -101,10 +101,10 @@ public class LoggingFragment extends Fragment {
     private static final int MAX_COPY_CHARS = 250_000;
     private static final long LIVE_POLL_MS = 1500;
 
-    private static final int KIND_INFO = 0;
-    private static final int KIND_OK = 1;
-    private static final int KIND_WARN = 2;
-    private static final int KIND_ERROR = 3;
+    static final int KIND_INFO = 0;
+    static final int KIND_OK = 1;
+    static final int KIND_WARN = 2;
+    static final int KIND_ERROR = 3;
 
     private static final int FILTER_ALL = 0;
 
@@ -678,12 +678,22 @@ public class LoggingFragment extends Fragment {
 
     static int classify(String s) {
         String l = s.toLowerCase(Locale.ROOT);
-        if (s.contains("❌") || l.contains("exception") || l.contains("error") || l.contains("failed")
-                || l.contains("fatal") || l.contains("crash")) return KIND_ERROR;
+        // Hard error signals always win, including in a stack-trace continuation
+        // grouped into this entry: a real failure must never be masked as OK.
+        if (s.contains("❌") || l.contains("exception") || l.contains("fatal")
+                || l.contains("crash")) return KIND_ERROR;
+        // Unambiguous success statements win over incidental generic words
+        // ("errors", "failed") elsewhere in the same line, e.g. the shield's
+        // "installed: linkage errors ... are contained" line. These phrases are
+        // narrow on purpose: real failures say "install failed" / "patch failed"
+        // (no "installed" / "patch ok") and still fall through to ERROR below.
+        if (s.contains("✅") || s.contains("✔") || l.contains("installed")
+                || l.contains("patch ok") || l.contains("missing=[]")) return KIND_OK;
+        if (l.contains("error") || l.contains("failed")) return KIND_ERROR;
         if (s.contains("⚠") || l.contains("warn") || l.contains("not found") || l.contains("timeout")
                 || l.contains("timed out") || l.contains("skipp") || l.contains("fallback")) return KIND_WARN;
-        if (s.contains("✅") || s.contains("✔") || l.contains("hooked") || l.contains("success")
-                || l.contains("installed") || l.contains(" ok ") || l.endsWith(" ok")) return KIND_OK;
+        if (l.contains("hooked") || l.contains("success")
+                || l.contains(" ok ") || l.endsWith(" ok")) return KIND_OK;
         return KIND_INFO;
     }
 
