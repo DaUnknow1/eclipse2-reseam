@@ -43,6 +43,13 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * <p>Fail-safe: if no message list can be found, nothing is touched — no synthetic input is
  * ever dispatched into the thread. The list is re-found every tick while its adapter holds
  * no rows yet, and every wait, page, and exit is logged.
+ *
+ * <p>The host thread screen may run adapter-less: its RecyclerView keeps a layout manager
+ * while the visible rows are rendered by a sibling surface, so every adapter count reads
+ * zero even though messages are on screen. For that shape the pager drops counting and
+ * drives the layout manager to position 0 each tick, judging progress by the bound views
+ * themselves (first visible position and the oldest bound message's stamp). The bound
+ * first view — not any count — is the landing proof in that mode.
  */
 public class JumpToFirstMessageHook {
 
@@ -73,6 +80,7 @@ public class JumpToFirstMessageHook {
 
     /** Instagram's row at a chat's old end: a page loading, load more, retry, or nothing more. */
     private static final String LOAD_MORE_CLASS = "com.instagram.ui.widget.loadmore.LoadMoreButton";
+    private static final String RECYCLER_VIEW_CLASS = "androidx.recyclerview.widget.RecyclerView";
     private static final int END_NONE = -1;
     private static final int END_EMPTY = 0;
     private static final int END_LOADING = 1;
@@ -186,6 +194,12 @@ public class JumpToFirstMessageHook {
         private int tickNo;
         private int lastEnd = END_NONE;
         private boolean done;
+        /** Whether the current snapshot came from a counted list (adapter rows visible). */
+        private boolean counted;
+        private boolean countFreeAnnounced;
+        private int lastFirstVisible = -1;
+        private View lastBoundView;
+        private long lastBoundStamp;
 
         PagerRun(Activity activity, View root, Runnable onDone) {
             this.activity = activity;
@@ -206,8 +220,10 @@ public class JumpToFirstMessageHook {
             if (System.currentTimeMillis() - startedAt > CAP_MS) {
                 ModuleLog.line("(IE|JumpFirst) ⚠️ jump timed out: ticks=" + tickNo
                         + " count=" + lastCount + " stalls=" + stalls + " " + describeSearch());
-                if (hasList && list != null) finish(readSnapshot(list), true);
-                else abortNotFound("timed out still waiting for the list");
+                if (hasList && list != null) {
+                    Snapshot timedOut = acquireSnapshot();
+                    finish(timedOut != null ? timedOut : readSnapshot(list), true);
+                } else abortNotFound("timed out still waiting for the list");
                 return;
             }
             tickNo++;
@@ -231,29 +247,100 @@ public class JumpToFirstMessageHook {
                 listWaitTicks = 0;
                 ModuleLog.line("(IE|JumpFirst) message list found: class="
                         + list.getClass().getName() + " count=" + snap.count
+                        + " countSource=" + snap.countSource + " countFree=" + snap.countFree
                         + " lm=" + classNameOf(layoutManagerOf(list))
-                        + " adapter=" + classNameOf(adapterOf(list))
-                        + " candidates=" + (lastSearch == null ? 0 : lastSearch.candidates));
+                        + " adapter=" + snap.adapterClass
+                        + " candidates=" + (lastSearch == null ? 0 : lastSearch.candidates)
+                        + " nested=" + (lastSearch == null ? 0 : lastSearch.nestedCandidates));
                 if (!announced) {
                     announced = true;
                     io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(activity,
                             I18n.t(activity, R.string.ig_jump_first_loading), Toast.LENGTH_SHORT).show();
                 }
             }
-            boolean olderPage = snap.oldestStamp > 0
-                    && (lastOldestStamp == 0 || snap.oldestStamp < lastOldestStamp);
-            int prevCount = lastCount;
-            if (snap.count != lastCount || olderPage) {
-                if (prevCount >= 0 && snap.count != prevCount) {
-                    ModuleLog.line("(IE|JumpFirst) paging progress: tick=" + tickNo
-                            + " count=" + prevCount + "->" + snap.count
-                            + " oldestPos=" + snap.oldestPos + " olderPage=" + olderPage);
+            boolean isCounted = snap.count > 0;
+            if (isCounted != counted) {
+                ModuleLog.line("(IE|JumpFirst) list mode changed: counted=" + isCounted
+                        + " count=" + snap.count + " countSource=" + snap.countSource);
+                counted = isCounted;
+            }
+            if (isCounted) {
+                boolean olderPage = snap.oldestStamp > 0
+                        && (lastOldestStamp == 0 || snap.oldestStamp < lastOldestStamp);
+                int prevCount = lastCount;
+                if (snap.count != lastCount || olderPage) {
+                    if (prevCount >= 0 && snap.count != prevCount) {
+                        ModuleLog.line("(IE|JumpFirst) paging progress: tick=" + tickNo
+                                + " count=" + prevCount + "->" + snap.count
+                                + " oldestPos=" + snap.oldestPos + " olderPage=" + olderPage);
+                    }
+                    stalls = 0;
+                    waits = 0;
+                    taps = 0;
+                    lastEnd = END_NONE;
+                } else {
+                    lastEnd = endState(list);
+                    if (lastEnd == END_LOADING && waits < LOADING_TICKS) {
+                        waits++;
+                    } else if ((lastEnd == END_RETRY || lastEnd == END_MORE) && taps < END_TAPS
+                            && tickNo - lastTapTick >= TAP_GAP && pressEnd(list)) {
+                        taps++;
+                        lastTapTick = tickNo;
+                        stalls = 0;
+                    } else {
+                        stalls++;
+                    }
                 }
+                if (tickNo % LIST_LOG_TICKS == 0 && snap.count == prevCount) {
+                    ModuleLog.line("(IE|JumpFirst) paging: tick=" + tickNo + " count=" + snap.count
+                            + " stalls=" + stalls + " waits=" + waits + " end=" + lastEnd);
+                }
+            } else {
+                countFreeTick(snap);
+            }
+            lastCount = snap.count;
+            if (snap.oldestStamp > 0) lastOldestStamp = snap.oldestStamp;
+            if (stalls >= STALL_TICKS) {
+                boolean stoppedShort = lastEnd == END_LOADING || lastEnd == END_RETRY || lastEnd == END_MORE;
+                finish(snap, stoppedShort);
+                return;
+            }
+            if (counted) toOldest(snap);
+            MAIN.postDelayed(this, TICK_MS);
+        }
+
+        /**
+         * One count-free tick: every count source reads zero (an adapter-less host list),
+         * so the layout manager is driven to position 0 and progress is judged by the
+         * bound views — the first visible position moving, the bound row changing, or its
+         * message stamp getting older. The old-end row keeps the counted mode's loading
+         * wait and bounded retry taps; a stall for long enough finishes the jump, with
+         * the bound first view (or its absence) logged as the landing proof.
+         */
+        private void countFreeTick(Snapshot snap) {
+            if (!countFreeAnnounced) {
+                countFreeAnnounced = true;
+                ModuleLog.line("(IE|JumpFirst) count-free fallback engaged: no count source"
+                        + " reports rows, driving the layout manager to position 0 and judging"
+                        + " progress by bound views (" + describeSearch() + ")");
+            }
+            jumpToPosition(0);
+            boolean progressed = false;
+            if (snap.firstVisiblePos >= 0 && snap.firstVisiblePos != lastFirstVisible) progressed = true;
+            if (snap.boundView != null && snap.boundView != lastBoundView) progressed = true;
+            if (snap.boundStamp > 0 && lastBoundStamp > 0 && snap.boundStamp < lastBoundStamp) progressed = true;
+            if (snap.firstVisiblePos >= 0) lastFirstVisible = snap.firstVisiblePos;
+            if (snap.boundView != null) lastBoundView = snap.boundView;
+            if (snap.boundStamp > 0) lastBoundStamp = snap.boundStamp;
+            if (progressed) {
+                ModuleLog.line("(IE|JumpFirst) count-free progress: tick=" + tickNo
+                        + " firstVisible=" + snap.firstVisiblePos
+                        + " boundStamp=" + snap.boundStamp);
                 stalls = 0;
                 waits = 0;
                 taps = 0;
                 lastEnd = END_NONE;
-            } else if (snap.count > 0) {
+            } else {
                 lastEnd = endState(list);
                 if (lastEnd == END_LOADING && waits < LOADING_TICKS) {
                     waits++;
@@ -266,36 +353,43 @@ public class JumpToFirstMessageHook {
                     stalls++;
                 }
             }
-            if (tickNo % LIST_LOG_TICKS == 0 && snap.count == prevCount) {
-                ModuleLog.line("(IE|JumpFirst) paging: tick=" + tickNo + " count=" + snap.count
-                        + " stalls=" + stalls + " waits=" + waits + " end=" + lastEnd);
+            if (tickNo % LIST_LOG_TICKS == 0) {
+                ModuleLog.line("(IE|JumpFirst) count-free paging: tick=" + tickNo
+                        + " firstVisible=" + snap.firstVisiblePos
+                        + " lastVisible=" + snap.lastVisiblePos
+                        + " bound=" + (snap.boundView == null ? "none"
+                                : snap.boundView.getClass().getSimpleName())
+                        + " boundTop=" + (snap.boundView == null ? -1 : snap.boundView.getTop())
+                        + " boundStamp=" + snap.boundStamp
+                        + " boundFirstStamp=" + snap.boundFirstStamp
+                        + " stalls=" + stalls + " waits=" + waits + " end=" + lastEnd
+                        + " " + describeSearch());
             }
-            lastCount = snap.count;
-            if (snap.oldestStamp > 0) lastOldestStamp = snap.oldestStamp;
-            if (stalls >= STALL_TICKS) {
-                boolean stoppedShort = lastEnd == END_LOADING || lastEnd == END_RETRY || lastEnd == END_MORE;
-                finish(snap, stoppedShort);
-                return;
-            }
-            toOldest(snap);
-            MAIN.postDelayed(this, TICK_MS);
         }
 
-        /** Re-finds the message list under [root] and reads it; null while no list holds
-         *  rows yet, so the caller waits and searches again next tick. */
+        /**
+         * Re-finds the message list under [root] and reads it. A counted candidate (some
+         * count source holds rows) always wins the tick. When none does but a candidate
+         * with a layout manager exists, that biggest candidate serves a count-free
+         * snapshot instead of stalling the pager in the wait. Null only when no candidate
+         * with a layout manager exists at all, so the caller waits and searches again.
+         */
         private Snapshot acquireSnapshot() {
             lastSearch = searchMessageList(root, activity);
             if (lastSearch.list == null) {
-                if (hasList) {
-                    ModuleLog.line("(IE|JumpFirst) message list lost, re-searching: "
-                            + lastSearch.describe());
-                    list = null;
+                if (lastSearch.biggest == null || layoutManagerOf(lastSearch.biggest) == null) {
+                    if (hasList) {
+                        ModuleLog.line("(IE|JumpFirst) message list lost, re-searching: "
+                                + lastSearch.describe());
+                        list = null;
+                    }
+                    return null;
                 }
-                return null;
+                list = lastSearch.biggest;
+                return readCountFreeSnapshot(list);
             }
             list = lastSearch.list;
-            Snapshot snap = readSnapshot(list);
-            return snap.count > 0 ? snap : null;
+            return readSnapshot(list);
         }
 
         /** Terminal exit when no usable list appeared: logged, callback runs, thread untouched. */
@@ -323,11 +417,28 @@ public class JumpToFirstMessageHook {
             if (running == this) running = null;
             int position = snap.oldestPos >= 0 ? snap.oldestPos : oldEndPos(snap);
             if (snap.count > 0 && position >= 0) {
-                jumpToPosition(position);
+                boolean scrolled = jumpToPosition(position);
                 alignTop(position, snap.messageRows);
+                ModuleLog.line("(IE|JumpFirst) jump landed: position=" + position
+                        + " scrolled=" + scrolled);
+            } else if (snap.countFree) {
+                if (snap.boundFirstView != null) {
+                    alignTop(0, snap.messageRows);
+                    ModuleLog.line("(IE|JumpFirst) count-free landing proof: bound first view="
+                            + snap.boundFirstView.getClass().getSimpleName()
+                            + " top=" + snap.boundFirstView.getTop()
+                            + " stamp=" + snap.boundFirstStamp
+                            + " firstVisible=" + snap.firstVisiblePos);
+                } else {
+                    ModuleLog.line("(IE|JumpFirst) ⚠️ count-free finish without a bound first"
+                            + " view: firstVisible=" + snap.firstVisiblePos
+                            + " boundStamp=" + snap.boundStamp + " (no landing proof)");
+                }
             }
             ModuleLog.line("(IE|JumpFirst) jump finished: count=" + snap.count
-                    + " firstPos=" + snap.oldestPos + " stoppedShort=" + stoppedShort);
+                    + " firstPos=" + snap.oldestPos + " stoppedShort=" + stoppedShort
+                    + " countSource=" + snap.countSource + " countFree=" + snap.countFree
+                    + " " + describeSearch());
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(activity,
                     I18n.t(activity, stoppedShort ? R.string.ig_jump_first_stopped : R.string.ig_jump_first_done),
                     Toast.LENGTH_SHORT).show();
@@ -462,18 +573,31 @@ public class JumpToFirstMessageHook {
      *  with the rows that hold them. Stamps are 0 and positions -1 when they can't be read. */
     private static final class Snapshot {
         int count;
+        String countSource = "none";
+        String adapterClass = "none";
         long oldestStamp;
         int oldestPos = -1;
         long newestStamp;
         int newestPos = -1;
         final Set<Integer> messageRows = new HashSet<>();
+        /** Count-free probe fields, filled only by [readCountFreeSnapshot]. */
+        boolean countFree;
+        int firstVisiblePos = -1;
+        int lastVisiblePos = -1;
+        View boundView;
+        View boundFirstView;
+        long boundStamp;
+        long boundFirstStamp;
     }
 
     private static Snapshot readSnapshot(View list) {
         Snapshot snap = new Snapshot();
         try {
-            Object adapter = adapterOf(list);
-            snap.count = countOfList(list);
+            CountInfo info = countInfoOf(list);
+            Object adapter = info.adapter;
+            snap.count = info.count;
+            snap.countSource = info.source;
+            snap.adapterClass = classNameOf(info.adapter);
             if (adapter == null || snap.count <= 0) return snap;
             List<?> items = itemListOf(adapter, snap.count);
             if (items == null) return snap;
@@ -498,6 +622,69 @@ public class JumpToFirstMessageHook {
             ModuleLog.line("(IE|JumpFirst) ⚠️ readSnapshot: " + t);
         }
         return snap;
+    }
+
+    /**
+     * A count-free look at [list]: no count source reports rows, so the layout manager's
+     * visible range and the views bound at the first visible position and at position 0
+     * carry the progress signal. Stamps come from the bound rows' holders when they can
+     * be read; unreadable stamps stay 0 and the positions/views alone judge progress.
+     */
+    private static Snapshot readCountFreeSnapshot(View list) {
+        Snapshot snap = new Snapshot();
+        snap.countFree = true;
+        try {
+            CountInfo info = countInfoOf(list);
+            snap.count = info.count;
+            snap.countSource = info.source;
+            snap.adapterClass = classNameOf(info.adapter);
+            Object manager = layoutManagerOf(list);
+            if (manager == null) return snap;
+            snap.firstVisiblePos = visiblePositionOf(manager, "findFirstVisibleItemPosition");
+            snap.lastVisiblePos = visiblePositionOf(manager, "findLastVisibleItemPosition");
+            int boundPos = snap.firstVisiblePos >= 0 ? snap.firstVisiblePos : 0;
+            snap.boundView = findViewByPositionOf(manager, boundPos);
+            snap.boundFirstView = findViewByPositionOf(manager, 0);
+            snap.boundStamp = stampOfBoundView(list, snap.boundView);
+            snap.boundFirstStamp = snap.boundFirstView == snap.boundView
+                    ? snap.boundStamp : stampOfBoundView(list, snap.boundFirstView);
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|JumpFirst) ⚠️ readCountFreeSnapshot: " + t);
+        }
+        return snap;
+    }
+
+    /** A layout manager's first/last visible item position by method name, or -1. */
+    private static int visiblePositionOf(Object manager, String method) {
+        try {
+            Object value = manager.getClass().getMethod(method).invoke(manager);
+            return value instanceof Number ? ((Number) value).intValue() : -1;
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+
+    /** The view bound at [position], or null when the layout manager has none bound. */
+    private static View findViewByPositionOf(Object manager, int position) {
+        try {
+            Object value = manager.getClass()
+                    .getMethod("findViewByPosition", int.class).invoke(manager, position);
+            return value instanceof View ? (View) value : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** A bound row's message stamp via its holder, best effort; 0 when unreadable. */
+    private static long stampOfBoundView(View list, View bound) {
+        if (bound == null) return 0;
+        try {
+            Object holder = list.getClass().getMethod("getChildViewHolder", View.class)
+                    .invoke(list, bound);
+            return holder == null ? 0 : stampOf(holder);
+        } catch (Throwable ignored) {
+            return 0;
+        }
     }
 
     private static Object adapterOf(View list) {
@@ -529,32 +716,142 @@ public class JumpToFirstMessageHook {
         return value == null ? "none" : value.getClass().getName();
     }
 
+    /** What one count probe found: the row count, which source reported it, and the
+     *  adapter it came through (null on an adapter-less host list). */
+    private static final class CountInfo {
+        int count;
+        String source = "none";
+        Object adapter;
+        boolean adapterFromField;
+    }
+
+    /** An adapter lookup result: the adapter itself, and whether the field path found it. */
+    private static final class AdapterRef {
+        Object adapter;
+        boolean fromField;
+    }
+
     /**
      * A list's row count from the first source that reports rows, in this order: the
-     * adapter's own item count, the layout manager's item count, the largest list the
-     * adapter itself holds, then a list adapter's current list. Zero when none of them
-     * reports rows, so the caller keeps waiting and re-reading next tick.
+     * adapter's own item count (the adapter reached through the getter, or through the
+     * RecyclerView superclass's adapter field when the getter yields nothing), the layout
+     * manager's item count, the largest list the adapter itself holds, then a list
+     * adapter's current list. The winning source is named in [CountInfo.source] so the
+     * log shows where the count came from. Zero (source "none") when no source reports
+     * rows, so the caller falls back to the count-free probe rather than waiting forever.
      */
-    private static int countOfList(View list) {
-        Object adapter = adapterOf(list);
-        if (adapter != null) {
-            int count = countOf(adapter);
-            if (count > 0) return count;
+    private static CountInfo countInfoOf(View list) {
+        CountInfo info = new CountInfo();
+        AdapterRef ref = adapterRefOf(list);
+        info.adapter = ref.adapter;
+        info.adapterFromField = ref.fromField;
+        if (ref.adapter != null) {
+            int count = countOf(ref.adapter);
+            if (count > 0) {
+                info.count = count;
+                info.source = ref.fromField ? "adapterField.getItemCount" : "adapter.getItemCount";
+                return info;
+            }
         }
         Object manager = layoutManagerOf(list);
         if (manager != null) {
             int count = countOf(manager);
-            if (count > 0) return count;
+            if (count > 0) {
+                info.count = count;
+                info.source = "lm.getItemCount";
+                return info;
+            }
         }
+        if (ref.adapter != null) {
+            int count = largestListFieldSizeOf(ref.adapter);
+            if (count > 0) {
+                info.count = count;
+                info.source = "adapter.listField";
+                return info;
+            }
+        }
+        if (ref.adapter != null) {
+            int count = currentListCountOf(ref.adapter);
+            if (count > 0) {
+                info.count = count;
+                info.source = "adapter.getCurrentList";
+                return info;
+            }
+        }
+        return info;
+    }
+
+    /**
+     * The list's adapter: the getter first; when it yields nothing, the declared adapter
+     * field on the RecyclerView superclass chain (read even when null — a host that
+     * cleared its adapter is adapter-less, and no other field should be guessed at).
+     * Only when no such field is declared at all (a renamed-field build) does the bounded
+     * scan below look for a superclass field holding an adapter-shaped value.
+     */
+    private static AdapterRef adapterRefOf(View list) {
+        AdapterRef ref = new AdapterRef();
+        Object adapter = adapterOf(list);
         if (adapter != null) {
-            int count = largestListFieldSizeOf(adapter);
-            if (count > 0) return count;
+            ref.adapter = adapter;
+            return ref;
         }
-        if (adapter != null) {
-            int count = currentListCountOf(adapter);
-            if (count > 0) return count;
+        for (Class<?> type = list.getClass(); type != null && type != Object.class;
+             type = type.getSuperclass()) {
+            Field field;
+            try {
+                field = type.getDeclaredField("mAdapter");
+            } catch (Throwable ignored) {
+                continue;
+            }
+            ref.fromField = true;
+            try {
+                field.setAccessible(true);
+                ref.adapter = field.get(list);
+            } catch (Throwable ignored) {
+                // Declared but unreadable: treated as no adapter, never guessed.
+            }
+            return ref;
         }
-        return 0;
+        for (Class<?> type = list.getClass().getSuperclass(); type != null && type != Object.class;
+             type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                Object value;
+                try {
+                    field.setAccessible(true);
+                    value = field.get(list);
+                } catch (Throwable ignored) {
+                    continue;
+                }
+                if (value == null || !looksLikeAdapter(value)) continue;
+                ref.adapter = value;
+                ref.fromField = true;
+                return ref;
+            }
+        }
+        return ref;
+    }
+
+    /** Whether [value] walks and quacks like a list adapter — and not like a layout
+     *  manager, which also reports an item count but is never the adapter. */
+    private static boolean looksLikeAdapter(Object value) {
+        if (value instanceof View) return false;
+        try {
+            Method count = value.getClass().getMethod("getItemCount");
+            if (count.getReturnType() == void.class) return false;
+        } catch (Throwable ignored) {
+            return false;
+        }
+        if (hasPublicMethod(value.getClass(), "findViewByPosition", int.class)) return false;
+        return hasPublicMethod(value.getClass(), "getItemViewType", int.class);
+    }
+
+    private static boolean hasPublicMethod(Class<?> type, String name, Class<?>... params) {
+        try {
+            type.getMethod(name, params);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /** Size of the largest list held in the adapter's own fields, or 0 when it holds none. */
@@ -846,61 +1143,88 @@ public class JumpToFirstMessageHook {
     }
 
     /** What one search of the thread screen found: the usable list (some count source
-     *  holds rows), how many lists were seen, and the biggest list overall — with its
-     *  layout manager and adapter classes — for the log when none is usable. */
+     *  holds rows), how many lists were seen and how many of them nest inside another
+     *  list, and the biggest list overall — with its layout manager and adapter classes
+     *  and the count source that reported its rows — for the log when none is usable. */
     private static final class ListSearch {
         View list;
         int candidates;
+        int nestedCandidates;
         int bestCount;
+        String bestSource = "none";
         View biggest;
         int biggestCount;
+        String biggestSource = "none";
+        boolean biggestAdapterFromField;
         String biggestLmClass = "none";
         String biggestAdapterClass = "none";
+        String biggestParentClass = "none";
 
         String describe() {
             return "candidates=" + candidates
+                    + " nested=" + nestedCandidates
                     + " bestCount=" + bestCount
+                    + " bestSource=" + bestSource
                     + " biggestClass=" + (biggest == null ? "none" : biggest.getClass().getName())
                     + " biggestCount=" + biggestCount
+                    + " biggestSource=" + biggestSource
                     + " biggestLm=" + biggestLmClass
-                    + " biggestAdapter=" + biggestAdapterClass;
+                    + " biggestAdapter=" + biggestAdapterClass
+                    + " biggestAdapterField=" + biggestAdapterFromField
+                    + " biggestParent=" + biggestParentClass;
         }
+    }
+
+    /** One RecyclerView candidate with where it sits: nested under another RecyclerView
+     *  (insideRecycler) and the class of the view holding it. */
+    private static final class CandidateInfo {
+        View view;
+        boolean nested;
+        String parentClass = "none";
     }
 
     /**
      * Searches [root] for the message list: the biggest RecyclerView holding rows, in any
-     * thread mode. The walk descends into a RecyclerView's own children too, so a list
-     * nested inside another list (for example under a fading-edge container) is scored
-     * as its own candidate by area and row count. Ties go to the candidate running in
-     * the thread [activity]'s own context. When no candidate holds rows yet,
-     * [ListSearch.list] stays null and the caller keeps searching next tick rather than
-     * paging an empty list.
+     * thread mode. The walk descends recursively through every descendant — including a
+     * RecyclerView's own children, past item decorations and clip-path views — so a list
+     * nested inside another list (for example under a fading-edge container) is collected
+     * and scored as its own candidate by area and row count; the biggest candidate's
+     * parent class is kept for the log. Ties go to the candidate running in the thread
+     * [activity]'s own context. When no candidate holds rows yet, [ListSearch.list] stays
+     * null and the caller falls back to the count-free probe on the biggest candidate.
      */
     private static ListSearch searchMessageList(View root, Activity activity) {
         ListSearch search = new ListSearch();
-        List<View> found = new ArrayList<>();
-        collectRecyclerViews(root, found);
+        List<CandidateInfo> found = new ArrayList<>();
+        collectCandidates(root, "none", false, found);
         search.candidates = found.size();
         long bestArea = -1;
         boolean bestInActivity = false;
         long biggestArea = -1;
-        for (View candidate : found) {
-            long area = (long) candidate.getWidth() * candidate.getHeight();
-            int count = countOfList(candidate);
-            boolean inActivity = inActivityContext(candidate, activity);
+        for (CandidateInfo candidate : found) {
+            View view = candidate.view;
+            if (candidate.nested) search.nestedCandidates++;
+            long area = (long) view.getWidth() * view.getHeight();
+            CountInfo info = countInfoOf(view);
+            int count = info.count;
+            boolean inActivity = inActivityContext(view, activity);
             if (area > biggestArea) {
                 biggestArea = area;
-                search.biggest = candidate;
+                search.biggest = view;
                 search.biggestCount = count;
-                search.biggestLmClass = classNameOf(layoutManagerOf(candidate));
-                search.biggestAdapterClass = classNameOf(adapterOf(candidate));
+                search.biggestSource = info.source;
+                search.biggestAdapterFromField = info.adapterFromField;
+                search.biggestLmClass = classNameOf(layoutManagerOf(view));
+                search.biggestAdapterClass = classNameOf(info.adapter);
+                search.biggestParentClass = candidate.parentClass;
             }
             if (count <= 0) continue;
             boolean better = search.list == null || area > bestArea
                     || (area == bestArea && inActivity && !bestInActivity);
             if (better) {
-                search.list = candidate;
+                search.list = view;
                 search.bestCount = count;
+                search.bestSource = info.source;
                 bestArea = area;
                 bestInActivity = inActivity;
             }
@@ -919,14 +1243,29 @@ public class JumpToFirstMessageHook {
         return false;
     }
 
-    /** Every RecyclerView under [view], descending into a RecyclerView's own children as
-     *  well, so a list nested inside another list is collected as a separate candidate. */
-    private static void collectRecyclerViews(View view, List<View> out) {
+    /**
+     * Every RecyclerView among [view]'s descendants, recursively: a RecyclerView's own
+     * children are walked too, so a list nested inside another list (under item views,
+     * decorations or clip-path views) is collected as its own candidate and flagged
+     * nested. [parentClass] is the holding view's class for the diagnostic log.
+     */
+    private static void collectCandidates(View view, String parentClass, boolean insideRecycler,
+                                          List<CandidateInfo> out) {
         if (view == null) return;
-        if (isInstanceOf(view.getClass(), "androidx.recyclerview.widget.RecyclerView")) out.add(view);
+        boolean isRecycler = isInstanceOf(view.getClass(), RECYCLER_VIEW_CLASS);
+        if (isRecycler) {
+            CandidateInfo info = new CandidateInfo();
+            info.view = view;
+            info.nested = insideRecycler;
+            info.parentClass = parentClass;
+            out.add(info);
+        }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) collectRecyclerViews(group.getChildAt(i), out);
+            for (int i = 0; i < group.getChildCount(); i++) {
+                collectCandidates(group.getChildAt(i), view.getClass().getSimpleName(),
+                        insideRecycler || isRecycler, out);
+            }
         }
     }
 }
