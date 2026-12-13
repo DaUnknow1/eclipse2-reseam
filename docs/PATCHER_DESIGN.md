@@ -49,7 +49,7 @@ byte-size-identical to upstream LSPatch v1.2 assets (loader.dex 3,646,112 both,
 
 ### 1b. Local project Myinsta2 (reference only, not copied)
 
-Path checked: `/data/user/0/ai.antigem/files/home/Myinsta2`.
+Path checked: a local Myinsta2 reference project (machine-local path omitted).
 
 - It is a **Morphe** patch set (`app.morphe:morphe-patches-library` 1.6.0,
   `morphe-patcher` 1.12.1-dev.1), not an LSPatch integration. Grep hits for
