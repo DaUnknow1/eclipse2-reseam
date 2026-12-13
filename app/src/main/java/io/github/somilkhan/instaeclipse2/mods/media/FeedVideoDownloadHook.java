@@ -1190,6 +1190,10 @@ public class FeedVideoDownloadHook {
      * Used as a supplement to the Uri.parse buffer (Tier 3) when Tiers 1 and 2 fail.
      */
     public static void installVideoUrlCaptureHook(DexKitBridge bridge, ClassLoader classLoader) {
+        // Cold-sweep gate: this resolver chain is the sweep's most expensive part; with
+        // post downloads off and a cold cache it must not run at all. Warm-cache installs
+        // resolve from descriptors, keeping the feature live-toggleable.
+        if (!FeatureFlags.enablePostDownload && !DexKitCache.isCacheValid()) return;
         SelectedMediaAdapter.install(bridge, classLoader);
         IgModels.ensure(bridge, classLoader);
         if (mediaClass == null) mediaClass = IgModels.mediaClass(classLoader);
@@ -1228,7 +1232,7 @@ public class FeedVideoDownloadHook {
         try {
             List<ClassData> classes = new ArrayList<>();
             for (String intf : MediaClassNames.VIDEO_VERSION_INTF) {
-                classes.addAll(bridge.findClass(FindClass.create()
+                classes.addAll(DexKitQueryCache.findClass(bridge, FindClass.create()
                         .matcher(ClassMatcher.create()
                                 .addInterface(intf, StringMatchType.Equals, false))));
                 if (!classes.isEmpty()) break; // newest name that exists wins
@@ -1281,7 +1285,7 @@ public class FeedVideoDownloadHook {
                 }
             }
             if (discovered == null && liveTreeMediaDictClass == null) {
-                List<ClassData> classes = bridge.findClass(FindClass.create()
+                List<ClassData> classes = DexKitQueryCache.findClass(bridge, FindClass.create()
                         .matcher(ClassMatcher.create()
                                 .usingStrings("video_to_carousel_cut_info")));
                 for (ClassData data : classes) {

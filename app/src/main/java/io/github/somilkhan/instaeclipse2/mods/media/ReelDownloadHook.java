@@ -319,7 +319,7 @@ public class ReelDownloadHook {
                     // void(Option, Holder) adders only run for a few rows). Shape:
                     // void(Context, MediaOption$Option, RowHolder, ..., Integer, String); the holder
                     // exposes void(Context, OnClickListener, String, int) simple-row adders.
-                    for (var md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    for (var md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                             .returnType("void")
                             .paramTypes("android.content.Context", MEDIA_OPTION, null, null,
                                     "java.lang.Integer", "java.lang.String")))) {

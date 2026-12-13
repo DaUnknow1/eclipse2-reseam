@@ -9,6 +9,15 @@ Query-result entries are keyed by the format DexKitQueryCache composes today:
 prefix, plus `q_cl_<descriptor>` for method callers. An entry in any other shape (for example
 the retired `q_<source hash>#<fingerprint>` form) can belong to a different runtime input, so
 it must not be shipped.
+
+Serving scope: this is a single-build, best-effort seed. Its key covers exactly one Instagram
+version code (386314291) at the current schema; every other build starts cold, by design of
+the key check in DexKitCache.seedFromAsset. The shipped seed is regenerated from a completed
+phone sweep (debug.instaeclipse.exportcache); until the next such regeneration it carries no
+`s_q_` query entries (fresh installs on the seeded build still warm-start from the descriptor
+entries), so this checker requires `s_q_` entries to be well-formed when present, and requires
+the sweep-complete marker below — not yet their presence. Tighten this to require at least one
+`s_q_` entry as soon as a regenerated seed ships them.
 """
 from __future__ import annotations
 
@@ -48,6 +57,10 @@ def main() -> int:
         fail(f"{SEED.name} has no entries")
     if entries.get("_v") != key:
         fail(f"{SEED.name} _v {entries.get('_v')!r} does not match key {key!r}")
+
+    if "s_InstallComplete" not in entries:
+        fail(f"{SEED.name} is missing s_InstallComplete (the sweep-complete marker); "
+             "regenerate the seed from a completed sweep so fresh installs read as warm")
 
     for name in entries:
         if not name.startswith("s_q_"):

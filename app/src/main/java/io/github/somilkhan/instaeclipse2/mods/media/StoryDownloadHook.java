@@ -676,7 +676,7 @@ public class StoryDownloadHook {
             MethodData anchor = anchors.get(0);
             String ownerName = anchor.getDeclaredClassName();
             Set<Method> builders = new LinkedHashSet<>();
-            for (MethodData caller : anchor.getCallers()) {
+            for (MethodData caller : DexKitQueryCache.callers(bridge, anchor)) {
                 if (!ownerName.equals(caller.getDeclaredClassName())
                         || !"void".equals(caller.getReturnTypeName())) continue;
                 for (MethodData invoked : caller.getInvokes()) {

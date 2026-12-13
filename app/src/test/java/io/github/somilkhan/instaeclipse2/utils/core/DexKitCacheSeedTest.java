@@ -83,6 +83,33 @@ public class DexKitCacheSeedTest {
         assertEquals("", DexKitCache.seedKey(null));
     }
 
+    /**
+     * Production passes the plain IG version code; the schema must end up in the stored key
+     * anyway ({@code vc|s<schema>}), so a later schema bump mismatches and invalidates.
+     */
+    @Test public void plainVersionCodeShapeSeedsAndStampsTheSchema() {
+        Context context = ApplicationProvider.getApplicationContext();
+        DexKitCache.init(context, "386314291");
+
+        assertTrue("the plain production shape must seed like the test shape",
+                DexKitCache.isCacheValid());
+        assertEquals(SEEDED_BUILD, context.getSharedPreferences("eclipse2_dexkit_cache",
+                        Context.MODE_PRIVATE).getString("_v", ""));
+        assertNotNull("the shipped seed carries the sweep-complete marker",
+                DexKitCache.loadString("InstallComplete"));
+    }
+
+    /** A stored key from another schema shape must not survive a schema-shaped init. */
+    @Test public void olderSchemaShapeInvalidatesTheCache() {
+        Context context = ApplicationProvider.getApplicationContext();
+        DexKitCache.init(context, "386314291");
+        DexKitCache.saveString("resolved.by.schema4", "1");
+
+        DexKitCache.init(context, "386314291|s3");
+        assertFalse(DexKitCache.isCacheValid());
+        assertNull(DexKitCache.loadString("resolved.by.schema4"));
+    }
+
     @Test public void seedFromAnotherSchemaIsNotUsed() {
         Context context = ApplicationProvider.getApplicationContext();
         DexKitCache.init(context, "386314291|s3");

@@ -230,7 +230,7 @@ public class CommentCopyHook {
         }
 
         if (found.isEmpty()) {
-            List<ClassData> classes = bridge.findClass(FindClass.create()
+            List<ClassData> classes = DexKitQueryCache.findClass(bridge, FindClass.create()
                     .matcher(ClassMatcher.create()
                             .usingStrings("fb_comment_long_press")
                     )

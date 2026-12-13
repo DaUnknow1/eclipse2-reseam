@@ -82,7 +82,10 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 public class Module {
     // List of supported Instagram package names (maintained in CommonUtils)
     private static final List<String> SUPPORTED_PACKAGES = CommonUtils.SUPPORTED_PACKAGES;
-    public static DexKitBridge dexKitBridge;
+    /** Read from hook/runtime threads, written once by the sweep thread: volatile + synchronized init. */
+    public static volatile DexKitBridge dexKitBridge;
+    /** Cap on DexKit's native parallel query threads (see initDexKitBridge). */
+    private static final int DEXKIT_MAX_THREADS = 4;
     public static ClassLoader hostClassLoader;
     private static android.content.pm.ApplicationInfo hostAppInfo;
     /** Set once the background feature sweep has been started; attach must never start it twice. */
@@ -183,6 +186,24 @@ public class Module {
 
     /** DexKitCache key set once every feature hook has been installed for this IG version. */
     private static final String CACHE_COMPLETE_KEY = "InstallComplete";
+    /** Sweep staging clock: start of the current sweep / of the current group (sweep thread only). */
+    private static long sweepStartMs, sweepGroupStartMs;
+
+    /**
+     * Logs how long the hook group ending here took (and the sweep total), then writes a
+     * persisted checkpoint so an interrupted sweep's resolved queries survive the kill
+     * instead of being re-scanned from zero next launch. Hooks themselves are re-installed
+     * every process by design; the checkpoint protects the expensive query results, which
+     * {@link DexKitCache#flush()} commits to disk at each group boundary.
+     */
+    private static void sweepGroupDone(String stage) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        ModuleLog.line("(InstaEclipse): sweep group " + stage + " took "
+                + (now - sweepGroupStartMs) + " ms (total " + (now - sweepStartMs) + " ms)");
+        sweepGroupStartMs = now;
+        DexKitCache.saveCheckpoint(CACHE_COMPLETE_KEY, CACHE_COMPLETE_VALUE, stage);
+        DexKitCache.flush();
+    }
     /** ...by this module build: a new build can bring new lookups, so its first launch is a cold
      *  one too (the old "1" marker predates DexKitQueryCache, whose entries that launch fills). */
     private static final String CACHE_COMPLETE_VALUE = String.valueOf(io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE);
@@ -200,7 +221,7 @@ public class Module {
      *
      * @return true when a usable bridge exists afterwards.
      */
-    private static boolean initDexKitBridge() {
+    private static synchronized boolean initDexKitBridge() {
         if (dexKitBridge != null) return dexKitBridge.isValid();
         try {
             loadDexKit(hostAppInfo);
@@ -209,6 +230,26 @@ public class Module {
                 ModuleLog.line("(InstaEclipse): DexKitBridge.create returned an invalid bridge");
                 dexKitBridge = null;
                 return false;
+            }
+            // DexKit parallelises scans natively; cap the pool so a cold sweep cannot
+            // oversubscribe a small phone (and so the count is a chosen constant, not
+            // whatever the native default happens to be).
+            int threads = Math.min(DEXKIT_MAX_THREADS,
+                    Math.max(1, Runtime.getRuntime().availableProcessors()));
+            created.setThreadNum(threads);
+            // create(String) opens only the base APK. Instagram installs with split APKs put
+            // some dex files in the splits, so verify what was actually loaded: getDexNum()
+            // plus the split count from the host info. A splits>0 / dexNum==1 result means
+            // split dex files are NOT covered by this bridge (logged, not fatal — lookups
+            // that miss degrade per-hook). DexKit 2.0.7 has no multi-path create(String).
+            int dexNum = -1;
+            try { dexNum = created.getDexNum(); } catch (Throwable ignored) {}
+            int splits = hostAppInfo.splitSourceDirs == null ? 0 : hostAppInfo.splitSourceDirs.length;
+            ModuleLog.line("(InstaEclipse): DexKitBridge ready threads=" + threads
+                    + " dexNum=" + dexNum + " splits=" + splits);
+            if (splits > 0 && dexNum == 1) {
+                ModuleLog.line("(InstaEclipse): WARNING host has " + splits
+                        + " split APK(s) but bridge loaded only the base dex (dexNum=1)");
             }
             dexKitBridge = created;
             // 457 string-table lookups need the APK path to read switch
@@ -502,6 +543,17 @@ public class Module {
                         ModuleLog.line("(InstaEclipse | RestoreReceiver): ❌ " + e.getMessage());
                     }
                     final Runnable installFeatureHooks = () -> {
+                    sweepStartMs = android.os.SystemClock.elapsedRealtime();
+                    sweepGroupStartMs = sweepStartMs;
+                    String resumedStage = DexKitCache.checkpointStage(
+                            DexKitCache.loadString(CACHE_COMPLETE_KEY), CACHE_COMPLETE_VALUE);
+                    if (resumedStage != null) {
+                        // A previous process died mid-sweep. Its resolved queries were
+                        // flushed at each group checkpoint; this process re-installs the
+                        // hooks (required every process) from those persisted results.
+                        ModuleLog.line("(InstaEclipse): resuming interrupted sweep, previous checkpoint stage="
+                                + resumedStage);
+                    }
                     UIHookManager instagramUI = new UIHookManager();
                     try {
                         if (!skip("instagramUI")) instagramUI.mainActivity(hostClassLoader);
@@ -520,6 +572,7 @@ public class Module {
                         ModuleLog.line("(InstaEclipse | DevOptions): ❌ Failed to hook");
                     }
 
+                    sweepGroupDone("dev");
                     // Ghost Mode
                     try {
                         if (!skip("GhostDMSeenHook")) new GhostDMSeenHook().handleSeenBlock(dexKitBridge); // DM Seen
@@ -614,6 +667,7 @@ public class Module {
                         ModuleLog.line("(InstaEclipse | RemoveMetaAI): ❌ Failed to hook");
                     }
 
+                    sweepGroupDone("ghost-metaai");
                     // Disable Repost (feed + reels) — UI/action level; network drop is ineffective
                     try {
                         if (!skip("DisableRepostHook")) new io.github.somilkhan.instaeclipse2.mods.ui.DisableRepostHook().install(dexKitBridge, lpparam.classLoader);
@@ -634,6 +688,7 @@ public class Module {
                         ModuleLog.line("(InstaEclipse | HideSuggested): ❌ Failed to hook");
                     }
 
+                    sweepGroupDone("feed");
                     // Ads Blocker
                     try {
                         if (!skip("AdBlocker")) new AdBlocker().disableSponsoredContent(dexKitBridge, hostClassLoader);
@@ -669,6 +724,7 @@ public class Module {
                         ModuleLog.line("(InstaEclipse | CommunityNotes): ❌ Failed to hook");
                     }
 
+                    sweepGroupDone("ads-feedflags");
                     // Extras: tapping a reel mutes instead of pausing
                     try {
                         if (!skip("ReelsControlsHook")) new io.github.somilkhan.instaeclipse2.mods.extras.ReelsControlsHook().install(dexKitBridge, hostClassLoader);
@@ -855,6 +911,7 @@ public class Module {
                         ModuleLog.line("(InstaEclipse | ExternalBrowser): ❌ Failed to hook");
                     }
 
+                    sweepGroupDone("extras-dm");
                     // Miscellaneous
                     try {
                         if (!skip("DisableStoryFlippingHook")) new DisableStoryFlippingHook().handleStoryFlippingDisable(dexKitBridge); // Story Flipping
@@ -1106,6 +1163,7 @@ public class Module {
                         ModuleLog.line("(InstaEclipse | ExecGuard): ❌ Failed to hook");
                     }
 
+                    sweepGroupDone("misc-media");
                     // Every lookup is cached now: later launches install inline.
                     DexKitCache.saveString(CACHE_COMPLETE_KEY, CACHE_COMPLETE_VALUE);
                     // apply() is asynchronous; flush before the process can be killed so the
@@ -1173,6 +1231,10 @@ public class Module {
                             // crash of the host process — log and stop here.
                             ModuleLog.line("(InstaEclipse): ❌ background hook installation failed: " + th);
                         } finally {
+                            // The bridge is deliberately NOT closed here: lazy runtime
+                            // lookups (network interceptor, custom font) resolve through
+                            // Module.dexKitBridge after the sweep. Its lifetime is the
+                            // process's, so process exit is the close point.
                             io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.endSegment(DEXKIT_SEGMENT);
                         }
                         ModuleLog.line("(InstaEclipse): background hook installation took "

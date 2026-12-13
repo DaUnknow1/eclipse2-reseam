@@ -201,7 +201,7 @@ public class DevOptionsUnlockHook {
                 if (candidate.getOpCodes().size() > MAX_GATE_OPCODES) continue;
 
                 Set<String> callerClasses = new HashSet<>();
-                for (MethodData caller : candidate.getCallers()) {
+                for (MethodData caller : DexKitQueryCache.callers(bridge, candidate)) {
                     callerClasses.add(caller.getClassName());
                 }
                 if (callerClasses.size() > bestFanIn) {

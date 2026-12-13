@@ -54,7 +54,15 @@ public class DexKitCache {
     private static final String KEY_VER    = "_v";
     private static final String KEY_MOD    = "_mod";
     private static final char   SEP        = '\u0000';
-    /** Baked descriptor snapshot generated once from a completed phone sweep (see seed export). */
+    /**
+     * Baked descriptor snapshot generated once from a completed phone sweep (see seed export).
+     * Best-effort, single build only: the seed key is one exact {@code IG vc|s<schema>} pair
+     * (currently {@code 386314291|s4}), so fresh installs on that exact Instagram build start
+     * warm and every other build starts cold. A per-build/multi-key seed needs a completed
+     * sweep export per build (debug.instaeclipse.exportcache) and is future work — the key
+     * check in {@link #seedFromAsset} already refuses a mismatched build, so a stale seed
+     * can never be applied to the wrong Instagram.
+     */
     private static final String SEED_ASSET = "eclipse2_dexkit_seed.json";
     /**
      * Bump when a DexKit query/matcher (or the descriptor encoding) changes.
@@ -104,11 +112,25 @@ public class DexKitCache {
         String storedIg = prefs.getString(KEY_VER, "");
         String storedMod = prefs.getString(KEY_MOD, "");
         String mod = moduleVersion != null ? moduleVersion : "";
-        boolean igOk = storedIg.equals(igVersion);
+        // The schema is part of the runtime key (storedIg form "vc|s<schema>"), so bumping
+        // CACHE_SCHEMA alone invalidates a stale cache. Production callers pass the plain IG
+        // version code; older tests/callers may pass the full "vc|s<schema>" shape. Both
+        // normalize to the same stored shape (one migration exception below).
+        String normalizedIg = igVersion.contains("|s") ? igVersion : igVersion + "|s" + CACHE_SCHEMA;
+        // Always log what was stored vs requested, so a FIRST_RUN (or any wipe) can be
+        // diagnosed from the log alone instead of guessed from field reports.
+        ModuleLog.line("(DexKitCache) init storedIg=" + storedIg + " storedMod=" + storedMod
+                + " ig=" + igVersion + " mod=" + mod + " normalizedIg=" + normalizedIg);
+        // Migration: a pre-schema stamp stores the plain vc. Trust it once and restamp below,
+        // so upgrading does not throw away an otherwise warm cache.
+        boolean igOk = storedIg.equals(normalizedIg) || storedIg.equals(igVersion);
         boolean modOk = mod.isEmpty() || storedMod.equals(mod);
         if (igOk && modOk && !storedIg.isEmpty()) {
             cacheValid = true;
             rescanReason = RescanReason.NONE;
+            if (!storedIg.equals(normalizedIg)) {
+                prefs.edit().putString(KEY_VER, normalizedIg).apply();
+            }
             ModuleLog.line("(DexKitCache) Cache valid for IG " + igVersion
                     + (mod.isEmpty() ? "" : " / module " + mod));
             return;
@@ -125,12 +147,12 @@ public class DexKitCache {
         else if (modChanged || (!mod.isEmpty() && !modOk)) rescanReason = RescanReason.MODULE_UPDATE;
         else rescanReason = RescanReason.FIRST_RUN;
 
-        SharedPreferences.Editor ed = prefs.edit().clear().putString(KEY_VER, igVersion);
+        SharedPreferences.Editor ed = prefs.edit().clear().putString(KEY_VER, normalizedIg);
         if (!mod.isEmpty()) ed.putString(KEY_MOD, mod);
         ed.apply();
         // Start from the descriptors baked into the module when the seed was made for this
         // Instagram build + schema; an IG update still fails the seed's key check and starts cold.
-        if (seedFromAsset(context, igVersion, mod)) {
+        if (seedFromAsset(context, normalizedIg, mod)) {
             cacheValid = true;
             rescanReason = RescanReason.NONE;
             ModuleLog.line("(DexKitCache) Seeded from " + SEED_ASSET + " for IG " + igVersion);
@@ -252,6 +274,72 @@ public class DexKitCache {
      */
     public static void flush() {
         if (prefs != null) prefs.edit().commit();
+    }
+
+    // ── Sweep checkpoints ────────────────────────────────────────────────────
+
+    /**
+     * Checkpoint value written under the sweep-complete key. Mid-sweep stages are
+     * {@code <completeValue>@<stage>|s<schema>}; the finished sweep writes the plain
+     * {@code completeValue}, which is what the warm check compares against. Keying the
+     * partial form with the schema keeps a checkpoint from an older cache schema from
+     * being read as progress for this one.
+     */
+    public static String checkpointValue(String completeValue, String stage) {
+        if (stage == null || stage.isEmpty()) return completeValue;
+        return completeValue + "@" + stage + "|s" + CACHE_SCHEMA;
+    }
+
+    /** Persists sweep progress after a hook group (see {@link #checkpointValue}). */
+    public static void saveCheckpoint(String completeKey, String completeValue, String stage) {
+        saveString(completeKey, checkpointValue(completeValue, stage));
+    }
+
+    /** The stage a previous interrupted sweep reached, or {@code null} when none/finished. */
+    public static String checkpointStage(String storedValue, String completeValue) {
+        if (storedValue == null || storedValue.equals(completeValue)) return null;
+        int at = storedValue.indexOf('@');
+        if (at < 0 || !storedValue.startsWith(completeValue + "@")) return null;
+        String rest = storedValue.substring(at + 1);
+        int schema = rest.indexOf("|s");
+        return schema >= 0 ? rest.substring(0, schema) : rest;
+    }
+
+    // ── Query-result negatives (DexKitQueryCache) ────────────────────────────
+    //
+    // A completed DexKitQueryCache search that found nothing used to be re-run on every
+    // launch. The empty result is now cached (as an empty string under the query key) and
+    // stamped here; the stamp is trusted for NEGATIVE_TTL_MS, then the query runs again.
+    // Boundedness is safe for three reasons: the query key already hashes the query, the
+    // whole cache (stamps included) is wiped when the IG version or schema in the key
+    // changes, and 24h mirrors the mn_ negative TTL used for method-descriptor caches —
+    // long enough to skip a day of launches, short enough that a transient failure
+    // (unreadable dex, native hiccup) cannot disable a query for a cache's whole life.
+
+    /** Stamps a query key whose latest completed search found nothing. */
+    public static void saveQueryNegative(String queryKey) {
+        if (prefs == null || queryKey == null) return;
+        prefs.edit().putLong("qn_" + queryKey, System.currentTimeMillis()).apply();
+    }
+
+    /** Drops a query key's negative stamp (a later search found results). */
+    public static void clearQueryNegative(String queryKey) {
+        if (prefs == null || queryKey == null) return;
+        prefs.edit().remove("qn_" + queryKey).apply();
+    }
+
+    /** True when a stamped negative is still within {@link #NEGATIVE_TTL_MS}. */
+    public static boolean queryNegativeFresh(String queryKey) {
+        if (prefs == null || queryKey == null) return false;
+        long saved = prefs.getLong("qn_" + queryKey, 0L);
+        return saved > 0L && System.currentTimeMillis() - saved <= NEGATIVE_TTL_MS;
+    }
+
+    /** True when a stamped negative exists but has expired (query must run again). */
+    public static boolean queryNegativeExpired(String queryKey) {
+        if (prefs == null || queryKey == null) return false;
+        long saved = prefs.getLong("qn_" + queryKey, 0L);
+        return saved > 0L && System.currentTimeMillis() - saved > NEGATIVE_TTL_MS;
     }
 
     // ── Baked seed (precomputed on one device, shipped in the module) ────────

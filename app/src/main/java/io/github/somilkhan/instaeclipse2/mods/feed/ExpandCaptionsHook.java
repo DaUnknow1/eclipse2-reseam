@@ -38,6 +38,8 @@ public class ExpandCaptionsHook {
     private static final ThreadLocal<Integer> IN_BUILDER = new ThreadLocal<>();
 
     public void install(DexKitBridge bridge) {
+        if (!io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.expandCaptions
+                && !DexKitCache.isCacheValid()) return;
         List<Method> pair = DexKitCache.isCacheValid() ? DexKitCache.loadMethods(CACHE_KEY, Module.hostClassLoader) : null;
         if (pair == null || pair.size() != 2) {
             pair = find(bridge);
