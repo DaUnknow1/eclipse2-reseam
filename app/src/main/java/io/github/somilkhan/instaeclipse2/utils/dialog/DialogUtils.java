@@ -4115,7 +4115,7 @@ public class DialogUtils {
             dialog.setContentView(root);
             dialog.show();
         } catch (Throwable t) {
-            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, "Couldn't open story", Toast.LENGTH_SHORT).show();
+            io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(context, I18n.t(context, R.string.ig_story_open_failed), Toast.LENGTH_SHORT).show();
         }
     }
 

@@ -34,7 +34,7 @@ public final class IgCompat {
         UNKNOWN
     }
 
-    /** Builds this release was run on with a device. None for 0.9.0. */
+    /** Builds this release was run on with a device. None for 0.9.0, 0.10.0 or 1.0.0. */
     public static final String[] DEVICE_TESTED = {};
 
     /** Builds every hook lookup was checked on with tools/hook-verify. The first one is the main target. */

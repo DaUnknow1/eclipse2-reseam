@@ -1,18 +1,21 @@
 # Instagram compatibility matrix
 
-Status of Eclipse 2 **0.10.0 (versionCode 25, libxposed API 102)** against specific Instagram builds. Every row is
-backed by a committed report or says that it isn't. Last updated 2026-12-02.
+Status of Eclipse 2 **1.0.0 (versionCode 27, libxposed API 102)** against specific Instagram builds. Every row is
+backed by a committed report or says that it isn't. Last updated 2026-12-13.
 
-**0.10.0 release gate: Instagram 457.0.0.55.73.** Re-checked offline through the API 102 adapter
+**1.0.0 release gate: Instagram 457.0.0.55.73** (stable), the same checked-offline evidence as the 0.10.0 gate run
+below — no new harness run is claimed for 1.0.0 in this document. That 0.10.0 run re-checked the build offline
+through the API 102 adapter
 ([report](hook-verify/report-457.0.0.55.73-386314291-api102.md), base split SHA-256 `231847e8…bec8de8bf6fca`, see
 [APK evidence](agent/APK_EVIDENCE.md)): 113 steps, OK=106, PARTIAL=1 (VoiceMessageDownload), FAIL=1 (LocationSpoof, harness
 only), NO-HOOK=5 (runtime-only). 458 builds must not regress but are not a gate. Rows below 457 were produced with
-0.9.0 and are kept for history.
+0.9.0/0.10.0 and are kept for history.
 
 ## Terms
 
 - **Device-tested**: a maintainer ran this release on a phone with that exact build and used the features.
-  This is `IgCompat.DEVICE_TESTED` in the code. **No build is device-tested for 0.9.0 or 0.10.0.**
+  This is `IgCompat.DEVICE_TESTED` in the code, which is empty (`ReleaseVersionTest` asserts it stays empty until a
+  build is actually recorded there). **No build is device-tested for 0.9.0, 0.10.0 or 1.0.0.**
 - **Checked offline**: [`tools/hook-verify`](../tools/hook-verify/README.md) ran every hook install from
   `Xposed/Module.java` against that exact APK with DexKit. A lookup that resolves offline can still misbehave at
   runtime, because nothing was tapped. This is `IgCompat.CHECKED_OFFLINE`, and the Home screen shows it as

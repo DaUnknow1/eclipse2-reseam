@@ -354,12 +354,14 @@
     <string name="ig_story_cache_saving">Saving cached story…</string>
     <string name="ig_story_cache_saved">Cached story saved</string>
     <string name="ig_story_cache_save_fail">Couldn\'t save cached story</string>
+    <string name="ig_story_open_failed">Couldn\'t open story</string>
     <string name="ig_custom_font_title">Custom Font</string>
     <string name="ig_dialog_misc_custom_font">Custom Font</string>
     <string name="ig_custom_font_pick">Pick font file (.ttf / .otf)</string>
     <string name="ig_custom_emoji_title">Custom Emoji</string>
     <string name="ig_dialog_misc_custom_emoji">Custom Emoji</string>
     <string name="ig_custom_emoji_pick">Pick emoji font (.ttf / .otf)</string>
+    <string name="ig_font_picker_failed">Can\'t open file picker here</string>
     <string name="ig_dialog_unsent_clear_confirm">Delete this chat\'s saved unsent messages? This cannot be undone.</string>
     <string name="ig_dialog_unsent_clear_yes">Clear</string>
     <string name="ig_dialog_unsent_cleared">Unsent log cleared</string>

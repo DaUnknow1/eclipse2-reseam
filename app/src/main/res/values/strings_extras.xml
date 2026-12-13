@@ -18,6 +18,10 @@
     <string name="ig_dialog_extras_startup_tab">Startup Tab</string>
     <string name="ig_media_open_with">Open with…</string>
     <string name="ig_lock_try_again_in">Too many tries. Try again in %1$d s</string>
+    <string name="ig_lock_passcode_hint">Passcode</string>
+    <string name="ig_lock_biometric_title">Unlock Instagram</string>
+    <string name="ig_lock_biometric_description">Unlock with your fingerprint</string>
+    <string name="ig_lock_biometric_negative">Use passcode</string>
     <string name="loc_picker_locating">Finding place…</string>
     <string name="loc_picker_unnamed">Unnamed place</string>
     <string name="ig_dialog_location_current_title">Current location</string>

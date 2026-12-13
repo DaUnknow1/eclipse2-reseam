@@ -7,6 +7,7 @@ import java.io.InterruptedIOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /**
  * Minimal HTTPS client for the update manager (A11 §1): HTTPS + GitHub hosts only, redirects
@@ -65,7 +66,7 @@ final class UpdateHttp {
             int code = c.getResponseCode();
             String remaining = c.getHeaderField("X-RateLimit-Remaining");
             long reset = parseLong(c.getHeaderField("X-RateLimit-Reset"));
-            boolean limited = (code == 403 || code == 429) && ("0".equals(remaining) || code == 429);
+            boolean limited = isRateLimited(code, remaining, reset, errorBody(c, code));
             if (code != HttpURLConnection.HTTP_OK) return new Response(code, null, null, reset, limited);
             byte[] data = readCapped(c.getInputStream(), maxBytes);
             return new Response(code, new String(data, StandardCharsets.UTF_8), c.getHeaderField("ETag"), reset, false);
@@ -85,6 +86,32 @@ final class UpdateHttp {
                 if (bos.size() > maxBytes) throw new IOException("response too large");
             }
             return bos.toByteArray();
+        }
+    }
+
+    /**
+     * Rate-limit signals, widest first: 429 always; 403 with {@code X-RateLimit-Remaining: 0};
+     * a 403 carrying a reset header but no remaining header (primary-limit replies that omit it);
+     * and a 403 whose error body names a rate limit (secondary limit, where remaining is not 0).
+     * A plain 403 with none of these is not a rate limit.
+     */
+    static boolean isRateLimited(int code, String remaining, long resetSec, String errorBody) {
+        if (code == 429) return true;
+        if (code != 403) return false;
+        if (remaining != null && "0".equals(remaining.trim())) return true;
+        if (remaining == null && resetSec > 0) return true;
+        return errorBody != null && errorBody.toLowerCase(Locale.ROOT).contains("rate limit");
+    }
+
+    /** Best-effort capped error body for 403/429 only (rate-limit detection); "" when unreadable. */
+    private static String errorBody(HttpURLConnection c, int code) {
+        if (code != 403 && code != 429) return "";
+        try {
+            InputStream in = c.getErrorStream();
+            if (in == null) return "";
+            return new String(readCapped(in, 4096), StandardCharsets.UTF_8);
+        } catch (Throwable ignored) {
+            return "";
         }
     }
 

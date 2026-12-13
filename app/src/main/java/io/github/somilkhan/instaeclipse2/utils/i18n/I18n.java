@@ -84,6 +84,12 @@ public final class I18n {
         if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_external_downloader_title) return "Open in external downloader";
         if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_download_choice_copy_image) return "Copy image";
         if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_story_mark_seen) return "Mark as seen";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_lock_passcode_hint) return "Passcode";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_lock_biometric_title) return "Unlock Instagram";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_lock_biometric_description) return "Unlock with your fingerprint";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_lock_biometric_negative) return "Use passcode";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_story_open_failed) return "Couldn't open story";
+        if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_font_picker_failed) return "Can't open file picker here";
         return null;
     }
 

@@ -47,6 +47,16 @@ public class BackupRulesTest {
         }
     }
 
+    /** SEC: eclipse2_prefs.xml holds the lock passcode hash + salt (SettingsManager.PREF_NAME);
+     *  it must never reach Auto Backup or a device transfer. */
+    @Test public void passcodePrefsExcludedEverywhere() throws Exception {
+        assertTrue(excludes(parse("backup_rules.xml").getDocumentElement(), "sharedpref", "eclipse2_prefs.xml"));
+        Document d = parse("data_extraction_rules.xml");
+        for (String section : new String[]{"cloud-backup", "device-transfer"}) {
+            assertTrue(section, excludes((Element) d.getElementsByTagName(section).item(0), "sharedpref", "eclipse2_prefs.xml"));
+        }
+    }
+
     /** APP: "Use root" must be re-enabled on each device, never restored from a backup. */
     @Test public void rootOptInIsExcludedEverywhere() throws Exception {
         assertTrue(excludes(parse("backup_rules.xml").getDocumentElement(), "sharedpref", "eclipse2_root.xml"));
