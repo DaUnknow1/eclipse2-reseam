@@ -17,7 +17,9 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.regex.Pattern;
@@ -41,7 +43,9 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  *
  * <p>Ring color: every story ring gradient is built by GradientSpinner's static
  * (GradientSpinner, float[], float[], float[], int[] colors, int, int) -> LinearGradient; the colors
- * are swapped there. Close Friends' green ring is left alone, so it keeps its meaning.
+ * are swapped there. Close Friends' green ring is left alone, so it keeps its meaning. On the
+ * Compose path the ring is drawn by a Compose node whose brush spec carries the colours; that
+ * node's draw is hooked instead (see installComposeNode).
  */
 public final class StoryTrayHook {
 
@@ -105,22 +109,33 @@ public final class StoryTrayHook {
 
     // ---- ring color on the Compose path ----
     //
-    // On 457 the story rings that the legacy View factory never sees are built as Compose
-    // brushes: a static factory takes (color list, stop list, ...) and answers a
-    // LinearGradient or SweepGradient shader, converting each packed Compose color in the
-    // list to ARGB on the way. The color elements are one of three shapes: boxed Long
-    // (packed Compose color, ARGB in the high 32 bits), boxed Integer (ARGB), or a small
-    // wrapper value class holding one packed long. The factory identity is the identifier:
-    // hookComposeFactory only hooks when the structural descriptor matches exactly one
-    // static method, so the stops values are not compared against anything (the home-tray
-    // stops differ from the default ring spec's stops, which left the old gate inert).
-    // Replacement preserves the colour count and element shape and leaves the stops
-    // argument untouched. When the factory shape is not found exactly once, an element
+    // On 457 the story rings that the legacy View factory never sees are drawn by a Compose
+    // node: its draw method passes its brush to a draw lambda, which draws arcs with that
+    // brush. The brush builds its shader once per size from its spec's colour list and caches
+    // the shader on the brush, so swapping colours only inside the shader factory can miss
+    // the tray entirely (the cached shader is reused on every later draw). The node hook
+    // below therefore runs on every draw: it rewrites the colour elements of the brush's
+    // spec — the spec is the brush field whose class holds exactly two list fields (colours
+    // and stops) and two long fields — to the user's colours, keeping each element's low
+    // bits, and clears the brush's cached shader/size/holder so the next draw rebuilds the
+    // shader from the rewritten spec. Close Friends greens are left alone, and clearing the
+    // setting restores the saved original element values.
+    //
+    // The static Brush factories are still hooked structurally (exactly one static
+    // (colors, stops, ...) method per shape) as a second layer for surfaces whose colour
+    // elements are immutable boxed values the node layer cannot rewrite in place. Colour
+    // elements are boxed Long (packed Compose color, ARGB in the high 32 bits), boxed
+    // Integer (ARGB), or a small wrapper value class holding one packed long in an instance
+    // field. Factory replacement preserves the colour count and element shape and leaves
+    // the stops argument untouched. When a shape is not found exactly once, an element
     // shape is not understood, or the colours are Close Friends greens, the call is left
-    // untouched: this path stays inert and the legacy swap above still runs.
+    // untouched: these paths stay inert and the legacy swap above still runs.
 
     private static volatile boolean composeFailureLogged;
     private static volatile boolean composeReplacementLogged;
+    private static final Set<String> factoryDiagSeen = Collections.synchronizedSet(new HashSet<String>());
+    private static volatile String cachedRingValue;
+    private static volatile int[] cachedRingColors;
 
     private static void installCompose(DexKitBridge bridge, ClassLoader cl) {
         try {
@@ -138,6 +153,7 @@ public final class StoryTrayHook {
             } else {
                 ModuleLog.line(TAG + "compose ring brush factory not found, Compose rings unchanged");
             }
+            installComposeNode(cl);
         } catch (Throwable t) {
             ModuleLog.line(TAG + "compose ring: " + t);
         }
@@ -165,7 +181,7 @@ public final class StoryTrayHook {
             @Override
             protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                 try {
-                    applyComposeColors(param);
+                    applyComposeColors(param, label);
                 } catch (Throwable t) {
                     if (!composeFailureLogged) {
                         composeFailureLogged = true;
@@ -187,8 +203,14 @@ public final class StoryTrayHook {
      * stops argument is passed through untouched. Calls with no custom colours, an unknown
      * colour-element shape, or Close Friends greens are left as they were.
      */
-    private static void applyComposeColors(XC_MethodHook.MethodHookParam param) {
-        int[] custom = parseColors(FeatureFlags.storyRingColor);
+    private static void applyComposeColors(XC_MethodHook.MethodHookParam param, String label) {
+        if (label != null && factoryDiagSeen.add(label)) {
+            Object c0 = param.args.length > 0 ? param.args[0] : null;
+            Object c1 = param.args.length > 1 ? param.args[1] : null;
+            ModuleLog.line(TAG + "compose ring brush factory call " + label
+                    + " colors=" + shapeOf(c0) + " stops=" + shapeOf(c1));
+        }
+        int[] custom = customColors();
         if (custom == null || param.args.length < 2) return;
         if (!(param.args[0] instanceof List<?> colors) || colors.isEmpty()) return;
         // Stops sanity only: a present stops argument must be a non-empty list. Its values
@@ -221,18 +243,20 @@ public final class StoryTrayHook {
     private static Integer toArgbColor(Object element) {
         if (element instanceof Integer n) return n;
         Long packed = packedColor(element);
-        // Packed Compose colors carry ARGB in the high 32 bits; a non-zero low half is a
-        // colour space this hook does not read, so the call stays untouched.
-        if (packed == null || (packed & 0xFFFF_FFFFL) != 0) return null;
+        // Packed Compose colors carry ARGB in the high 32 bits; the low half is a colour
+        // space tag, which the hue checks here do not need, so it is not compared.
+        if (packed == null) return null;
         return (int) (packed >>> 32);
     }
 
-    /** The packed long of a Long element or a wrapper's long field, or null for other shapes. */
+    /** The packed long of a Long element or a wrapper's instance long field, or null for other shapes. */
     private static Long packedColor(Object element) {
         if (element instanceof Long n) return n;
         if (element == null || element instanceof Number) return null;
         for (Field f : SafeReflect.fields(element.getClass())) {
-            if (f.getType() != long.class) continue;
+            // Instance fields only: a wrapper class also declares static long constants,
+            // and reading one of those would return the constant instead of this element.
+            if (f.getType() != long.class || Modifier.isStatic(f.getModifiers())) continue;
             try {
                 f.setAccessible(true);
                 return f.getLong(element);
@@ -262,6 +286,325 @@ public final class StoryTrayHook {
             return out;
         } catch (Throwable t) {
             return null;
+        }
+    }
+
+    // ---- ring color on the Compose node (primary layer) ----
+    //
+    // Dex evidence on the current build: the ring node class is the one named in NODE_CLASS
+    // (its descriptor appears in the app's dex string pools). Its draw method is its only
+    // non-static void method with one parameter; it reads the node's brush field — the one
+    // field whose type declares a Shader field — and passes that brush to the draw lambda.
+    // The brush's spec field is the one whose type holds exactly two list fields and two
+    // long fields; of those lists the colours are the one whose elements parse as packed
+    // colours (the stops list holds floating point numbers). Node, brush, spec and colour
+    // fields are all resolved by these shapes at install/first use, and every shape counts
+    // must be a single hit, otherwise this layer stays inert with one log line.
+
+    private static final String NODE_CLASS = "com.instagram.compose.ui.gradientspinner.GradientSpinnerNode";
+    /** Packed "unspecified" size the brush caches use between builds; resetting to it forces a rebuild. */
+    private static final long SIZE_UNSPECIFIED = 9205357640488583168L;
+
+    private static volatile boolean nodeFailureLogged;
+    private static volatile boolean nodeAppliedLogged;
+    private static volatile boolean nodeRestoreLogged;
+    private static volatile boolean nodeShapeLogged;
+    private static volatile Field nodeBrushField;
+    private static volatile Field brushSpecField;
+    private static volatile Field specColorsField;
+    /** Element instance -> packed value it carried before this hook first rewrote it. */
+    private static final Map<Object, Long> nodeOriginals =
+            Collections.synchronizedMap(new WeakHashMap<Object, Long>());
+
+    /** Parsed user colours, cached by setting value: the node draw hook runs on every draw. */
+    private static int[] customColors() {
+        String value = FeatureFlags.storyRingColor;
+        int[] cached = cachedRingColors;
+        if (value != null && cached != null && value.equals(cachedRingValue)) return cached;
+        int[] parsed = parseColors(value);
+        cachedRingValue = value;
+        cachedRingColors = parsed;
+        return parsed;
+    }
+
+    private static String shapeOf(Object value) {
+        if (value == null) return "null";
+        if (value instanceof List<?> list) {
+            String elem = list.isEmpty() || list.get(0) == null ? "-"
+                    : list.get(0).getClass().getSimpleName();
+            return "List" + list.size() + "/" + elem;
+        }
+        return value.getClass().getSimpleName();
+    }
+
+    private static void installComposeNode(ClassLoader cl) {
+        try {
+            Class<?> nodeClass = cl.loadClass(NODE_CLASS);
+            Method draw = null;
+            int drawMatches = 0;
+            for (Method m : SafeReflect.methods(nodeClass)) {
+                if (Modifier.isStatic(m.getModifiers()) || m.isSynthetic()) continue;
+                if (m.getReturnType() != void.class || m.getParameterTypes().length != 1) continue;
+                draw = m;
+                drawMatches++;
+            }
+            Field brushField = null;
+            int brushMatches = 0;
+            for (Field f : SafeReflect.fields(nodeClass)) {
+                if (Modifier.isStatic(f.getModifiers()) || !hasShaderField(f.getType())) continue;
+                brushField = f;
+                brushMatches++;
+            }
+            Field specField = null;
+            if (brushMatches == 1) {
+                int specMatches = 0;
+                for (Field f : SafeReflect.fields(brushField.getType())) {
+                    if (Modifier.isStatic(f.getModifiers()) || f.getType().isPrimitive()) continue;
+                    if (!isSpecShape(f.getType())) continue;
+                    specField = f;
+                    specMatches++;
+                }
+                if (specMatches != 1) specField = null;
+            }
+            if (drawMatches != 1 || brushMatches != 1 || specField == null) {
+                ModuleLog.line(TAG + "compose ring node draw hook=0 inert (draw=" + drawMatches
+                        + ", brush=" + brushMatches + ", spec=" + (specField != null ? 1 : 0) + ")");
+                return;
+            }
+            brushField.setAccessible(true);
+            specField.setAccessible(true);
+            nodeBrushField = brushField;
+            brushSpecField = specField;
+            final Method drawMethod = draw;
+            XposedBridge.hookMethod(drawMethod, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                    try {
+                        applyNodeColors(param.thisObject);
+                    } catch (Throwable t) {
+                        logNodeFailure(t);
+                    }
+                }
+            });
+            FeatureStatusTracker.setHooked("StoryRingColor");
+            ModuleLog.line(TAG + "compose ring node draw hook=1 ("
+                    + nodeClass.getSimpleName() + "." + drawMethod.getName() + ")");
+        } catch (Throwable t) {
+            ModuleLog.line(TAG + "compose ring node: " + t);
+        }
+    }
+
+    private static void logNodeFailure(Throwable t) {
+        if (!nodeFailureLogged) {
+            nodeFailureLogged = true;
+            ModuleLog.line(TAG + "compose ring node skipped: " + t);
+        }
+    }
+
+    private static boolean hasShaderField(Class<?> type) {
+        for (Field f : SafeReflect.fields(type)) {
+            if (f.getType() == android.graphics.Shader.class) return true;
+        }
+        return false;
+    }
+
+    /** The brush spec shape: exactly two list fields (colours, stops) and two long fields. */
+    private static boolean isSpecShape(Class<?> type) {
+        int lists = 0, longs = 0;
+        for (Field f : SafeReflect.fields(type)) {
+            if (Modifier.isStatic(f.getModifiers())) continue;
+            if (List.class.isAssignableFrom(f.getType())) lists++;
+            else if (f.getType() == long.class) longs++;
+        }
+        return lists == 2 && longs == 2;
+    }
+
+    /** A wrapper element's instance long field, or null when the element cannot be rewritten in place. */
+    private static Field instanceLongField(Object element) {
+        if (element == null || element instanceof Number) return null;
+        for (Field f : SafeReflect.fields(element.getClass())) {
+            if (f.getType() != long.class || Modifier.isStatic(f.getModifiers())) continue;
+            try {
+                f.setAccessible(true);
+                return f;
+            } catch (Throwable t) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /** The spec's colour list field: the list field whose elements all parse as packed colours. */
+    private static Field resolveSpecColorsField(Object spec) {
+        for (Field f : SafeReflect.fields(spec.getClass())) {
+            if (Modifier.isStatic(f.getModifiers()) || !List.class.isAssignableFrom(f.getType())) continue;
+            Object value;
+            try {
+                f.setAccessible(true);
+                value = f.get(spec);
+            } catch (Throwable t) {
+                continue;
+            }
+            if (!(value instanceof List<?> list) || list.isEmpty()) continue;
+            boolean parses = true;
+            for (Object element : list) {
+                if (toArgbColor(element) == null) { parses = false; break; }
+            }
+            if (parses) {
+                specColorsField = f;
+                return f;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Runs before every node draw: rewrites the spec's colour elements to the user's
+     * colours (keeping each element's low bits) and clears the brush's cached shader, so
+     * the draw that follows rebuilds its shader from the rewritten spec. Already-applied
+     * specs, Close Friends greens and specs already carrying the user colours are left
+     * alone; with no user colours, elements rewritten earlier are restored to their saved
+     * originals. Any failure leaves the draw untouched.
+     */
+    private static void applyNodeColors(Object node) {
+        Field brushField = nodeBrushField;
+        Field specField = brushSpecField;
+        if (node == null || brushField == null || specField == null) return;
+        Object brush;
+        Object spec;
+        try {
+            brush = brushField.get(node);
+            if (brush == null) return;
+            spec = specField.get(brush);
+        } catch (Throwable t) {
+            specColorsField = null;
+            logNodeFailure(t);
+            return;
+        }
+        if (spec == null) return;
+        Field colorsField = specColorsField;
+        if (colorsField == null) {
+            colorsField = resolveSpecColorsField(spec);
+            if (colorsField == null) return;
+        }
+        Object colorsValue;
+        try {
+            colorsValue = colorsField.get(spec);
+        } catch (Throwable t) {
+            specColorsField = null;
+            logNodeFailure(t);
+            return;
+        }
+        if (!(colorsValue instanceof List<?> colors) || colors.isEmpty()) return;
+        int[] custom = customColors();
+        if (custom == null) {
+            restoreNodeColors(brush, colors);
+            return;
+        }
+        nodeRestoreLogged = false;
+        int count = colors.size();
+        int[] spreadCustom = spread(custom, count);
+        Field[] longFields = new Field[count];
+        long[] originals = new long[count];
+        long[] wanted = new long[count];
+        int[] originalArgb = new int[count];
+        boolean same = true;
+        for (int i = 0; i < count; i++) {
+            Object element = colors.get(i);
+            Field longField = instanceLongField(element);
+            if (longField == null) {
+                if (!nodeShapeLogged) {
+                    nodeShapeLogged = true;
+                    ModuleLog.line(TAG + "compose ring node colours not rewritten elem="
+                            + (element == null ? "null" : element.getClass().getSimpleName()));
+                }
+                return;
+            }
+            longFields[i] = longField;
+            long current;
+            try {
+                current = longField.getLong(element);
+            } catch (Throwable t) {
+                logNodeFailure(t);
+                return;
+            }
+            Long saved = nodeOriginals.get(element);
+            long original = saved != null ? saved : current;
+            originals[i] = original;
+            originalArgb[i] = (int) (original >>> 32);
+            wanted[i] = (((long) spreadCustom[i]) << 32) | (original & 0xFFFF_FFFFL);
+            if (current != wanted[i]) same = false;
+        }
+        if (isCloseFriends(originalArgb) || same) return;
+        for (int i = 0; i < count; i++) {
+            Object element = colors.get(i);
+            if (!nodeOriginals.containsKey(element)) nodeOriginals.put(element, originals[i]);
+            try {
+                longFields[i].setLong(element, wanted[i]);
+            } catch (Throwable t) {
+                logNodeFailure(t);
+                return;
+            }
+        }
+        invalidateBrushCaches(brush);
+        if (!nodeAppliedLogged) {
+            nodeAppliedLogged = true;
+            ModuleLog.line(TAG + "compose ring node colours applied count=" + count);
+        }
+    }
+
+    /** Puts elements rewritten by {@link #applyNodeColors} back to their saved originals. */
+    private static void restoreNodeColors(Object brush, List<?> colors) {
+        boolean restored = false;
+        int count = 0;
+        for (Object element : colors) {
+            Long original = nodeOriginals.remove(element);
+            if (original == null) continue;
+            Field longField = instanceLongField(element);
+            if (longField == null) continue;
+            try {
+                longField.setLong(element, original);
+                restored = true;
+                count++;
+            } catch (Throwable t) {
+                logNodeFailure(t);
+            }
+        }
+        if (restored) {
+            invalidateBrushCaches(brush);
+            if (!nodeRestoreLogged) {
+                nodeRestoreLogged = true;
+                ModuleLog.line(TAG + "compose ring node colours restored count=" + count);
+            }
+        }
+    }
+
+    /**
+     * Clears a brush's shader caches (walked over its class hierarchy): cached shaders and
+     * shader holders are nulled and cached sizes reset to unspecified, so the next draw
+     * rebuilds the shader. The spec and matrix fields are left alone.
+     */
+    private static void invalidateBrushCaches(Object brush) {
+        Class<?> specType = brushSpecField.getType();
+        Class<?> type = brush.getClass();
+        while (type != null && type != Object.class) {
+            for (Field f : SafeReflect.fields(type)) {
+                if (Modifier.isStatic(f.getModifiers())) continue;
+                try {
+                    f.setAccessible(true);
+                    if (f.getType() == long.class) {
+                        f.setLong(brush, SIZE_UNSPECIFIED);
+                    } else if (f.getType() == android.graphics.Shader.class) {
+                        f.set(brush, null);
+                    } else if (f.getType() != specType
+                            && f.getType() != android.graphics.Matrix.class
+                            && hasShaderField(f.getType())) {
+                        f.set(brush, null);
+                    }
+                } catch (Throwable ignored) {
+                }
+            }
+            type = type.getSuperclass();
         }
     }
 
