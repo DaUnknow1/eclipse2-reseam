@@ -1072,6 +1072,9 @@ public class HomeFragment extends Fragment {
             patchCard.addOnLayoutChangeListener(
                     (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
                             equalize.run());
+            updatesCard.addOnLayoutChangeListener(
+                    (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                            equalize.run());
             View row = patchCard.getParent() instanceof View
                     ? (View) patchCard.getParent() : v6Root;
             v6EqualizeRow = row;

@@ -88,6 +88,22 @@ public class HomePatcherLayoutTest {
         idle();
         ScreenshotSupport.applyPhoneInsets(a);
         idle();
+        // The paused choreographer can leave the last traversal pending, and
+        // the cards' equalizer runs from layout-change listeners during a
+        // traversal. Drive two synchronous measure/layout passes on the
+        // decor so the equalizer runs and the raised minimums settle,
+        // exactly as on a device where frames keep presenting.
+        View decor = a.getWindow().getDecorView();
+        for (int pass = 0; pass < 2; pass++) {
+            int widthPx = Math.max(decor.getWidth(),
+                    a.getResources().getDisplayMetrics().widthPixels);
+            int heightPx = Math.max(decor.getHeight(),
+                    a.getResources().getDisplayMetrics().heightPixels);
+            decor.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY));
+            decor.layout(0, 0, decor.getMeasuredWidth(), decor.getMeasuredHeight());
+            idle();
+        }
         View patch = a.findViewById(R.id.glass_v6_patch_card);
         View updates = a.findViewById(R.id.glass_v6_updates_card);
         assertTrue("glass patch card inflated", patch != null);
@@ -101,7 +117,12 @@ public class HomePatcherLayoutTest {
         int pairMinPx = a.getResources().getDimensionPixelSize(R.dimen.glass_v6_pair_card_min_height);
         assertTrue("both cards at least the shared pair min-height (" + pairMinPx + "px)",
                 patch.getHeight() >= pairMinPx && updates.getHeight() >= pairMinPx);
-        assertEquals("paired Glass cards have exactly the same height",
+        assertEquals("paired Glass cards have exactly the same height"
+                        + " patchMinPx=" + patch.getMinimumHeight()
+                        + " updatesMinPx=" + updates.getMinimumHeight()
+                        + " patchMeasuredPx=" + patch.getMeasuredHeight()
+                        + " updatesMeasuredPx=" + updates.getMeasuredHeight()
+                        + " attached=" + patch.isAttachedToWindow() + "/" + updates.isAttachedToWindow(),
                 patch.getHeight(), updates.getHeight());
         c.pause().stop().destroy();
     }
