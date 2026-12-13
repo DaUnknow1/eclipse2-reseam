@@ -7,8 +7,13 @@ import org.luckypray.dexkit.result.MethodData;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
@@ -25,6 +30,22 @@ public class HideSuggestedFeedItemsHook {
     private static final String CACHE_KEY_PARSER = "FeedItemParserClass";
     private static final String CACHE_KEY_HAS_LIKED = "MediaHasLikedGetter";
 
+    // Feed-item kind enum constant names that positively mark a suggestion
+    // unit: a single suggested post ("EXPLORE_STORY", JSON "explore_story",
+    // whose Media is nested one level down) and the suggested-account rows.
+    // Every name was verified present in IG 457's feed-item kind enum (the
+    // enum class's <clinit> pairs each JSON key with this constant name).
+    // Threads kinds are deliberately absent — they keep their own flag and
+    // slot check below — as are MEDIA / MIXED_UNCONNECTED and every other
+    // kind, so a normal post can never match this set.
+    private static final Set<String> SUGGESTION_KINDS = Collections.unmodifiableSet(
+            new HashSet<>(Arrays.asList(
+                    "EXPLORE_STORY",
+                    "SUGGESTED_USERS", "SUGGESTED_TOP_ACCOUNTS", "SUGGESTED_PRODUCERS",
+                    "SUGGESTED_PRODUCERS_V2", "SUGGESTED_CLOSE_FRIENDS", "SUGGESTED_BUSINESSES",
+                    "SUGGESTED_SHOPS", "SUGGESTED_HASHTAGS", "SUGGESTED_SHAREABLE_LISTS",
+                    "FOLLOW_CHAIN_USERS", "TYA_SUGGESTIONS_IN_FEED_UNIT")));
+
     // "has_liked" getter: Media.()Boolean on IG 447+, LiveTreeMediaDict.()Boolean on <= 446 (436)
     // — reached through the Media field of that type. Resolved once at install (#249).
     private static volatile Method hasLikedGetter;
@@ -40,20 +61,26 @@ public class HideSuggestedFeedItemsHook {
      * pass through untouched — never null it. {@code allFields} caches every
      * accessible declared field for the one-level nested-Media search the
      * liked-post check uses on wrapper-form units (same one-level field
-     * unwrap already used inside {@code isLiked}).
+     * unwrap already used inside {@code isLiked}). {@code enumFields} caches
+     * the instance enum-typed slots (the item's kind lives in one of them);
+     * only a value whose constant name is in {@link #SUGGESTION_KINDS}
+     * positively identifies a suggestion — any other value, a null slot or
+     * a reflection failure falls through to the checks below untouched.
      */
     private static final class FeedItemShape {
         final boolean verifiedUnion;
         final Field[] mediaFields;
         final Field[] threadsFields;
         final Field[] allFields;
+        final Field[] enumFields;
 
         FeedItemShape(boolean verifiedUnion, Field[] mediaFields, Field[] threadsFields,
-                      Field[] allFields) {
+                      Field[] allFields, Field[] enumFields) {
             this.verifiedUnion = verifiedUnion;
             this.mediaFields = mediaFields;
             this.threadsFields = threadsFields;
             this.allFields = allFields;
+            this.enumFields = enumFields;
         }
     }
 
@@ -71,9 +98,14 @@ public class HideSuggestedFeedItemsHook {
         List<Field> mediaFields = new ArrayList<>();
         List<Field> threadsFields = new ArrayList<>();
         List<Field> allFields = new ArrayList<>();
+        List<Field> enumFields = new ArrayList<>();
         for (Field f : clazz.getDeclaredFields()) {
             String typeName = f.getType().getSimpleName();
             boolean isMedia = typeName.equals("Media");
+            // Instance enum slots only: the kind fields. Static enum slots
+            // would be the constants of some other enum, never this item's kind.
+            boolean isEnumKind = !Modifier.isStatic(f.getModifiers())
+                    && Enum.class.isAssignableFrom(f.getType());
             // Threads-in-feed cross-promo unit types (ThreadsInFeedUnit...,
             // TextApp...UnitDictImpl, XDTTextApp...UnitDictImpl) — matched by
             // simple name since these are stable, unobfuscated GraphQL-generated
@@ -88,11 +120,30 @@ public class HideSuggestedFeedItemsHook {
             allFields.add(f);
             if (isMedia) mediaFields.add(f);
             else if (isThreadsUnit) threadsFields.add(f);
+            if (isEnumKind) enumFields.add(f);
         }
         boolean verifiedUnion = !mediaFields.isEmpty() && !threadsFields.isEmpty();
         return new FeedItemShape(verifiedUnion,
                 mediaFields.toArray(new Field[0]), threadsFields.toArray(new Field[0]),
-                allFields.toArray(new Field[0]));
+                allFields.toArray(new Field[0]), enumFields.toArray(new Field[0]));
+    }
+
+    /**
+     * True only when one of the item's enum slots positively names a
+     * suggestion kind ({@link #SUGGESTION_KINDS}). Null values, non-matching
+     * kinds (MEDIA and the union's other enum slots included) and reflection
+     * failures all answer false — the caller then falls through untouched.
+     */
+    private static boolean isSuggestionKind(Object result, FeedItemShape shape) {
+        for (Field f : shape.enumFields) {
+            try {
+                Object value = f.get(result);
+                if (value instanceof Enum<?> kind && SUGGESTION_KINDS.contains(kind.name())) {
+                    return true;
+                }
+            } catch (Throwable ignored) {}
+        }
+        return false;
     }
 
     /** First non-null value among {@code target}'s Media-typed slots, or null. */
@@ -153,6 +204,11 @@ public class HideSuggestedFeedItemsHook {
                 // Media == null" also matches ordinary posts — that reading
                 // emptied the whole cold feed. An item is nulled only when
                 // positively identified, in this precedence:
+                //  (s) the item's kind enum positively names a suggestion
+                //      kind (SUGGESTION_KINDS — EXPLORE_STORY posts carry
+                //      their Media nested in the unit that kind names, and
+                //      the suggested-account rows carry no Media at all);
+                //      hidden only when hideSuggestionsInFeed is on.
                 //  (a) direct Media slot populated -> a post; hidden only by
                 //      the liked-post rule below.
                 //  (b) a Threads/TextApp unit slot populated -> positively a
@@ -161,12 +217,14 @@ public class HideSuggestedFeedItemsHook {
                 //  (c) liked post: a Media found direct (a) or nested one
                 //      level in a wrapper field AND has_liked true; hidden
                 //      only when hideLikedPosts is on.
-                // General suggestion units (clips_netego, suggested_users,
-                // ...) carry no per-item marker this codebase can read — those
-                // JSON keys only locate the parser in install() below — so
-                // they pass through untouched (fail-safe) instead of risking
-                // an empty feed. hideSuggestionsInFeed therefore no longer
-                // nulls anything by itself; see the retest report.
+                // No positive marker (kind enum null or naming any other
+                // kind, no direct/nested liked Media, no Threads slot):
+                // pass untouched (fail-safe) instead of risking an empty feed.
+                if (FeatureFlags.hideSuggestionsInFeed && isSuggestionKind(result, shape)) {
+                    param.setResult(null);
+                    return;
+                }
+
                 Object media = firstMediaValue(result, shape.mediaFields);
                 if (media != null) {
                     // Real post: only hidden when "Hide liked posts" is on and you already liked it.
