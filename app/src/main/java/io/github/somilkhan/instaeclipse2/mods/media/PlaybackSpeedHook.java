@@ -30,6 +30,7 @@ import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
@@ -398,6 +399,7 @@ public class PlaybackSpeedHook {
     }
 
     private void installFeed(DexKitBridge bridge, ClassLoader cl) {
+        IgModels.ensure(bridge, cl);
         try {
             List<Method> cached = DexKitCache.isCacheValid() ? DexKitCache.loadMethods("PlaybackSpeed_setters", cl) : null;
             Method start = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("PlaybackSpeed_start", cl) : null;
@@ -417,7 +419,7 @@ public class PlaybackSpeedHook {
                 for (ClassData cd : scan) {
                     for (Method m : cd.getInstance(cl).getDeclaredMethods()) {
                         Class<?>[] p = m.getParameterTypes();
-                        if (p.length > 0 && p[0].getName().equals("com.instagram.feed.media.Media")
+                        if (p.length > 0 && IgModels.isMediaClass(p[0].getName())
                                 && m.getReturnType() == boolean.class && !Modifier.isStatic(m.getModifiers())) {
                             start = m;
                             break;

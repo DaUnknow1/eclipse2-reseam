@@ -145,7 +145,7 @@ public class FeedVideoDownloadHook {
     public void install(ClassLoader classLoader) {
         // Load Media and MediaExtKt
         try {
-            mediaClass      = classLoader.loadClass("com.instagram.feed.media.Media");
+            mediaClass      = IgModels.mediaClass(classLoader);
             mediaExtKtClass = classLoader.loadClass("com.instagram.feed.media.MediaExtKt");
             // Find static (Context, Media) -> String method (name changes every version).
             // IG 452 dropped it; the same lookup now ends one step earlier and returns the
@@ -1192,9 +1192,9 @@ public class FeedVideoDownloadHook {
     public static void installVideoUrlCaptureHook(DexKitBridge bridge, ClassLoader classLoader) {
         SelectedMediaAdapter.install(bridge, classLoader);
         IgModels.ensure(bridge, classLoader);
-        try {
-            hashedMedia = IgModels.accessor(Class.forName(IgModels.MEDIA, false, classLoader)) != null;
-        } catch (Throwable ignored) {}
+        if (mediaClass == null) mediaClass = IgModels.mediaClass(classLoader);
+        Class<?> resolvedMedia = IgModels.mediaClass(classLoader);
+        hashedMedia = resolvedMedia != null && IgModels.accessor(resolvedMedia) != null;
         discoverDynamicMediaModel(bridge, classLoader);
         resolveVideoVersionsGetters(bridge, classLoader);
         resolveCarouselGetter(bridge, classLoader);
@@ -1426,7 +1426,7 @@ public class FeedVideoDownloadHook {
                 if (cached != null) { cached.setAccessible(true); hasAudioGetter = cached; return; }
             }
             List<MethodData> found = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
-                    .declaredClass("com.instagram.feed.media.Media")
+                    .declaredClass(IgModels.mediaClassName())
                     .paramCount(0)
                     .returnType("java.lang.Boolean")
                     .usingEqStrings(List.of("has_audio"))));
@@ -1465,7 +1465,7 @@ public class FeedVideoDownloadHook {
                 Method cached = DexKitCache.loadMethod("MediaDownload_DashManifest", classLoader);
                 if (cached != null) { cached.setAccessible(true); dashManifestGetter = cached; return; }
             }
-            for (String owner : new String[]{"com.instagram.feed.media.Media",
+            for (String owner : new String[]{IgModels.mediaClassName(),
                     "com.instagram.feed.media.LiveTreeMediaDict"}) {
                 List<MethodData> found;
                 try {
@@ -1500,7 +1500,7 @@ public class FeedVideoDownloadHook {
         if (!IgModels.readable(target)) {
             try {
                 Class<?> mc = mediaClass != null ? mediaClass
-                        : Class.forName(IgModels.MEDIA, false, media.getClass().getClassLoader());
+                        : IgModels.mediaClass(media.getClass().getClassLoader());
                 target = MediaModelResolver.findObjectOfType(media, mc, 5);
             } catch (Throwable t) {
                 return null;
@@ -1713,7 +1713,7 @@ public class FeedVideoDownloadHook {
     private static Method resolveMediaGetterUncached(DexKitBridge bridge, ClassLoader classLoader, String field) {
         try {
             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
-                    .declaredClass("com.instagram.feed.media.Media")
+                    .declaredClass(IgModels.mediaClassName())
                     .paramCount(0)
                     .usingEqStrings(List.of(field))))) {
                 if (md.getName().startsWith("<")) continue; // <clinit>/<init> also mention the field
@@ -1998,7 +1998,7 @@ public class FeedVideoDownloadHook {
         try {
             List<MethodData> res = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                     .matcher(MethodMatcher.create()
-                            .declaredClass("com.instagram.feed.media.Media")
+                            .declaredClass(IgModels.mediaClassName())
                             .paramCount(0)
                             .returnType(userClass.getName())
                             .usingNumbers(3599307)));

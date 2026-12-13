@@ -79,7 +79,8 @@ public class StoryInfoHook {
         resolveGetters(bridge, classLoader);
         if (getters.isEmpty()) {
             try {
-                hashed = IgModels.accessor(Class.forName(IgModels.MEDIA, false, classLoader)) != null;
+                Class<?> mediaClass = IgModels.mediaClass(classLoader);
+                hashed = mediaClass != null && IgModels.accessor(mediaClass) != null;
             } catch (Throwable ignored) {}
             if (!hashed) {
                 ModuleLog.line("(IE|StoryInfo) ❌ no Media getters found");
@@ -115,7 +116,7 @@ public class StoryInfoHook {
             try {
                 List<MethodData> found = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                         .matcher(MethodMatcher.create()
-                                .declaredClass("com.instagram.feed.media.Media")
+                                .declaredClass(IgModels.mediaClassName())
                                 .paramCount(0)
                                 .usingEqStrings(List.of(key))));
                 for (MethodData md : found) {

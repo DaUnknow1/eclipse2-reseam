@@ -14,6 +14,7 @@ import java.util.List;
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
@@ -93,7 +94,7 @@ public class ForceReelQualityHook {
                 heightGetterName = resolveHeightGetterName(bridge, classLoader);
 
                 if (videoVersionsGetter == null && heightGetterName != null
-                        && installHashed(classLoader, heightGetterName)) {
+                        && installHashed(bridge, classLoader, heightGetterName)) {
                     DexKitCache.saveString(CACHE_HEIGHT_KEY, heightGetterName);
                     return;
                 }
@@ -150,12 +151,17 @@ public class ForceReelQualityHook {
      * There are a handful of these (one per element kind), so hook each and bail out on the first
      * int compare for every other field. No reflection on the hot path.
      */
-    private static boolean installHashed(ClassLoader cl, String heightGetterName) {
-        Class<?> media;
-        try {
-            media = Class.forName(DICT_CLASS_CANDIDATES[0], false, cl);
-        } catch (Throwable t) {
-            ModuleLog.line("(InstaEclipse | ForceReelQuality): ⚠️ Media class: " + t);
+    private static boolean installHashed(DexKitBridge bridge, ClassLoader cl, String heightGetterName) {
+        IgModels.ensure(bridge, cl);
+        Class<?> media = IgModels.mediaClass(cl);
+        if (media == null) {
+            for (String candidate : DICT_CLASS_CANDIDATES) {
+                try { media = Class.forName(candidate, false, cl); break; }
+                catch (Throwable ignored) { }
+            }
+        }
+        if (media == null) {
+            ModuleLog.line("(InstaEclipse | ForceReelQuality): ⚠️ Media class not found");
             return false;
         }
         int hooked = 0;
@@ -215,7 +221,9 @@ public class ForceReelQualityHook {
     }
 
     private static Method resolveVideoVersionsGetter(DexKitBridge bridge, ClassLoader classLoader) {
-        for (String dictClass : DICT_CLASS_CANDIDATES) {
+        IgModels.ensure(bridge, classLoader);
+        for (String dictClass : new String[]{IgModels.mediaClassName(),
+                DICT_CLASS_CANDIDATES[0], DICT_CLASS_CANDIDATES[1]}) {
             try {
                 List<MethodData> results = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                         .matcher(MethodMatcher.create()

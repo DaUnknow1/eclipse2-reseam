@@ -10,6 +10,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
@@ -56,7 +57,6 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
 public final class ProfileSpoofHook {
 
     private static final String TAG = "(IE|ProfileSpoof) ";
-    private static final String USER = "com.instagram.user.model.User";
     private static final String TOKEN = "IgSessionManager.SESSION_TOKEN_KEY";
 
     private static volatile String selfId;
@@ -67,16 +67,34 @@ public final class ProfileSpoofHook {
     private static volatile boolean idFieldSearched;
 
     public void install(DexKitBridge bridge, ClassLoader cl) {
+        IgModels.ensure(bridge, cl);
         int hooked = 0;
         StringBuilder log = new StringBuilder();
-        hooked += hook(bridge, cl, "follower_count", "ProfileSpoofFollowers", log, new String[]{"java.lang.Integer", "int", "java.lang.Long", "long"}, 0);
-        hooked += hook(bridge, cl, "following_count", "ProfileSpoofFollowing", log, new String[]{"java.lang.Integer", "int", "java.lang.Long", "long"}, 1);
-        hooked += hook(bridge, cl, "media_count", "ProfileSpoofPosts", log, new String[]{"java.lang.Integer", "int", "java.lang.Long", "long"}, 2);
-        hooked += hook(bridge, cl, "is_verified", "ProfileSpoofVerified", log, new String[]{"java.lang.Boolean", "boolean"}, 3);
+        int[] typed = new int[4];
+        typed[0] = hook(bridge, cl, "follower_count", "ProfileSpoofFollowers", log, new String[]{"java.lang.Integer", "int", "java.lang.Long", "long"}, 0);
+        typed[1] = hook(bridge, cl, "following_count", "ProfileSpoofFollowing", log, new String[]{"java.lang.Integer", "int", "java.lang.Long", "long"}, 1);
+        typed[2] = hook(bridge, cl, "media_count", "ProfileSpoofPosts", log, new String[]{"java.lang.Integer", "int", "java.lang.Long", "long"}, 2);
+        typed[3] = hook(bridge, cl, "is_verified", "ProfileSpoofVerified", log, new String[]{"java.lang.Boolean", "boolean"}, 3);
+        for (int n : typed) hooked += n;
         boolean session = trackAccount(cl);
         hookHeaderViews();
         hookAvatarView();
         hookBioState(bridge, cl, log);
+        hooked += hookHashedAccessor(cl, log, typed);
+        if (accessorHooked) {
+            // Fields the accessor hook covers are found, not missing: drop their typed-miss
+            // segments so the summary line does not read as a partial failure.
+            String[] covered = {"follower_count", "following_count", "media_count", "is_verified"};
+            java.util.List<String> strip = new java.util.ArrayList<>();
+            for (int i = 0; i < covered.length; i++) if (typed[i] == 0) strip.add(covered[i]);
+            strip.add("biography");
+            strip.add("bio");
+            for (String f : strip) {
+                String seg = ", " + f + "=not found";
+                int idx;
+                while ((idx = log.indexOf(seg)) >= 0) log.delete(idx, idx + seg.length());
+            }
+        }
         if (hooked > 0 && session) FeatureStatusTracker.setHooked("ProfileSpoofer");
         ModuleLog.line(TAG + (hooked > 0 && session ? "✅" : "❌") + " getters hooked=" + hooked + log
                 + ", account tracking=" + session);
@@ -184,7 +202,7 @@ public final class ProfileSpoofHook {
                 found = new java.util.ArrayList<>();
                 for (String type : types) {
                     for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
-                            .declaredClass(USER).paramCount(0).returnType(type).usingNumbers(field.hashCode())))) {
+                            .declaredClass(IgModels.userClassName()).paramCount(0).returnType(type).usingNumbers(field.hashCode())))) {
                         Method m = md.getMethodInstance(cl);
                         if (!Modifier.isStatic(m.getModifiers())) found.add(m);
                     }
@@ -208,6 +226,50 @@ public final class ProfileSpoofHook {
             return found.size();
         } catch (Throwable t) {
             log.append(", ").append(field).append("=").append(t);
+            return 0;
+        }
+    }
+
+    private static volatile boolean accessorHooked;
+
+    /**
+     * 458+: the User model has no typed per-field getters, only the generic {@code Object x(int)}
+     * accessor keyed by the JSON field name's hash. Hook it once and spoof by key hash, with the
+     * same own-account (and, for bio, own-profile-screen) gates as the typed getters above.
+     *
+     * @return how many of the count/verified fields the typed lookup missed and this hook covers.
+     */
+    private static int hookHashedAccessor(ClassLoader cl, StringBuilder log, int[] typedMissing) {
+        try {
+            if (accessorHooked) return 0;
+            Class<?> userCls = IgModels.userClass(cl);
+            Method accessor = userCls != null ? IgModels.accessor(userCls) : null;
+            if (accessor == null) return 0;
+            accessorHooked = true;
+            XposedBridge.hookMethod(accessor, new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                    if (!FeatureFlags.profileSpoofer || param.args == null || param.args.length != 1
+                            || !(param.args[0] instanceof Integer)) return;
+                    int key = (Integer) param.args[0];
+                    int which = -1;
+                    Class<?> type = Integer.class;
+                    if (key == "follower_count".hashCode()) which = 0;
+                    else if (key == "following_count".hashCode()) which = 1;
+                    else if (key == "media_count".hashCode()) which = 2;
+                    else if (key == "is_verified".hashCode()) { which = 3; type = Boolean.class; }
+                    else if (key == "biography".hashCode() || key == "bio".hashCode()) { which = 4; type = String.class; }
+                    if (which < 0) return;
+                    Object value = spoofed(which, type);
+                    if (value != null && !param.hasThrowable() && isSelf(param.thisObject)
+                            && (which != 4 || ownProfileInFront())) param.setResult(value);
+                }
+            });
+            int covered = 0;
+            for (int n : typedMissing) if (n == 0) covered++;
+            log.append(", hashed accessor=").append(accessor.getName()).append(" covers=").append(covered);
+            return covered;
+        } catch (Throwable t) {
+            log.append(", hashed accessor=").append(t);
             return 0;
         }
     }

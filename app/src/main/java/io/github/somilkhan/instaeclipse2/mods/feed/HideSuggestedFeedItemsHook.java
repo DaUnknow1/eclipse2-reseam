@@ -483,12 +483,13 @@ public class HideSuggestedFeedItemsHook {
     }
 
     private static void resolveHasLikedGetter(DexKitBridge bridge, ClassLoader classLoader) {
+        IgModels.ensure(bridge, classLoader);
         try {
             if (DexKitCache.isCacheValid()) {
                 Method cached = DexKitCache.loadMethod(CACHE_KEY_HAS_LIKED, classLoader);
                 if (cached != null) { hasLikedGetter = cached; return; }
             }
-            for (String owner : new String[]{"com.instagram.feed.media.Media",
+            for (String owner : new String[]{IgModels.mediaClassName(),
                     "com.instagram.feed.media.LiveTreeMediaDict"}) {
                 List<MethodData> found;
                 try {
@@ -507,8 +508,8 @@ public class HideSuggestedFeedItemsHook {
                 return;
             }
             try {
-                Class<?> media = Class.forName(IgModels.MEDIA, false, classLoader);
-                if (IgModels.accessor(media) != null) {
+                Class<?> media = IgModels.mediaClass(classLoader);
+                if (media != null && IgModels.accessor(media) != null) {
                     hashedMediaClass = media;
                     ModuleLog.line("(InstaEclipse | HideLiked): ✅ has_liked via " + IgModels.accessor(media).getName() + "(hash)");
                     return;

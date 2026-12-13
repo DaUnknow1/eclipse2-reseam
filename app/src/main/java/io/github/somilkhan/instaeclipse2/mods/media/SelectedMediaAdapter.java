@@ -34,7 +34,6 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /** Resolved against the loaded APK. The DexKit result is cached per Instagram version + module build (DexKitCache). */
 public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access {
-    private static final String MEDIA = "com.instagram.feed.media.Media";
     private static final String CACHE_BINDINGS = "MediaAdapter.bindings";
     private static final String CACHE_STORY_CLASS = "MediaAdapter.storyClass";
     private static final String CACHE_STORY_METHOD = "MediaAdapter.storyMethod";
@@ -47,6 +46,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
     private SelectedMediaAdapter(Class<?> mediaClass) { this.mediaClass = mediaClass; }
 
     static synchronized void install(DexKitBridge bridge, ClassLoader loader) {
+        IgModels.ensure(bridge, loader);
         if (installed != null && installed.mediaClass.getClassLoader() == loader) return;
         long t0 = android.os.SystemClock.elapsedRealtime();
         try {
@@ -59,7 +59,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
                     return;
                 }
             }
-            SelectedMediaAdapter adapter = new SelectedMediaAdapter(loader.loadClass(MEDIA));
+            SelectedMediaAdapter adapter = new SelectedMediaAdapter(loader.loadClass(IgModels.mediaClassName()));
             adapter.loadCached(loader);
             // Resolve only what the cache did not restore. This used to be all-or-nothing, so one
             // binding that no longer decoded meant 13 properties were resolved through DexKit on
@@ -74,7 +74,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
                     "carousel_media", "user", "has_audio", "media_type", "original_media_type",
                     "is_story_image_with_music"}, adapter.bindings.keySet(), absent)) {
                 attempted++;
-                if (adapter.resolve(bridge, loader, MEDIA, key) && !adapter.bindings.containsKey(key)) newlyAbsent.add(key);
+                if (adapter.resolve(bridge, loader, IgModels.mediaClassName(), key) && !adapter.bindings.containsKey(key)) newlyAbsent.add(key);
             }
             for (String key : pending(new String[]{"username"}, adapter.bindings.keySet(), absent)) {
                 attempted++;
@@ -102,7 +102,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
                 absent.addAll(newlyAbsent);
                 saveAbsent(absent);
             }
-            adapter.named(loader, MEDIA, "id", "getId");
+            adapter.named(loader, IgModels.mediaClassName(), "id", "getId");
             for (String type : new String[]{"com.instagram.common.typedurl.ImageUrl",
                     MediaClassNames.VIDEO_VERSION_INTF[0], MediaClassNames.VIDEO_VERSION_INTF[1]}) {
                 adapter.named(loader, type, "url", "getUrl");
@@ -150,7 +150,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
             String json = DexKitCache.loadString(CACHE_BINDINGS);
             if (json == null || json.isEmpty()) return null;
             JSONObject root = new JSONObject(json);
-            SelectedMediaAdapter adapter = new SelectedMediaAdapter(loader.loadClass(MEDIA));
+            SelectedMediaAdapter adapter = new SelectedMediaAdapter(loader.loadClass(IgModels.mediaClassName()));
             for (java.util.Iterator<String> keys = root.keys(); keys.hasNext(); ) {
                 String key = keys.next();
                 JSONArray methods = root.optJSONArray(key);
@@ -345,7 +345,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
      * Use it instead of Media.getId(), which IG 457 removed. (Port)
      */
     public static String idOf(Object media) {
-        if (media == null || !MEDIA.equals(media.getClass().getName())) return null;
+        if (media == null || !IgModels.isMediaClass(media.getClass().getName())) return null;
         SelectedMediaAdapter adapter = installed;
         if (adapter != null) {
             try {
@@ -510,7 +510,7 @@ public final class SelectedMediaAdapter implements SelectedMediaSnapshot.Access 
             String type = "com.instagram.model.reels.ReelItem";
             Set<Method> matches = new LinkedHashSet<>();
             for (MethodData data : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
-                    .declaredClass(type).paramCount(0).returnType(MEDIA)
+                    .declaredClass(type).paramCount(0).returnType(IgModels.mediaClassName())
                     .usingEqStrings(List.of("Required value was null."))))) {
                 Method method = data.getMethodInstance(loader);
                 if (!Modifier.isStatic(method.getModifiers())) matches.add(method);

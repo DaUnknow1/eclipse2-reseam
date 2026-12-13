@@ -59,11 +59,11 @@ public class StoryLinksHook {
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
+        IgModels.ensure(bridge, classLoader);
         resolveGetters(bridge, classLoader);
         if (getters.isEmpty()) {
-            try {
-                hashed = IgModels.accessor(Class.forName(IgModels.MEDIA, false, classLoader)) != null;
-            } catch (Throwable ignored) {}
+            Class<?> mediaClass = IgModels.mediaClass(classLoader);
+            hashed = mediaClass != null && IgModels.accessor(mediaClass) != null;
             if (!hashed) {
                 ModuleLog.line("(IE|StoryLinks) ❌ link getters not found");
                 return;
@@ -90,7 +90,7 @@ public class StoryLinksHook {
             try {
                 List<MethodData> found = DexKitQueryCache.findMethod(bridge, FindMethod.create()
                         .matcher(MethodMatcher.create()
-                                .declaredClass("com.instagram.feed.media.Media")
+                                .declaredClass(IgModels.mediaClassName())
                                 .paramCount(0)
                                 .usingEqStrings(List.of(key))));
                 for (MethodData md : found) {

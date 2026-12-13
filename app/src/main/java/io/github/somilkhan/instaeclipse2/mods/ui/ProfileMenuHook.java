@@ -16,6 +16,8 @@ import android.widget.Toast;
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
+import org.luckypray.dexkit.query.matchers.ParameterMatcher;
+import org.luckypray.dexkit.query.matchers.ParametersMatcher;
 import org.luckypray.dexkit.result.MethodData;
 
 import java.lang.reflect.Field;
@@ -28,6 +30,7 @@ import java.util.Set;
 
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import io.github.somilkhan.instaeclipse2.utils.core.SafeReflect;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
@@ -51,16 +54,16 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
 public final class ProfileMenuHook {
 
     private static final String TAG = "(IE|ProfileMenu) ";
-    private static final String USER = "com.instagram.user.model.User";
     private static final String ROW_TAG = "ie_profile_menu_row";
     private static Method bioGetter;
 
     public void install(DexKitBridge bridge, ClassLoader cl) {
+        IgModels.ensure(bridge, cl);
         try {
             bioGetter = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("ProfileBioGetter", cl) : null;
             if (bioGetter == null) {
                 for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
-                        .declaredClass(USER).paramCount(0).returnType("java.lang.String")
+                        .declaredClass(IgModels.userClassName()).paramCount(0).returnType("java.lang.String")
                         .usingNumbers("biography".hashCode())))) {
                     bioGetter = md.getMethodInstance(cl);
                     bioGetter.setAccessible(true);
@@ -128,15 +131,20 @@ public final class ProfileMenuHook {
     }
 
     private static boolean hookProfileBar(DexKitBridge bridge, ClassLoader cl) {
-        // Row filler (457 verified shape): static void(Activity, Context, UserSession,
-        // IgLinearLayout, IgLinearLayout, X.0CEz, List, Function1).
+        // Row filler shape: static void(Activity, Context, UserSession, IgLinearLayout,
+        // IgLinearLayout, <obfuscated model type>, List, Function1). The 6th parameter type
+        // is an obfuscated per-build name, so that slot is a wildcard (null matcher).
         List<MethodData> fills = DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
-                .paramTypes("android.app.Activity", "android.content.Context",
-                        "com.instagram.common.session.UserSession",
-                        "com.instagram.common.ui.base.IgLinearLayout",
-                        "com.instagram.common.ui.base.IgLinearLayout",
-                        "X.0CEz", "java.util.List", "kotlin.jvm.functions.Function1")
-                .returnType("void")));
+                .returnType("void")
+                .params(ParametersMatcher.create().params(java.util.Arrays.asList(
+                        ParameterMatcher.create().type("android.app.Activity"),
+                        ParameterMatcher.create().type("android.content.Context"),
+                        ParameterMatcher.create().type("com.instagram.common.session.UserSession"),
+                        ParameterMatcher.create().type("com.instagram.common.ui.base.IgLinearLayout"),
+                        ParameterMatcher.create().type("com.instagram.common.ui.base.IgLinearLayout"),
+                        null,
+                        ParameterMatcher.create().type("java.util.List"),
+                        ParameterMatcher.create().type("kotlin.jvm.functions.Function1"))))));
         if (fills.isEmpty()) {
             ModuleLog.line(TAG + "❌ row filler not found");
             return false;
@@ -298,7 +306,7 @@ public final class ProfileMenuHook {
     private static Object readUser(Object model, String preferredUsername) {
         if (model == null) return null;
         java.util.List<Object> candidates = new java.util.ArrayList<>();
-        Object direct = fieldValueOfType(model, USER);
+        Object direct = fieldValueOfType(model, IgModels.userClassName());
         if (direct != null) candidates.add(direct);
         for (Class<?> c = model.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
             for (Field f : SafeReflect.fields(c)) {
@@ -309,7 +317,7 @@ public final class ProfileMenuHook {
                     v = f.get(model);
                 } catch (Throwable ignored) { continue; }
                 if (v == null) continue;
-                if (v.getClass().getName().equals(USER)) {
+                if (IgModels.isUserClass(v.getClass().getName())) {
                     if (!candidates.contains(v)) candidates.add(v);
                     continue;
                 }
@@ -323,11 +331,11 @@ public final class ProfileMenuHook {
                     holder = gv.invoke(v);
                 } catch (Throwable ignored) { continue; }
                 if (holder == null) continue;
-                if (holder.getClass().getName().equals(USER)) {
+                if (IgModels.isUserClass(holder.getClass().getName())) {
                     if (!candidates.contains(holder)) candidates.add(holder);
                     continue;
                 }
-                Object u = fieldValueOfType(holder, USER);
+                Object u = fieldValueOfType(holder, IgModels.userClassName());
                 if (u != null && !candidates.contains(u)) candidates.add(u);
             }
         }
@@ -345,10 +353,10 @@ public final class ProfileMenuHook {
         for (Class<?> c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
             for (Field f : SafeReflect.fields(c)) {
                 Class<?> t = f.getType();
-                if (t.getName().equals(USER)) return true;
+                if (IgModels.isUserClass(t.getName())) return true;
                 for (Class<?> d = t; d != null && d != Object.class; d = d.getSuperclass()) {
                     for (Field hf : SafeReflect.fields(d)) {
-                        if (hf.getType().getName().equals(USER)) return true;
+                        if (IgModels.isUserClass(hf.getType().getName())) return true;
                     }
                 }
             }
@@ -603,6 +611,10 @@ public final class ProfileMenuHook {
                         if (b != null) bio = String.valueOf(b);
                     } catch (Throwable ignored) { }
                 }
+                if ((bio == null || bio.isEmpty()) && userFinal != null) {
+                    bio = IgModels.readString(userFinal, "biography");
+                    if (bio == null || bio.isEmpty()) bio = IgModels.readString(userFinal, "bio");
+                }
                 if (bio != null && !bio.isEmpty()) {
                     final String bioText = bio;
                     labels.add(I18n.t(a, R.string.ig_profile_copy_bio));
@@ -814,7 +826,7 @@ public final class ProfileMenuHook {
             int depth = (int) e[1];
             if (o == null || !seen.add(o)) continue;
             String cn = o.getClass().getName();
-            if (cn.equals(USER)) {
+            if (IgModels.isUserClass(cn)) {
                 try { if (username.equals(name.invoke(o))) return o; } catch (Throwable ignored) { }
                 continue;
             }

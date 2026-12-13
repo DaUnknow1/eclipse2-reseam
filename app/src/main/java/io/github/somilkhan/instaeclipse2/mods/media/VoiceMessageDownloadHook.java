@@ -27,6 +27,7 @@ import java.util.Set;
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.R;
+import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
@@ -54,13 +55,11 @@ public class VoiceMessageDownloadHook {
     private static final String VIEW_MODEL = "com.instagram.direct.messagethread.messageactions.model.MessageActionsViewModel";
     private static final String ACTION_DATA = "com.instagram.direct.messagethread.interaction.longpressaction.LongPressActionData";
     private static final String AUDIO_INFO = "com.instagram.api.schemas.AudioInfoIntf";
-    private static final String MEDIA = "com.instagram.feed.media.Media";
     private static final String ANIMATED_MEDIA = "com.instagram.model.direct.gifs.DirectAnimatedMedia";
     private static final String GIF_URL = "com.instagram.model.mediasize.GifUrlImpl";
     private static final String STORE_STICKER = "com.instagram.model.direct.stickerstore.DirectStoreSticker";
     private static final String TYPED_IMAGE_URL = "com.instagram.model.direct.stickerstore.TypedImageUrl";
     private static final String IMAGE_URL = "com.instagram.common.typedurl.ImageUrl";
-    private static final String USER_CACHE = "com.instagram.user.model.UserCache";
     // Row carrier: an action IG fully wires (click → dispatch) but never offers on voice messages.
     private static final String CARRIER = "COPY_TEXT";
     // Translate row carrier: a staff-only action every menu renderer dispatches but that never
@@ -81,6 +80,8 @@ public class VoiceMessageDownloadHook {
     private static Object saveMediaAction;
 
     public void install(DexKitBridge bridge, ClassLoader cl) {
+        IgModels.ensure(bridge, cl);
+        IgModels.ensureUserCache(bridge, cl);
         try {
             audioInfoClass = cl.loadClass(AUDIO_INFO);
             try {
@@ -89,15 +90,26 @@ public class VoiceMessageDownloadHook {
                 storeStickerClass = cl.loadClass(STORE_STICKER);
                 typedImageUrlClass = cl.loadClass(TYPED_IMAGE_URL);
                 imageUrlClass = cl.loadClass(IMAGE_URL);
-                io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.hookAllConstructors(cl.loadClass(USER_CACHE), new io.github.somilkhan.instaeclipse2.xposedcompat.XC_MethodHook() {
-                    @Override
-                    protected void afterHookedMethod(MethodHookParam param) {
-                        userCaches.removeIf(r -> r.get() == null);
-                        userCaches.add(new java.lang.ref.WeakReference<>(param.thisObject));
-                    }
-                });
             } catch (Throwable t) {
                 ModuleLog.line(TAG + "sticker classes: " + t);
+            }
+            // UserCache is only for sticker downloads: resolve it separately so a missing
+            // rename can never take the sticker classes (or the audio path) down with it.
+            try {
+                Class<?> userCache = IgModels.userCacheClass(cl);
+                if (userCache == null) {
+                    ModuleLog.line(TAG + "⚠️ sticker user cache not found");
+                } else {
+                    io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge.hookAllConstructors(userCache, new io.github.somilkhan.instaeclipse2.xposedcompat.XC_MethodHook() {
+                        @Override
+                        protected void afterHookedMethod(MethodHookParam param) {
+                            userCaches.removeIf(r -> r.get() == null);
+                            userCaches.add(new java.lang.ref.WeakReference<>(param.thisObject));
+                        }
+                    });
+                }
+            } catch (Throwable t) {
+                ModuleLog.line(TAG + "sticker user cache: " + t);
             }
             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("audio_src_expiration_timestamp_us", "waveform_sampling_frequency_hz")
@@ -490,7 +502,7 @@ public class VoiceMessageDownloadHook {
                     Object o = e[0];
                     int d = (int) e[1];
                     if (o == null || !seen.add(o)) continue;
-                    if (o.getClass().getName().equals(MEDIA)) {
+                    if (IgModels.isMedia(o)) {
                         try {
                             Object id = o.getClass().getMethod("getId").invoke(o);
                             if (id instanceof String sid && !sid.isEmpty()) voiceMediaId = sid.split("_")[0];
@@ -684,7 +696,7 @@ public class VoiceMessageDownloadHook {
             Object o = e[0];
             int d = (int) e[1];
             if (o == null || !seen.add(o)) continue;
-            if (o.getClass().getName().equals(MEDIA)) return o;
+            if (IgModels.isMedia(o)) return o;
             if (d >= 3) continue;
             String n = o.getClass().getName();
             if (!n.startsWith("X.") && !n.startsWith("com.instagram.")) continue;
@@ -940,7 +952,7 @@ public class VoiceMessageDownloadHook {
                     if (src instanceof String s && s.startsWith("http")) return s;
                     continue;
                 }
-                if (o.getClass().getName().equals(MEDIA)) {
+                if (IgModels.isMedia(o)) {
                     for (Method m : o.getClass().getMethods()) {
                         if (m.getParameterCount() == 0 && m.getReturnType() == audioInfoClass) {
                             try { q.add(new Object[]{m.invoke(o), d + 1}); } catch (Throwable ignored) {}

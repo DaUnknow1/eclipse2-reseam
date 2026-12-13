@@ -85,7 +85,7 @@ public class StoryMentionHook {
             // Try the current home first, then the legacy class. Only stable
             // com.instagram.feed.media.* class names + the JSON key are used — never an X.* name.
             String[] mediaClasses = {
-                    "com.instagram.feed.media.Media",             // 442+ (447: Media reel_mentions getter)
+                    IgModels.mediaClassName(),                  // 442+ (renamed on 458+)
                     "com.instagram.feed.media.LiveTreeMediaDict"  // 436 and earlier
             };
             outer:
@@ -113,10 +113,8 @@ public class StoryMentionHook {
                 }
             }
             if (rawMentionsGetter == null) {
-                try {
-                    Class<?> media = Class.forName(IgModels.MEDIA, false, classLoader);
-                    hashedMentions = IgModels.accessor(media) != null;
-                } catch (Throwable ignored) {}
+                Class<?> media = IgModels.mediaClass(classLoader);
+                hashedMentions = media != null && IgModels.accessor(media) != null;
                 ModuleLog.line(hashedMentions
                         ? "(IE|Mention) ✅ reel_mentions via hashed accessor"
                         : "(IE|Mention) ❌ rawMentionsGetter not found");
@@ -317,7 +315,7 @@ public class StoryMentionHook {
 
             Object rawResult;
             if (rawMentionsGetter == null) {
-                Object receiver = IgModels.readable(media) ? media : findFieldByType(media, IgModels.MEDIA);
+                Object receiver = IgModels.readable(media) ? media : findFieldByType(media, IgModels.mediaClassName());
                 rawResult = IgModels.read(receiver, "reel_mentions");
             } else {
                 // The getter may be declared directly on Media (442+) or on a sub-dict field of
@@ -366,7 +364,7 @@ public class StoryMentionHook {
                 !className.startsWith("com.facebook.") &&
                 !className.startsWith("X.")) return null;
 
-        if (className.equals("com.instagram.feed.media.Media")) return obj;
+        if (IgModels.isMediaClass(className)) return obj;
 
         Class<?> cls = obj.getClass();
         while (cls != null && cls != Object.class) {
@@ -379,7 +377,7 @@ public class StoryMentionHook {
                 if (val == null) continue;
 
                 String vn = val.getClass().getName();
-                if (vn.equals("com.instagram.feed.media.Media")) return val;
+                if (IgModels.isMediaClass(vn)) return val;
                 if (vn.startsWith("com.instagram.") || vn.startsWith("com.facebook.") || vn.startsWith("X.")) {
                     Object found = findMediaInGraph(val, depth + 1, visited);
                     if (found != null) return found;

@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import io.github.somilkhan.instaeclipse2.utils.dialog.IeDialog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
@@ -44,7 +45,6 @@ import io.github.somilkhan.instaeclipse2.xposedcompat.XposedBridge;
 public final class PostCountSpoof {
 
     private static final String TAG = "(IE|PostCounts) ";
-    private static final String MEDIA = "com.instagram.feed.media.Media";
     public static final String FILE = "ie_post_counts.json";
     static final String[] FIELDS = {"likes", "comments", "reposts", "shares"};
     private static final String[][] KEYS = {
@@ -53,6 +53,8 @@ public final class PostCountSpoof {
             {"media_repost_count", "repost_count", "reposts_count"},
             {"reshare_count", "share_count", "shares_count"},
     };
+    private static final String[] DISABLED_KEYS = {"like_and_view_counts_disabled", "is_like_and_view_counts_disabled",
+            "share_count_disabled", "is_share_count_disabled", "hide_view_count"};
     private static final ConcurrentHashMap<String, int[]> COUNTS = new ConcurrentHashMap<>();
     private static volatile boolean loaded;
 
@@ -73,10 +75,14 @@ public final class PostCountSpoof {
     private PostCountSpoof() {}
 
     public static void install(DexKitBridge bridge, ClassLoader cl) {
+        IgModels.ensure(bridge, cl);
+        String mediaName = IgModels.mediaClassName();
         requestLoad();
         StringBuilder log = new StringBuilder();
         int hooked = 0;
-        try { mediaClass = cl.loadClass(MEDIA); } catch (Throwable t) { log.append(" no Media"); }
+        boolean[] missed = new boolean[KEYS.length];
+        mediaClass = IgModels.mediaClass(cl);
+        if (mediaClass == null) log.append(" no Media");
         for (int i = 0; i < KEYS.length; i++) {
             final int which = i;
             List<Method> found = new ArrayList<>();
@@ -88,7 +94,7 @@ public final class PostCountSpoof {
                     for (String type : new String[]{"java.lang.Integer", "int", "java.lang.Long", "long"}) {
                         try {
                             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
-                                    .declaredClass(MEDIA).paramCount(0).returnType(type).usingNumbers(key.hashCode())))) {
+                                    .declaredClass(mediaName).paramCount(0).returnType(type).usingNumbers(key.hashCode())))) {
                                 if (!md.isMethod()) continue;
                                 Method m = md.getMethodInstance(cl);
                                 if (!Modifier.isStatic(m.getModifiers())) found.add(m);
@@ -107,11 +113,11 @@ public final class PostCountSpoof {
                     for (String key : KEYS[i])
                         for (MethodData helper : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                                 .usingNumbers(key.hashCode()).returnType("int").paramCount(1)))) {
-                            if (!helper.isMethod() || helper.getClassName().equals(MEDIA)) continue;
+                            if (!helper.isMethod() || IgModels.isMediaClass(helper.getClassName())) continue;
                             Method h = helper.getMethodInstance(cl);
                             if (Modifier.isStatic(h.getModifiers()) && !found.contains(h)) found.add(h);
                             for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
-                                    .declaredClass(MEDIA).paramCount(0).returnType("int")
+                                    .declaredClass(mediaName).paramCount(0).returnType("int")
                                     .addInvoke(MethodMatcher.create().declaredClass(helper.getClassName()).name(helper.getName()))))) {
                                 if (!md.isMethod()) continue;
                                 Method m = md.getMethodInstance(cl);
@@ -137,15 +143,16 @@ public final class PostCountSpoof {
                 log.append("=").append(m.getName());
                 hooked++;
             }
+            missed[i] = found.isEmpty();
             if (found.isEmpty()) log.append(" ").append(FIELDS[i]).append("=none");
         }
+        hooked += hookHashedAccessor(log, missed);
         // A post with edited counts shows them even when its counts are set to hidden.
-        for (String key : new String[]{"like_and_view_counts_disabled", "is_like_and_view_counts_disabled",
-                "share_count_disabled", "is_share_count_disabled", "hide_view_count"}) {
+        for (String key : DISABLED_KEYS) {
             try {
                 for (String type : new String[]{"java.lang.Boolean", "boolean"})
                     for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
-                            .declaredClass(MEDIA).paramCount(0).returnType(type).usingNumbers(key.hashCode())))) {
+                            .declaredClass(mediaName).paramCount(0).returnType(type).usingNumbers(key.hashCode())))) {
                         if (!md.isMethod()) continue;
                         Method m = md.getMethodInstance(cl);
                         if (Modifier.isStatic(m.getModifiers())) continue;
@@ -163,6 +170,60 @@ public final class PostCountSpoof {
         hookCountViews();
         if (hooked > 0) FeatureStatusTracker.setHooked("PostCountSpoof");
         ModuleLog.line(TAG + (hooked > 0 ? "✅" : "❌") + " getters=" + hooked + log);
+    }
+
+    private static volatile boolean accessorHooked;
+
+    /**
+     * 458+: Media has no typed count getters, only the generic {@code Object x(int)} accessor
+     * keyed by the JSON field name's hash (probe: exactly one such accessor on the resolved
+     * Media model; the static {@code (int)} helper the older builds used only survives for
+     * likes, as an instance method on a dict type for comments/reposts). Hook the accessor
+     * once and spoof count/disabled keys by hash, with the same optimistic-state logic as the
+     * typed getters above.
+     *
+     * @return how many count fields the typed lookup missed and this hook covers.
+     */
+    private static int hookHashedAccessor(StringBuilder log, boolean[] missed) {
+        try {
+            if (accessorHooked || mediaClass == null) return 0;
+            Method accessor = IgModels.accessor(mediaClass);
+            if (accessor == null) return 0;
+            accessorHooked = true;
+            XposedBridge.hookMethod(accessor, new XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam param) {
+                    if (!FeatureFlags.postCountSpoof || param.args == null || param.args.length != 1
+                            || !(param.args[0] instanceof Integer) || param.hasThrowable()) return;
+                    io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                    int key = (Integer) param.args[0];
+                    int which = -1;
+                    for (int i = 0; i < KEYS.length && which < 0; i++)
+                        for (String k : KEYS[i]) if (key == k.hashCode()) { which = i; break; }
+                    boolean disabled = false;
+                    if (which < 0) {
+                        for (String k : DISABLED_KEYS) if (key == k.hashCode()) { disabled = true; break; }
+                        if (!disabled) return;
+                    }
+                    Object media = param.thisObject;
+                    int[] c = countsFor(media);
+                    if (c == null) return;
+                    if (disabled) {
+                        if (Boolean.TRUE.equals(param.getResult())) param.setResult(Boolean.FALSE);
+                        return;
+                    }
+                    if (c[which] < 0) return;
+                    if (param.getResult() instanceof Number real) remember(media, which, real.intValue());
+                    param.setResult((Object) c[which]);
+                }
+            });
+            int covered = 0;
+            for (boolean m : missed) if (m) covered++;
+            log.append(" accessor=").append(accessor.getName()).append(" covers=").append(covered);
+            return covered;
+        } catch (Throwable t) {
+            log.append(" accessor=").append(t);
+            return 0;
+        }
     }
 
     private static volatile Class<?> mediaClass;
