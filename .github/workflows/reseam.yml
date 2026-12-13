@@ -33,11 +33,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17 (module + bundle)
+      # The module's patcher jar (app/libs/lspatch-v1.2-487-patcher.jar) is Java 21
+      # bytecode, so the module build needs JDK 21 too, not just the LSPatch step below.
+      - name: Set up JDK 21 (module + bundle)
         uses: actions/setup-java@v5
         with:
           distribution: 'zulu'
-          java-version: '17'
+          java-version: '21'
           cache: 'gradle'
 
       - name: Set up Android SDK
@@ -135,8 +137,8 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
           [ -n "$url" ] || echo "::notice::No IG_APK_URL set; skipping the patched-APK build."
 
-      # LSPatch inside the patch module is Java 21 bytecode (class file 65), even though the
-      # module and bundle build with 17.
+      # LSPatch inside the patch module is Java 21 bytecode (class file 65), like the
+      # module's own patcher jar; the job already runs JDK 21 (see the first setup step).
       - name: Set up JDK 21 for LSPatch
         if: steps.ig.outputs.url != '' && steps.bundle.outputs.signed == 'true'
         uses: actions/setup-java@v5
