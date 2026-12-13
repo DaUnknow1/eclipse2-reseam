@@ -110,16 +110,17 @@ public final class StoryTrayHook {
     // LinearGradient or SweepGradient shader, converting each packed Compose color in the
     // list to ARGB on the way. The color elements are one of three shapes: boxed Long
     // (packed Compose color, ARGB in the high 32 bits), boxed Integer (ARGB), or a small
-    // wrapper value class holding one packed long. Only a call whose stops are Instagram's
-    // default ring stops is recoloured, so other brushes keep their colors. When the
-    // factory shape is not found exactly once, or an element shape is not understood, the
-    // call is left untouched: this path stays inert and the legacy swap above still runs.
-
-    /** Instagram's default ring stops, in order (the stops its default ring spec carries). */
-    private static final float[] DEFAULT_RING_STOPS = {0.1435f, 0.3779f, 0.6071f, 0.831f};
-    private static final float STOP_SLACK = 0.001f;
+    // wrapper value class holding one packed long. The factory identity is the identifier:
+    // hookComposeFactory only hooks when the structural descriptor matches exactly one
+    // static method, so the stops values are not compared against anything (the home-tray
+    // stops differ from the default ring spec's stops, which left the old gate inert).
+    // Replacement preserves the colour count and element shape and leaves the stops
+    // argument untouched. When the factory shape is not found exactly once, an element
+    // shape is not understood, or the colours are Close Friends greens, the call is left
+    // untouched: this path stays inert and the legacy swap above still runs.
 
     private static volatile boolean composeFailureLogged;
+    private static volatile boolean composeReplacementLogged;
 
     private static void installCompose(DexKitBridge bridge, ClassLoader cl) {
         try {
@@ -180,30 +181,30 @@ public final class StoryTrayHook {
     }
 
     /**
-     * Swaps the colour list of a default-ring brush factory call for the user's colours,
-     * rebuilt in the same element shape Instagram passed in. Anything that does not match
-     * the default ring (stops, element shape, Close Friends greens) is left as it was.
+     * Swaps the colour list of a brush factory call for the user's colours, rebuilt in the
+     * same element shape and count Instagram passed in, using the same spread mapping as
+     * the legacy swap (custom colours spread over every original colour position). The
+     * stops argument is passed through untouched. Calls with no custom colours, an unknown
+     * colour-element shape, or Close Friends greens are left as they were.
      */
     private static void applyComposeColors(XC_MethodHook.MethodHookParam param) {
         int[] custom = parseColors(FeatureFlags.storyRingColor);
         if (custom == null || param.args.length < 2) return;
-        if (!(param.args[0] instanceof List<?> colors) || !(param.args[1] instanceof List<?> stops)) return;
-        if (colors.isEmpty() || colors.size() != stops.size()) return;
-        if (!isDefaultRingStops(stops)) return;
+        if (!(param.args[0] instanceof List<?> colors) || colors.isEmpty()) return;
+        // Stops sanity only: a present stops argument must be a non-empty list. Its values
+        // and size are not compared — the factory identity already identifies the call, and
+        // the replacement preserves the colour count/shape, so the stops stay as passed.
+        if (param.args[1] != null
+                && !(param.args[1] instanceof List<?> stops && !stops.isEmpty())) return;
         int[] original = toArgbColors(colors);
         if (original == null || isCloseFriends(original)) return;
         List<Object> replaced = recoloredElements(colors.get(0), spread(custom, colors.size()));
         if (replaced == null) return;
         param.args[0] = replaced;
-    }
-
-    private static boolean isDefaultRingStops(List<?> stops) {
-        if (stops.size() != DEFAULT_RING_STOPS.length) return false;
-        for (int i = 0; i < stops.size(); i++) {
-            if (!(stops.get(i) instanceof Number n)) return false;
-            if (Math.abs(n.floatValue() - DEFAULT_RING_STOPS[i]) > STOP_SLACK) return false;
+        if (!composeReplacementLogged) {
+            composeReplacementLogged = true;
+            ModuleLog.line(TAG + "compose ring brush colours replaced count=" + replaced.size());
         }
-        return true;
     }
 
     /** ARGB per element, or null when an element is not a boxed/wrapped packed color understood here. */
