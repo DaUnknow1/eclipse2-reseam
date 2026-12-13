@@ -72,11 +72,13 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * landing proof is judged at finish only and is movement-based (see
  * [composeLandingProof]): a scroll-to-item must have completed (or suspended) this
  * run, the bound top item's identity must have changed from the initial capture in
- * a snapshot taken after such a call, its host row must have moved toward the old
- * end from the initial row, and it must sit at the top of the visible range; when
- * a bound stamp is readable it must also be the oldest bound stamp seen. A host
- * row number (window-relative on IG 457: a loaded window's top row reads row 0 at
- * either end) or a first-visible index on its own never proves landing.
+ * a snapshot taken after such a call, its host row must have distinctly changed
+ * from the initial row while its first-visible index moved closer to the old-end
+ * target (see [boundRowProgressedTowardOldEnd]), and it must sit at the top of
+ * the visible range; when a bound stamp is readable it must also be the oldest
+ * bound stamp seen. A host row number (window-relative on IG 457, so the same
+ * landing reads row 21 -> 16 from a scrolled-down start and row 0 -> 16 from a
+ * fresh open) or a first-visible index on its own never proves landing.
  */
 public class JumpToFirstMessageHook {
 
@@ -281,8 +283,9 @@ public class JumpToFirstMessageHook {
          *  bound top item's identity changed in a snapshot taken after such a call. */
         private boolean composeScrollInvoked;
         private boolean composeBoundChangedAfterScroll;
-        /** The bound top row moved toward the old end from [initialComposeRow] in a
-         *  snapshot taken after such a call (up on a reversed layout, down otherwise). */
+        /** The bound top row distinctly changed from [initialComposeRow] and the
+         *  first-visible index moved closer to the old-end target in a snapshot
+         *  taken after such a call (see [boundRowProgressedTowardOldEnd]). */
         private boolean composeBoundRowProgressedAfterScroll;
         /** Count-free layout scroll-to-position succeeded at least once this run. */
         private boolean countFreeScrollInvoked;
@@ -988,14 +991,43 @@ public class JumpToFirstMessageHook {
         }
 
         /**
-         * Whether this snapshot's bound top row has moved toward the old end from
-         * the initial capture: up on a reversed layout (the oldest rows carry the
-         * highest row numbers there), down on a normal one. Unreadable rows, or a
-         * layout direction that cannot be read, never count as progress.
+         * Whether this snapshot's bound top row has progressed toward the old end
+         * from the initial capture. The host row number is window-relative on
+         * device, so it has no fixed direction against the initial row: the same
+         * genuine landing reads row 21 -> 16 from a scrolled-down start (through
+         * 10 -> 18) and row 0 -> 16 from a fresh open (through 10 -> 18), so
+         * row > initial passes only the fresh landing and row < initial only the
+         * scrolled-down one. Progress therefore keeps the row leg as a distinct
+         * row change and judges direction in compose index space, by the
+         * first-visible index sitting strictly closer to the old-end target
+         * ([targetIndexFor]) than the initial capture did:
+         *
+         *   reversed=true  (oldest = last index; target = total - 1 when a total
+         *                   is known, else the farthest visible index):
+         *                   row != initialRow AND
+         *                   |firstVisible - target| < |initialFirstVisible - target|
+         *                   (device landings: |17 - 27| < |0 - 27| from both starts;
+         *                   already at the oldest window: row and firstVisible
+         *                   unchanged, so progress stays false)
+         *   reversed=false (oldest = index 0; target = 0):
+         *                   row != initialRow AND
+         *                   |firstVisible - 0| < |initialFirstVisible - 0|
+         *                   (the first-visible index moved down toward index 0)
+         *
+         * One rule for both layouts: distance to the old-end target shrank.
+         * Unreadable or unchanged rows, an unreadable initial or current
+         * first-visible index, an unreadable target, or a layout direction that
+         * cannot be read never count as progress. The bound stamp is not a
+         * progress signal here: on device it reads 0 on every tick, and where it
+         * is readable [composeLandingProof] already requires it to equal the
+         * oldest bound stamp seen while [boundIdentityChanged] already falls
+         * back to it when no key reads. No row number and no first-visible index
+         * proves landing on this leg alone; it is only one of the four legs in
+         * [composeLandingProof].
          */
         private boolean boundRowProgressedTowardOldEnd(Snapshot snap) {
             int row = parseRowFromKey(snap.composeFirstKey);
-            if (row < 0 || initialComposeRow < 0) return false;
+            if (row < 0 || initialComposeRow < 0 || row == initialComposeRow) return false;
             boolean known = snap.reversedKnown;
             boolean reversed = snap.reversed;
             if (!known) {
@@ -1004,7 +1036,15 @@ public class JumpToFirstMessageHook {
                 reversed = info.reversed;
             }
             if (!known) return false;
-            return reversed ? row > initialComposeRow : row < initialComposeRow;
+            if (initialComposeFirstVisible < 0 || snap.composeFirstVisible < 0) return false;
+            if (reversed) {
+                int target = targetIndexFor(snap);
+                if (target < 0) return false;
+                return Math.abs(snap.composeFirstVisible - target)
+                        < Math.abs(initialComposeFirstVisible - target);
+            }
+            return Math.abs(snap.composeFirstVisible)
+                    < Math.abs(initialComposeFirstVisible);
         }
 
         /**
@@ -1012,18 +1052,22 @@ public class JumpToFirstMessageHook {
          * a scroll-to-item was invoked this run (completed sync or suspended);
          * the bound top item's identity changed from the initial capture in a
          * snapshot taken after such an invocation, and the top item in this
-         * snapshot is still that changed item; its host row moved toward the old
-         * end from the initial row (see [boundRowProgressedTowardOldEnd]); and
-         * that item is the top of the visible range. When a bound stamp is
-         * readable on both sides it must additionally be the oldest bound stamp
-         * seen this run; an unreadable stamp (0) never blocks proof. The
-         * smallest row seen this run is deliberately not a leg: on a reversed
-         * list rows grow toward the oldest end, so the minimum latches at the
-         * starting newest-end row and can never equal a landed row. The first
-         * item's pixel offset is not a leg either: on device it read 0 at the
-         * newest end and hundreds of pixels at the landed oldest end, so it
-         * cannot separate the two ends. No row number and no first-visible
-         * index proves landing on its own.
+         * snapshot is still that changed item; its host row distinctly changed
+         * from the initial row while its first-visible index moved closer to the
+         * old-end target (see [boundRowProgressedTowardOldEnd]); and that item
+         * is the top of the visible range. When a bound stamp is readable on
+         * both sides it must additionally be the oldest bound stamp seen this
+         * run; an unreadable stamp (0) never blocks proof. The smallest row
+         * seen this run is deliberately not a leg: host rows are window-relative
+         * and oscillate during the drive, so the minimum (or any fixed direction
+         * against the initial row) depends on the starting row -- a fresh open
+         * starts at row 0 and a scrolled-down start at row 21, yet both land on
+         * row 16. The first item's pixel offset is not a leg either: on device
+         * it read 0 at the newest end and hundreds of pixels at the landed
+         * oldest end, so it cannot separate the two ends. No row number and no
+         * first-visible index proves landing on its own: row 0 or
+         * firstVisible == 0 with distance to a reversed target unchanged is no
+         * progress, and every leg above must hold for the proof line to print.
          */
         private boolean composeLandingProof(Snapshot snap) {
             if (!composeScrollInvoked) return false;
