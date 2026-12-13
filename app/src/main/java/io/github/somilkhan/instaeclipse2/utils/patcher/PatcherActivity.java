@@ -72,7 +72,10 @@ public class PatcherActivity extends AppCompatActivity {
             patchedPackage = packageName;
             progress.setVisibility(View.GONE);
             worker = null;
-            status.setText(getString(R.string.patcher_status_ready, versionName));
+            boolean bundle = PatchTargetValidator.isBundleFileName(apk.getName());
+            status.setText(getString(
+                    bundle ? R.string.patcher_status_ready_bundle : R.string.patcher_status_ready,
+                    versionName));
             refreshButtons();
         }
 
@@ -234,6 +237,12 @@ public class PatcherActivity extends AppCompatActivity {
     private void installPatched() {
         if (patchedApk == null || !patchedApk.isFile()) {
             status.setText(R.string.patcher_err_no_output);
+            return;
+        }
+        if (PatchTargetValidator.isBundleFileName(patchedApk.getName())) {
+            // A split bundle cannot go through the single-apk system installer;
+            // the user installs the .apks with a split-bundle installer app.
+            status.setText(R.string.patcher_bundle_install_hint);
             return;
         }
         if (!getPackageManager().canRequestPackageInstalls()) {

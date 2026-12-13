@@ -19,15 +19,19 @@ public class PatchTargetValidatorTest {
     }
 
     @Test
-    public void rejectsSplitBundlesByName() {
-        assertEquals(PatchTargetValidator.Rejection.SPLIT_BUNDLE,
-                PatchTargetValidator.validate("instagram.apkm", "com.instagram.android").rejection);
-        assertEquals(PatchTargetValidator.Rejection.SPLIT_BUNDLE,
-                PatchTargetValidator.validate("instagram.xapk", "com.instagram.android").rejection);
-        assertEquals(PatchTargetValidator.Rejection.SPLIT_BUNDLE,
-                PatchTargetValidator.validate("instagram.zip", "com.instagram.android").rejection);
-        assertEquals(PatchTargetValidator.Rejection.SPLIT_BUNDLE,
-                PatchTargetValidator.validate("instagram.apks", "com.instagram.android").rejection);
+    public void acceptsSplitBundlesByName() {
+        // Bundles are no longer rejected by name: PatchInputInspector verifies the
+        // contents and the base apk's package is validated instead.
+        assertTrue(PatchTargetValidator.validate("instagram.apkm", "com.instagram.android").ok());
+        assertTrue(PatchTargetValidator.validate("instagram.xapk", "com.instagram.android").ok());
+        assertTrue(PatchTargetValidator.validate("instagram.zip", "com.instagram.android").ok());
+        assertTrue(PatchTargetValidator.validate("instagram.apks", "com.instagram.android").ok());
+        assertEquals(PatchTargetValidator.Rejection.NONE,
+                PatchTargetValidator.rejectByName("instagram.apks"));
+        assertTrue(PatchTargetValidator.isBundleFileName("instagram.apks"));
+        assertTrue(PatchTargetValidator.isBundleFileName("INSTAGRAM.XAPK"));
+        assertFalse(PatchTargetValidator.isBundleFileName("instagram.apk"));
+        assertFalse(PatchTargetValidator.isBundleFileName(null));
     }
 
     @Test
@@ -60,5 +64,19 @@ public class PatchTargetValidatorTest {
                 PatchTargetValidator.patchedFileName(null, 487));
         assertEquals("instagram-487-patched.apk",
                 PatchTargetValidator.patchedFileName(".apk", 487));
+    }
+
+    @Test
+    public void patchedBundleFileNameEndsInApks() {
+        assertEquals("instagram-487-patched.apks",
+                PatchTargetValidator.patchedBundleFileName("instagram.apks", 487));
+        assertEquals("instagram-487-patched.apks",
+                PatchTargetValidator.patchedBundleFileName("instagram.apkm", 487));
+        assertEquals("instagram-487-patched.apks",
+                PatchTargetValidator.patchedBundleFileName("instagram.xapk", 487));
+        assertEquals("instagram-487-patched.apks",
+                PatchTargetValidator.patchedBundleFileName("instagram.zip", 487));
+        assertEquals("instagram-487-patched.apks",
+                PatchTargetValidator.patchedBundleFileName(null, 487));
     }
 }

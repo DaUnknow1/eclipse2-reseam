@@ -15,7 +15,8 @@ public final class PatchTargetValidator {
     public enum Rejection {
         NONE,
         NOT_AN_APK,
-        SPLIT_BUNDLE,
+        ALREADY_PATCHED,
+        CORRUPT_INPUT,
         UNSUPPORTED_PACKAGE,
         MISSING_PACKAGE
     }
@@ -47,9 +48,10 @@ public final class PatchTargetValidator {
 
     /**
      * Validates the picked file by name and the package parsed from its manifest.
-     * Only a single base {@code .apk} for a supported Instagram package passes;
-     * split bundles ({@code .apkm}, {@code .xapk}, {@code .zip}) are rejected so the
-     * patcher never has to reason about multi-apk installs.
+     * A single base {@code .apk} and a split bundle ({@code .apks}, {@code .apkm},
+     * {@code .xapk}, {@code .zip}) both pass the name check: the bundle contents are
+     * verified by {@link PatchInputInspector} and only the bundle's base apk package
+     * is validated here. Callers pass the base apk's package for bundles.
      */
     public static Verdict validate(String fileName, String packageName) {
         Rejection byName = rejectByName(fileName);
@@ -61,16 +63,27 @@ public final class PatchTargetValidator {
         return Verdict.accept(packageName);
     }
 
-    /** Extension/bundle check only; {@link Rejection#NONE} means the name looks like a base apk. */
+    /**
+     * Extension check only; {@link Rejection#NONE} means the name looks like a base
+     * apk or a split bundle. Content inspection ({@link PatchInputInspector}) makes
+     * the final single-vs-bundle call, so a bundle saved under a plain {@code .apk}
+     * name (or a single apk under a bundle name) is still handled by its contents.
+     */
     public static Rejection rejectByName(String fileName) {
         if (fileName == null) return Rejection.NOT_AN_APK;
         String name = fileName.trim().toLowerCase(Locale.ROOT);
-        if (name.endsWith(".apkm") || name.endsWith(".xapk") || name.endsWith(".zip")
-                || name.endsWith(".apks")) {
-            return Rejection.SPLIT_BUNDLE;
+        if (!name.endsWith(".apk") && !isBundleFileName(name)) {
+            return Rejection.NOT_AN_APK;
         }
-        if (!name.endsWith(".apk")) return Rejection.NOT_AN_APK;
         return Rejection.NONE;
+    }
+
+    /** True for names that conventionally hold a split bundle (a zip of apks). */
+    public static boolean isBundleFileName(String fileName) {
+        if (fileName == null) return false;
+        String name = fileName.trim().toLowerCase(Locale.ROOT);
+        return name.endsWith(".apks") || name.endsWith(".apkm")
+                || name.endsWith(".xapk") || name.endsWith(".zip");
     }
 
     public static boolean isSupported(String packageName, List<String> supported) {
@@ -83,9 +96,30 @@ public final class PatchTargetValidator {
      * enough that the two never collide in the same folder.
      */
     public static String patchedFileName(String sourceName, int patchVersionCode) {
+        return patchedBaseName(sourceName, patchVersionCode) + "-patched.apk";
+    }
+
+    /**
+     * File name for the patched bundle output. Same sanitised, versioned shape as
+     * {@link #patchedFileName} but strips any bundle extension and always ends in
+     * {@code .apks}, whatever extension ({@code .apkm}/{@code .xapk}/{@code .zip})
+     * the picked bundle arrived with.
+     */
+    public static String patchedBundleFileName(String sourceName, int patchVersionCode) {
+        return patchedBaseName(sourceName, patchVersionCode) + "-patched.apks";
+    }
+
+    private static String patchedBaseName(String sourceName, int patchVersionCode) {
         String base = sourceName == null ? "instagram" : sourceName.trim();
         String lower = base.toLowerCase(Locale.ROOT);
-        if (lower.endsWith(".apk")) base = base.substring(0, base.length() - 4);
+        if (lower.endsWith(".apk")) {
+            base = base.substring(0, base.length() - 4);
+        } else if (lower.endsWith(".apks") || lower.endsWith(".apkm")
+                || lower.endsWith(".xapk")) {
+            base = base.substring(0, base.length() - 5);
+        } else if (lower.endsWith(".zip")) {
+            base = base.substring(0, base.length() - 4);
+        }
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < base.length(); i++) {
             char c = base.charAt(i);
@@ -96,6 +130,6 @@ public final class PatchTargetValidator {
         String clean = sb.toString();
         while (clean.startsWith(".")) clean = clean.substring(1);
         if (clean.isEmpty()) clean = "instagram";
-        return clean + "-" + patchVersionCode + "-patched.apk";
+        return clean + "-" + patchVersionCode;
     }
 }
