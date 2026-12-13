@@ -6,6 +6,11 @@ import android.content.res.Resources;
 
 import androidx.annotation.StringRes;
 
+import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.Map;
+
+import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.utils.core.CommonUtils;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
@@ -19,19 +24,43 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * package from the host, so createPackageContext throws; then the module APK is
  * opened directly (XModuleResources on Module.moduleSourceDir) with the host's
  * configuration, which keeps the same locale selection.
+ *
+ * Safety net for a mismatched resource table (plan v3 §6.1): after opening the
+ * module APK we check that the table's name→id mapping agrees with the ids this
+ * build was compiled against. If it does not — a loader hands us a different or
+ * stale module APK than the one our dex came from — every lookup is re-resolved
+ * by resource NAME via getIdentifier, which is stable across builds even when the
+ * numeric ids shifted. A wrong-table condition logs one loud line so it is visible
+ * from a single logcat read instead of surfacing as mismatched UI text.
  */
 public final class I18n {
 
     private static volatile Resources apkResources;
     private static volatile Configuration apkConfig;
+    /** Set once the fallback table is proven to disagree with this build's ids. */
+    private static volatile boolean nameMode;
+    /** resId → resource name, from our own R.string class (compile-time truth). */
+    private static volatile Map<Integer, String> idToName;
     private static volatile boolean resourceFailureLogged;
 
     private I18n() {}
 
+    /** Set once the installed package was tried and found absent or mismatched. */
+    private static volatile boolean installedUnusable;
+    /** The mismatched installed table, kept only as a last resort when there is no module APK. */
+    private static volatile Resources installedFallback;
+    /** Failure from the one installed-package probe, rethrown if no module APK exists. */
+    private static volatile Exception installedFailure;
+
     public static String t(Context hostContext, @StringRes int resId, Object... args) {
         try {
             Resources res = moduleResources(hostContext);
-            return args.length == 0 ? res.getString(resId) : res.getString(resId, args);
+            int id = nameMode ? byName(res, resId) : resId;
+            if (id == 0) {
+                String fallback = fallbackLabel(resId);
+                return fallback != null ? fallback : "";
+            }
+            return args.length == 0 ? res.getString(id) : res.getString(id, args);
         } catch (Exception e) {
             if (!resourceFailureLogged) {
                 resourceFailureLogged = true;
@@ -40,14 +69,12 @@ public final class I18n {
             // A blank menu row is worse than an English fallback: it is invisible and cannot
             // be tapped reliably. Keep the downloader labels usable even if a framework hides
             // the module package/resources from the Instagram process.
-            if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_dl_title) return "Download";
-            if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_highlight_download_all)
-                return "Download all";
             String fallback = fallbackLabel(resId);
             return fallback != null ? fallback : "";
         }
     }
 
+    /** English labels for the rows that must never render blank. */
     private static String fallbackLabel(@StringRes int resId) {
         if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_dl_title) return "Download";
         if (resId == io.github.somilkhan.instaeclipse2.R.string.ig_highlight_download_all) return "Download all";
@@ -60,28 +87,129 @@ public final class I18n {
         return null;
     }
 
+    /** True when the fallback table disagreed with our ids and lookups go by name. */
+    public static boolean isNameMode() { return nameMode; }
+
     /** The module's Resources, localized like the host context. */
     public static Resources moduleResources(Context hostContext) throws Exception {
-        try {
-            return hostContext.getPackageManager()
-                    .getResourcesForApplication(CommonUtils.MY_PACKAGE_NAME);
-        } catch (Exception notVisible) {
+        Resources installed = null;
+        Exception notVisible = null;
+        // Probe the installed package once: when a stale companion answers, the sentinel check
+        // fails on every string lookup otherwise (thousands of createPackageContext calls and
+        // warning lines per session). A trusted table still goes through the live path below so
+        // configuration changes keep selecting the right locale.
+        if (!installedUnusable) {
             try {
-                return hostContext.createPackageContext(
+                installed = hostContext.createPackageContext(
                         CommonUtils.MY_PACKAGE_NAME, Context.CONTEXT_IGNORE_SECURITY).getResources();
-            } catch (Exception ignored) {
-                Configuration cfg = hostContext.getResources().getConfiguration();
-                Resources res = apkResources;
-                if (res == null || apkConfig == null || !apkConfig.equals(cfg)) {
-                    String apk = io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir;
-                    if (apk == null) throw notVisible;
-                    io.github.somilkhan.instaeclipse2.compat.XModuleResources x = io.github.somilkhan.instaeclipse2.compat.XModuleResources.createInstance(apk, null);
-                    res = new Resources(x.getAssets(), hostContext.getResources().getDisplayMetrics(), cfg);
-                    apkConfig = new Configuration(cfg);
-                    apkResources = res;
-                }
-                return res;
+                if (tableMatches(installed)) return installed;
+                installedFallback = installed;
+                android.util.Log.w("InstaEclipse", "(I18n) installed package "
+                        + CommonUtils.MY_PACKAGE_NAME + " has a mismatched resource table - "
+                        + "using the embedded module APK instead");
+            } catch (Exception e) {
+                notVisible = e;
+                installedFailure = e;
+                installed = null;
             }
+            installedUnusable = true;
+        } else {
+            installed = installedFallback;
+            notVisible = installedFailure;
+        }
+        Configuration cfg = hostContext.getResources().getConfiguration();
+        Resources res = apkResources;
+        if (res == null || apkConfig == null || !apkConfig.equals(cfg)) {
+            String apk = io.github.somilkhan.instaeclipse2.Xposed.Module.moduleSourceDir;
+            if (apk == null) {
+                // No embedded APK path: a mismatched installed table still beats no table.
+                if (installed != null) return installed;
+                throw notVisible;
+            }
+            io.github.somilkhan.instaeclipse2.compat.XModuleResources x =
+                    io.github.somilkhan.instaeclipse2.compat.XModuleResources.createInstance(apk, null);
+            res = new Resources(x.getAssets(), hostContext.getResources().getDisplayMetrics(), cfg);
+            if (!tableMatches(res)) {
+                // The table at Module.moduleSourceDir is not the one this dex was compiled
+                // against. Keep it (it is the only module table we have) but stop trusting
+                // raw ids and make the failure visible in logcat.
+                nameMode = true;
+                android.util.Log.e("InstaEclipse", "(I18n) ⚠️ module resource table mismatch for "
+                        + apk + " — resolving strings by name from now on");
+            }
+            apkConfig = new Configuration(cfg);
+            apkResources = res;
+        }
+        return res;
+    }
+
+    /**
+     * True when the table behind {@code res} assigns our sentinel names the same ids
+     * this build inlined. Any Eclipse-2 build with an unmodified strings set passes;
+     * a stale or foreign module APK fails, which is exactly the §6.1 symptom.
+     */
+    private static boolean tableMatches(Resources res) {
+        try {
+            return res.getIdentifier("ig_dialog_title", "string", CommonUtils.MY_PACKAGE_NAME)
+                            == R.string.ig_dialog_title
+                    && res.getIdentifier("menu_feed", "string", CommonUtils.MY_PACKAGE_NAME)
+                            == R.string.menu_feed;
+        } catch (Throwable t) {
+            return false;
         }
     }
+
+    /** Re-resolves a compiled id against the runtime table by resource name. */
+    private static int byName(Resources res, int resId) {
+        try {
+            String name = idToName(resId);
+            if (name == null) return 0;
+            Integer cached = nameIdCache().get(resId);
+            if (cached != null) return cached;
+            int id = res.getIdentifier(name, "string", CommonUtils.MY_PACKAGE_NAME);
+            Map<Integer, Integer> cache = nameIdCache();
+            if (id != 0) cache.put(resId, id);
+            return id;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private static String idToName(int resId) {
+        Map<Integer, String> map = idNames();
+        return map.get(resId);
+    }
+
+    private static Map<Integer, String> idNames() {
+        Map<Integer, String> map = idToName;
+        if (map == null) {
+            synchronized (I18n.class) {
+                map = idToName;
+                if (map == null) {
+                    map = new HashMap<>();
+                    for (Field f : R.string.class.getFields()) {
+                        try {
+                            map.put(f.getInt(null), f.getName());
+                        } catch (Throwable ignored) {
+                            // Not a constant int field; skip.
+                        }
+                    }
+                    idToName = map;
+                }
+            }
+        }
+        return map;
+    }
+
+    private static Map<Integer, Integer> nameIdCache() {
+        // Deliberately not synchronized: a lost race only costs one extra getIdentifier.
+        Map<Integer, Integer> cache = nameIds;
+        if (cache == null) {
+            cache = new HashMap<>();
+            nameIds = cache;
+        }
+        return cache;
+    }
+
+    private static volatile Map<Integer, Integer> nameIds;
 }

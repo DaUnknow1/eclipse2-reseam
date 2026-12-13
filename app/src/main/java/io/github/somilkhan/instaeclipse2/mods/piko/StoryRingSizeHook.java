@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.piko;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.content.Context;
 
@@ -43,7 +44,7 @@ public class StoryRingSizeHook {
         if (!FeatureFlags.customStoryRingSize) return;
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> ctors = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> ctors = DexQuery.findMethod(bridge, "q_3b92b3d59e504d3b", FindMethod.create().matcher(MethodMatcher.create()
                     .name("<init>").paramCount(9).usingNumbers(66.0f, 100.0f)));
             MethodData ctorData = null;
             int n = 0;

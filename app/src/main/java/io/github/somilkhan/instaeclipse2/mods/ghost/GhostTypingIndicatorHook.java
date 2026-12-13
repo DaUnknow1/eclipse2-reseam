@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ghost;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -40,7 +41,7 @@ public class GhostTypingIndicatorHook {
 
         try {
             // Step 1: Find methods containing the string "is_typing_indicator_enabled"
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = DexQuery.findMethod(bridge, "q_19ba3143279f9302", FindMethod.create()
                     .matcher(MethodMatcher.create().usingStrings("is_typing_indicator_enabled")));
 
             if (methods.isEmpty()) {

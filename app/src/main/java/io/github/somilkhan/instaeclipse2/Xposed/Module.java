@@ -12,8 +12,18 @@ import androidx.core.content.ContextCompat;
 
 import org.luckypray.dexkit.DexKitBridge;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XSharedPreferences;
@@ -137,10 +147,13 @@ public class Module extends io.github.libxposed.api.XposedModule {
             }
             // Earliest point: catches crashes during our own hook setup too.
             io.github.somilkhan.instaeclipse2.utils.crash.CrashReporter.install(lpparam.packageName);
+            // The LSPatch embedding makes a few IG classes fail runtime verification on some
+            // launches; those linkage errors are contained instead of killing the process.
+            io.github.somilkhan.instaeclipse2.utils.crash.LinkageShield.install();
             try {
                 if (dexKitBridge == null) {
                     // Load the .so file from your module (if not already loaded)
-                    System.load(moduleLibDir + "/libdexkit.so");
+                    loadDexKit(lpparam.appInfo);
                     // ModuleLog.line("libdexkit.so loaded successfully.");
 
                     // Initialize DexKitBridge with the target app's APK
@@ -172,6 +185,125 @@ public class Module extends io.github.libxposed.api.XposedModule {
         }
     }
 
+    /**
+     * Loads DexKit's native library whichever way this module was installed.
+     *
+     * Under a normal Xposed install the module APK is on disk and the platform has extracted its
+     * libraries to {@code <app>/lib/<shortAbi>/}, which is what {@link #moduleLibDir} points at.
+     * Under LSPatch the module is a copied APK with the libraries still inside it
+     * ({@code …apk!/lib/<abi>/}), so the extracted path does not exist. Try the framework's own
+     * library lookup first, then copy the library out of the module APK and load that.
+     */
+    private static void loadDexKit(android.content.pm.ApplicationInfo appInfo) {
+        File extracted = moduleLibDir != null ? new File(moduleLibDir, "libdexkit.so") : null;
+        if (extracted != null && extracted.isFile()) {
+            System.load(extracted.getAbsolutePath());
+            return;
+        }
+
+        try {
+            System.loadLibrary("dexkit");
+            return;
+        } catch (Throwable ignored) {
+            // The module classloader of some loaders does not map the APK's libraries.
+        }
+
+        Set<String> packaged = packagedDexKitAbis();
+        // A directory install (or an unreadable module APK) gives no packaged-ABI list here.
+        // Try every process-compatible device ABI so the extraction attempt reports the real
+        // missing path instead of a vague "no candidate" error.
+        Set<String> available = packaged.isEmpty()
+                ? new LinkedHashSet<>(java.util.Arrays.asList(Build.SUPPORTED_ABIS))
+                : packaged;
+        List<String> candidates = DexKitAbi.candidates(
+                Build.SUPPORTED_ABIS, available, android.os.Process.is64Bit());
+        if (candidates.isEmpty()) {
+            throw new UnsatisfiedLinkError("no compatible libdexkit.so in " + moduleSourceDir
+                    + " (device ABIs " + java.util.Arrays.toString(Build.SUPPORTED_ABIS)
+                    + ", packaged " + packaged + ")");
+        }
+
+        List<String> failures = new ArrayList<>();
+        for (String abi : candidates) {
+            try {
+                File library = extractDexKit(abi, appInfo);
+                library.setReadable(true, true);
+                library.setExecutable(true, true);
+                System.load(library.getAbsolutePath());
+                ModuleLog.line("(InstaEclipse) libdexkit.so loaded for " + abi
+                        + " (pageSize=" + pageSizeBytes() + ") from " + library);
+                return;
+            } catch (Throwable failure) {
+                // A foreign-bitness or unreadable variant can fail; try the next packaged ABI
+                // the process supports before giving up.
+                failures.add(abi + ": " + failure);
+            }
+        }
+        throw new UnsatisfiedLinkError(
+                "libdexkit.so could not be loaded from " + moduleSourceDir
+                        + " (pageSize=" + pageSizeBytes() + "); tried " + failures);
+    }
+
+    /** Page size for the 16 KB compatibility diagnostics; -1 when the platform call is unavailable. */
+    private static long pageSizeBytes() {
+        try {
+            return android.system.Os.sysconf(android.system.OsConstants._SC_PAGESIZE);
+        } catch (Throwable ignored) {
+            return -1;
+        }
+    }
+
+    /** ABI directories inside this module APK that carry DexKit's native library. */
+    private static Set<String> packagedDexKitAbis() {
+        Set<String> abis = new LinkedHashSet<>();
+        if (moduleSourceDir == null) return abis;
+        try (ZipFile apk = new ZipFile(moduleSourceDir)) {
+            Enumeration<? extends ZipEntry> entries = apk.entries();
+            while (entries.hasMoreElements()) {
+                String name = entries.nextElement().getName();
+                if (!name.startsWith("lib/") || !name.endsWith("/libdexkit.so")) continue;
+                String[] parts = name.split("/");
+                if (parts.length == 3) abis.add(parts[1]);
+            }
+        } catch (Throwable ignored) {
+            // Not a zip (directory install) or unreadable: the caller reports the mismatch.
+        }
+        return abis;
+    }
+
+    /** Copies the requested ABI's library out of the module APK (idempotent). */
+    private static File extractDexKit(String abi, android.content.pm.ApplicationInfo appInfo) throws java.io.IOException {
+        File dir = new File(appInfo.dataDir, "code_cache/eclipse2");
+        if (!dir.isDirectory() && !dir.mkdirs()) {
+            throw new java.io.IOException("cannot create " + dir);
+        }
+        try (ZipFile apk = new ZipFile(moduleSourceDir)) {
+            ZipEntry entry = apk.getEntry("lib/" + abi + "/libdexkit.so");
+            if (entry == null) {
+                throw new java.io.FileNotFoundException("lib/" + abi + "/libdexkit.so in " + moduleSourceDir);
+            }
+            // Include the entry CRC in the extracted name: a module update must not keep loading
+            // a lib copied from the previous APK. In particular, a pre-16 KB lib cached here
+            // would keep failing on a 16 KB-page device even after the bundle was fixed.
+            File library = new File(dir,
+                    "libdexkit-" + abi + "-" + Long.toHexString(entry.getCrc()) + ".so");
+            if (!library.isFile() || library.length() == 0) {
+                File temp = new File(dir, library.getName() + ".tmp");
+                try (InputStream in = apk.getInputStream(entry);
+                        OutputStream out = new FileOutputStream(temp)) {
+                    byte[] buffer = new byte[64 * 1024];
+                    for (int read = in.read(buffer); read != -1; read = in.read(buffer)) {
+                        out.write(buffer, 0, read);
+                    }
+                }
+                if (!temp.renameTo(library)) {
+                    java.nio.file.Files.move(
+                            temp.toPath(), library.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+            }
+            return library;
+        }
+    }
 
     /** Identifies this exact module APK: versionCode plus the APK's size and mtime. */
     static String moduleBuildId() {
@@ -184,6 +316,19 @@ public class Module extends io.github.libxposed.api.XposedModule {
         return id;
     }
 
+    /**
+     * Identity of this module build: versionCode plus the commit it was compiled from. Stable
+     * across rebuilds of the same source (so a warm DexKit cache survives local iteration) and
+     * different for every new build (so a module update re-resolves descriptors and clears the
+     * crash guard's quarantine). {@code GIT_SHA} is "unknown" outside a git checkout, which still
+     * gives a stable value.
+     */
+    static String moduleBuildKey() {
+        String sha = io.github.somilkhan.instaeclipse2.BuildConfig.GIT_SHA;
+        if (sha == null || sha.isEmpty()) sha = "unknown";
+        return io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE + "-" + sha;
+    }
+
     /** First line of every Instagram session, so a shared log always says which build wrote it. */
     private static void logSessionBanner(Context context) {
         String ig = "?";
@@ -194,9 +339,10 @@ public class Module extends io.github.libxposed.api.XposedModule {
         }
         ModuleLog.line("(Eclipse 2) session start: module "
                 + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME + " ("
-                + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE + "), "
+                + io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_CODE + "), build "
+                + moduleBuildId() + ", "
                 + context.getPackageName() + " " + ig
-                + " build=" + io.github.somilkhan.instaeclipse2.BuildConfig.GIT_SHA);
+                + " git=" + io.github.somilkhan.instaeclipse2.BuildConfig.GIT_SHA);
     }
 
     /** Discovery sweep reached its end normally; this is not a persistent hook-installed flag. */
@@ -262,12 +408,30 @@ public class Module extends io.github.libxposed.api.XposedModule {
                         android.content.pm.PackageInfo pi =
                                 context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
                         long vc = pi.getLongVersionCode();
-                        // Key = Instagram build + this exact module APK. Keyed on Instagram alone, a
-                        // module update kept replaying descriptors resolved by the older lookup code
-                        // (and debug rebuilds share one versionCode), so fixed hooks still failed.
-                        DexKitCache.init(context, String.valueOf(vc) + "|" + moduleBuildId());
-                        // Crash guard: same key, so a new Instagram or module build clears quarantine.
-                        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.init(context, String.valueOf(vc) + "|" + moduleBuildId());
+                        // Key = Instagram build + cache schema + module build identity.
+                        //
+                        // The module part is what makes a module update re-run the lookups: with
+                        // Instagram's version alone, an updated hook kept replaying descriptors
+                        // that the older query code had resolved, and the crash guard kept its
+                        // quarantine, so a fixed hook stayed disabled until Instagram itself
+                        // updated. The identity is versionCode + the source commit, NOT the APK's
+                        // size/mtime: a rebuild of the same source keeps its commit, so iterating
+                        // on a device stays warm, while any new build invalidates.
+                        //
+                        // The crash guard (HookLoader/HookGuardPolicy) keys on the same value, so
+                        // both an Instagram update and a module update clear quarantine and retry
+                        // every hook.
+                        final String buildKey = vc + "|s" + DexKitCache.CACHE_SCHEMA
+                                + "|m" + moduleBuildKey();
+                        DexKitCache.init(context, buildKey);
+                        io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.init(context, buildKey);
+                        // Seed-test switch: adb shell setprop debug.instaeclipse.clearcache 1
+                        // wipes the runtime cache first, so the bundled seed is exercised exactly
+                        // like a fresh install. Never runs unless the property is set.
+                        if ("1".equals(debugProp("debug.instaeclipse.clearcache"))) {
+                            DexKitCache.clearCache();
+                            DexKitCache.init(context, buildKey);
+                        }
                     } catch (Throwable e) {
                         ModuleLog.line("(DexKitCache) ❌ init failed: " + e.getMessage());
                     }
@@ -287,6 +451,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     // DexKit work. A startup failure must not make diagnostics and settings IPC
                     // silently unavailable.
                     registerSyncReceiver(context);
+                    io.github.somilkhan.instaeclipse2.utils.i18n.ResourceDiagnostics.runOnce(context);
                     SettingsManager.init(context);
                     // Settings changed in the companion while Instagram wasn't running.
                     io.github.somilkhan.instaeclipse2.utils.core.CompanionSync.pull(context);
@@ -350,6 +515,11 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     isolatedInstall("CopyProfileUsernameHook", () -> new io.github.somilkhan.instaeclipse2.mods.ui.CopyProfileUsernameHook().install(hostClassLoader));
                     // Confirm follow/unfollow: reflection-only performClick gate (no-op while both switches are off).
                     isolatedInstall("ConfirmFollowHook", () -> new io.github.somilkhan.instaeclipse2.mods.ui.ConfirmFollowHook().install(hostClassLoader));
+                    // The settings entry (long-press the search pill) lives on the main activity's
+                    // onCreate/onResume. Install those reflection-only hooks NOW: the background DexKit
+                    // sweep can take minutes on a cold cache, and until it reached mainActivity the
+                    // entry did not exist at all. Only the DexKit bottom-sheet half waits for the sweep.
+                    isolatedInstall("instagramUI", () -> new UIHookManager().installLifecycleHooks(hostClassLoader));
 
                     try {
                         UIHookManager.registerConfigImportReceiver(context);
@@ -439,8 +609,9 @@ public class Module extends io.github.libxposed.api.XposedModule {
                     } catch (Throwable e) {
                         ModuleLog.line("(IE|Models) ❌ " + e);
                     }
-                    UIHookManager instagramUI = new UIHookManager();
-                    if (!skip("instagramUI")) instagramUI.mainActivity(hostClassLoader);
+                    // The lifecycle half was installed at Application.attach; only the DexKit
+                    // bottom-sheet hook is left to resolve here.
+                    if (!skip("instagramUI")) new UIHookManager().installBottomSheetHook(dexKitBridge);
 
                     IGNetworkInterceptor interceptor = new IGNetworkInterceptor();
 
@@ -874,6 +1045,33 @@ public class Module extends io.github.libxposed.api.XposedModule {
 
                     // Every lookup is cached now: later launches take the warm path.
                     DexKitCache.saveString(CACHE_COMPLETE_KEY, "1");
+                    // apply() is asynchronous; flush before the process can be killed so the
+                    // warm path is not lost after a completed sweep.
+                    DexKitCache.flush();
+                    ModuleLog.line("(DexQuery) hits=" + DexKitCache.class.getSimpleName()
+                            + " qhits=" + io.github.somilkhan.instaeclipse2.utils.core.DexQuery.hits
+                            + " qmisses=" + io.github.somilkhan.instaeclipse2.utils.core.DexQuery.misses);
+                    // One-off seed generation: adb shell setprop debug.instaeclipse.exportcache 1
+                    // before launch, then pull files/eclipse2_dexkit_seed.json from the host's
+                    // external files dir. Never runs unless the property is set.
+                    if ("1".equals(debugProp("debug.instaeclipse.exportcache"))) {
+                        try {
+                            File dir = context.getExternalFilesDir(null);
+                            if (dir != null) DexKitCache.exportTo(new File(dir, "eclipse2_dexkit_seed.json"));
+                            // Also emit the snapshot to logcat in chunks: adb cannot read the
+                            // work profile's external files dir, but logcat is always readable.
+                            String json = DexKitCache.exportJson();
+                            if (json != null) {
+                                for (int i = 0; i < json.length(); i += 1500) {
+                                    ModuleLog.line("(DexKitCache) seedchunk " + i + " "
+                                            + json.substring(i, Math.min(json.length(), i + 1500)));
+                                }
+                                ModuleLog.line("(DexKitCache) seedchunkend " + json.length());
+                            }
+                        } catch (Throwable t) {
+                            ModuleLog.line("(DexKitCache) seed export trigger failed: " + t);
+                        }
+                    }
                     };
 
                     boolean warm = DexKitCache.isCacheValid() && "1".equals(DexKitCache.loadString(CACHE_COMPLETE_KEY));
@@ -899,6 +1097,7 @@ public class Module extends io.github.libxposed.api.XposedModule {
                             return;
                         }
                         long start = android.os.SystemClock.elapsedRealtime();
+                        ModuleLog.line("(InstaEclipse): hook sweep starting (" + (warm ? "warm" : "cold") + ")");
                         try {
                             installFeatureHooks.run();
                             INSTALL_COORDINATOR.markComplete();

@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.piko;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -38,7 +39,7 @@ public class DisappearingSwipeHook {
     public void install(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> setups = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> setups = DexQuery.findMethod(bridge, "q_c140315e36f4e9aa", FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(ClassMatcher.create().usingStrings("disappearing_messages"))
                     .returnType("void").paramCount(0)
                     .addInvoke(MethodMatcher.create()
@@ -48,7 +49,7 @@ public class DisappearingSwipeHook {
                 // Seen on a 458.0.0.0.67 device build: no match with the "disappearing_messages"
                 // class string. Fall back to the shape alone (the only ()V caller of
                 // setRefreshingDistance); the vanish-check pair below must still match exactly.
-                setups = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                setups = DexQuery.findMethod(bridge, "q_8813e42a688b4003", FindMethod.create().matcher(MethodMatcher.create()
                         .returnType("void").paramCount(0)
                         .addInvoke(MethodMatcher.create()
                                 .declaredClass("com.instagram.ui.widget.refresh.RefreshableNestedScrollingParent")

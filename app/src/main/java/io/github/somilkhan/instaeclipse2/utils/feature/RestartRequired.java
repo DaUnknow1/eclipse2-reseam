@@ -14,7 +14,6 @@ import java.util.Set;
 public final class RestartRequired {
 
     public static final Set<String> KEYS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-            "customThemeEnabled",   // IgThemeHook.install: no color hooks when off at start
             "customFontEnabled",    // CustomFontHook.install: typeface hooks only when on
             "customEmojiEnabled",   // CustomFontHook.install: typeface hooks only when on
             "disableVideoAutoPlay", // DisableVideoAutoPlayHook: overlay lifecycle hooks only when on

@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import io.github.somilkhan.instaeclipse2.utils.core.IgModels;
 
@@ -191,7 +192,7 @@ public class StoryDownloadHook {
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
         SelectedMediaAdapter.install(bridge, classLoader);
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_86bc33f504a998ac", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("Reel with pending media should have an owner.")))) {
                 reelClass = classLoader.loadClass(md.getClassName());
                 break;
@@ -225,7 +226,7 @@ public class StoryDownloadHook {
     private void installHighlightTrayHook(DexKitBridge bridge, ClassLoader cl) {
         try {
             MethodData builder = null;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_d6dd9feed76017a0", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("HighlightsTrayDialogHelper").paramCount(4)))) { builder = md; break; }
             if (builder == null) { ModuleLog.line("(IE|HighlightTray) builder not found"); return; }
             Method build = builder.getMethodInstance(cl);
@@ -325,14 +326,14 @@ public class StoryDownloadHook {
     private static void findReelLoader(DexKitBridge bridge, ClassLoader cl) {
         try {
             Class<?> loader = null;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_c3ea9f7e11d1eed3", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("reel_store_on_story_unavailable")))) {
                 for (java.lang.reflect.Constructor<?> c : cl.loadClass(md.getClassName()).getDeclaredConstructors())
                     if (c.getParameterCount() > 0 && c.getParameterTypes()[0].getName().startsWith("X.")) { loader = c.getParameterTypes()[0]; break; }
                 if (loader != null) break;
             }
             if (loader == null) return;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_8cfb5a534f76b580", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType(loader.getName()).paramTypes("com.instagram.common.session.UserSession")))) {
                 Method m = md.getMethodInstance(cl);
                 if (java.lang.reflect.Modifier.isStatic(m.getModifiers())) { m.setAccessible(true); loaderGetter = m; break; }
@@ -416,7 +417,7 @@ public class StoryDownloadHook {
                 java.lang.reflect.Method c = DexKitCache.loadMethod("StoryCache_expiring", cl);
                 if (c != null) { c.setAccessible(true); expiringGetter = c; return; }
             }
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_ef9f419f3c0ebd48", FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass("com.instagram.feed.media.Media").paramCount(0)
                     .returnType("java.lang.Long").usingStrings("expiring_at")))) {
                 try {
@@ -447,7 +448,7 @@ public class StoryDownloadHook {
         };
         try {
             int n = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_a4de46fbe2114f5e", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("ReelViewerFragment.onCurrentActiveItemBound")))) {
                 try { XposedBridge.hookMethod(md.getMethodInstance(cl), capture); n++; } catch (Throwable ignored) {}
             }
@@ -510,7 +511,7 @@ public class StoryDownloadHook {
         if (out != null && !out.isEmpty()) return out;
         out = new java.util.ArrayList<>();
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_8845be035ad4d67c", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void").usingStrings("[INTERNAL] Pause Playback")))) {
                 try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
             }
@@ -553,7 +554,7 @@ public class StoryDownloadHook {
         // music, which IG's native Save drops. (Ported from PR #200 by izadiegizabal.) Anchored on
         // the stable string only, so it stays valid across versions; static + instance both accepted.
         try {
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = DexQuery.findMethod(bridge, "q_f1bbf540e1645083", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("[INTERNAL] Pause Playback")));
             if (methods.isEmpty()) {
@@ -662,7 +663,7 @@ public class StoryDownloadHook {
         try {
             Class<?> itemType = loader.loadClass("com.instagram.model.reels.ReelItem");
             List<MethodData> anchors = new ArrayList<>();
-            for (MethodData data : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData data : DexQuery.findMethod(bridge, "q_4c2e36e4e153534b", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("java.util.ArrayList").usingStrings("story_highlight_action_sheet")))) {
                 if (StoryMenuOptions.isOwnedListBuilder(data.getMethodInstance(loader), itemType)) {
                     anchors.add(data);
@@ -710,7 +711,7 @@ public class StoryDownloadHook {
         // hooking the extra dispatchers is harmless. (Ported from PR #200 by izadiegizabal.)
         List<MethodData> methods;
         try {
-            methods = bridge.findMethod(FindMethod.create()
+            methods = DexQuery.findMethod(bridge, "q_c56cecc739e597f1", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .returnType("void")
                             .usingStrings("[INTERNAL] Pause Playback")));

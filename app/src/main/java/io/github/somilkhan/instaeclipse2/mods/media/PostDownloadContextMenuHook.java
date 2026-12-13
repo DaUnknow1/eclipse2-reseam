@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import android.content.Context;
@@ -212,7 +213,7 @@ public class PostDownloadContextMenuHook {
             String creatorClassName = pass1.get(0).getName();
             menuCreatorClass = classLoader.loadClass(creatorClassName);
 
-            List<MethodData> pass2 = bridge.findMethod(FindMethod.create()
+            List<MethodData> pass2 = DexQuery.findMethod(bridge, "q_c933ad85dabab551", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .declaredClass(creatorClassName)
                             .returnType("void")));
@@ -404,7 +405,7 @@ public class PostDownloadContextMenuHook {
     private static void resolveReelClickDispatcher(DexKitBridge bridge, ClassLoader loader) {
         reelClickDispatcher = null;
         try {
-            List<MethodData> matches = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> matches = DexQuery.findMethod(bridge, "q_c2898c9b7f43c840", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void")
                     .paramTypes("com.instagram.feed.media.mediaoption.MediaOption$Option")
                     .usingStrings(List.of("ClipsOrganicMoreOptionsHelper_handleOptionSelected"),
@@ -443,7 +444,7 @@ public class PostDownloadContextMenuHook {
         try {
             String optionClassName = "com.instagram.feed.media.mediaoption.MediaOption$Option";
 
-            List<MethodData> results = bridge.findMethod(FindMethod.create()
+            List<MethodData> results = DexQuery.findMethod(bridge, "q_d73c0f9d59217d60", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .returnType("void")
                             .paramTypes(optionClassName)));
@@ -558,7 +559,7 @@ public class PostDownloadContextMenuHook {
             String typeDesc = "L" + optionClassName.replace('.', '/') + ";";
             String prefix = typeDesc + "->";
 
-            List<MethodData> results = bridge.findMethod(FindMethod.create()
+            List<MethodData> results = DexQuery.findMethod(bridge, "q_822068b47c396dfe", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .paramTypes("boolean")
                             .returnType("java.util.List")

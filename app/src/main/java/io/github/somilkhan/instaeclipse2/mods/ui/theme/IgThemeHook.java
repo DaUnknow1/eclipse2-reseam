@@ -40,7 +40,28 @@ public class IgThemeHook {
         return installed;
     }
 
+    /**
+     * Installs the color hooks on demand, for a theme enabled after startup. Safe from the UI:
+     * {@link #install} no-ops when already installed, and every callback is gated on
+     * {@link IgThemeEngine#themeEnabled()} so an installed-but-off theme costs nothing.
+     */
+    public static void ensureInstalled() {
+        if (installed || !FeatureFlags.customThemeEnabled) return;
+        ClassLoader loader = io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader;
+        if (loader == null) return;
+        synchronized (IgThemeHook.class) {
+            if (installed) return;
+            new IgThemeHook().install(loader);
+        }
+    }
+
     public void install(ClassLoader classLoader) {
+        synchronized (IgThemeHook.class) {
+            installLocked(classLoader);
+        }
+    }
+
+    private void installLocked(ClassLoader classLoader) {
         if (installed) return;
         // These hooks sit on very hot framework methods (getColor, resolveAttribute); on some
         // devices (Android 13 / SM-G780G) that makes ART's JIT crash IG, so they are only installed

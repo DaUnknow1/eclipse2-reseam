@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import android.app.Activity;
@@ -204,7 +205,7 @@ public class CaptionCopyContextMenuHook {
             for (String declClass : declClassCandidates) {
                 List<MethodData> results;
                 try {
-                    results = bridge.findMethod(FindMethod.create()
+                    results = DexQuery.findMethod(bridge, "q_dbb220aa3e0e7d7c", FindMethod.create()
                             .matcher(MethodMatcher.create()
                                     .declaredClass(declClass)
                                     .paramCount(0)
@@ -372,7 +373,7 @@ public class CaptionCopyContextMenuHook {
             String creatorClassName = pass1.get(0).getName();
             menuCreatorClass = classLoader.loadClass(creatorClassName);
 
-            List<MethodData> pass2 = bridge.findMethod(FindMethod.create()
+            List<MethodData> pass2 = DexQuery.findMethod(bridge, "q_c933ad85dabab551", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .declaredClass(creatorClassName)
                             .returnType("void")));
@@ -547,7 +548,7 @@ public class CaptionCopyContextMenuHook {
         try {
             String optionClassName = "com.instagram.feed.media.mediaoption.MediaOption$Option";
 
-            List<MethodData> results = bridge.findMethod(FindMethod.create()
+            List<MethodData> results = DexQuery.findMethod(bridge, "q_d73c0f9d59217d60", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .returnType("void")
                             .paramTypes(optionClassName)));
@@ -624,7 +625,7 @@ public class CaptionCopyContextMenuHook {
             String typeDesc = "L" + optionClassName.replace('.', '/') + ";";
             String prefix = typeDesc + "->";
 
-            List<MethodData> results = bridge.findMethod(FindMethod.create()
+            List<MethodData> results = DexQuery.findMethod(bridge, "q_822068b47c396dfe", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .paramTypes("boolean")
                             .returnType("java.util.List")
@@ -682,7 +683,7 @@ public class CaptionCopyContextMenuHook {
 
         try {
             String optionDesc = "Lcom/instagram/feed/media/mediaoption/MediaOption$Option;";
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = DexQuery.findMethod(bridge, "q_5fbcf341bbadcd55", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .returnType("java.util.ArrayList")
                             .addUsingField(optionDesc + "->PLAYBACK_CONTROLS:" + optionDesc)
@@ -743,7 +744,7 @@ public class CaptionCopyContextMenuHook {
 
         try {
             // 1) Label resolver (X.0AOs.A02) — anchored on its unique string.
-            List<MethodData> resolverResults = bridge.findMethod(FindMethod.create()
+            List<MethodData> resolverResults = DexQuery.findMethod(bridge, "q_41dcc397971124c4", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingEqStrings(List.of(
                                     "Unsupported text row for Clips Viewer Overflow menu."))));
@@ -754,7 +755,7 @@ public class CaptionCopyContextMenuHook {
             Method labelResolver = resolverResults.get(0).getMethodInstance(classLoader);
 
             // 2) Row-adder methods (X.0AOr.A0P) — invoke the resolver AND take a MediaOption$Option.
-            List<MethodData> adderResults = bridge.findMethod(FindMethod.create()
+            List<MethodData> adderResults = DexQuery.findMethod(bridge, "q_fa5dac5cd0e4f62d", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .returnType("void")
                             .addInvoke(MethodMatcher.create(labelResolver))));
@@ -774,7 +775,7 @@ public class CaptionCopyContextMenuHook {
                 // 3) Row builders (LX/0458.A00 / .A01) — the void methods this adder CALLS.
                 List<MethodData> builderResults;
                 try {
-                    builderResults = bridge.findMethod(FindMethod.create()
+                    builderResults = DexQuery.findMethod(bridge, "q_bfa2706ac700a242", FindMethod.create()
                             .matcher(MethodMatcher.create()
                                     .returnType("void")
                                     .addCaller(MethodMatcher.create(rowAdder))));
@@ -811,7 +812,7 @@ public class CaptionCopyContextMenuHook {
         try {
             Method resolver = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("ReelLabelResolver", classLoader) : null;
             if (resolver == null) {
-                List<MethodData> r = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> r = DexQuery.findMethod(bridge, "q_490dd71bbd3ab2d5", FindMethod.create().matcher(MethodMatcher.create()
                         .usingEqStrings(List.of("Unsupported text row for Clips Viewer Overflow menu."))));
                 if (r.isEmpty()) return;
                 resolver = r.get(0).getMethodInstance(classLoader);

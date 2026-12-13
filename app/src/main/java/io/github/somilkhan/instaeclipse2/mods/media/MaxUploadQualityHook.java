@@ -1,14 +1,18 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
 import org.luckypray.dexkit.result.MethodData;
 
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.List;
 
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.core.StringTables;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
@@ -36,22 +40,29 @@ public class MaxUploadQualityHook {
 
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
         try {
-            List<MethodData> results = bridge.findMethod(FindMethod.create()
-                    .matcher(MethodMatcher.create()
-                            .usingEqStrings(List.of(PREF_KEY))
-                            .returnType("boolean")
-                            .paramCount(1)));
-            if (results.isEmpty()) {
-                // 457+: the key lives in a shared string table (X.0000.A00(I)String); the getter
-                // loads it by index (X.0BWS.A00(X.02nf)Z on 457.0.0.55.73).
-                results = StringTables.findMethodUsingStrings(bridge,
-                        m -> m.returnType("boolean").paramCount(1), PREF_KEY);
-            }
+            List<Method> methods = DexKitCache.methods("MaxUploadQuality.getter", classLoader, () -> {
+                List<Method> out = new ArrayList<>();
+                List<MethodData> results = DexQuery.findMethod(bridge, "q_6c4295058542a9f3", FindMethod.create()
+                        .matcher(MethodMatcher.create()
+                                .usingEqStrings(List.of(PREF_KEY))
+                                .returnType("boolean")
+                                .paramCount(1)));
+                if (results.isEmpty()) {
+                    // 457+: the key lives in a shared string table (X.0000.A00(I)String); the getter
+                    // loads it by index (X.0BWS.A00(X.02nf)Z on 457.0.0.55.73).
+                    results = StringTables.findMethodUsingStrings(bridge,
+                            m -> m.returnType("boolean").paramCount(1), PREF_KEY);
+                }
+                for (MethodData md : results) {
+                    try { out.add(md.getMethodInstance(classLoader)); } catch (Throwable ignored) {}
+                }
+                return out;
+            });
 
             int n = 0;
-            for (MethodData md : results) {
+            for (Method method : methods) {
                 try {
-                    XposedBridge.hookMethod(md.getMethodInstance(classLoader), new XC_MethodHook() {
+                    XposedBridge.hookMethod(method, new XC_MethodHook() {
                         @Override
                         protected void afterHookedMethod(MethodHookParam param) {
                             io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);

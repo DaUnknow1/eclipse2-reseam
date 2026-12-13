@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import android.content.ClipData;
@@ -91,7 +92,7 @@ public class StoryMentionHook {
             for (String cls : mediaClasses) {
                 List<MethodData> getters;
                 try {
-                    getters = bridge.findMethod(FindMethod.create()
+                    getters = DexQuery.findMethod(bridge, "q_c02194c63f741a4c", FindMethod.create()
                             .matcher(MethodMatcher.create()
                                     .declaredClass(cls)
                                     .paramCount(0)
@@ -125,7 +126,7 @@ public class StoryMentionHook {
         }
 
         try {
-            List<MethodData> converters = bridge.findMethod(FindMethod.create()
+            List<MethodData> converters = DexQuery.findMethod(bridge, "q_546b0695e3cc8fbf", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .paramCount(1)
                             .usingEqStrings(List.of("MentionTappableObject.user is null; dropping mention sticker"))));
@@ -205,7 +206,7 @@ public class StoryMentionHook {
 
         if (builders == null || builders.isEmpty()) {
             try {
-                List<MethodData> methods = bridge.findMethod(FindMethod.create()
+                List<MethodData> methods = DexQuery.findMethod(bridge, "q_f1bbf540e1645083", FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .usingStrings("[INTERNAL] Pause Playback")));
                 builders = new java.util.ArrayList<>(

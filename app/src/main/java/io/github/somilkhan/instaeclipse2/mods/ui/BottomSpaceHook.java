@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ui;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.app.Activity;
 
@@ -35,7 +36,7 @@ public class BottomSpaceHook {
         try {
             Method target = null;
             int n = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_64794e18ed4a63da", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("int").usingStrings("config_showNavigationBar", "_hasNavigationBar_notFound")))) {
                 Method m = md.getMethodInstance(io.github.somilkhan.instaeclipse2.Xposed.Module.hostClassLoader);
                 Class<?>[] p = m.getParameterTypes();

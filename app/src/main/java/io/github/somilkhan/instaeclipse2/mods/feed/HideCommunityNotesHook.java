@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.feed;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -39,7 +40,7 @@ public class HideCommunityNotesHook {
         String name = DexKitCache.isCacheValid() ? DexKitCache.loadString(CACHE_KEY) : null;
         if (name == null) {
             try {
-                List<MethodData> found = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                List<MethodData> found = DexQuery.findMethod(bridge, "q_3bbc4b7543436dbf", FindMethod.create().matcher(MethodMatcher.create()
                         .declaredClass(PANDO).paramCount(0).usingNumbers(NOTES_BLOKS_DATA)));
                 if (found.size() != 1) {
                     ModuleLog.line(TAG + "❌ notes getter not found (" + found.size() + ")");

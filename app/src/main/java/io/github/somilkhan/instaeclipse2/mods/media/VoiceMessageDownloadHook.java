@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.media;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.app.Activity;
 import android.content.Context;
@@ -73,7 +74,7 @@ public class VoiceMessageDownloadHook {
     public void install(DexKitBridge bridge, ClassLoader cl) {
         try {
             audioInfoClass = cl.loadClass(AUDIO_INFO);
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_22b81995cd49a6ce", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("audio_src_expiration_timestamp_us", "waveform_sampling_frequency_hz")
                     .returnType("java.util.Map")))) {
                 Method m = md.getMethodInstance(cl);
@@ -83,7 +84,7 @@ public class VoiceMessageDownloadHook {
 
             // message lookup → remember the long-pressed message
             int lookups = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_20b8132811fb520b", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings(": null_direct_message")))) {
                 Class<?> owner = md.getMethodInstance(cl).getDeclaringClass();
                 messageClass = md.getMethodInstance(cl).getReturnType();
@@ -180,7 +181,7 @@ public class VoiceMessageDownloadHook {
 
             // tap dispatcher
             int dispatchers = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_33ae8c76d0c9f11c", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("DirectReportDailyPromptInteractor.reportDailyPrompt")))) {
                 Method m = md.getMethodInstance(cl);
                 XposedBridge.hookMethod(m, new XC_MethodHook() {
@@ -236,7 +237,7 @@ public class VoiceMessageDownloadHook {
             }
             // Row taps of the long-press menu go through the static method of the menu controller
             // that takes a LongPressActionData (MessageActionsController.A02 on 452).
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_5bce4cf1b95f2aab", FindMethod.create().matcher(MethodMatcher.create()
                     .paramTypes(ACTION_DATA, null, "java.lang.String")))) {
                 Method m = md.getMethodInstance(cl);
                 if (!Modifier.isStatic(m.getModifiers())) continue;
@@ -271,7 +272,7 @@ public class VoiceMessageDownloadHook {
             // "Action selected" listeners: (ActionEnum, String) -> void, e.g. X.0lMj.E5t on 452.
             if (ctor != null) {
                 String actionEnum = ctor.getParameterTypes()[2].getName();
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : DexQuery.findMethod(bridge, "q_89e1d039f4cd873a", FindMethod.create().matcher(MethodMatcher.create()
                         .paramTypes(actionEnum, "java.lang.String").returnType("void")))) {
                     Method m;
                     try { m = md.getMethodInstance(cl); } catch (Throwable t) { continue; }
@@ -326,7 +327,7 @@ public class VoiceMessageDownloadHook {
                     final Field lf = labelField;
                     String desc = "L" + ACTION_DATA.replace('.', '/') + ";->" + lf.getName() + ":Ljava/lang/String;";
                     Class<?> fn1 = cl.loadClass("kotlin.jvm.functions.Function1");
-                    for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                    for (MethodData md : DexQuery.findMethod(bridge, "q_9a2cdec5591c57a4", FindMethod.create().matcher(MethodMatcher.create()
                             .addUsingField(desc)))) {
                         if (!md.isMethod()) continue;
                         Method m;

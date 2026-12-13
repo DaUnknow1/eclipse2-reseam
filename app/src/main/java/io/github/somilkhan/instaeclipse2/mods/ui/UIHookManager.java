@@ -168,7 +168,18 @@ public class UIHookManager {
 
     }
 
+    /** Installs every main-activity hook, including the DexKit-resolved bottom sheet. */
     public void mainActivity(ClassLoader classLoader) {
+        installLifecycleHooks(classLoader);
+        installBottomSheetHook(Module.dexKitBridge);
+    }
+
+    /**
+     * Hooks that must exist before Instagram's first activity is created. Reflection-only and
+     * cheap: call this from {@code Application.attach}, so the settings entry works immediately
+     * instead of after the background DexKit discovery sweep (minutes on a cold cache).
+     */
+    public void installLifecycleHooks(ClassLoader classLoader) {
         // Hook onCreate / onResume of Instagram Main.
         // IG 448+ no longer declares these overrides on InstagramMainActivity (they live in the
         // shared base com.instagram.base.activity.IgFragmentActivity, and the activity only has
@@ -203,9 +214,6 @@ public class UIHookManager {
             ModuleLog.line("(InstaEclipse): ❌ main onResume hook failed: " + t);
         }
 
-        // Hook getBottomSheetNavigator - Instagram Main
-        BottomSheetHookUtil.hookBottomSheetNavigator(Module.dexKitBridge);
-
         // Hook View.performLongClick — inbox long-press override.
         // setOnLongClickListener is unreliable when Instagram has a parent-level touch
         // interceptor or a custom view that overrides long-press dispatch. Hooking
@@ -239,6 +247,15 @@ public class UIHookManager {
         } catch (Throwable t) {
             ModuleLog.line("(InstaEclipse): ⚠️ ModalActivity onResume hook failed: " + t);
         }
+    }
+
+    /**
+     * DexKit lookup for InstagramMainActivity's bottom-sheet navigator. Deferred to the
+     * background sweep: the first cold query scans Instagram's dex, and the sheet cannot be
+     * opened until the user interacts anyway.
+     */
+    public void installBottomSheetHook(org.luckypray.dexkit.DexKitBridge bridge) {
+        BottomSheetHookUtil.hookBottomSheetNavigator(bridge);
     }
 
     private static void onMainActivityCreated(Activity activity) {

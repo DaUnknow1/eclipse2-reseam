@@ -25,6 +25,7 @@ import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.compat.XC_MethodHook;
 import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 import io.github.somilkhan.instaeclipse2.utils.core.JitGuard;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureCatalog;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
@@ -153,7 +154,7 @@ public class GestureHooks {
         }
         try {
             Class<?> swipe = XposedHelpers.findClass("com.instagram.ui.widget.refresh.IgSwipeRefreshLayout", cl).getSuperclass();
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_0fbcdcb805ef7bef", FindMethod.create().matcher(MethodMatcher.create()
                     .declaredClass(swipe.getName()).paramTypes("float").returnType("void")
                     .addInvoke(MethodMatcher.create().declaredClass("android.view.animation.Animation").name("setDuration"))))) {
                 Method finish = md.getMethodInstance(cl);
@@ -240,7 +241,7 @@ public class GestureHooks {
             Class<?> reason = enums.get(0).getInstance(cl);
             Method retap = null;
             int n = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_fe6f24e1d450465c", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("void").paramTypes(reason.getName())
                     .declaredClass(ClassMatcher.create().usingStrings("MAIN_FEED_FRAGMENT_CREATED"))))) {
                 Method m = md.getMethodInstance(cl);
@@ -363,7 +364,7 @@ public class GestureHooks {
                     param.setResult(consumeAfterLongPress(e.getActionMasked(), e.getEventTime()));
                 }
             };
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_7adbc9795fe3495a", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("boolean").paramCount(5)
                     .declaredClass(ClassMatcher.create().addInterface("android.view.View$OnTouchListener"))))) {
                 Method m = md.getMethodInstance(cl);
@@ -397,7 +398,7 @@ public class GestureHooks {
     public void installStorySwipeReply(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> flings = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> flings = DexQuery.findMethod(bridge, "q_ef20b9a32d727c4f", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("boolean")
                     .paramTypes("android.view.MotionEvent", "android.view.MotionEvent", "java.lang.Object", "float", "float", "boolean")
                     .addUsingField(FieldMatcher.create()

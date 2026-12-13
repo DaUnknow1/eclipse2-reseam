@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
@@ -58,7 +59,7 @@ public class DisableVideoAutoPlayHook {
     private void findAndHookDynamicMethod(DexKitBridge bridge) {
         try {
             // Step 1: Find methods referencing "ig_disable_video_autoplay"
-            List<MethodData> methods = bridge.findMethod(FindMethod.create()
+            List<MethodData> methods = DexQuery.findMethod(bridge, "q_4cd5b1b6bd4831a1", FindMethod.create()
                     .matcher(MethodMatcher.create()
                             .usingStrings("ig_disable_video_autoplay")
                     )

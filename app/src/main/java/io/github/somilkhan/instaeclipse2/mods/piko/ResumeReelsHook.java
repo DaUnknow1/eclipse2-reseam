@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.piko;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -40,7 +41,7 @@ public class ResumeReelsHook {
     public void install(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> prepares = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> prepares = DexQuery.findMethod(bridge, "q_9950d208eb8894f9", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("boolean").usingStrings("ClipsVideoPlayer.prepareVideo autoPlayEnabled=")));
             if (prepares.size() != 1) {
                 ModuleLog.line(TAG + "❌ expected 1 prepareVideo, found " + prepares.size());

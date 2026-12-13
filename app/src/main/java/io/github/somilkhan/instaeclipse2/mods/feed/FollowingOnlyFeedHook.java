@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.feed;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -139,7 +140,7 @@ public class FollowingOnlyFeedHook {
         };
         for (String[] strings : fingerprints) {
             try {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : DexQuery.findMethod(bridge, "q_5fde696538142782", FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings(strings)))) {
                     if (md.isConstructor() || md.isStaticInitializer()) continue;
                     Method m = md.getMethodInstance(classLoader);

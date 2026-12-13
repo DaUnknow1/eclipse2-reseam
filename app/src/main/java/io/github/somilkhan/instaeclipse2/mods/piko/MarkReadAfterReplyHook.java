@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.piko;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -49,7 +50,7 @@ public final class MarkReadAfterReplyHook {
     public void install(DexKitBridge bridge) {
         try {
             ClassLoader cl = Module.hostClassLoader;
-            List<MethodData> text = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> text = DexQuery.findMethod(bridge, "q_e4c3a7cdef4e7097", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("send_text_message").paramCount(0).returnType(String.class.getName())));
             Class<?> base = null;
             for (MethodData m : text) {
@@ -59,7 +60,7 @@ public final class MarkReadAfterReplyHook {
             }
             if (base == null) { ModuleLog.line(TAG + "❌ message send class not found, skipping"); return; }
 
-            List<MethodData> ok = bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            List<MethodData> ok = DexQuery.findMethod(bridge, "q_928c639f1efba448", FindMethod.create().matcher(MethodMatcher.create()
                     .usingStrings("Mutation Successfully Sent").paramCount(2).returnType("void")));
             if (ok.size() != 1) { ModuleLog.line(TAG + "❌ " + ok.size() + " send callbacks, skipping"); return; }
             Method callback = ok.get(0).getMethodInstance(cl);

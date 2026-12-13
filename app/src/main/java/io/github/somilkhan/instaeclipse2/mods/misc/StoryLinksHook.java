@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.misc;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import io.github.somilkhan.instaeclipse2.compat.AndroidAppHelper;
 import android.content.ClipData;
@@ -87,7 +88,7 @@ public class StoryLinksHook {
         }
         for (String key : KEYS) {
             try {
-                List<MethodData> found = bridge.findMethod(FindMethod.create()
+                List<MethodData> found = DexQuery.findMethod(bridge, "q_30db8b87f93650df", FindMethod.create()
                         .matcher(MethodMatcher.create()
                                 .declaredClass("com.instagram.feed.media.Media")
                                 .paramCount(0)
@@ -114,7 +115,7 @@ public class StoryLinksHook {
         if (DexKitCache.isCacheValid()) builders = DexKitCache.loadMethods("MentionButtons", classLoader);
         if (builders == null || builders.isEmpty()) {
             try {
-                List<MethodData> methods = bridge.findMethod(FindMethod.create()
+                List<MethodData> methods = DexQuery.findMethod(bridge, "q_afc206e0096ec6d4", FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings("[INTERNAL] Pause Playback")));
                 builders = new ArrayList<>(
                         io.github.somilkhan.instaeclipse2.mods.media.StoryDownloadHook.storyOptionBuilders(methods, classLoader));

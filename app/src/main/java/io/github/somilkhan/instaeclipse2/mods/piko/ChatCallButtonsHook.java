@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.piko;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.content.Context;
 
@@ -55,7 +56,7 @@ public class ChatCallButtonsHook {
 
             Method target = null;
             int n = 0;
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexQuery.findMethod(bridge, "q_20834b51f65324a8", FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("java.util.ArrayList").paramCount(3)
                     .addUsingField(org.luckypray.dexkit.query.matchers.FieldMatcher.create().declaredClass(kindEnum.getName()))))) {
                 Method m = md.getMethodInstance(cl);

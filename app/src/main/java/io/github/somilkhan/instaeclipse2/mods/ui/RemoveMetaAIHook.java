@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ui;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -10,6 +11,7 @@ import android.view.ViewGroup;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.lang.reflect.Method;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -21,6 +23,7 @@ import io.github.somilkhan.instaeclipse2.compat.XposedBridge;
 import io.github.somilkhan.instaeclipse2.compat.XposedHelpers;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.feature.FeatureStatusTracker;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
 /**
@@ -162,25 +165,32 @@ public class RemoveMetaAIHook {
                 }
             }
         };
-        int n = 0;
-        try {
-            java.util.Set<String> controllers = new java.util.LinkedHashSet<>();
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                    .usingStrings("ClipsOrganicMediaItemViewMoreOptionsController")))) controllers.add(md.getClassName());
-            java.util.Set<String> seen = new HashSet<>();
-            for (String c : controllers) {
-                var cd = bridge.getClassData(c);
-                if (cd == null) continue;
-                for (MethodData m : cd.getMethods()) {
-                    for (MethodData inv : m.getInvokes()) {
-                        if (!inv.isMethod() || !"void".equals(inv.getReturnTypeName())) continue;
-                        if (!inv.getParamTypeNames().contains(option) || !seen.add(inv.getDescriptor())) continue;
-                        try { XposedBridge.hookMethod(inv.getMethodInstance(cl), skipMetaAi); n++; } catch (Throwable ignored) {}
+        List<Method> methods = DexKitCache.methods("MetaAI.sheetRow", cl, () -> {
+            List<Method> out = new java.util.ArrayList<>();
+            try {
+                java.util.Set<String> controllers = new java.util.LinkedHashSet<>();
+                for (MethodData md : DexQuery.findMethod(bridge, "q_ae08c6e956fd8d95", FindMethod.create().matcher(MethodMatcher.create()
+                        .usingStrings("ClipsOrganicMediaItemViewMoreOptionsController")))) controllers.add(md.getClassName());
+                java.util.Set<String> seen = new HashSet<>();
+                for (String c : controllers) {
+                    var cd = bridge.getClassData(c);
+                    if (cd == null) continue;
+                    for (MethodData m : cd.getMethods()) {
+                        for (MethodData inv : m.getInvokes()) {
+                            if (!inv.isMethod() || !"void".equals(inv.getReturnTypeName())) continue;
+                            if (!inv.getParamTypeNames().contains(option) || !seen.add(inv.getDescriptor())) continue;
+                            try { out.add(inv.getMethodInstance(cl)); } catch (Throwable ignored) {}
+                        }
                     }
                 }
+            } catch (Throwable t) {
+                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ sheet-row filter: " + t.getMessage());
             }
-        } catch (Throwable t) {
-            ModuleLog.line("(IE|RemoveMetaAI) ⚠️ sheet-row filter: " + t.getMessage());
+            return out;
+        });
+        int n = 0;
+        for (Method m : methods) {
+            try { XposedBridge.hookMethod(m, skipMetaAi); n++; } catch (Throwable ignored) {}
         }
         ModuleLog.line("(IE|RemoveMetaAI) sheet-row filter: " + n + " method(s)");
     }
@@ -258,15 +268,22 @@ public class RemoveMetaAIHook {
      *  methods with that return type (guards the force-false against non-boolean overloads). */
     private void hookByMarker(DexKitBridge bridge, ClassLoader cl, XC_MethodHook hook,
                               String marker, String label, String returnTypeFilter) {
-        int n = 0;
-        try {
-            MethodMatcher mm = MethodMatcher.create().usingStrings(marker);
-            if (returnTypeFilter != null) mm = mm.returnType(returnTypeFilter);
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(mm))) {
-                try { XposedBridge.hookMethod(md.getMethodInstance(cl), hook); n++; } catch (Throwable ignored) {}
+        List<Method> methods = DexKitCache.methods("MetaAI.marker." + label, cl, () -> {
+            List<Method> out = new java.util.ArrayList<>();
+            try {
+                MethodMatcher mm = MethodMatcher.create().usingStrings(marker);
+                if (returnTypeFilter != null) mm = mm.returnType(returnTypeFilter);
+                for (MethodData md : DexQuery.findMethod(bridge, "q_e0c7336faf63c508", FindMethod.create().matcher(mm))) {
+                    try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
+                }
+            } catch (Throwable t) {
+                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
             }
-        } catch (Throwable t) {
-            ModuleLog.line("(IE|RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
+            return out;
+        });
+        int n = 0;
+        for (Method m : methods) {
+            try { XposedBridge.hookMethod(m, hook); n++; } catch (Throwable ignored) {}
         }
         ModuleLog.line("(IE|RemoveMetaAI) " + label + ": " + n + " method(s)");
     }
@@ -292,14 +309,21 @@ public class RemoveMetaAIHook {
                 } catch (Throwable ignored) {}
             }
         };
-        int n = 0;
-        try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
-                    .usingStrings("android_purge_26_q2_ClipsTopSerpDataSource_createDefaultMetaAIHcmFetchResults")))) {
-                try { XposedBridge.hookMethod(md.getMethodInstance(cl), neuter); n++; } catch (Throwable ignored) {}
+        List<Method> methods = DexKitCache.methods("MetaAI.serpHcm", cl, () -> {
+            List<Method> out = new java.util.ArrayList<>();
+            try {
+                for (MethodData md : DexQuery.findMethod(bridge, "q_371cc89305dfa00c", FindMethod.create().matcher(MethodMatcher.create()
+                        .usingStrings("android_purge_26_q2_ClipsTopSerpDataSource_createDefaultMetaAIHcmFetchResults")))) {
+                    try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
+                }
+            } catch (Throwable t) {
+                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ search-serp-hcm: " + t.getMessage());
             }
-        } catch (Throwable t) {
-            ModuleLog.line("(IE|RemoveMetaAI) ⚠️ search-serp-hcm: " + t.getMessage());
+            return out;
+        });
+        int n = 0;
+        for (Method m : methods) {
+            try { XposedBridge.hookMethod(m, neuter); n++; } catch (Throwable ignored) {}
         }
         ModuleLog.line("(IE|RemoveMetaAI) search-serp-hcm: " + n + " method(s)");
     }
@@ -322,20 +346,26 @@ public class RemoveMetaAIHook {
                 "android_purge_26_q3_MetaAiClipsEligibilityFetcher_onClipsItemsRequestFinished",
                 "android_purge_26_q3_MetaAiClipsEligibilityFetcher_onClipsItemsRequestSuccess", // IG 446+
         };
-        int n = 0;
-        java.util.Set<String> hooked = new HashSet<>();
-        for (String a : anchors) {
-            try {
-                for (MethodData md : bridge.findMethod(FindMethod.create()
-                        .matcher(MethodMatcher.create().usingStrings(a)))) {
-                    String key = md.getDescriptor();
-                    if (!hooked.add(key)) continue; // both markers live on the same method
-                    try { XposedBridge.hookMethod(md.getMethodInstance(cl), skip); n++; }
-                    catch (Throwable ignored) {}
+        List<Method> methods = DexKitCache.methods("MetaAI.reelsCard", cl, () -> {
+            List<Method> out = new java.util.ArrayList<>();
+            java.util.Set<String> hooked = new HashSet<>();
+            for (String a : anchors) {
+                try {
+                    for (MethodData md : DexQuery.findMethod(bridge, "q_a7dfceb507bcbd36", FindMethod.create()
+                            .matcher(MethodMatcher.create().usingStrings(a)))) {
+                        String key = md.getDescriptor();
+                        if (!hooked.add(key)) continue; // both markers live on the same method
+                        try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
+                    }
+                } catch (Throwable t) {
+                    ModuleLog.line("(IE|RemoveMetaAI) ⚠️ reels-card anchor " + a + ": " + t.getMessage());
                 }
-            } catch (Throwable t) {
-                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ reels-card anchor " + a + ": " + t.getMessage());
             }
+            return out;
+        });
+        int n = 0;
+        for (Method m : methods) {
+            try { XposedBridge.hookMethod(m, skip); n++; } catch (Throwable ignored) {}
         }
         ModuleLog.line("(IE|RemoveMetaAI) reels-card eligibility: " + n + " method(s)");
     }
@@ -362,16 +392,22 @@ public class RemoveMetaAIHook {
                 } catch (Throwable ignored) {}
             }
         };
-        int n = 0;
-        try {
-            for (MethodData md : bridge.findMethod(FindMethod.create()
-                    .matcher(MethodMatcher.create()
-                            .usingStrings("android_purge_26_q3_MetaAIVideoAttributionSubtitleUseCase_getUiState")))) {
-                try { XposedBridge.hookMethod(md.getMethodInstance(cl), blank); n++; }
-                catch (Throwable ignored) {}
+        List<Method> methods = DexKitCache.methods("MetaAI.videoAttribution", cl, () -> {
+            List<Method> out = new java.util.ArrayList<>();
+            try {
+                for (MethodData md : DexQuery.findMethod(bridge, "q_c45a6679aad14ee5", FindMethod.create()
+                        .matcher(MethodMatcher.create()
+                                .usingStrings("android_purge_26_q3_MetaAIVideoAttributionSubtitleUseCase_getUiState")))) {
+                    try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
+                }
+            } catch (Throwable t) {
+                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ video-attribution: " + t.getMessage());
             }
-        } catch (Throwable t) {
-            ModuleLog.line("(IE|RemoveMetaAI) ⚠️ video-attribution: " + t.getMessage());
+            return out;
+        });
+        int n = 0;
+        for (Method m : methods) {
+            try { XposedBridge.hookMethod(m, blank); n++; } catch (Throwable ignored) {}
         }
         ModuleLog.line("(IE|RemoveMetaAI) video-attribution: " + n + " method(s)");
     }
@@ -407,18 +443,24 @@ public class RemoveMetaAIHook {
     }
 
     private int hookGate(DexKitBridge bridge, ClassLoader cl, XC_MethodHook hook, Number[] ids) {
-        int n = 0;
-        try {
-            MethodMatcher m = MethodMatcher.create()
-                    .returnType("boolean")
-                    .paramTypes("com.instagram.common.session.UserSession")
-                    .usingNumbers(ids);
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(m))) {
-                try { XposedBridge.hookMethod(md.getMethodInstance(cl), hook); n++; }
-                catch (Throwable ignored) {}
+        List<Method> methods = DexKitCache.methods("MetaAI.gate." + java.util.Arrays.toString(ids), cl, () -> {
+            List<Method> out = new java.util.ArrayList<>();
+            try {
+                MethodMatcher m = MethodMatcher.create()
+                        .returnType("boolean")
+                        .paramTypes("com.instagram.common.session.UserSession")
+                        .usingNumbers(ids);
+                for (MethodData md : DexQuery.findMethod(bridge, "q_67bbc6e7b958e85b", FindMethod.create().matcher(m))) {
+                    try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
+                }
+            } catch (Throwable t) {
+                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ overflow gate: " + t.getMessage());
             }
-        } catch (Throwable t) {
-            ModuleLog.line("(IE|RemoveMetaAI) ⚠️ overflow gate: " + t.getMessage());
+            return out;
+        });
+        int n = 0;
+        for (Method method : methods) {
+            try { XposedBridge.hookMethod(method, hook); n++; } catch (Throwable ignored) {}
         }
         return n;
     }
@@ -481,15 +523,22 @@ public class RemoveMetaAIHook {
     }
 
     private void hookBuilder(DexKitBridge bridge, ClassLoader cl, XC_MethodHook hook, FindMethod q, String label) {
-        try {
-            int n = 0;
-            for (MethodData md : bridge.findMethod(q)) {
-                try { XposedBridge.hookMethod(md.getMethodInstance(cl), hook); n++; } catch (Throwable ignored) {}
+        List<Method> methods = DexKitCache.methods("MetaAI.builder." + label, cl, () -> {
+            List<Method> out = new java.util.ArrayList<>();
+            try {
+                for (MethodData md : DexQuery.findMethod(bridge, "q_22ea1c649c82946a", q)) {
+                    try { out.add(md.getMethodInstance(cl)); } catch (Throwable ignored) {}
+                }
+            } catch (Throwable t) {
+                ModuleLog.line("(IE|RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
             }
-            ModuleLog.line("(IE|RemoveMetaAI) " + label + " filter: " + n + " method(s)");
-        } catch (Throwable t) {
-            ModuleLog.line("(IE|RemoveMetaAI) ⚠️ " + label + ": " + t.getMessage());
+            return out;
+        });
+        int n = 0;
+        for (Method method : methods) {
+            try { XposedBridge.hookMethod(method, hook); n++; } catch (Throwable ignored) {}
         }
+        ModuleLog.line("(IE|RemoveMetaAI) " + label + " filter: " + n + " method(s)");
     }
 
     static boolean isMetaAiOption(String name) {

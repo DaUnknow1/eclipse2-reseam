@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ui;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
@@ -89,7 +90,7 @@ public class DisableRepostHook {
         Set<String> hooked = new HashSet<>();
         for (String anchor : NEUTRALIZE_ANCHORS) {
             try {
-                for (MethodData md : bridge.findMethod(FindMethod.create()
+                for (MethodData md : DexQuery.findMethod(bridge, "q_aceeb3c7338a27a0", FindMethod.create()
                         .matcher(MethodMatcher.create().usingStrings(anchor)))) {
                     String key = md.getDescriptor();
                     if (!hooked.add(key)) continue; // avoid double-hooking a shared method

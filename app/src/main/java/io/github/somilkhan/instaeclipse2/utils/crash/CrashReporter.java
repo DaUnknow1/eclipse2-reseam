@@ -102,7 +102,8 @@ public final class CrashReporter {
 
     // ── Java crashes ─────────────────────────────────────────────────────────
 
-    private static void onUncaught(Thread thread, Throwable error) {
+    /** Package-private: {@link LinkageShield} reports the linkage errors it contains. */
+    static void onUncaught(Thread thread, Throwable error) {
         if (!REPORTING.compareAndSet(false, true)) return; // first crash only
         // Crash guard first (small synchronous file write): blame a hook, count early crashes.
         io.github.somilkhan.instaeclipse2.utils.hooks.HookLoader.onCrash(error);

@@ -1,4 +1,5 @@
 package io.github.somilkhan.instaeclipse2.mods.ui.utils;
+import io.github.somilkhan.instaeclipse2.utils.core.DexQuery;
 
 import org.luckypray.dexkit.DexKitBridge;
 import org.luckypray.dexkit.query.FindMethod;
@@ -31,7 +32,7 @@ public class BottomSheetHookUtil {
         }
 
         try {
-            List<MethodData> methods = bridge.findMethod(
+            List<MethodData> methods = DexQuery.findMethod(bridge, "q_06e81577e242be80", 
                     FindMethod.create()
                             .matcher(MethodMatcher.create().usingStrings("BottomSheetConstants"))
             );
