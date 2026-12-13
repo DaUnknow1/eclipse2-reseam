@@ -84,7 +84,7 @@ public final class LinkageShield {
         } catch (Throwable t) {
             ModuleLog.line("(Eclipse2|Shield) uncaught install failed: " + t);
         }
-        ModuleLog.line("(Eclipse2|Shield) installed: linkage errors on loopers and worker threads are contained");
+        ModuleLog.line("(Eclipse2|Shield) installed: linkage problems on loopers and worker threads are contained");
     }
 
     /**

@@ -71,7 +71,7 @@ public final class ApkPatchWorker {
     // The patch library writes the metaloader dex into the output apk under
     // this root entry name, not under its asset path. Accepted in verify only
     // when its size equals the staged metaloader asset size (see
-    // verifyFailure) — a root dex of any other size is not the metaloader.
+    // verifyResult) — a root dex of any other size is not the metaloader.
     private static final String META_LOADER_OUTPUT_ENTRY = "classes.dex";
     // The library reads these through its own classloader (getResourceAsStream);
     // they are also staged into cache by extractAsset() for the pre-flight probe.
@@ -191,7 +191,7 @@ public final class ApkPatchWorker {
             File patched = outputs.get(0);
 
             postProgress(io.github.somilkhan.instaeclipse2.R.string.patcher_status_verifying, 0.9f);
-            String verifyDetail = verifyFailure(patched, pkg, metaLoaderBytes);
+            String verifyDetail = verifyResult(patched, pkg, metaLoaderBytes);
             if (verifyDetail != null) {
                 ModuleLog.line("[patcher] verify failed: " + verifyDetail
                         + " file=" + patched.getAbsolutePath());
@@ -268,7 +268,7 @@ public final class ApkPatchWorker {
      * library actually writes it under — but only at exactly the staged
      * metaloader asset size; a root dex of any other size still fails.
      */
-    private String verifyFailure(File patched, String expectedPackage, long metaLoaderBytes) {
+    private String verifyResult(File patched, String expectedPackage, long metaLoaderBytes) {
         PackageInfo pi = parseApk(patched);
         if (pi == null) return "output apk unreadable";
         if (!expectedPackage.equals(pi.packageName)) {
