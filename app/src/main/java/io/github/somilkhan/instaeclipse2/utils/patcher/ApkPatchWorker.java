@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.security.KeyStore;
+import java.security.Security;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
@@ -25,6 +26,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 import org.lsposed.lspatch.share.Constants;
@@ -58,9 +61,12 @@ public final class ApkPatchWorker {
     private static final int COPY_BUFFER = 256 * 1024;
 
     private static final String ASSETS_DIR_NAME = "patcher-assets";
-    // PKCS12 form of the patch library's built-in signing key, converted
-    // off-device at build time (see prepareKeystoreFile).
-    private static final String KEYSTORE_RESOURCE = "assets/lspatch/keystore.p12";
+    // One built-in signing key (same key material, alias and password in every
+    // form), converted off-device into each format the patch library's loader
+    // can ask for at runtime (see prepareKeystoreFile).
+    private static final String KEYSTORE_P12_RESOURCE = "assets/lspatch/keystore.p12";
+    private static final String KEYSTORE_BKS_RESOURCE = "assets/lspatch/keystore.bks";
+    private static final String KEYSTORE_UBER_RESOURCE = "assets/lspatch/keystore.uber";
     private static final String PUBLIC_XML_RESOURCE = "assets/public.xml";
     // The library reads these through its own classloader (getResourceAsStream);
     // they are also staged into cache by extractAsset() for the pre-flight probe.
@@ -130,6 +136,7 @@ public final class ApkPatchWorker {
             File assetsDir = new File(workDir, ASSETS_DIR_NAME);
             //noinspection ResultOfMethodCallIgnored
             assetsDir.mkdirs();
+            ensureBouncyCastleProvider();
             File keystore = prepareKeystoreFile(assetsDir);
             for (String resource : LOADER_RESOURCE_PATHS) {
                 extractAsset(assetsDir, resource);
@@ -328,36 +335,80 @@ public final class ApkPatchWorker {
     }
 
     /**
-     * Signing key as a cache file: the library accepts a keystore File and loads
-     * it with the platform default keystore type, which on device cannot read
-     * the JKS form (and has no JKS engine at all). The bundled asset is
-     * therefore already PKCS12, converted off-device; this method only stages
-     * it and verifies it loads as PKCS12 with the expected alias. The key is
-     * the patch library's public built-in key, shipped by design so anyone can
+     * Ensures a BouncyCastle provider is registered before the library loads
+     * the signing key. The library never registers one itself, and some
+     * platforms have no BKS/UBER engine until this provider is present.
+     * Where the platform already ships a provider of the same name this is
+     * a no-op (insert returns -1); the pre-flight load in
+     * {@link #prepareKeystoreFile} is the real gate either way.
+     */
+    private void ensureBouncyCastleProvider() {
+        try {
+            int at = Security.insertProviderAt(new BouncyCastleProvider(), 1);
+            ModuleLog.line("[patcher] BouncyCastle provider insertAt1 result=" + at);
+        } catch (Throwable e) {
+            ModuleLog.line("[patcher] BouncyCastle provider registration skipped", e);
+        }
+    }
+
+    /**
+     * Picks the bundled form of the built-in signing key whose format matches
+     * the keystore type the library will ask for: its loader opens the file
+     * with {@code KeyStore.getInstance(KeyStore.getDefaultType())} and has no
+     * type or provider parameter (verified in the patcher jar bytecode).
+     * That default differs by platform (PKCS12 on a desktop JDK, a
+     * BouncyCastle family type on Android), and a BouncyCastle BKS engine
+     * rejects a PKCS12 file with "Wrong version of key store" — so the
+     * staged file must be in the runtime default type's format. All forms
+     * carry the same key material, converted off-device. The key is the
+     * patch library's public built-in key, shipped by design so anyone can
      * patch; it is not a private release key. Defaults (password/alias) are
      * the library's own built-in ones.
      */
+    private static String keystoreResourceFor(String defaultType) {
+        if ("PKCS12".equalsIgnoreCase(defaultType)) return KEYSTORE_P12_RESOURCE;
+        if ("BouncyCastle".equalsIgnoreCase(defaultType)
+                || "UBER".equalsIgnoreCase(defaultType)) return KEYSTORE_UBER_RESOURCE;
+        return KEYSTORE_BKS_RESOURCE;
+    }
+
+    /**
+     * Stages the signing key in the format the library's own load will use
+     * on this platform, then verifies it with that exact call
+     * ({@code KeyStore.getInstance(KeyStore.getDefaultType())}), so a file
+     * the signer registration would reject fails here first, with the same
+     * stack surfaced through the normal failure path.
+     */
     private File prepareKeystoreFile(File assetsDir) throws IOException {
-        File p12 = extractAsset(assetsDir, KEYSTORE_RESOURCE);
+        String defaultType = KeyStore.getDefaultType();
+        String resource = keystoreResourceFor(defaultType);
+        File staged = extractAsset(assetsDir, resource);
         char[] password = "123456".toCharArray();
         try {
-            KeyStore check = KeyStore.getInstance("PKCS12");
-            try (InputStream in = new java.io.FileInputStream(p12)) {
+            KeyStore check = KeyStore.getInstance(defaultType);
+            try (InputStream in = new java.io.FileInputStream(staged)) {
                 check.load(in, password);
             }
             if (!check.containsAlias("key0")) {
-                throw new IOException("built-in PKCS12 keystore has no key0 entry");
+                throw new IOException("built-in keystore (type=" + defaultType
+                        + ") has no key0 entry");
             }
-            ModuleLog.line("[patcher] keystore staged as PKCS12 bytes=" + p12.length()
+            ModuleLog.line("[patcher] keystore staged type=" + defaultType
+                    + " provider=" + check.getProvider().getName()
+                    + " providerClass=" + check.getProvider().getClass().getName()
+                    + " resource=" + resource + " bytes=" + staged.length()
                     + " aliasPresent=true");
         } catch (IOException e) {
-            ModuleLog.line("[patcher] staged PKCS12 keystore failed to load", e);
+            ModuleLog.line("[patcher] staged keystore failed to load type="
+                    + defaultType + " resource=" + resource, e);
             throw e;
         } catch (Exception e) {
-            ModuleLog.line("[patcher] staged PKCS12 keystore failed to load", e);
-            throw new IOException("staged PKCS12 keystore failed to load", e);
+            ModuleLog.line("[patcher] staged keystore failed to load type="
+                    + defaultType + " resource=" + resource, e);
+            throw new IOException("staged keystore failed to load (type="
+                    + defaultType + ")", e);
         }
-        return p12;
+        return staged;
     }
 
     /**
