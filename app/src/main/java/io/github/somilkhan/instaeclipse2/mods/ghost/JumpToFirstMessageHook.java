@@ -205,7 +205,7 @@ public class JumpToFirstMessageHook {
             }
             if (System.currentTimeMillis() - startedAt > CAP_MS) {
                 ModuleLog.line("(IE|JumpFirst) ⚠️ jump timed out: ticks=" + tickNo
-                        + " count=" + lastCount + " stalls=" + stalls);
+                        + " count=" + lastCount + " stalls=" + stalls + " " + describeSearch());
                 if (hasList && list != null) finish(readSnapshot(list), true);
                 else abortNotFound("timed out still waiting for the list");
                 return;
@@ -217,12 +217,7 @@ public class JumpToFirstMessageHook {
                 listWaitTicks++;
                 if (listWaitTicks == 1 || listWaitTicks % LIST_LOG_TICKS == 0) {
                     ModuleLog.line("(IE|JumpFirst) waiting for message list: tick=" + tickNo
-                            + " waitedTicks=" + listWaitTicks
-                            + " candidates=" + (lastSearch == null ? 0 : lastSearch.candidates)
-                            + " bestCount=" + (lastSearch == null ? 0 : lastSearch.bestCount)
-                            + " biggestClass=" + (lastSearch == null || lastSearch.biggest == null
-                                    ? "none" : lastSearch.biggest.getClass().getName())
-                            + " biggestCount=" + (lastSearch == null ? 0 : lastSearch.biggestCount));
+                            + " waitedTicks=" + listWaitTicks + " " + describeSearch());
                 }
                 if (listWaitTicks >= LIST_WAIT_TICKS) {
                     abortNotFound("no usable list after waiting");
@@ -236,6 +231,8 @@ public class JumpToFirstMessageHook {
                 listWaitTicks = 0;
                 ModuleLog.line("(IE|JumpFirst) message list found: class="
                         + list.getClass().getName() + " count=" + snap.count
+                        + " lm=" + classNameOf(layoutManagerOf(list))
+                        + " adapter=" + classNameOf(adapterOf(list))
                         + " candidates=" + (lastSearch == null ? 0 : lastSearch.candidates));
                 if (!announced) {
                     announced = true;
@@ -290,8 +287,8 @@ public class JumpToFirstMessageHook {
             lastSearch = searchMessageList(root, activity);
             if (lastSearch.list == null) {
                 if (hasList) {
-                    ModuleLog.line("(IE|JumpFirst) message list lost, re-searching: candidates="
-                            + lastSearch.candidates + " bestCount=" + lastSearch.bestCount);
+                    ModuleLog.line("(IE|JumpFirst) message list lost, re-searching: "
+                            + lastSearch.describe());
                     list = null;
                 }
                 return null;
@@ -313,8 +310,7 @@ public class JumpToFirstMessageHook {
             if (running == this) running = null;
             ModuleLog.line("(IE|JumpFirst) ⚠️ message list not found — not jumping (" + reason
                     + ", waitedTicks=" + listWaitTicks
-                    + ", candidates=" + (lastSearch == null ? 0 : lastSearch.candidates)
-                    + ", bestCount=" + (lastSearch == null ? 0 : lastSearch.bestCount) + ")");
+                    + ", " + describeSearch() + ")");
             if (onDone != null) onDone.run();
         }
 
@@ -452,11 +448,13 @@ public class JumpToFirstMessageHook {
         }
 
         private Object layoutManager() {
-            try {
-                return list.getClass().getMethod("getLayoutManager").invoke(list);
-            } catch (Throwable ignored) {
-                return null;
-            }
+            return layoutManagerOf(list);
+        }
+
+        /** The last search as one diagnostic line: candidates, best and biggest counts, and
+         *  the biggest candidate's layout manager and adapter classes. */
+        private String describeSearch() {
+            return lastSearch == null ? new ListSearch().describe() : lastSearch.describe();
         }
     }
 
@@ -475,7 +473,7 @@ public class JumpToFirstMessageHook {
         Snapshot snap = new Snapshot();
         try {
             Object adapter = adapterOf(list);
-            snap.count = adapter == null ? 0 : countOf(adapter);
+            snap.count = countOfList(list);
             if (adapter == null || snap.count <= 0) return snap;
             List<?> items = itemListOf(adapter, snap.count);
             if (items == null) return snap;
@@ -519,9 +517,70 @@ public class JumpToFirstMessageHook {
         }
     }
 
-    private static int adapterCountOf(View list) {
+    private static Object layoutManagerOf(View list) {
+        try {
+            return list.getClass().getMethod("getLayoutManager").invoke(list);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static String classNameOf(Object value) {
+        return value == null ? "none" : value.getClass().getName();
+    }
+
+    /**
+     * A list's row count from the first source that reports rows, in this order: the
+     * adapter's own item count, the layout manager's item count, the largest list the
+     * adapter itself holds, then a list adapter's current list. Zero when none of them
+     * reports rows, so the caller keeps waiting and re-reading next tick.
+     */
+    private static int countOfList(View list) {
         Object adapter = adapterOf(list);
-        return adapter == null ? 0 : countOf(adapter);
+        if (adapter != null) {
+            int count = countOf(adapter);
+            if (count > 0) return count;
+        }
+        Object manager = layoutManagerOf(list);
+        if (manager != null) {
+            int count = countOf(manager);
+            if (count > 0) return count;
+        }
+        if (adapter != null) {
+            int count = largestListFieldSizeOf(adapter);
+            if (count > 0) return count;
+        }
+        if (adapter != null) {
+            int count = currentListCountOf(adapter);
+            if (count > 0) return count;
+        }
+        return 0;
+    }
+
+    /** Size of the largest list held in the adapter's own fields, or 0 when it holds none. */
+    private static int largestListFieldSizeOf(Object adapter) {
+        int largest = 0;
+        for (Field field : allFields(adapter.getClass())) {
+            Object value;
+            try {
+                field.setAccessible(true);
+                value = field.get(adapter);
+            } catch (Throwable ignored) {
+                continue;
+            }
+            if (value instanceof List) largest = Math.max(largest, ((List<?>) value).size());
+        }
+        return largest;
+    }
+
+    /** Size of the list a list adapter currently shows, or 0 when it is not one. */
+    private static int currentListCountOf(Object adapter) {
+        try {
+            Object current = adapter.getClass().getMethod("getCurrentList").invoke(adapter);
+            return current instanceof List ? ((List<?>) current).size() : 0;
+        } catch (Throwable ignored) {
+            return 0;
+        }
     }
 
     /**
@@ -786,21 +845,36 @@ public class JumpToFirstMessageHook {
         return false;
     }
 
-    /** What one search of the thread screen found: the usable list (adapter holds rows),
-     *  how many lists were seen, and the biggest list overall for the log when none is usable. */
+    /** What one search of the thread screen found: the usable list (some count source
+     *  holds rows), how many lists were seen, and the biggest list overall — with its
+     *  layout manager and adapter classes — for the log when none is usable. */
     private static final class ListSearch {
         View list;
         int candidates;
         int bestCount;
         View biggest;
         int biggestCount;
+        String biggestLmClass = "none";
+        String biggestAdapterClass = "none";
+
+        String describe() {
+            return "candidates=" + candidates
+                    + " bestCount=" + bestCount
+                    + " biggestClass=" + (biggest == null ? "none" : biggest.getClass().getName())
+                    + " biggestCount=" + biggestCount
+                    + " biggestLm=" + biggestLmClass
+                    + " biggestAdapter=" + biggestAdapterClass;
+        }
     }
 
     /**
-     * Searches [root] for the message list: the biggest RecyclerView whose adapter holds
-     * rows, in any thread mode. Ties go to the candidate running in the thread
-     * [activity]'s own context. When no adapter holds rows yet, [ListSearch.list] stays
-     * null and the caller keeps searching next tick rather than paging an empty list.
+     * Searches [root] for the message list: the biggest RecyclerView holding rows, in any
+     * thread mode. The walk descends into a RecyclerView's own children too, so a list
+     * nested inside another list (for example under a fading-edge container) is scored
+     * as its own candidate by area and row count. Ties go to the candidate running in
+     * the thread [activity]'s own context. When no candidate holds rows yet,
+     * [ListSearch.list] stays null and the caller keeps searching next tick rather than
+     * paging an empty list.
      */
     private static ListSearch searchMessageList(View root, Activity activity) {
         ListSearch search = new ListSearch();
@@ -812,12 +886,14 @@ public class JumpToFirstMessageHook {
         long biggestArea = -1;
         for (View candidate : found) {
             long area = (long) candidate.getWidth() * candidate.getHeight();
-            int count = adapterCountOf(candidate);
+            int count = countOfList(candidate);
             boolean inActivity = inActivityContext(candidate, activity);
             if (area > biggestArea) {
                 biggestArea = area;
                 search.biggest = candidate;
                 search.biggestCount = count;
+                search.biggestLmClass = classNameOf(layoutManagerOf(candidate));
+                search.biggestAdapterClass = classNameOf(adapterOf(candidate));
             }
             if (count <= 0) continue;
             boolean better = search.list == null || area > bestArea
@@ -843,6 +919,8 @@ public class JumpToFirstMessageHook {
         return false;
     }
 
+    /** Every RecyclerView under [view], descending into a RecyclerView's own children as
+     *  well, so a list nested inside another list is collected as a separate candidate. */
     private static void collectRecyclerViews(View view, List<View> out) {
         if (view == null) return;
         if (isInstanceOf(view.getClass(), "androidx.recyclerview.widget.RecyclerView")) out.add(view);
