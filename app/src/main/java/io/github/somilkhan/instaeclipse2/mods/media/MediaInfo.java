@@ -20,12 +20,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import io.github.somilkhan.instaeclipse2.R;
 import io.github.somilkhan.instaeclipse2.Xposed.Module;
 import io.github.somilkhan.instaeclipse2.utils.core.DexKitCache;
+import io.github.somilkhan.instaeclipse2.utils.core.LazyScanGuard;
+import io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags;
 import io.github.somilkhan.instaeclipse2.utils.i18n.I18n;
 import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
 
@@ -37,12 +40,30 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * (declaredClass Media + no args + usingEqStrings(key) + return type — the same pattern the
  * downloader uses for video_dash_manifest), resolved lazily and cached. Size = HEAD Content-Length
  * of the URL the downloader would save.
+ *
+ * <p>Lazy resolution is main-thread guarded ({@link LazyScanGuard}): {@link #show} already
+ * builds on the downloader executor, so the normal path resolves there, but a cache miss
+ * on the main thread now kicks a background resolve and returns null for that tap instead
+ * of scanning inline — and never marks the key missing for a skipped attempt. The sweep
+ * pre-resolves the same keys on its background thread via {@link #preResolveGetters()}
+ * when the feature is on, so the runtime cache is normally warm already.
  */
-final class MediaInfo {
+public final class MediaInfo {
 
     private static final String MEDIA = "com.instagram.feed.media.Media";
     private static final Map<String, Method> GETTERS = new ConcurrentHashMap<>();
     private static final Map<String, Boolean> MISSING = new ConcurrentHashMap<>();
+    /** Per-key dedupe for background kicks from {@link #get}; cleared when the kick finishes. */
+    private static final Map<String, AtomicBoolean> KICKED = new ConcurrentHashMap<>();
+
+    /** The getter keys {@link #build} reads, with their return types — the pre-resolve list. */
+    private static final Map<String, Class<?>> GETTER_SPECS = Map.of(
+            "media_type", Integer.class,
+            "original_width", Integer.class,
+            "original_height", Integer.class,
+            "video_duration", Double.class,
+            "video_codec", String.class,
+            "has_audio", Boolean.class);
 
     private MediaInfo() {}
 
@@ -218,24 +239,89 @@ final class MediaInfo {
             Method m = GETTERS.get(key);
             if (m == null) {
                 m = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("MediaInfo_" + key, Module.hostClassLoader) : null;
-                if (m == null) {
-                    DexKitBridge bridge = Module.dexKitBridge;
-                    List<MethodData> found = bridge == null ? List.of() : DexKitQueryCache.findMethod(bridge, FindMethod.create()
-                            .matcher(MethodMatcher.create().declaredClass(MEDIA).paramCount(0)
-                                    .usingEqStrings(List.of(key)).returnType(rt.getName())));
-                    if (found.size() != 1) {
-                        MISSING.put(key, true);
-                        return null;
-                    }
-                    m = found.get(0).getMethodInstance(Module.hostClassLoader);
-                    DexKitCache.saveMethod("MediaInfo_" + key, m);
+                if (m != null) {
+                    m.setAccessible(true);
+                    GETTERS.put(key, m);
+                } else {
+                    // DexKit scan needed — never on the main thread (LazyScanGuard):
+                    // a main-thread miss kicks resolveGetter onto the downloader
+                    // executor (the same one show() builds on) and returns null for
+                    // this tap, without marking the key missing.
+                    AtomicBoolean kicked = KICKED.computeIfAbsent(key, k -> new AtomicBoolean());
+                    LazyScanGuard.Decision decision = LazyScanGuard.gate(
+                            FeatureFlags.offerMediaInfo, LazyScanGuard.isMainThread(), kicked,
+                            () -> FeedVideoDownloadHook.executor.submit(() -> {
+                                try {
+                                    resolveGetter(key, rt);
+                                } catch (Throwable ignored) {
+                                    // next tap retries via the gate
+                                } finally {
+                                    kicked.set(false);
+                                }
+                            }));
+                    if (decision != LazyScanGuard.Decision.RUN_INLINE) return null;
+                    m = resolveGetter(key, rt);
                 }
-                m.setAccessible(true);
-                GETTERS.put(key, m);
             }
+            if (m == null) return null;
             return m.getDeclaringClass().isInstance(media) ? m.invoke(media) : null;
         } catch (Throwable t) {
             return null;
+        }
+    }
+
+    /**
+     * Resolves one getter (persisted cache, then one DexKit scan), shared by the inline
+     * background path, the main-thread kick and the sweep pre-resolve. A completed scan
+     * that did not yield exactly one method marks the key missing for this process; a
+     * null bridge marks nothing, so a later attempt can still succeed.
+     */
+    private static Method resolveGetter(String key, Class<?> rt) {
+        Method m = GETTERS.get(key);
+        if (m != null || MISSING.containsKey(key)) return m;
+        m = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("MediaInfo_" + key, Module.hostClassLoader) : null;
+        if (m == null) {
+            DexKitBridge bridge = Module.dexKitBridge;
+            if (bridge == null) return null;
+            try {
+                List<MethodData> found = DexKitQueryCache.findMethod(bridge, FindMethod.create()
+                        .matcher(MethodMatcher.create().declaredClass(MEDIA).paramCount(0)
+                                .usingEqStrings(List.of(key)).returnType(rt.getName())));
+                if (found.size() != 1) {
+                    MISSING.put(key, true);
+                    return null;
+                }
+                m = found.get(0).getMethodInstance(Module.hostClassLoader);
+            } catch (Throwable t) {
+                // Transient (bridge/class-loader hiccup): mark nothing, next attempt retries.
+                ModuleLog.line("(Eclipse2|MediaInfo) resolve " + key + ": " + t);
+                return null;
+            }
+            DexKitCache.saveMethod("MediaInfo_" + key, m);
+        }
+        m.setAccessible(true);
+        GETTERS.put(key, m);
+        return m;
+    }
+
+    /**
+     * Sweep pre-resolve: warms every getter {@link #build} needs on the sweep's
+     * background thread, so a later tap finds the cache filled. Follows the #68
+     * cold-gate shape — with the feature off this returns at once and pays no scan;
+     * with it on, warm entries are cheap persisted-cache reads and only true misses
+     * scan. Called from Module's sweep (background thread only).
+     */
+    public static void preResolveGetters() {
+        if (!FeatureFlags.offerMediaInfo) return;
+        if (Module.dexKitBridge == null) return;
+        for (Map.Entry<String, Class<?>> spec : GETTER_SPECS.entrySet()) {
+            String key = spec.getKey();
+            if (GETTERS.containsKey(key) || MISSING.containsKey(key)) continue;
+            try {
+                resolveGetter(key, spec.getValue());
+            } catch (Throwable t) {
+                ModuleLog.line("(Eclipse2|MediaInfo) ❌ pre-resolve " + key + ": " + t);
+            }
         }
     }
 }
