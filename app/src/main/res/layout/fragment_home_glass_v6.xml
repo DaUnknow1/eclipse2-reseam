@@ -225,6 +225,7 @@
         android:orientation="horizontal">
 
         <LinearLayout
+            android:id="@+id/glass_v6_privacy_card"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_gravity="fill_vertical"
@@ -260,6 +261,7 @@
             android:layout_height="@dimen/glass_v6_space_1" />
 
         <LinearLayout
+            android:id="@+id/glass_v6_updates_card"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_gravity="fill_vertical"

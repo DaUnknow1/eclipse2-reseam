@@ -986,6 +986,31 @@ public class HomeFragment extends Fragment {
                     io.github.somilkhan.instaeclipse2.BuildConfig.VERSION_NAME.split(" ")[0]));
         }
 
+        // Equal-height row: inside the wrap_content row, fill_vertical
+        // alone does not stretch the Updates card to the Privacy card's
+        // measured height (the accent card ended higher, gradient
+        // showing below it). Privacy stays the reference: Updates takes
+        // its exact height — never below its own intrinsic height, so a
+        // wrapped version line cannot clip — and its weighted spacer
+        // then pushes the Check pill to the card's bottom.
+        View privacyCard = v6Root.findViewById(R.id.glass_v6_privacy_card);
+        View updatesCard = v6Root.findViewById(R.id.glass_v6_updates_card);
+        if (privacyCard != null && updatesCard != null) {
+            final int[] updatesMinHeight = {0};
+            privacyCard.addOnLayoutChangeListener(
+                    (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                        if (updatesMinHeight[0] == 0) {
+                            updatesMinHeight[0] = updatesCard.getMeasuredHeight();
+                        }
+                        int target = Math.max(bottom - top, updatesMinHeight[0]);
+                        ViewGroup.LayoutParams lp = updatesCard.getLayoutParams();
+                        if (lp != null && target > 0 && lp.height != target) {
+                            lp.height = target;
+                            updatesCard.setLayoutParams(lp);
+                        }
+                    });
+        }
+
         // The four toggles: whole column (circle + label) is the tap target.
         for (int i = 0; i < V6_TOGGLE_KEYS.length; i++) {
             final int index = i;
