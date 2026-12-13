@@ -2,7 +2,7 @@
 
 Branch: `wip/atlas-9174-verify` · read-only audit · no source files modified.
 
-Scope: the companion app UI only (`MainActivity`, `fragments/`, `ui/`, `ui/glass/`, `ui/theme/`, `utils/dialog/`, `utils/ui/`, `share/`) plus `app/src/main/res/`. The in-Instagram menu (`mods/`, `IeDialog`, `DialogUtils` menu screens) is intentionally out of scope: the project rules keep it Coldberg-functional and forbid glass/motion there.
+Scope: the companion app UI only (`MainActivity`, `fragments/`, `ui/`, `ui/glass/`, `ui/theme/`, `utils/dialog/`, `utils/ui/`, `share/`) plus `app/src/main/res/`. The in-Instagram menu (`mods/`, `IeDialog`, `DialogUtils` menu screens) is intentionally out of scope: the project rules keep it legacy-functional and forbid glass/motion there.
 
 Method: parsed every layout with the XML parser (missing `contentDescription`, touch targets), computed WCAG contrast for the base palette and all 31 generated palettes, cross-referenced every string/drawable/color/dimen/style/anim against Java + XML references, and inspected the Java UI builders for literals.
 
