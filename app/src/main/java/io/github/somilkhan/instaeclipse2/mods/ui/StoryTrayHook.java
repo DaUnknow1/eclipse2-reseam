@@ -67,34 +67,121 @@ public final class StoryTrayHook {
         try {
             Class<?> spinner = cl.loadClass(SPINNER);
             int hooked = 0;
+            Method applyMethod = null;
+            int applyMatches = 0;
+            int applyArg = -1;
             for (Method m : io.github.somilkhan.instaeclipse2.utils.core.SafeReflect.methods(spinner)) {
+                Class<?>[] p = m.getParameterTypes();
+                if (m.getReturnType() == void.class && isTrayApplyShape(p)) {
+                    applyMethod = m;
+                    applyMatches++;
+                    applyArg = intArrayArg(p);
+                    continue;
+                }
                 if (m.getReturnType() != android.graphics.LinearGradient.class) continue;
                 int colorsArg = -1;
-                Class<?>[] p = m.getParameterTypes();
                 for (int i = 0; i < p.length; i++) if (p[i] == int[].class) colorsArg = i;
                 if (colorsArg < 0) continue;
                 final int arg = colorsArg;
                 XposedBridge.hookMethod(m, new XC_MethodHook() {
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
-                        int[] custom = parseColors(FeatureFlags.storyRingColor);
-                        if (custom == null || !(param.args[arg] instanceof int[] colors) || colors.length == 0) return;
-                        if (isCloseFriends(colors)) return;
-                        param.args[arg] = spread(custom, colors.length);
+                        applyLegacyRingColors(param, arg, "factory");
                     }
                 });
                 hooked++;
             }
+            int applyHooked = 0;
+            if (applyMatches == 1 && applyMethod != null) {
+                final int arg = applyArg;
+                XposedBridge.hookMethod(applyMethod, new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
+                        applyLegacyRingColors(param, arg, "apply");
+                    }
+                });
+                applyHooked = 1;
+                ModuleLog.line(TAG + "tray ring apply hook=1 (" + applyMethod.getName() + ")");
+            } else {
+                ModuleLog.line(TAG + "tray ring apply hook=0 inert (candidates=" + applyMatches + ")");
+            }
+            hooked += applyHooked;
             ModuleLog.line(TAG + "ring gradient hooks=" + hooked);
             if (hooked > 0) FeatureStatusTracker.setHooked("StoryRingColor");
             else ModuleLog.line(TAG + "❌ ring gradient factory not found");
-            // NOTE (457): home-tray rings are drawn on the Compose path — neither this legacy
-            // factory nor Segment(int,float,float,int) is invoked for them (verified on device
-            // with call probes: 0 hits across cold starts). The Compose brush factories that
-            // build their gradients are hooked in installCompose below; this legacy swap still
-            // applies to surfaces using the View GradientSpinner.
+            // NOTE (457 dex xref): the View ring's measured path does not go through the
+            // LinearGradient-returning factory above. Its void twin — same parameter shape
+            // (float[], float[], float[], int[], int, int), building the gradient itself and
+            // storing it — is called from onMeasure and the ring-spec setters on every layout,
+            // while the factory is reached only from a rare state setter and one onDraw branch.
+            // The twin is matched by that exact shape (exactly one hit, otherwise inert above).
+            // The Compose brush factories that build their gradients are hooked in
+            // installCompose below; neither the node draw nor the brush factories fired for the
+            // home tray on device (0 diag hits across cold starts), which is why this View
+            // apply path is the layer that replaces colours there.
         } catch (Throwable t) {
             ModuleLog.line(TAG + "❌ ring: " + t);
+        }
+    }
+
+    /** First-hit tray diagnostics, one line per skip reason per process. */
+    private static final Set<String> trayDiagSeen = Collections.synchronizedSet(new HashSet<String>());
+    private static volatile boolean trayAppliedLogged;
+    private static volatile boolean trayRestoreLogged;
+    private static volatile boolean trayWasApplied;
+    private static volatile int trayAppliedCount;
+
+    private static void logTrayDiag(String reason, String detail) {
+        if (trayDiagSeen.add(reason)) {
+            ModuleLog.line(TAG + "tray ring diag " + reason + " " + detail);
+        }
+    }
+
+    /** The measured-path twin shape: (float[], float[], float[], int[], int, int). */
+    private static boolean isTrayApplyShape(Class<?>[] p) {
+        return p.length == 6
+                && p[0] == float[].class && p[1] == float[].class && p[2] == float[].class
+                && p[3] == int[].class && p[4] == int.class && p[5] == int.class;
+    }
+
+    private static int intArrayArg(Class<?>[] p) {
+        for (int i = 0; i < p.length; i++) if (p[i] == int[].class) return i;
+        return -1;
+    }
+
+    /**
+     * Shared colour swap for the View factory and its measured-path twin: replaces the
+     * colour array argument with the user's colours spread over its length (the caller's
+     * array is never mutated, so clearing the setting restores Instagram's colours on the
+     * next call). Close Friends greens and an unset/invalid setting leave the call untouched;
+     * every skip logs one first-hit diagnostic.
+     */
+    private static void applyLegacyRingColors(XC_MethodHook.MethodHookParam param, int arg, String label) {
+        int[] custom = parseColors(FeatureFlags.storyRingColor);
+        if (custom == null) {
+            if (trayWasApplied) {
+                trayWasApplied = false;
+                if (!trayRestoreLogged) {
+                    trayRestoreLogged = true;
+                    ModuleLog.line(TAG + "tray ring colours restored count=" + trayAppliedCount);
+                }
+            }
+            return;
+        }
+        if (arg < 0 || arg >= param.args.length || !(param.args[arg] instanceof int[] colors) || colors.length == 0) {
+            logTrayDiag("colors-shape", label + " arg=" + arg + " value=" + shapeOf(arg >= 0 && arg < param.args.length ? param.args[arg] : null));
+            return;
+        }
+        if (isCloseFriends(colors)) {
+            logTrayDiag("close-friends", label + " count=" + colors.length);
+            return;
+        }
+        param.args[arg] = spread(custom, colors.length);
+        trayWasApplied = true;
+        trayAppliedCount = colors.length;
+        if (!trayAppliedLogged) {
+            trayAppliedLogged = true;
+            ModuleLog.line(TAG + "tray ring colours applied via " + label + " count=" + colors.length);
         }
     }
 
