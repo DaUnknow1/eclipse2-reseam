@@ -8,14 +8,20 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.Toast;
 import android.widget.ViewAnimator;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -50,6 +56,14 @@ import io.github.somilkhan.instaeclipse2.utils.log.ModuleLog;
  * drives the layout manager to position 0 each tick, judging progress by the bound views
  * themselves (first visible position and the oldest bound message's stamp). The bound
  * first view — not any count — is the landing proof in that mode.
+ *
+ * <p>On IG 457 the thread screen's fading-edge RecyclerView is only a shell in that mode:
+ * the host clears its adapter and puts a full-size ComposeView right after it in the same
+ * parent, and the messages are that ComposeView's LazyColumn. When the shell binds no row
+ * at all, the pager therefore reaches the Compose lazy list state behind that ComposeView
+ * (keyed tag first, then a bounded field-graph search) and drives it to item 0, judging
+ * progress and landing by the state's first visible index and visible item keys. The
+ * counted (adapter) path above is unchanged and always wins when rows are counted.
  */
 public class JumpToFirstMessageHook {
 
@@ -81,6 +95,23 @@ public class JumpToFirstMessageHook {
     /** Instagram's row at a chat's old end: a page loading, load more, retry, or nothing more. */
     private static final String LOAD_MORE_CLASS = "com.instagram.ui.widget.loadmore.LoadMoreButton";
     private static final String RECYCLER_VIEW_CLASS = "androidx.recyclerview.widget.RecyclerView";
+    /** Compose host classes; their names are retained (not obfuscated) in the host build. */
+    private static final String COMPOSE_VIEW_CLASS = "androidx.compose.ui.platform.ComposeView";
+    private static final String ANDROID_COMPOSE_VIEW_CLASS = "androidx.compose.ui.platform.AndroidComposeView";
+    private static final String LAZY_LIST_STATE_CLASS = "androidx.compose.foundation.lazy.LazyListState";
+    /**
+     * Keyed tag the host puts its message-list holder on the message ComposeView with
+     * (IG 457 dex: the thread binder calls setTag(0x7f0b1329, holder) on the ComposeView
+     * it adds after the fading-edge RecyclerView). Accelerator only — the bounded
+     * field-graph search below is the generic path and needs no tag id.
+     */
+    private static final int MESSAGE_LIST_TAG_ID = 2131432233;
+    /** Field-graph search bounds, so a miss stays a bounded walk on the main thread. */
+    private static final int GRAPH_MAX_NODES = 6000;
+    private static final int GRAPH_MAX_DEPTH = 10;
+    private static final int GRAPH_MAX_COLLECTION = 256;
+    /** Ticks before a ComposeView whose searches missed is searched again. */
+    private static final int COMPOSE_RETRY_TICKS = 40;
     private static final int END_NONE = -1;
     private static final int END_EMPTY = 0;
     private static final int END_LOADING = 1;
@@ -200,6 +231,21 @@ public class JumpToFirstMessageHook {
         private int lastFirstVisible = -1;
         private View lastBoundView;
         private long lastBoundStamp;
+        /** Compose lazy-list state found for this run, cached until its view detaches. */
+        private Object composeState;
+        private View composeView;
+        private String composeSource = "none";
+        private boolean composeAnnounced;
+        private boolean composeBaselineSet;
+        private boolean composeScrollDisabled;
+        private boolean composeScrollSuspended;
+        private String composeScrollMethod = "none";
+        private String composeLastScrollLog;
+        private int lastComposeFirstVisible = Integer.MIN_VALUE;
+        private int lastComposeMinIndex = Integer.MIN_VALUE;
+        private String lastComposeFirstKey;
+        /** ComposeViews whose graph search already missed, keyed by identity to tick no. */
+        private final Map<View, Integer> composeMissedAtTick = new IdentityHashMap<>();
 
         PagerRun(Activity activity, View root, Runnable onDone) {
             this.activity = activity;
@@ -248,6 +294,8 @@ public class JumpToFirstMessageHook {
                 ModuleLog.line("(IE|JumpFirst) message list found: class="
                         + list.getClass().getName() + " count=" + snap.count
                         + " countSource=" + snap.countSource + " countFree=" + snap.countFree
+                        + " compose=" + snap.composeSource
+                        + " composeFirstVisible=" + snap.composeFirstVisible
                         + " lm=" + classNameOf(layoutManagerOf(list))
                         + " adapter=" + snap.adapterClass
                         + " candidates=" + (lastSearch == null ? 0 : lastSearch.candidates)
@@ -295,6 +343,8 @@ public class JumpToFirstMessageHook {
                     ModuleLog.line("(IE|JumpFirst) paging: tick=" + tickNo + " count=" + snap.count
                             + " stalls=" + stalls + " waits=" + waits + " end=" + lastEnd);
                 }
+            } else if (snap.composeState != null) {
+                composeTick(snap);
             } else {
                 countFreeTick(snap);
             }
@@ -368,6 +418,138 @@ public class JumpToFirstMessageHook {
         }
 
         /**
+         * One Compose-list tick: the fading-edge RecyclerView binds no row because the
+         * messages are the sibling ComposeView's LazyColumn, so the lazy list state is
+         * driven to item 0 each tick and progress is judged by its first visible index,
+         * the smallest visible item index, and the first visible item's key changing
+         * (an older page prepended at the top changes the key even at index 0). Landing
+         * proof is first visible index 0 with item 0 visible. Instagram's own older-page
+         * loading keys off that same scroll position, so no synthetic input is needed.
+         */
+        private void composeTick(Snapshot snap) {
+            if (!composeAnnounced) {
+                composeAnnounced = true;
+                ModuleLog.line("(IE|JumpFirst) compose list engaged: source=" + snap.composeSource
+                        + " state=" + snap.composeState.getClass().getName()
+                        + " view=" + (composeView == null ? "none" : composeView.getClass().getName())
+                        + " boundView=none (" + describeSearch() + ")");
+            }
+            boolean landed = snap.composeFirstVisible == 0 && snap.composeMinIndex == 0;
+            if (!landed && !composeScrollDisabled && snap.composeMeasured) {
+                driveComposeToFirst(snap);
+            } else if (!landed && !composeScrollDisabled && tickNo % LIST_LOG_TICKS == 0) {
+                ModuleLog.line("(IE|JumpFirst) compose scroll skipped: state not measured yet"
+                        + " firstVisible=" + snap.composeFirstVisible
+                        + " visible=" + snap.composeVisibleCount);
+            }
+            boolean progressed = snap.composeFirstVisible != lastComposeFirstVisible
+                    || snap.composeMinIndex != lastComposeMinIndex
+                    || (snap.composeFirstKey != null
+                            && !snap.composeFirstKey.equals(lastComposeFirstKey));
+            lastComposeFirstVisible = snap.composeFirstVisible;
+            lastComposeMinIndex = snap.composeMinIndex;
+            lastComposeFirstKey = snap.composeFirstKey;
+            if (!composeBaselineSet) {
+                composeBaselineSet = true;
+                stalls = 0;
+            } else if (progressed) {
+                ModuleLog.line("(IE|JumpFirst) compose progress: tick=" + tickNo
+                        + " firstVisible=" + snap.composeFirstVisible
+                        + " minIndex=" + snap.composeMinIndex
+                        + " firstKey=" + snap.composeFirstKey);
+                stalls = 0;
+                waits = 0;
+                taps = 0;
+                lastEnd = END_NONE;
+            } else {
+                stalls++;
+            }
+            if (tickNo % LIST_LOG_TICKS == 0) {
+                ModuleLog.line("(IE|JumpFirst) compose paging: tick=" + tickNo
+                        + " firstVisible=" + snap.composeFirstVisible
+                        + " firstOffset=" + snap.composeFirstOffset
+                        + " minIndex=" + snap.composeMinIndex + " maxIndex=" + snap.composeMaxIndex
+                        + " visible=" + snap.composeVisibleCount + " total=" + snap.composeTotal
+                        + " firstKey=" + snap.composeFirstKey
+                        + " scrollMethod=" + composeScrollMethod
+                        + " scrollDisabled=" + composeScrollDisabled
+                        + " scrollSuspended=" + composeScrollSuspended
+                        + " source=" + snap.composeSource
+                        + " stalls=" + stalls + " " + describeSearch());
+            }
+        }
+
+        /**
+         * Drives the lazy list state to item 0 through its own suspend scroll method,
+         * invoked with a dummy continuation. The host's scroll-to-item block only sets
+         * the scroll position and returns, so on a measured list the call completes
+         * without suspending; that completion (or a real suspension) is logged from the
+         * return value. A suspended or failed call disables Compose scrolling for this
+         * run instead of piling up abandoned continuations — the state reads that judge
+         * progress and landing stay live either way.
+         */
+        private void driveComposeToFirst(Snapshot snap) {
+            ScrollOutcome out = scrollLazyListToItem(snap.composeState, 0);
+            composeScrollMethod = out.method;
+            String outcome = "method=" + out.method + " completedSync=" + out.completedSync
+                    + " result=" + out.resultClass + " error=" + out.error;
+            if (out.suspended) {
+                composeScrollSuspended = true;
+                composeScrollDisabled = true;
+                ModuleLog.line("(IE|JumpFirst) ⚠️ compose scrollToItem suspended async: "
+                        + outcome + " — not retrying this run, landing judged by state reads only");
+                composeLastScrollLog = outcome;
+            } else if (out.failed) {
+                composeScrollDisabled = true;
+                ModuleLog.line("(IE|JumpFirst) ⚠️ compose scrollToItem failed: " + outcome
+                        + " — compose scrolling disabled this run");
+                composeLastScrollLog = outcome;
+            } else if (!outcome.equals(composeLastScrollLog)) {
+                ModuleLog.line("(IE|JumpFirst) compose scrollToItem(0): " + outcome);
+                composeLastScrollLog = outcome;
+            }
+        }
+
+        /**
+         * Attaches the cached (or newly found) Compose lazy-list reading to [snap].
+         * The state is re-found only while none is cached or its ComposeView detached
+         * (thread closed or recomposed); readings themselves are taken fresh each tick.
+         */
+        private void attachCompose(Snapshot snap) {
+            if (composeState != null && composeView != null
+                    && !composeView.isAttachedToWindow()) {
+                ModuleLog.line("(IE|JumpFirst) compose list detached, re-searching: view="
+                        + composeView.getClass().getName());
+                composeState = null;
+                composeView = null;
+                composeSource = "none";
+                composeBaselineSet = false;
+                lastComposeFirstVisible = Integer.MIN_VALUE;
+                lastComposeMinIndex = Integer.MIN_VALUE;
+                lastComposeFirstKey = null;
+            }
+            if (composeState == null) {
+                ComposeHit hit = findComposeList(root, list, composeMissedAtTick, tickNo);
+                if (hit == null) return;
+                composeState = hit.state;
+                composeView = hit.view;
+                composeSource = hit.source;
+            }
+            ComposeInfo info = readComposeInfo(composeState);
+            snap.composeState = composeState;
+            snap.composeSource = composeSource;
+            snap.composeFirstVisible = info.firstVisible;
+            snap.composeFirstOffset = info.firstOffset;
+            snap.composeFirstSource = info.firstVisibleSource;
+            snap.composeMinIndex = info.minIndex;
+            snap.composeMaxIndex = info.maxIndex;
+            snap.composeVisibleCount = info.visibleCount;
+            snap.composeTotal = info.total;
+            snap.composeFirstKey = info.firstKey;
+            snap.composeMeasured = info.measured;
+        }
+
+        /**
          * Re-finds the message list under [root] and reads it. A counted candidate (some
          * count source holds rows) always wins the tick. When none does but a candidate
          * with a layout manager exists, that biggest candidate serves a count-free
@@ -386,7 +568,12 @@ public class JumpToFirstMessageHook {
                     return null;
                 }
                 list = lastSearch.biggest;
-                return readCountFreeSnapshot(list);
+                Snapshot snap = readCountFreeSnapshot(list);
+                // Bound-view precedence: the Compose list behind the shell is used only
+                // when the host RecyclerView binds no first row at all (its adapter-less
+                // shell shape). A bound first row keeps the count-free path above.
+                if (snap.boundFirstView == null) attachCompose(snap);
+                return snap;
             }
             list = lastSearch.list;
             return readSnapshot(list);
@@ -421,6 +608,25 @@ public class JumpToFirstMessageHook {
                 alignTop(position, snap.messageRows);
                 ModuleLog.line("(IE|JumpFirst) jump landed: position=" + position
                         + " scrolled=" + scrolled);
+            } else if (snap.composeState != null) {
+                if (snap.composeFirstVisible == 0 && snap.composeMinIndex == 0) {
+                    ModuleLog.line("(IE|JumpFirst) compose landing proof: state="
+                            + snap.composeState.getClass().getName()
+                            + " source=" + snap.composeSource
+                            + " firstVisible=0 minIndex=0 visible=" + snap.composeVisibleCount
+                            + " total=" + snap.composeTotal
+                            + " firstKey=" + snap.composeFirstKey
+                            + " scrollMethod=" + composeScrollMethod);
+                } else {
+                    ModuleLog.line("(IE|JumpFirst) ⚠️ compose finish without landing proof:"
+                            + " firstVisible=" + snap.composeFirstVisible
+                            + " minIndex=" + snap.composeMinIndex
+                            + " visible=" + snap.composeVisibleCount
+                            + " scrollMethod=" + composeScrollMethod
+                            + " scrollDisabled=" + composeScrollDisabled
+                            + " scrollSuspended=" + composeScrollSuspended
+                            + " source=" + snap.composeSource + " (no landing proof)");
+                }
             } else if (snap.countFree) {
                 if (snap.boundFirstView != null) {
                     alignTop(0, snap.messageRows);
@@ -438,6 +644,8 @@ public class JumpToFirstMessageHook {
             ModuleLog.line("(IE|JumpFirst) jump finished: count=" + snap.count
                     + " firstPos=" + snap.oldestPos + " stoppedShort=" + stoppedShort
                     + " countSource=" + snap.countSource + " countFree=" + snap.countFree
+                    + " composeFirstVisible=" + snap.composeFirstVisible
+                    + " composeSource=" + snap.composeSource
                     + " " + describeSearch());
             io.github.somilkhan.instaeclipse2.utils.toast.IeToast.makeText(activity,
                     I18n.t(activity, stoppedShort ? R.string.ig_jump_first_stopped : R.string.ig_jump_first_done),
@@ -588,6 +796,18 @@ public class JumpToFirstMessageHook {
         View boundFirstView;
         long boundStamp;
         long boundFirstStamp;
+        /** Compose lazy-list probe fields, filled only when a state was attached. */
+        Object composeState;
+        String composeSource = "none";
+        int composeFirstVisible = -1;
+        int composeFirstOffset = -1;
+        String composeFirstSource = "none";
+        int composeMinIndex = -1;
+        int composeMaxIndex = -1;
+        int composeVisibleCount;
+        int composeTotal = -1;
+        String composeFirstKey;
+        boolean composeMeasured;
     }
 
     private static Snapshot readSnapshot(View list) {
@@ -685,6 +905,598 @@ public class JumpToFirstMessageHook {
         } catch (Throwable ignored) {
             return 0;
         }
+    }
+
+    /** A lazy list state found behind a ComposeView, with how it was reached. */
+    private static final class ComposeHit {
+        View view;
+        Object state;
+        String source = "none";
+    }
+
+    /** One reading of a lazy list state: measured layout, visible range, first key. */
+    private static final class ComposeInfo {
+        boolean measured;
+        int firstVisible = -1;
+        int firstOffset = -1;
+        String firstVisibleSource = "none";
+        int minIndex = -1;
+        int maxIndex = -1;
+        int visibleCount;
+        int total = -1;
+        String firstKey;
+    }
+
+    /** Outcome of one reflective scroll-to-item call on a lazy list state. */
+    private static final class ScrollOutcome {
+        String method = "none";
+        String resultClass = "none";
+        String error = "none";
+        boolean completedSync;
+        boolean suspended;
+        boolean failed;
+    }
+
+    /**
+     * Finds the message LazyColumn's state under [root]: every ComposeView is a
+     * candidate, ranked with the one sitting right after the fading-edge RecyclerView
+     * in the same parent first (the host adds it there on IG 457), then by area. At
+     * most three candidates are searched per call; a view whose search missed is
+     * retried only after [COMPOSE_RETRY_TICKS] ticks. Null when no candidate yields a
+     * state, so the caller keeps the count-free bound-view path.
+     */
+    private static ComposeHit findComposeList(View root, View fading,
+                                              Map<View, Integer> missedAtTick, int tickNo) {
+        try {
+            List<View> views = new ArrayList<>();
+            collectComposeViews(root, views);
+            Collections.sort(views, (a, b) -> {
+                boolean sa = isSiblingAfter(a, fading);
+                boolean sb = isSiblingAfter(b, fading);
+                if (sa != sb) return sa ? -1 : 1;
+                long aa = (long) a.getWidth() * a.getHeight();
+                long ab = (long) b.getWidth() * b.getHeight();
+                return Long.compare(ab, aa);
+            });
+            int tried = 0;
+            for (View view : views) {
+                if (tried >= 3) break;
+                Integer missed = missedAtTick.get(view);
+                if (missed != null && tickNo - missed < COMPOSE_RETRY_TICKS) continue;
+                tried++;
+                ComposeHit hit = hitOnComposeView(view, fading);
+                if (hit != null) return hit;
+                missedAtTick.put(view, tickNo);
+            }
+            if (tickNo == 1 || tickNo % LIST_LOG_TICKS == 0) {
+                ModuleLog.line("(IE|JumpFirst) compose list search miss: composeViews="
+                        + views.size() + " tried=" + tried
+                        + " fadingParent=" + (fading == null ? "none" : classNameOf(fading.getParent())));
+            }
+            return null;
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|JumpFirst) ⚠️ findComposeList: " + t);
+            return null;
+        }
+    }
+
+    /** Whether [view] sits in [fading]'s parent right after it (the IG 457 shape). */
+    private static boolean isSiblingAfter(View view, View fading) {
+        try {
+            if (view == null || fading == null) return false;
+            ViewParent parent = view.getParent();
+            if (parent == null || parent != fading.getParent()) return false;
+            if (!(parent instanceof ViewGroup)) return false;
+            ViewGroup group = (ViewGroup) parent;
+            return group.indexOfChild(view) == group.indexOfChild(fading) + 1;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * The state behind one ComposeView, by its keyed/plain tags first (cheap), then a
+     * bounded field-graph walk from the view. The walk only follows host/compose
+     * objects (obfuscated X.* classes and androidx.compose.*), collections and arrays,
+     * and stops at the first object whose class is the lazy list state — holder fields
+     * are matched by the value's class, never by obfuscated field names.
+     */
+    private static ComposeHit hitOnComposeView(View view, View fading) {
+        try {
+            for (Object tag : tagsOf(view)) {
+                if (tag == null) continue;
+                Object state = findStateInGraph(tag, 3);
+                if (state != null) {
+                    ComposeHit hit = new ComposeHit();
+                    hit.view = view;
+                    hit.state = state;
+                    hit.source = "tag:" + tag.getClass().getName()
+                            + " siblingAfterRv=" + isSiblingAfter(view, fading);
+                    ModuleLog.line("(IE|JumpFirst) compose list found via tag: view="
+                            + view.getClass().getName() + " tag=" + tag.getClass().getName()
+                            + " state=" + state.getClass().getName()
+                            + " siblingAfterRv=" + isSiblingAfter(view, fading)
+                            + " area=" + ((long) view.getWidth() * view.getHeight()));
+                    return hit;
+                }
+            }
+            Object state = findStateInGraph(view, GRAPH_MAX_DEPTH);
+            if (state != null) {
+                ComposeHit hit = new ComposeHit();
+                hit.view = view;
+                hit.state = state;
+                hit.source = "graph siblingAfterRv=" + isSiblingAfter(view, fading);
+                ModuleLog.line("(IE|JumpFirst) compose list found via graph: view="
+                        + view.getClass().getName() + " state=" + state.getClass().getName()
+                        + " siblingAfterRv=" + isSiblingAfter(view, fading)
+                        + " area=" + ((long) view.getWidth() * view.getHeight()));
+                return hit;
+            }
+            return null;
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|JumpFirst) ⚠️ hitOnComposeView: " + t);
+            return null;
+        }
+    }
+
+    /** A view's plain tag and its message-list keyed tag, when readable. */
+    private static List<Object> tagsOf(View view) {
+        List<Object> tags = new ArrayList<>();
+        try {
+            tags.add(view.getTag());
+        } catch (Throwable ignored) {
+            // Plain tag unreadable: the keyed tag and the graph still apply.
+        }
+        try {
+            Method getTag = view.getClass().getMethod("getTag", int.class);
+            Object keyed = getTag.invoke(view, MESSAGE_LIST_TAG_ID);
+            if (keyed != null) tags.add(keyed);
+        } catch (Throwable ignored) {
+            // No keyed-tag getter on this host shape: graph search still applies.
+        }
+        return tags;
+    }
+
+    /**
+     * Breadth-first field walk from [root] for an object of the lazy list state class.
+     * Bounded by [GRAPH_MAX_NODES] expanded objects and [maxDepth] hops; identity
+     * visited set breaks cycles. Only host (X.*) and compose objects are expanded,
+     * plus collection/array elements they hold — framework, context and view graphs
+     * are never walked. Null when the bounded walk finds no state.
+     */
+    private static Object findStateInGraph(Object root, int maxDepth) {
+        try {
+            ArrayDeque<Object[]> queue = new ArrayDeque<>();
+            Set<Object> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+            Map<Class<?>, List<Field>> fieldsByClass = new HashMap<>();
+            enqueueGraphValue(queue, visited, root, 0, maxDepth, true);
+            int expanded = 0;
+            while (!queue.isEmpty() && expanded < GRAPH_MAX_NODES) {
+                Object[] entry = queue.poll();
+                Object current = entry[0];
+                int depth = (Integer) entry[1];
+                if (current == null) continue;
+                if (LAZY_LIST_STATE_CLASS.equals(current.getClass().getName())) return current;
+                expanded++;
+                List<Field> fields = fieldsByClass.get(current.getClass());
+                if (fields == null) {
+                    fields = allFields(current.getClass());
+                    fieldsByClass.put(current.getClass(), fields);
+                }
+                for (Field field : fields) {
+                    Object value;
+                    try {
+                        field.setAccessible(true);
+                        value = field.get(current);
+                    } catch (Throwable ignored) {
+                        continue;
+                    }
+                    if (value == null) continue;
+                    if (LAZY_LIST_STATE_CLASS.equals(value.getClass().getName())) return value;
+                    enqueueGraphValue(queue, visited, value, depth + 1, maxDepth, false);
+                }
+            }
+            return null;
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|JumpFirst) ⚠️ compose graph search: " + t);
+            return null;
+        }
+    }
+
+    /** Queues [value] for expansion when it is a walkable host/compose object, a
+     *  bounded slice of a collection/array, or (for the root) anything at all. */
+    private static void enqueueGraphValue(ArrayDeque<Object[]> queue, Set<Object> visited,
+                                          Object value, int depth, int maxDepth, boolean isRoot) {
+        if (value == null || depth > maxDepth || visited.contains(value)) return;
+        if (value instanceof java.util.Collection) {
+            int taken = 0;
+            for (Object element : (java.util.Collection<?>) value) {
+                if (++taken > GRAPH_MAX_COLLECTION) break;
+                enqueueGraphValue(queue, visited, element, depth, maxDepth, false);
+            }
+            return;
+        }
+        if (value instanceof Map) {
+            int taken = 0;
+            for (Object element : ((Map<?, ?>) value).values()) {
+                if (++taken > GRAPH_MAX_COLLECTION) break;
+                enqueueGraphValue(queue, visited, element, depth, maxDepth, false);
+            }
+            return;
+        }
+        if (value instanceof Object[]) {
+            Object[] array = (Object[]) value;
+            for (int i = 0; i < array.length && i < GRAPH_MAX_COLLECTION; i++) {
+                enqueueGraphValue(queue, visited, array[i], depth, maxDepth, false);
+            }
+            return;
+        }
+        String name = value.getClass().getName();
+        if (isRoot || name.startsWith("X.") || name.startsWith("androidx.compose.")) {
+            if (visited.add(value)) queue.add(new Object[]{value, depth});
+        }
+    }
+
+    /** Every ComposeView/AndroidComposeView among [view]'s descendants, recursively. */
+    private static void collectComposeViews(View view, List<View> out) {
+        if (view == null) return;
+        if (isComposeView(view)) out.add(view);
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                collectComposeViews(group.getChildAt(i), out);
+            }
+        }
+    }
+
+    private static boolean isComposeView(View view) {
+        for (Class<?> type = view.getClass(); type != null; type = type.getSuperclass()) {
+            String name = type.getName();
+            if (COMPOSE_VIEW_CLASS.equals(name) || ANDROID_COMPOSE_VIEW_CLASS.equals(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * One reading of a lazy list state. Stock accessor names are tried first, then the
+     * IG 457 obfuscated ones (dex: first-visible index getter A00, offset getter A01,
+     * layout-info getter A02); the visible-items list is the layout object's only
+     * List-typed field on 457, found by type. Item indices are read by stock name or
+     * the 457 field name (dex: the visible-item class LX/03Vu; field A09:I, compared
+     * against item indices by the host's own holder code). Anything unreadable stays
+     * -1/none and the count-free path judges instead — never a guess.
+     */
+    private static ComposeInfo readComposeInfo(Object state) {
+        ComposeInfo info = new ComposeInfo();
+        try {
+            info.firstVisible = zeroIntMethod(state, "getFirstVisibleItemIndex", "A00");
+            if (info.firstVisible >= 0) info.firstVisibleSource = "method";
+            info.firstOffset = zeroIntMethod(state,
+                    "getFirstVisibleItemScrollOffset", "A01");
+            Object layout = zeroObjectMethod(state, "getLayoutInfo", "A02");
+            if (layout == null) return info;
+            info.measured = true;
+            info.total = zeroIntMethod(layout, "getTotalItemsCount");
+            List<?> visible = visibleItemsOf(layout);
+            if (visible != null) {
+                info.visibleCount = visible.size();
+                for (Object item : visible) {
+                    if (item == null) continue;
+                    int index = itemIndexOf(item);
+                    if (index >= 0) {
+                        if (info.minIndex < 0 || index < info.minIndex) info.minIndex = index;
+                        if (index > info.maxIndex) info.maxIndex = index;
+                    }
+                    if (info.firstKey == null) info.firstKey = itemKeyOf(item);
+                }
+            }
+            if (info.firstVisible < 0 && info.minIndex >= 0) {
+                info.firstVisible = info.minIndex;
+                info.firstVisibleSource = "visibleList";
+            }
+        } catch (Throwable t) {
+            ModuleLog.line("(IE|JumpFirst) ⚠️ readComposeInfo: " + t);
+        }
+        return info;
+    }
+
+    /** The layout object's visible-items list: stock getter, else its list field. */
+    private static List<?> visibleItemsOf(Object layout) {
+        Object value = zeroObjectMethod(layout, "getVisibleItemsInfo");
+        if (value instanceof List) return (List<?>) value;
+        List<?> fallback = null;
+        for (Field field : allFields(layout.getClass())) {
+            if (!List.class.isAssignableFrom(field.getType())) continue;
+            try {
+                field.setAccessible(true);
+                Object fieldValue = field.get(layout);
+                if (fieldValue instanceof List) {
+                    List<?> list = (List<?>) fieldValue;
+                    if (!list.isEmpty()) return list;
+                    if (fallback == null) fallback = list;
+                }
+            } catch (Throwable ignored) {
+                // Unreadable field: keep looking, fail-safe to no list.
+            }
+        }
+        return fallback;
+    }
+
+    /** A visible item's index: stock getter/field, else the IG 457 field name. */
+    private static int itemIndexOf(Object item) {
+        int byMethod = zeroIntMethod(item, "getIndex");
+        if (byMethod >= 0) return byMethod;
+        Integer byField = fieldIntByName(item, "index", "A09");
+        return byField == null ? -1 : byField;
+    }
+
+    /** A visible item's key (the host keys rows by message-list row id), truncated. */
+    private static String itemKeyOf(Object item) {
+        Object key = fieldObjectByName(item, "key", "A0F");
+        if (key == null) return null;
+        String text = String.valueOf(key);
+        return text.length() > 96 ? text.substring(0, 96) : text;
+    }
+
+    /** First no-arg method among [names] returning a number, or -1. */
+    private static int zeroIntMethod(Object target, String... names) {
+        Object value = zeroObjectMethod(target, names);
+        return value instanceof Number ? ((Number) value).intValue() : -1;
+    }
+
+    /** First no-arg method among [names] found on [target]'s class, or null. */
+    private static Object zeroObjectMethod(Object target, String... names) {
+        if (target == null) return null;
+        for (String name : names) {
+            Method method;
+            try {
+                method = target.getClass().getMethod(name);
+            } catch (Throwable ignored) {
+                try {
+                    method = target.getClass().getDeclaredMethod(name);
+                } catch (Throwable ignored2) {
+                    continue;
+                }
+            }
+            try {
+                method.setAccessible(true);
+                return method.invoke(target);
+            } catch (Throwable ignored) {
+                // Try the next candidate name.
+            }
+        }
+        return null;
+    }
+
+    /** An int field among [names] on [target], or null when none reads. */
+    private static Integer fieldIntByName(Object target, String... names) {
+        Object value = fieldObjectByName(target, names);
+        return value instanceof Number ? ((Number) value).intValue() : null;
+    }
+
+    /** First field among [names] found on [target]'s hierarchy, or null. */
+    private static Object fieldObjectByName(Object target, String... names) {
+        if (target == null) return null;
+        for (String name : names) {
+            for (Class<?> type = target.getClass(); type != null && type != Object.class;
+                 type = type.getSuperclass()) {
+                try {
+                    Field field = type.getDeclaredField(name);
+                    field.setAccessible(true);
+                    return field.get(target);
+                } catch (Throwable ignored) {
+                    // Next hierarchy level / next candidate name.
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Invokes the state's suspend scroll-to-item(index, 0) with a dummy continuation
+     * and reports how the call ended. The method is located by name (IG 457 obfuscated
+     * A04 first — dex: LazyListState$scrollToItem$2 whose invokeSuspend only sets the
+     * scroll position and returns Unit — then the stock name), else by shape: one
+     * continuation-shaped parameter plus integer parameters. The dummy continuation
+     * never resumes anything itself; if the host machinery suspends for real, the
+     * returned sentinel is not Unit, this reports suspended, and the caller stops
+     * invoking instead of abandoning continuations every tick.
+     */
+    private static ScrollOutcome scrollLazyListToItem(Object state, int index) {
+        ScrollOutcome out = new ScrollOutcome();
+        try {
+            Method method = findScrollMethod(state.getClass());
+            if (method == null) {
+                out.failed = true;
+                out.error = "no scroll-to-item method shape on " + state.getClass().getName();
+                return out;
+            }
+            out.method = method.getName();
+            Class<?>[] params = method.getParameterTypes();
+            Object continuation = null;
+            for (Class<?> param : params) {
+                if (isContinuationShape(param)) {
+                    continuation = dummyContinuation(param,
+                            state.getClass().getClassLoader());
+                    break;
+                }
+            }
+            if (continuation == null) {
+                out.failed = true;
+                out.error = "no continuation parameter on " + out.method;
+                return out;
+            }
+            Object[] args = new Object[params.length];
+            int intsSeen = 0;
+            for (int i = 0; i < params.length; i++) {
+                if (params[i] == int.class || params[i] == Integer.class) {
+                    args[i] = intsSeen++ == 0 ? index : 0;
+                } else if (isContinuationShape(params[i])) {
+                    args[i] = continuation;
+                } else {
+                    args[i] = defaultValueOf(params[i]);
+                }
+            }
+            try {
+                method.setAccessible(true);
+            } catch (Throwable ignored) {
+                // Public methods invoke fine without forcing access.
+            }
+            Object result = method.invoke(state, args);
+            out.resultClass = result == null ? "null" : result.getClass().getName();
+            out.completedSync = result == null
+                    || "kotlin.Unit".equals(result.getClass().getName());
+            out.suspended = result != null && !out.completedSync;
+            return out;
+        } catch (Throwable t) {
+            out.failed = true;
+            Throwable cause = t;
+            while (cause instanceof java.lang.reflect.InvocationTargetException
+                    && cause.getCause() != null) {
+                cause = cause.getCause();
+            }
+            out.error = cause.getClass().getName() + ": " + cause.getMessage();
+            return out;
+        }
+    }
+
+    /**
+     * The scroll-to-item method on a lazy list state class: IG 457's obfuscated name
+     * first (A04 — its sibling A03 is the animated variant, whose block suspends per
+     * frame, so it is excluded from the shape scan), then the stock name, then any
+     * method with the same shape (exactly one continuation parameter and at least
+     * one int, non-void, non-static). Null when nothing matches — scrolling then
+     * stays inert and the state reads alone judge the jump.
+     */
+    private static Method findScrollMethod(Class<?> stateClass) {
+        String[] preferred = {"A04", "scrollToItem"};
+        for (String name : preferred) {
+            for (Method method : stateClass.getDeclaredMethods()) {
+                if (name.equals(method.getName()) && isScrollShape(method)) return method;
+            }
+        }
+        for (Method method : stateClass.getDeclaredMethods()) {
+            if ("A03".equals(method.getName())) continue;
+            if (isScrollShape(method)) return method;
+        }
+        return null;
+    }
+
+    private static boolean isScrollShape(Method method) {
+        try {
+            if (java.lang.reflect.Modifier.isStatic(method.getModifiers())) return false;
+            if (method.getReturnType() == void.class) return false;
+            if (method.getName().contains("$")) return false;
+            Class<?>[] params = method.getParameterTypes();
+            if (params.length < 2 || params.length > 4) return false;
+            int continuations = 0;
+            int ints = 0;
+            for (Class<?> param : params) {
+                if (isContinuationShape(param)) continuations++;
+                else if (param == int.class || param == Integer.class) ints++;
+            }
+            return continuations == 1 && ints >= 1;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** Whether [type] is a coroutine continuation shape: an interface carrying
+     *  getContext() and resumeWith(Object). Matched by shape, not by (obfuscated)
+     *  class name, so any host build's continuation interface qualifies. */
+    private static boolean isContinuationShape(Class<?> type) {
+        try {
+            if (!type.isInterface()) return false;
+            type.getMethod("resumeWith", Object.class);
+            type.getMethod("getContext");
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** A no-op continuation over [type]: getContext yields the empty context when one
+     *  can be found (stock name, then the IG 457 singleton LX/01sw;.A00 from dex),
+     *  resumeWith only logs. A host that suspends for real gets one logged resume at
+     *  most per abandoned call, and the caller stops invoking after that. */
+    private static Object dummyContinuation(Class<?> type, ClassLoader loader) {
+        return Proxy.newProxyInstance(loader == null ? ClassLoader.getSystemClassLoader() : loader,
+                new Class<?>[]{type}, new DummyContinuation(loader));
+    }
+
+    private static final class DummyContinuation implements InvocationHandler {
+        private final ClassLoader loader;
+        private static Object emptyContext;
+        private static boolean emptyContextTried;
+        private static boolean emptyContextLogged;
+
+        DummyContinuation(ClassLoader loader) {
+            this.loader = loader;
+        }
+
+        @Override
+        public Object invoke(Object proxy, Method method, Object[] args) {
+            String name = method.getName();
+            if ("getContext".equals(name)) return emptyContext();
+            if ("resumeWith".equals(name)) {
+                Object result = args == null || args.length == 0 ? null : args[0];
+                ModuleLog.line("(IE|JumpFirst) compose continuation resumed: result="
+                        + (result == null ? "null" : result.getClass().getName()));
+                return null;
+            }
+            if ("toString".equals(name)) return "JumpDummyContinuation";
+            if ("hashCode".equals(name)) return System.identityHashCode(proxy);
+            if ("equals".equals(name)) return proxy == (args == null ? null : args[0]);
+            return null;
+        }
+
+        private Object emptyContext() {
+            if (emptyContextTried) return emptyContext;
+            emptyContextTried = true;
+            ClassLoader useLoader = loader == null
+                    ? ClassLoader.getSystemClassLoader() : loader;
+            String[][] candidates = {
+                    {"kotlin.coroutines.EmptyCoroutineContext", "INSTANCE"},
+                    {"X.01sw", "A00"},
+            };
+            for (String[] candidate : candidates) {
+                try {
+                    Class<?> type = Class.forName(candidate[0], false, useLoader);
+                    Field field;
+                    try {
+                        field = type.getField(candidate[1]);
+                    } catch (Throwable ignored) {
+                        field = type.getDeclaredField(candidate[1]);
+                        field.setAccessible(true);
+                    }
+                    Object value = field.get(null);
+                    if (value != null) {
+                        emptyContext = value;
+                        return value;
+                    }
+                } catch (Throwable ignored) {
+                    // Next candidate: the host shape differs, stay fail-safe.
+                }
+            }
+            if (!emptyContextLogged) {
+                emptyContextLogged = true;
+                ModuleLog.line("(IE|JumpFirst) ⚠️ compose dummy continuation: no empty"
+                        + " coroutine context found, getContext() returns null");
+            }
+            return null;
+        }
+    }
+
+    private static Object defaultValueOf(Class<?> type) {
+        if (!type.isPrimitive()) return null;
+        if (type == boolean.class) return false;
+        if (type == char.class) return '\0';
+        if (type == long.class) return 0L;
+        if (type == float.class) return 0f;
+        if (type == double.class) return 0d;
+        return 0;
     }
 
     private static Object adapterOf(View list) {
