@@ -1369,9 +1369,12 @@ public class DialogUtils {
         }
 
         if (gridBuild) {
-            // Prototype .feat-card: centered title, sticker artwork filling the middle,
-            // description pinned by its minimum height. Tile height reduced ~30%
-            // from the prototype (fonts unchanged; artwork stays FIT_CENTER).
+            // Prototype .feat-card: centered title, sticker artwork in the middle,
+            // description below it. Artwork height is a fixed 45dp (same value as
+            // the companion's glass_tile_scene_view_height token), not a weight
+            // flex: with weight 1 the tile measured the artwork at its intrinsic
+            // 106dp, so the 170dp floor alone never shrank the measured tile.
+            // Fonts unchanged; artwork stays FIT_CENTER (no squash).
             LinearLayout tile = new LinearLayout(context);
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -1394,7 +1397,7 @@ public class DialogUtils {
             ImageView artwork = sticker(context, descKey);
             if (artwork != null) {
                 LinearLayout.LayoutParams artworkLp = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
+                        LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 45), 0f);
                 artworkLp.topMargin = dp(context, 4);
                 artworkLp.bottomMargin = dp(context, 4);
                 artwork.setLayoutParams(artworkLp);
@@ -1420,7 +1423,7 @@ public class DialogUtils {
                 descView.setLineSpacing(0, 1.42f);
                 descView.setGravity(Gravity.CENTER);
                 descView.setMinHeight(dp(context, 40));
-                descView.setMaxLines(4);
+                descView.setMaxLines(2);
                 descView.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 descView.setPadding(0, dp(context, 4), 0, 0);
                 tile.addView(descView);

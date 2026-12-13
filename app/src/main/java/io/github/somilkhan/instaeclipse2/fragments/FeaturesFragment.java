@@ -741,8 +741,8 @@ public class FeaturesFragment extends Fragment {
                         int tileMinHeight = getResources()
                                 .getDimensionPixelSize(R.dimen.glass_feat_card_min_height);
                         itemHolder.itemView.setMinimumHeight(tileMinHeight);
-                        // The weighted scene fills the tile so the description
-                        // pins to the bottom (prototype .feat-card column).
+                        // The fixed-height scene sits between title and
+                        // description; the 146dp token stays only as a floor.
                         if (itemHolder.tileContent != null) {
                             itemHolder.tileContent.setMinimumHeight(tileMinHeight);
                         }
@@ -1204,7 +1204,7 @@ public class FeaturesFragment extends Fragment {
             }
         }
 
-        /** Glass category tile: centered title, flexible scene, description pinned to the bottom. */
+        /** Glass category tile: centered title, fixed-height scene, description below it. */
         private void bindScene(ItemViewHolder holder, int sceneRes) {
             if (holder.ivScene == null) return;
             holder.ivIcon.setVisibility(View.GONE);
@@ -1220,8 +1220,13 @@ public class FeaturesFragment extends Fragment {
                 android.widget.LinearLayout.LayoutParams llp =
                         (android.widget.LinearLayout.LayoutParams) sceneLp;
                 llp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-                llp.height = 0;
-                llp.weight = 1f;
+                // Fixed height (the XML token), not a weight flex: with weight 1
+                // the wrap-content tile measured the artwork at its intrinsic
+                // 106dp and stretched to the row height, so lowering the tile's
+                // min-height floor never shrank the measured tile.
+                llp.height = holder.ivScene.getResources()
+                        .getDimensionPixelSize(R.dimen.glass_tile_scene_view_height);
+                llp.weight = 0f;
                 holder.ivScene.setLayoutParams(llp);
             }
             holder.tvTitle.setGravity(android.view.Gravity.CENTER);
@@ -1241,7 +1246,7 @@ public class FeaturesFragment extends Fragment {
                             (android.widget.LinearLayout.LayoutParams) sceneLp;
                     llp.width = ViewGroup.LayoutParams.MATCH_PARENT;
                     llp.height = holder.ivScene.getResources()
-                            .getDimensionPixelSize(R.dimen.glass_sticker_height);
+                            .getDimensionPixelSize(R.dimen.glass_tile_scene_view_height);
                     llp.weight = 0f;
                     holder.ivScene.setLayoutParams(llp);
                 }

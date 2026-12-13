@@ -201,6 +201,11 @@ public class HomeFragment extends Fragment {
     private View v6OpenButton;
     private View v6RestartButton;
     private TextView v6ModuleStatus;
+    /** Re-equalizes the Updates card to the Privacy card; re-run from onResume. */
+    private Runnable v6EqualizeUpdatesCard;
+    private ViewTreeObserver.OnGlobalLayoutListener v6EqualizeGlobalListener;
+    private View v6EqualizeRow;
+    private int v6UpdatesMinHeightPx;
     private final ImageView[] v6ToggleCircles = new ImageView[4];
     private ActivityResultLauncher<String[]> v6RestoreFileLauncher;
 
@@ -430,6 +435,13 @@ public class HomeFragment extends Fragment {
         updateFeatureCount();
         renderShortcuts();
         pingModule();
+        // Navigate-back re-equalize: the Updates card can come back at its
+        // wrap-content height (see setupGlassV6Dashboard); re-run equalize
+        // once on resume. The row's global-layout listener covers the case
+        // where this posted run still precedes the layout pass.
+        if (v6EqualizeUpdatesCard != null && v6Root != null) {
+            v6Root.post(v6EqualizeUpdatesCard);
+        }
     }
 
     @Override
@@ -446,6 +458,17 @@ public class HomeFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        // Drop the equalize global-layout listener with the view tree so a
+        // recreated Home never accumulates listeners on a kept tree.
+        if (v6EqualizeRow != null && v6EqualizeGlobalListener != null
+                && v6EqualizeRow.getViewTreeObserver().isAlive()) {
+            v6EqualizeRow.getViewTreeObserver()
+                    .removeOnGlobalLayoutListener(v6EqualizeGlobalListener);
+        }
+        v6EqualizeGlobalListener = null;
+        v6EqualizeRow = null;
+        v6EqualizeUpdatesCard = null;
+        v6UpdatesMinHeightPx = 0;
         // Glass KPI panel lives in the destroyed view; drop the references so
         // the next bind rebuilds it instead of updating the old panel.
         v6Root = null;
@@ -993,22 +1016,52 @@ public class HomeFragment extends Fragment {
         // its exact height — never below its own intrinsic height, so a
         // wrapped version line cannot clip — and its weighted spacer
         // then pushes the Check pill to the card's bottom.
+        //
+        // The privacy layout-change listener alone lost the flush on
+        // navigate-back (Features -> Home): the kept/recreated view can
+        // pass through a layout where the Privacy bounds do not change
+        // (so OnLayoutChangeListener never fires) while the Updates
+        // height is back at its wrap-content value. So equalize is also
+        // driven by a global-layout listener on the row container (it
+        // fires on every layout pass, including reattach, not only on
+        // bounds changes) and re-run once from onResume. Loop guard:
+        // setLayoutParams is called only when the height actually
+        // changes, so the extra layout pass the change itself causes
+        // re-runs equalize as a no-op instead of looping.
         View privacyCard = v6Root.findViewById(R.id.glass_v6_privacy_card);
         View updatesCard = v6Root.findViewById(R.id.glass_v6_updates_card);
         if (privacyCard != null && updatesCard != null) {
-            final int[] updatesMinHeight = {0};
+            v6UpdatesMinHeightPx = 0;
+            Runnable equalize = () -> {
+                if (!updatesCard.isAttachedToWindow()) return;
+                int privacyHeight = privacyCard.getMeasuredHeight();
+                if (privacyHeight <= 0) return;
+                ViewGroup.LayoutParams lp = updatesCard.getLayoutParams();
+                if (lp == null) return;
+                if (v6UpdatesMinHeightPx == 0) {
+                    // First run happens before we stretch the card (its
+                    // layout height is still wrap_content then), so the
+                    // measured height is its intrinsic floor. Captured
+                    // once into the field, so later runs never re-read a
+                    // stretched height as the floor.
+                    int intrinsic = updatesCard.getMeasuredHeight();
+                    if (intrinsic > 0) v6UpdatesMinHeightPx = intrinsic;
+                }
+                int target = Math.max(privacyHeight, v6UpdatesMinHeightPx);
+                if (target > 0 && lp.height != target) {
+                    lp.height = target;
+                    updatesCard.setLayoutParams(lp);
+                }
+            };
+            v6EqualizeUpdatesCard = equalize;
             privacyCard.addOnLayoutChangeListener(
-                    (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-                        if (updatesMinHeight[0] == 0) {
-                            updatesMinHeight[0] = updatesCard.getMeasuredHeight();
-                        }
-                        int target = Math.max(bottom - top, updatesMinHeight[0]);
-                        ViewGroup.LayoutParams lp = updatesCard.getLayoutParams();
-                        if (lp != null && target > 0 && lp.height != target) {
-                            lp.height = target;
-                            updatesCard.setLayoutParams(lp);
-                        }
-                    });
+                    (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                            equalize.run());
+            View row = privacyCard.getParent() instanceof View
+                    ? (View) privacyCard.getParent() : v6Root;
+            v6EqualizeRow = row;
+            v6EqualizeGlobalListener = () -> equalize.run();
+            row.getViewTreeObserver().addOnGlobalLayoutListener(v6EqualizeGlobalListener);
         }
 
         // The four toggles: whole column (circle + label) is the tap target.
