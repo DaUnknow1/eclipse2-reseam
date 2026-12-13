@@ -10,6 +10,9 @@ Install lines live in
 `app/src/main/java/io/github/somilkhan/instaeclipse2/Xposed/Module.java`
 unless a row says otherwise.
 
+Owner-approved 2026-12-13 (delivery report section G, decision 7-A): the mapping
+below is accepted as the correct record of gesture behaviour; no classes renamed.
+
 | Gesture | Class | Source file | Install evidence |
 |---|---|---|---|
 | Double-tap (feed and reels like) | `DisableDoubleTapLikeHook` | `mods/misc/DisableDoubleTapLikeHook.java` | `Module.java:693` — `new DisableDoubleTapLikeHook().install(dexKitBridge, lpparam.classLoader)`, skip-gated in its own try |
