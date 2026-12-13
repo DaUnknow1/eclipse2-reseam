@@ -128,7 +128,7 @@ public final class BulkUnsend {
             if (unsendMethod == null) { ModuleLog.line(TAG + "❌ unsend method not found"); return; }
             unsendMethod.setAccessible(true);
             Class<?> refBase = unsendMethod.getParameterTypes()[0];
-            for (ClassData cd : bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+            for (ClassData cd : DexKitQueryCache.findClass(bridge, FindClass.create().matcher(ClassMatcher.create()
                     .superClass(refBase.getName())))) {
                 Class<?> c = cd.getInstance(cl);
                 for (Constructor<?> k : c.getDeclaredConstructors()) {

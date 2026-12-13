@@ -114,6 +114,9 @@ public class PlaybackSpeedHook {
     }
 
     public void install(DexKitBridge bridge, ClassLoader cl) {
+        if (!FeatureFlags.offerPlaybackSpeed && !FeatureFlags.holdLeftSlowMotion
+                && !FeatureFlags.forceReelScrubber
+                && !io.github.somilkhan.instaeclipse2.utils.core.DexKitCache.isCacheValid()) return;
         installFeed(bridge, cl);
         installHero(bridge, cl);
         installReelScrubber(bridge, cl);
@@ -404,7 +407,7 @@ public class PlaybackSpeedHook {
             List<Method> cached = DexKitCache.isCacheValid() ? DexKitCache.loadMethods("PlaybackSpeed_setters", cl) : null;
             Method start = DexKitCache.isCacheValid() ? DexKitCache.loadMethod("PlaybackSpeed_start", cl) : null;
             if (cached == null || cached.isEmpty() || start == null) {
-                List<ClassData> players = bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+                List<ClassData> players = DexKitQueryCache.findClass(bridge, FindClass.create().matcher(ClassMatcher.create()
                         .usingStrings("IgFeedVideoPlayer: Persistent Visible Cover Image")));
                 start = null;
                 // 452.0.0.22+ moved the (Media, …)boolean start method into a subclass of the class
@@ -412,7 +415,7 @@ public class PlaybackSpeedHook {
                 List<ClassData> scan = new ArrayList<>(players);
                 for (ClassData cd : players) {
                     try {
-                        scan.addAll(bridge.findClass(FindClass.create().matcher(ClassMatcher.create()
+                        scan.addAll(DexKitQueryCache.findClass(bridge, FindClass.create().matcher(ClassMatcher.create()
                                 .superClass(cd.getName()))));
                     } catch (Throwable ignored) {}
                 }
@@ -430,7 +433,7 @@ public class PlaybackSpeedHook {
                 cached = new ArrayList<>();
                 for (MethodData sp : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .usingStrings("setPlaybackSpeed")))) {
-                    for (MethodData caller : sp.getCallers()) {
+                    for (MethodData caller : DexKitQueryCache.callers(bridge, sp)) {
                         try {
                             Method m = caller.getMethodInstance(cl);
                             Class<?>[] p = m.getParameterTypes();
@@ -635,7 +638,7 @@ public class PlaybackSpeedHook {
                         if (!isConfigLongBool(base) || !seen.add(base.getDescriptor())) continue;
                         String cfg = base.getParamTypeNames().get(0);
                         List<java.util.Set<String>> gateReads = new ArrayList<>();
-                        for (MethodData caller : base.getCallers()) {
+                        for (MethodData caller : DexKitQueryCache.callers(bridge, base)) {
                             if (caller.getClassName().equals(ctrl)) continue;
                             gateReads.add(booleanReads(caller, cfg));
                         }

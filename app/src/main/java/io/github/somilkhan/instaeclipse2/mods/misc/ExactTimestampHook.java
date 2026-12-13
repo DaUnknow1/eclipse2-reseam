@@ -3,6 +3,7 @@ package io.github.somilkhan.instaeclipse2.mods.misc;
 import android.content.res.Resources;
 
 import org.luckypray.dexkit.DexKitBridge;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import org.luckypray.dexkit.query.FindClass;
 import org.luckypray.dexkit.query.matchers.ClassMatcher;
 import org.luckypray.dexkit.result.ClassData;
@@ -39,12 +40,16 @@ public class ExactTimestampHook {
     private static final String CACHE_KEY = "ExactTimestampFormatter";
 
     public void install(DexKitBridge bridge) {
+        // Cold-sweep gate: feature off + cold cache = no findClass scan (see
+        // HighResolutionImageHook). Warm installs stay cheap and live-toggleable.
+        if (!io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.exactTimestamps
+                && !DexKitCache.isCacheValid()) return;
         Method target = null;
         if (DexKitCache.isCacheValid()) target = DexKitCache.loadMethod(CACHE_KEY, Module.hostClassLoader);
 
         if (target == null) {
             try {
-                List<ClassData> classes = bridge.findClass(FindClass.create()
+                List<ClassData> classes = DexKitQueryCache.findClass(bridge, FindClass.create()
                         .matcher(ClassMatcher.create().usingStrings("%d:%02d:%02d", "MMMM d", "MMM d")));
                 for (ClassData cd : classes) {
                     target = findFormatter(cd.getInstance(Module.hostClassLoader));

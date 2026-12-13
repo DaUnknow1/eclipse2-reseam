@@ -59,6 +59,8 @@ public class FollowingOnlyFeedHook {
     }
 
     public void install(DexKitBridge bridge, ClassLoader classLoader) {
+        if (!io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.followingOnlyFeed
+                && !DexKitCache.isCacheValid()) return;
         Method build = null;
         List<Method> adders = null;
         if (DexKitCache.isCacheValid()) {

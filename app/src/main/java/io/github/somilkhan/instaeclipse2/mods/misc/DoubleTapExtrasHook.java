@@ -79,7 +79,7 @@ public class DoubleTapExtrasHook {
             for (MethodData getter : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .returnType("java.lang.String").paramTypes("com.instagram.common.session.UserSession", "int")
                     .usingStrings("❤")))) {
-                for (MethodData caller : getter.getCallers()) {
+                for (MethodData caller : DexKitQueryCache.callers(bridge, getter)) {
                     if (caller.isMethod() && "void".equals(caller.getReturnTypeName())) {
                         out.add(caller.getMethodInstance(cl));
                     }

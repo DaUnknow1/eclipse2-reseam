@@ -139,6 +139,35 @@ public class DexKitCacheNegativeTest {
         assertEquals("an expired negative re-runs the discovery", 1, runs.get());
     }
 
+    // ── Query-result negatives (DexKitQueryCache stamps, same TTL contract) ──
+
+    @Test public void queryNegativeStampIsFreshThenExpires() {
+        Context context = seeded();
+        String key = "q_fm_0123456789abcdef0123456789abcdef01234567";
+        assertFalse(DexKitCache.queryNegativeFresh(key));
+        assertFalse(DexKitCache.queryNegativeExpired(key));
+
+        DexKitCache.saveQueryNegative(key);
+        assertTrue("a just-stamped empty query result is trusted",
+                DexKitCache.queryNegativeFresh(key));
+        assertFalse(DexKitCache.queryNegativeExpired(key));
+
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong("qn_" + key, System.currentTimeMillis() - DAY_MS - 1).commit();
+        assertFalse(DexKitCache.queryNegativeFresh(key));
+        assertTrue("an aged stamp must re-run the query",
+                DexKitCache.queryNegativeExpired(key));
+    }
+
+    @Test public void clearingAQueryNegativeRemovesBothStates() {
+        seeded();
+        String key = "q_fc_0123456789abcdef0123456789abcdef01234567";
+        DexKitCache.saveQueryNegative(key);
+        DexKitCache.clearQueryNegative(key);
+        assertFalse(DexKitCache.queryNegativeFresh(key));
+        assertFalse(DexKitCache.queryNegativeExpired(key));
+    }
+
     @Test public void freshNegativeKeepsTheResolverSkipped() {
         Context context = seeded();
         AtomicInteger runs = new AtomicInteger();

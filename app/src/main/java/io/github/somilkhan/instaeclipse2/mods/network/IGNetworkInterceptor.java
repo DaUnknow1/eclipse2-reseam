@@ -70,7 +70,7 @@ public class IGNetworkInterceptor {
         try {
             if (io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge == null) return;
             java.util.List<org.luckypray.dexkit.result.MethodData> found =
-                    io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge.findMethod(
+                    io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache.findMethod(io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge,
                             org.luckypray.dexkit.query.FindMethod.create().matcher(
                                     org.luckypray.dexkit.query.matchers.MethodMatcher.create()
                                             .name("startRequest")

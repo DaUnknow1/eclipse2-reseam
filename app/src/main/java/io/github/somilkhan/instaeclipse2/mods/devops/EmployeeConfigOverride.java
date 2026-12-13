@@ -1,6 +1,7 @@
 package io.github.somilkhan.instaeclipse2.mods.devops;
 
 import org.luckypray.dexkit.DexKitBridge;
+import io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache;
 import org.luckypray.dexkit.query.FindMethod;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
 import org.luckypray.dexkit.result.MethodData;
@@ -82,7 +83,7 @@ public final class EmployeeConfigOverride {
             }
             List<Method> targets = new ArrayList<>();
             for (String name : names) {
-                for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+                for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                         .name(name).returnType("boolean").paramTypes("long")))) {
                     try {
                         Method m = md.getMethodInstance(Module.hostClassLoader);

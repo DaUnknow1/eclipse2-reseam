@@ -35,6 +35,11 @@ public final class HighResolutionImageHook {
     };
 
     public void install(DexKitBridge bridge, ClassLoader cl) {
+        // Cold-sweep gate: with the feature off, do not pay its DexKit queries on the
+        // expensive first sweep. A warm cache installs cheaply (descriptor lookup), so
+        // the hook is present for a live toggle.
+        if (!io.github.somilkhan.instaeclipse2.utils.feature.FeatureFlags.highResolutionImages
+                && !DexKitCache.isCacheValid()) return;
         List<Method> pickers = DexKitCache.isCacheValid() ? DexKitCache.loadMethods(CACHE, cl) : null;
         if (pickers == null || pickers.isEmpty()) {
             pickers = new ArrayList<>();

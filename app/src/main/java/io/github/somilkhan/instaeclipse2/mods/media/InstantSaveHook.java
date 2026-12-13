@@ -89,7 +89,7 @@ public class InstantSaveHook {
         }
         try {
             if (io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge == null) return null;
-            for (org.luckypray.dexkit.result.ClassData cd : io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge.findClass(
+            for (org.luckypray.dexkit.result.ClassData cd : io.github.somilkhan.instaeclipse2.utils.core.DexKitQueryCache.findClass(io.github.somilkhan.instaeclipse2.Xposed.Module.dexKitBridge,
                     org.luckypray.dexkit.query.FindClass.create().matcher(
                             org.luckypray.dexkit.query.matchers.ClassMatcher.create().className(
                                     VIEWER_PREFIX, org.luckypray.dexkit.query.enums.StringMatchType.StartsWith)))) {

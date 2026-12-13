@@ -90,7 +90,7 @@ public class GhostStorySeenHook {
 
             String itemClassName = builder.getClassName();
             String storeClassName = null;
-            for (MethodData caller : builder.getCallers()) {
+            for (MethodData caller : DexKitQueryCache.callers(bridge, builder)) {
                 String cn = caller.getClassName();
                 if (cn != null && !cn.equals(itemClassName)) { storeClassName = cn; break; }
             }

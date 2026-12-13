@@ -361,7 +361,7 @@ public class CaptionCopyContextMenuHook {
         }
 
         try {
-            List<ClassData> pass1 = bridge.findClass(FindClass.create()
+            List<ClassData> pass1 = DexKitQueryCache.findClass(bridge, FindClass.create()
                     .matcher(ClassMatcher.create()
                             .usingStrings("MediaOptionsOverflowMenuCreator")));
 

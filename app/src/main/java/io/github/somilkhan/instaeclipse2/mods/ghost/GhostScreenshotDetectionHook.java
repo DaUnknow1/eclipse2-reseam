@@ -43,7 +43,7 @@ public class GhostScreenshotDetectionHook {
 
         try {
             // Step 1: Find class referencing "ScreenshotNotificationManager"
-            List<ClassData> classes = bridge.findClass(FindClass.create()
+            List<ClassData> classes = DexKitQueryCache.findClass(bridge, FindClass.create()
                     .matcher(ClassMatcher.create().usingStrings("ScreenshotNotificationManager")));
 
             if (classes.isEmpty()) {

@@ -257,7 +257,7 @@ public class DisableDoubleTapLikeHook {
         }
 
         if (!reelsHooked) {
-            List<ClassData> reelsClasses = bridge.findClass(FindClass.create()
+            List<ClassData> reelsClasses = DexKitQueryCache.findClass(bridge, FindClass.create()
                     .matcher(ClassMatcher.create()
                             .usingStrings("clips_doubletap", "LIKE_FIRED")
                     )
@@ -444,7 +444,7 @@ public class DisableDoubleTapLikeHook {
     private List<Method> findFeedGestureMethods(DexKitBridge bridge, ClassLoader classLoader) {
         List<Method> out = new ArrayList<>();
         try {
-            for (MethodData md : bridge.findMethod(FindMethod.create().matcher(MethodMatcher.create()
+            for (MethodData md : DexKitQueryCache.findMethod(bridge, FindMethod.create().matcher(MethodMatcher.create()
                     .name("onDoubleTap")
                     .paramTypes("android.view.MotionEvent")
                     .returnType("boolean")))) {
