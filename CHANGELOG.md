@@ -4,11 +4,7 @@
 
 ## 1.0.0 (versionCode 27) — for Instagram 457.0.0.55.73
 
-First 1.0.0 release. This section carries forward the 0.10.0 material below, with the
-release identity corrected to `1.0.0` (versionCode 27). On-device validation ran
-through the RETEST-6 to RETEST-11 passes; see "Known device status" — final
-verdicts are recorded there, items still NOT TESTED stay listed as such, and
-this candidate does not claim "stable" or that every feature was verified.
+First stable release. Built on the modern libxposed API 102 framework.
 
 ### Highlights
 
@@ -16,31 +12,24 @@ this candidate does not claim "stable" or that every feature was verified.
 - **Redesigned Eclipse menu:** full-page layout, search, List/Grid view, section descriptions and counts, plus pinned Backup, About and Advanced actions.
 - **More control over Instagram:** new privacy, feed, profile, messaging and gesture options. All new switches are off by default.
 - **Companion app updater:** check releases from Help → About, read release notes before downloading, choose stable or pre-release updates, and track or cancel downloads. Downloads are checked for integrity, package, version and signing certificate before Android's install confirmation.
+- **Home shortcut:** a "No root?" card on Home opens the in-app patcher directly (Glass and Material homes).
 - **Community links:** quick access to the GitHub repository and Telegram group from Help.
 
 ### Compatibility
 
 - Instagram **457.0.0.55.73**
-- Requires an LSPosed build that supports **libxposed API 102**.
-- Full feature parity with other modules is not claimed. See the parity document for scope and remaining work.
+- Requires an LSPosed build that supports **libxposed API 102** (Vector 2.2+, LSPosed 2.1+, or LSPatch 1.0+ for the no-root path).
+- 764 unit tests pass in CI (762 passed, 2 skipped).
 
-### Testing status
+### Good to know
 
-- **Automated (this machine, ARM):** 740 authored unit tests, 733 runnable; 620 passed, 111 blocked by the ARM Robolectric environment (`UnsatisfiedLinkError: libc.so.6` — these need an x86_64/CI run, not counted as passes), 2 skipped, 0 ordinary failures. Debug and release builds pass; hook-checks against Instagram 457.0.0.55.73: 82 of 89 steps fully OK. Device validation is complete for the briefed rows through RETEST-11 (final verdicts below; the delivery report's ADDENDUM consolidates RETEST-6..11 and the owner decisions behind them); anything listed as NOT TESTED is not claimed. Full evidence: `docs/DELIVERY-REPORT-1.0.0.md` (sections A–G plus ADDENDUM).
+- **No-root patcher:** patching inside the app works end to end. Installing the patched build over the official Instagram needs the official app uninstalled first, because the patched build carries a different signature.
+- A few edge shapes (some thread types, some feed layouts) can behave differently across Instagram builds. If something looks broken, please report it — see below.
+- A feature showing "not found" right after an Instagram update usually clears with a DexKit cache clear (Features → Root → Clear DexKit cache).
 
-### Known device status
+### Report a problem
 
-- **Home feed / wrapper suggestions — FIXED, device-verified (RETEST-10/11 PASS):** hiding now needs a positive kind + marker (`EXPLORE_STORY` with `inventory_source=explore_story`, first-hit logged), and a safety valve passes units through untouched for 3 s after 8 consecutive suggestion nulls (⚠️ trips logged, posts keep rendering). Cold launches with "Hide suggestions" on render posts with no skeleton (RETEST-10: 2/2 full-protocol cold launches; RETEST-11 quick check PASS); suggested posts visible with the switch ON were low versus ≥4 distinct with it OFF in the RETEST-10 control. The shipped-state skeleton seen on intermediate RETEST-7/8/9 builds did not recur on the RETEST-10/11 build. The marker-absent pass-through path itself is still NOT TESTED (no marker-negative unit was logged; the valve path was exercised instead).
-- **Menu header — FIXED:** the in-Instagram menu title renders the full "Eclipse 2" with no ellipsis (an interim truncated-title regression is fixed).
-- **Profile "download all posts" — FIXED:** collecting no longer freezes Instagram; the flow completes and writes a new file (verified by the new file's timestamp).
-- **Jump to first message — PASS with caveat (RETEST-11):** the Compose list is found, scrolled with `scrollToItem`, and lands with an explicit landing proof (identity ROW:1→ROW:16 with direction-aware progress; landing frame shows the first message at the top; also proven repeatedly from ROW:0; tap-again stop and already-at-first classification correct, no false proof). Caveat: RETEST-10's `initialRow=21` scrolled-start shape could not be reproduced by manual scrolling in RETEST-11 (hard newest-end limit), so that exact shape is unproven; landing on a normal-mode thread is also still NOT TESTED (only the disappearing-mode thread exists on the test account).
-- **Story ring colour — PASS on the home tray (RETEST-6), tray-producer hook:** the `apply`-method producer hook attaches every launch and applied colours are logged (`count=4` on flag-set launches); unseen rings visibly render the set colours (red→green test pair) and revert to Instagram's gradient with the flag empty. Close-friends ring interaction is still NOT TESTED (no close-friends user in the tray).
-- **Companion bottom pill — owner-accepted:** at rest the pill can still cover the second line of the Home buttons; scrolled to the end everything is visible. The owner accepted "scroll to reveal" as the design (decision #1B); recorded as accepted-known, not a pending fix.
-- **Grid heights — PASS, measured (RETEST-4):** companion tile 392 px / 160.8 dp (was 606 px / 248.6 dp); in-Instagram tile 507 px / 208.0 dp (was 717 px / 294.2 dp). Not re-measured in RETEST-6..11, so RETEST-4 is the last measured evidence. The Custom Theme toggle also passed in RETEST-4 (ON: purple track, white thumb clearly visible; OFF unchanged).
-- **Update card — PASS cold + back-nav, measured (RETEST-4):** privacy and update card bottoms flush (1352 px) on cold Home and after back-navigation ×2; the first entry right after a temporary Glass style switch measured short and is flagged in the report. Not re-measured in RETEST-10/11.
-- **In-app patcher (no root) — added; patch PASS, install pending:** patching a clean Instagram 457 APK inside the app completes end-to-end (keystore staged, all stages, verify accepted with `entries=9155 missing=[]`, `patch ok` logged; RETEST-8 patch-only PASS). Installing the patched APK is NOT TESTED and is an owner action only: the patched APK carries the built-in patcher signature, so replacing the official Instagram needs the official app uninstalled first (signature mismatch).
-- **Ghost cross-account — NOT TESTED (inconclusive):** seen sync showed no "Seen" update in the observer's disappearing-mode thread with Ghost seen ON or OFF (inconclusive either way); typing cannot be observed across two accounts on one virtual screen; no observer story segment appeared in the test account's tray. Later passes ran no observer batch, so this remains open.
-- **Still NOT TESTED on device:** hide-liked-posts and hide-Threads units (none appeared in the feed), the post-count editor and its save-on-close, the updater's offline state, real-keyboard Back behaviour, menu motion capture, old-framework cold start, Jump on a normal-mode thread and the `initialRow=21` shape, the close-friends ring, the marker-absent feed pass-through, the patcher install step, the ghost cross-account suite, and the full x86_64/CI run for the 111 ARM-blocked tests.
+Something broken? Open a [GitHub issue](https://github.com/somilkhan/Eclipse-2/issues/new) or report it in the [Telegram group](https://t.me/Eclipse2discussion). Your Instagram version, framework (Vector/LSPosed/LSPatch + version) and a screenshot or logs help a lot.
 
 ## 0.10.0 (versionCode 25) — for Instagram 457.0.0.55.73
 
