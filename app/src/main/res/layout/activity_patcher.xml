@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Non-root patcher. Same chrome as the update manager: large title, glass cards,
-     floating glass back button. Insets are applied in PatcherActivity. -->
+     floating glass back button. Insets are applied in PatcherActivity: the
+     status-bar inset is added once on top of the space_64 base clearance below. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/patcher_root"

@@ -198,11 +198,12 @@ public class HomeFragment extends Fragment {
     private View v6OpenButton;
     private View v6RestartButton;
     private TextView v6ModuleStatus;
-    /** Re-equalizes the Updates card to the non-root patch card; re-run from onResume. */
+    /** Re-equalizes the paired patch/updates cards; re-run from onResume. */
     private Runnable v6EqualizeUpdatesCard;
     private ViewTreeObserver.OnGlobalLayoutListener v6EqualizeGlobalListener;
     private View v6EqualizeRow;
     private int v6UpdatesMinHeightPx;
+    private int v6PatchMinHeightPx;
     private final ImageView[] v6ToggleCircles = new ImageView[4];
     private ActivityResultLauncher<String[]> v6RestoreFileLauncher;
 
@@ -480,6 +481,7 @@ public class HomeFragment extends Fragment {
         v6EqualizeRow = null;
         v6EqualizeUpdatesCard = null;
         v6UpdatesMinHeightPx = 0;
+        v6PatchMinHeightPx = 0;
         // Glass KPI panel lives in the destroyed view; drop the references so
         // the next bind rebuilds it instead of updating the old panel.
         v6Root = null;
@@ -1011,12 +1013,15 @@ public class HomeFragment extends Fragment {
         }
 
         // Equal-height row: inside the wrap_content row, fill_vertical
-        // alone does not stretch the Updates card to the patch card's
-        // measured height (the accent card ended higher, gradient
-        // showing below it). The patch card stays the reference: Updates
-        // takes its exact height — never below its own intrinsic height,
-        // so a wrapped version line cannot clip — and its weighted spacer
-        // then pushes the Check pill to the card's bottom.
+        // alone does not stretch either card to the other's measured
+        // height (the accent card ended higher, gradient showing below
+        // the patch card). So both cards share one minimum height: the
+        // taller card's measured height (never below either card's own
+        // intrinsic height, so a wrapped version line cannot clip),
+        // set as the exact height of both cards — their weighted
+        // spacers then push the patch texts and the Check pill to the
+        // shared bottom. The XML pair min-height token is the floor
+        // before the first equalize pass runs.
         //
         // The patch card's layout-change listener alone lost the flush on
         // navigate-back (Features -> Home): the kept/recreated view can
@@ -1026,7 +1031,7 @@ public class HomeFragment extends Fragment {
         // driven by a global-layout listener on the row container (it
         // fires on every layout pass, including reattach, not only on
         // bounds changes) and re-run once from onResume. Loop guard:
-        // setLayoutParams is called only when the height actually
+        // setLayoutParams is called only when the target actually
         // changes, so the extra layout pass the change itself causes
         // re-runs equalize as a no-op instead of looping.
         View patchCard = v6Root.findViewById(R.id.glass_v6_patch_card);
@@ -1037,29 +1042,45 @@ public class HomeFragment extends Fragment {
         }
         if (patchCard != null && updatesCard != null) {
             v6UpdatesMinHeightPx = 0;
+            v6PatchMinHeightPx = 0;
             Runnable equalize = () -> {
                 if (!updatesCard.isAttachedToWindow()) return;
-                int patchHeight = patchCard.getMeasuredHeight();
-                if (patchHeight <= 0) return;
-                ViewGroup.LayoutParams lp = updatesCard.getLayoutParams();
-                if (lp == null) return;
+                if (v6PatchMinHeightPx == 0) {
+                    // First run happens before we set either exact height
+                    // (both layout heights are still wrap_content then),
+                    // so the measured heights are the intrinsic floors.
+                    // Captured once into the fields, so later runs never
+                    // re-read a raised height as the floor.
+                    int intrinsic = patchCard.getMeasuredHeight();
+                    if (intrinsic > 0) v6PatchMinHeightPx = intrinsic;
+                }
                 if (v6UpdatesMinHeightPx == 0) {
-                    // First run happens before we stretch the card (its
-                    // layout height is still wrap_content then), so the
-                    // measured height is its intrinsic floor. Captured
-                    // once into the field, so later runs never re-read a
-                    // stretched height as the floor.
                     int intrinsic = updatesCard.getMeasuredHeight();
                     if (intrinsic > 0) v6UpdatesMinHeightPx = intrinsic;
                 }
-                int target = Math.max(patchHeight, v6UpdatesMinHeightPx);
-                if (target > 0 && lp.height != target) {
-                    lp.height = target;
-                    updatesCard.setLayoutParams(lp);
+                int target = Math.max(Math.max(v6PatchMinHeightPx, v6UpdatesMinHeightPx),
+                        Math.max(patchCard.getMeasuredHeight(), updatesCard.getMeasuredHeight()));
+                if (target <= 0) return;
+                // Exact height, not setMinimumHeight: a vertical
+                // LinearLayout measured under AT_MOST does not raise its
+                // measured height to its minimum, so only an exact
+                // layout height makes the pair measure alike.
+                ViewGroup.LayoutParams patchLp = patchCard.getLayoutParams();
+                if (patchLp != null && patchLp.height != target) {
+                    patchLp.height = target;
+                    patchCard.setLayoutParams(patchLp);
+                }
+                ViewGroup.LayoutParams updatesLp = updatesCard.getLayoutParams();
+                if (updatesLp != null && updatesLp.height != target) {
+                    updatesLp.height = target;
+                    updatesCard.setLayoutParams(updatesLp);
                 }
             };
             v6EqualizeUpdatesCard = equalize;
             patchCard.addOnLayoutChangeListener(
+                    (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
+                            equalize.run());
+            updatesCard.addOnLayoutChangeListener(
                     (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
                             equalize.run());
             View row = patchCard.getParent() instanceof View

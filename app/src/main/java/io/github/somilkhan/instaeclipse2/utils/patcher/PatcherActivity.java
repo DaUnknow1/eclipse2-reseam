@@ -144,6 +144,24 @@ public class PatcherActivity extends AppCompatActivity {
         progress = findViewById(R.id.patcher_progress);
 
         findViewById(R.id.patcher_back).setOnClickListener(v -> finish());
+
+        // Same edge-to-edge chrome as the update manager: the XML top padding
+        // (space_64) is the clearance below the status-bar inset for the
+        // floating back button, and the inset is added exactly once here.
+        // Without this listener the back button sat under the status bar and
+        // the title kept a fixed 64dp from the screen top on every device.
+        View content = findViewById(R.id.patcher_content);
+        View back = findViewById(R.id.patcher_back);
+        int baseTop = content.getPaddingTop(), baseBottom = content.getPaddingBottom();
+        int backTopGap = getResources().getDimensionPixelSize(R.dimen.space_8);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.patcher_root), (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            content.setPadding(content.getPaddingLeft(), baseTop + bars.top, content.getPaddingRight(), baseBottom + bars.bottom);
+            v.setPadding(bars.left, 0, bars.right, 0);
+            ((android.view.ViewGroup.MarginLayoutParams) back.getLayoutParams()).topMargin = bars.top + backTopGap;
+            back.requestLayout();
+            return insets;
+        });
         pickSource.setOnClickListener(v -> sourcePicker.launch(new String[]{
                 "application/vnd.android.package-archive", "application/octet-stream", "*/*"}));
         pickOutput.setOnClickListener(v -> outputPicker.launch(null));
