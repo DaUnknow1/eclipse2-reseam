@@ -1018,7 +1018,7 @@ public class HomeFragment extends Fragment {
         // the patch card). So both cards share one minimum height: the
         // taller card's measured height (never below either card's own
         // intrinsic height, so a wrapped version line cannot clip),
-        // raised symmetrically via setMinimumHeight — their weighted
+        // set as the exact height of both cards — their weighted
         // spacers then push the patch texts and the Check pill to the
         // shared bottom. The XML pair min-height token is the floor
         // before the first equalize pass runs.
@@ -1031,7 +1031,7 @@ public class HomeFragment extends Fragment {
         // driven by a global-layout listener on the row container (it
         // fires on every layout pass, including reattach, not only on
         // bounds changes) and re-run once from onResume. Loop guard:
-        // setMinimumHeight is called only when the target actually
+        // setLayoutParams is called only when the target actually
         // changes, so the extra layout pass the change itself causes
         // re-runs equalize as a no-op instead of looping.
         View patchCard = v6Root.findViewById(R.id.glass_v6_patch_card);
@@ -1046,7 +1046,7 @@ public class HomeFragment extends Fragment {
             Runnable equalize = () -> {
                 if (!updatesCard.isAttachedToWindow()) return;
                 if (v6PatchMinHeightPx == 0) {
-                    // First run happens before we raise either minimum
+                    // First run happens before we set either exact height
                     // (both layout heights are still wrap_content then),
                     // so the measured heights are the intrinsic floors.
                     // Captured once into the fields, so later runs never
@@ -1061,11 +1061,19 @@ public class HomeFragment extends Fragment {
                 int target = Math.max(Math.max(v6PatchMinHeightPx, v6UpdatesMinHeightPx),
                         Math.max(patchCard.getMeasuredHeight(), updatesCard.getMeasuredHeight()));
                 if (target <= 0) return;
-                if (patchCard.getMinimumHeight() != target) {
-                    patchCard.setMinimumHeight(target);
+                // Exact height, not setMinimumHeight: a vertical
+                // LinearLayout measured under AT_MOST does not raise its
+                // measured height to its minimum, so only an exact
+                // layout height makes the pair measure alike.
+                ViewGroup.LayoutParams patchLp = patchCard.getLayoutParams();
+                if (patchLp != null && patchLp.height != target) {
+                    patchLp.height = target;
+                    patchCard.setLayoutParams(patchLp);
                 }
-                if (updatesCard.getMinimumHeight() != target) {
-                    updatesCard.setMinimumHeight(target);
+                ViewGroup.LayoutParams updatesLp = updatesCard.getLayoutParams();
+                if (updatesLp != null && updatesLp.height != target) {
+                    updatesLp.height = target;
+                    updatesCard.setLayoutParams(updatesLp);
                 }
             };
             v6EqualizeUpdatesCard = equalize;
