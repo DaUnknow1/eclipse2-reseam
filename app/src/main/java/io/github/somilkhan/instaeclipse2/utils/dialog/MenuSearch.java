@@ -28,6 +28,15 @@ public final class MenuSearch {
         return true;
     }
 
+    /** Sections whose row only exists while something is paused (StartupGuard). */
+    private static final List<String> PAUSED_ONLY_SECTIONS = List.of("showSafetyPauseSection");
+
+    /** True when a section's row is in the menu right now, so search may list it too.
+     *  A paused-only screen stays out of the results while nothing is paused. */
+    public static boolean sectionVisible(String section, boolean pausedWork) {
+        return pausedWork || !PAUSED_ONLY_SECTIONS.contains(section);
+    }
+
     /** Score for ordering: label matches before section-only matches, then shorter labels. */
     public static int score(String query, String label) {
         String q = normalize(query), l = normalize(label);

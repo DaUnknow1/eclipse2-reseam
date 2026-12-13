@@ -498,6 +498,8 @@ public class DialogUtils {
     private static java.util.List<String> searchCacheLabels;
     private static java.util.List<String> searchCacheSecTitles;
     private static java.util.List<Object[]> searchCacheRows;
+    /** Paused-work state the cache was built with: the reset screen appears and disappears with it. */
+    private static boolean searchCachePausedWork;
 
     /** Search box above the category list; typing swaps the list for matching settings.
      *  Leading search icon + trailing clear (x) button, mirroring the companion search field. */
@@ -591,9 +593,13 @@ public class DialogUtils {
         } catch (Throwable t) {
             locale = java.util.Locale.getDefault();
         }
-        if (searchCacheLabels != null && locale.equals(searchCacheLocale)) return;
+        final boolean pausedWork = io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.hasPausedWork();
+        if (searchCacheLabels != null && locale.equals(searchCacheLocale)
+                && pausedWork == searchCachePausedWork) return;
         java.util.Map<String, Object[]> sections = new java.util.HashMap<>();
-        for (Object[] sec : MenuSearchIndex.SECTIONS) sections.put((String) sec[0], sec);
+        for (Object[] sec : MenuSearchIndex.SECTIONS) {
+            if (MenuSearch.sectionVisible((String) sec[0], pausedWork)) sections.put((String) sec[0], sec);
+        }
         java.util.List<String> labels = new java.util.ArrayList<>(), secTitles = new java.util.ArrayList<>();
         java.util.List<Object[]> rows = new java.util.ArrayList<>();
         for (Object[] r : MenuSearchIndex.ROWS) {
@@ -618,13 +624,15 @@ public class DialogUtils {
             secTitles.add(I18n.t(context, (Integer) sec[2]));
             rows.add(new Object[]{e.key, screen, sec[1]});
         }
-        // sections themselves are searchable too
+        // sections themselves are searchable too (same visibility rule as their menu row)
         for (Object[] sec : MenuSearchIndex.SECTIONS) {
+            if (!MenuSearch.sectionVisible((String) sec[0], pausedWork)) continue;
             labels.add(I18n.t(context, (Integer) sec[2]));
             secTitles.add("");
             rows.add(new Object[]{null, sec[0], sec[1]});
         }
         searchCacheLocale = locale;
+        searchCachePausedWork = pausedWork;
         searchCacheLabels = labels;
         searchCacheSecTitles = secTitles;
         searchCacheRows = rows;

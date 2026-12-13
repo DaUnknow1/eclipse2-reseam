@@ -330,6 +330,33 @@ public class CompanionFeaturesTest {
         }
     }
 
+    @Test public void appAndAccountOffersPatchDiagnostics() {
+        FeaturesFragment f = features();
+        String label = controller.get().getString(R.string.tool_patch_diagnostics);
+        String sub = controller.get().getString(R.string.tool_patch_diagnostics_sub);
+        assertTrue("the row must be reachable from the app menu", !label.trim().isEmpty() && !sub.trim().isEmpty());
+
+        openSection(f, R.string.menu_app);
+        int row = -1;
+        List<FeaturesFragment.FeatureItem> rows = items(f);
+        for (int i = 0; i < rows.size(); i++) {
+            if (label.equals(rows.get(i).title)) { row = i; break; }
+        }
+        assertTrue("App & Account shows \"" + label + "\"", row >= 0);
+        assertEquals(FeaturesFragment.FeatureItem.TYPE_CLICKABLE, rows.get(row).type);
+        assertEquals(sub, rows.get(row).subtitle);
+
+        // The same row is found by the companion search (it searches the section builders).
+        f.requireView().findViewById(R.id.btn_back).performClick();
+        idle();
+        TextView query = f.requireView().findViewById(R.id.et_search);
+        query.setText("diagnostics");
+        idle();
+        boolean found = false;
+        for (FeaturesFragment.FeatureItem item : items(f)) if (label.equals(item.title)) found = true;
+        assertTrue("search finds the diagnostics row", found);
+    }
+
     @Test public void mainMenuListsAppearanceBeforeDownloads() {
         FeaturesFragment f = features();
         String media = controller.get().getString(R.string.feat_group_media);

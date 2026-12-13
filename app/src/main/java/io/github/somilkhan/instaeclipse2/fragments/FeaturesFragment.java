@@ -1876,7 +1876,7 @@ public class FeaturesFragment extends Fragment {
                         Toast.makeText(requireContext(), R.string.patch_diagnostics_copied, Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNeutralButton("Share", (dialog, which) -> {
+                .setNeutralButton(R.string.patch_diagnostics_share, (dialog, which) -> {
                     Intent share = new Intent(Intent.ACTION_SEND);
                     share.setType("text/plain");
                     share.putExtra(Intent.EXTRA_TEXT, finalReport);
@@ -3089,6 +3089,14 @@ public class FeaturesFragment extends Fragment {
                 createClickable(R.drawable.ic_folder, "#FF9F0A",
                         getString(R.string.ig_dialog_auto_clear_cache_size, localCache.getInt("autoClearCacheSizeMb", 100)),
                         this::pickAutoClearSize)
+        ));
+
+        // Instagram-side patch diagnostics: the same row the Tools group carried before the
+        // menu rebuild, next to the other Instagram-runtime actions.
+        defs.add(getString(R.string.feat_group_tools));
+        defs.add(Arrays.asList(
+                createTool(R.drawable.ic_terminal, "#64D2FF", getString(R.string.tool_patch_diagnostics),
+                        getString(R.string.tool_patch_diagnostics_sub), this::runPatchDiagnostics)
         ));
 
         return defs;
