@@ -1023,6 +1023,15 @@ public class Module {
                         ModuleLog.line("(Eclipse 2 | MediaDownload): ❌ Failed to hook");
                     }
 
+                    // Media info getters (#231): pre-resolve on this background sweep
+                    // thread so the tap-time lazy lookup finds a warm cache. Gated on
+                    // offerMediaInfo inside (flag off = no scan, fail-fast).
+                    try {
+                        if (!skip("MediaInfo")) io.github.somilkhan.instaeclipse2.mods.media.MediaInfo.preResolveGetters();
+                    } catch (Throwable ignored) {
+                        ModuleLog.line("(Eclipse 2 | MediaInfo): ❌ Failed to pre-resolve");
+                    }
+
                     // Post Download — three-dots menu (replaces floating button + long-press)
                     try {
                         if (!skip("PostDownloadContextMenuHook")) new PostDownloadContextMenuHook().install(dexKitBridge, lpparam.classLoader);
@@ -1231,10 +1240,16 @@ public class Module {
                             // crash of the host process — log and stop here.
                             ModuleLog.line("(Eclipse 2): ❌ background hook installation failed: " + th);
                         } finally {
-                            // The bridge is deliberately NOT closed here: lazy runtime
-                            // lookups (network interceptor, custom font) resolve through
-                            // Module.dexKitBridge after the sweep. Its lifetime is the
-                            // process's, so process exit is the close point.
+                            // The bridge is deliberately NOT closed here: its lifetime
+                            // is the process's (process exit is the close point) because
+                            // guarded runtime lazy lookups resolve through
+                            // Module.dexKitBridge after the sweep — MediaInfo's Media
+                            // getters and ViewPager2Input's user-input field. Both are
+                            // LazyScanGuard-gated: a main-thread cache miss kicks a
+                            // background resolve and returns null for that tap instead
+                            // of scanning inline. (The network interceptor and custom
+                            // font are NOT lazy: both install during this sweep, above,
+                            // on this background thread.)
                             io.github.somilkhan.instaeclipse2.utils.crash.StartupGuard.endSegment(DEXKIT_SEGMENT);
                         }
                         ModuleLog.line("(Eclipse 2): background hook installation took "

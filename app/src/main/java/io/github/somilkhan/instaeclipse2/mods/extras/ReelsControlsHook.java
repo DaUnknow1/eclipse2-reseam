@@ -88,9 +88,15 @@ public class ReelsControlsHook {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam param) throws Throwable { io.github.somilkhan.instaeclipse2.utils.core.JitGuard.tick(param.method);
                     if (!(pager.get(param.thisObject) instanceof View vp)) return;
+                    // A main-thread cache miss inside setEnabled kicks a background
+                    // resolve and returns false this bind (LazyScanGuard); only count
+                    // it as a failure when the lock is actually on — with it off the
+                    // flag is already in its default state and nothing was attempted.
                     if (!ViewPager2Input.setEnabled(vp, !FeatureFlags.reelsLockScroll) && !failLogged) {
                         failLogged = true;
-                        ModuleLog.line(TAG + "❌ ViewPager2 user-input flag not resolved");
+                        if (FeatureFlags.reelsLockScroll) {
+                            ModuleLog.line(TAG + "❌ ViewPager2 user-input flag not resolved");
+                        }
                     }
                 }
             });
